@@ -142,6 +142,12 @@ describe('khóa và đổi hàng', () => {
     expect(twice.shop!.offers[0]).toEqual(kept)
   })
 
+  test('khóa cả bốn món thì không đổi được, còn một món đã bán thì được', () => {
+    const locked = offer({ locked: true })
+    expect(reroll(inShop({ coins: 100 }, [locked, locked, locked, locked]))).toBeNull()
+    expect(reroll(inShop({ coins: 100 }, [locked, locked, locked, offer({ sold: true })]))).not.toBeNull()
+  })
+
   test('thiếu bạc thì không đổi được', () => {
     expect(reroll(inShop({ coins: 1 }))).toBeNull()
     expect(reroll({ ...inShop({ coins: 100 }), phase: 'battle' })).toBeNull()

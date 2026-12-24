@@ -69,7 +69,7 @@ export function reroll(run: Run): Run | null {
   if (run.phase !== 'shop' || !run.shop) return null
   const { rerolls } = run.shop
   const price = rerollPrice(run.wave, rerolls)
-  if (run.coins < price) return null
+  if (run.coins < price || run.shop.offers.every((offer) => offer.locked && !offer.sold)) return null
   const shop = { ...drawShop(run, rerolls + 1), rerolls: rerolls + 1 }
   return { ...run, coins: run.coins - price, shop }
 }

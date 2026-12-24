@@ -74,5 +74,7 @@ describe('đổi hàng và vào màn', () => {
       canReroll: true,
     })
     expect(shopView(inShop({ coins: 1 })).canReroll).toBe(false)
+    const locked = Array.from({ length: 4 }, () => offer({ locked: true }))
+    expect(shopView(inShop({ coins: 100 }, locked)).canReroll).toBe(false)
   })
 })
