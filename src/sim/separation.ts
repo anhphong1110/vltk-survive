@@ -1,5 +1,6 @@
 import { ARENA, STEP, clamp, type Point } from './arena'
 import type { Enemy } from './enemies'
+import { paceOf } from './enemyBrains/movement'
 import type { World } from './world'
 
 const STIFFNESS = 0.1
@@ -29,7 +30,7 @@ function pushOn(world: World, enemy: Enemy): Point {
 function shove(enemy: Enemy, push: Point): void {
   const length = Math.hypot(push.x, push.y)
   if (length === 0) return
-  const ownPace = enemy.speed * enemy.slowFactor * STEP
+  const ownPace = enemy.speed * paceOf(enemy) * STEP
   const scale = Math.min(length, ownPace) / length
   enemy.x = clamp(enemy.x + push.x * scale, 0, ARENA.w)
   enemy.y = clamp(enemy.y + push.y * scale, 0, ARENA.h)

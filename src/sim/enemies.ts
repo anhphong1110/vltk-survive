@@ -1,8 +1,10 @@
 import { ENEMIES, type EnemyKind } from '../data/enemies'
 import { ELEMENTS, type Element } from '../data/types'
 import { waveDef } from '../data/waves'
-import { STEP, circlesTouch, countdown, type Point } from './arena'
+import { circlesTouch, countdown, type Point } from './arena'
 import { damageHero } from './combat'
+import { AURAS, BRAINS } from './enemyBrains'
+import type { Charge } from './enemyBrains/suTuDa'
 import { isDashing } from './hero'
 import type { World } from './world'
 
@@ -31,10 +33,13 @@ export interface Enemy extends Point {
   dotLeech: number
   lastHit: number
   dead: boolean
+  haste: number
+  attackIn: number
+  charge: Charge | null
 }
 
 export const MAX_ENEMIES = 300
-const CONTACT_INTERVAL = 0.5
+export const CONTACT_INTERVAL = 0.5
 
 export function spawnEnemy(world: World, kind: EnemyKind, x: number, y: number): Enemy {
   const def = ENEMIES[kind]
@@ -64,26 +69,29 @@ export function spawnEnemy(world: World, kind: EnemyKind, x: number, y: number):
     dotLeech: 0,
     lastHit: 0,
     dead: false,
+    haste: 1,
+    attackIn: 0,
+    charge: null,
   })
   world.enemies.push(enemy)
   return enemy
 }
 
 export function stepEnemies(world: World): void {
+  applyAuras(world)
   for (const enemy of world.enemies) {
     if (enemy.dead) continue
-    chase(enemy, world.hero)
+    BRAINS[enemy.kind](world, enemy)
     enemy.contactCooldown = countdown(enemy.contactCooldown)
     touchHero(world, enemy)
   }
 }
 
-function chase(enemy: Enemy, target: Point & { radius: number }): void {
-  const distance = Math.hypot(target.x - enemy.x, target.y - enemy.y)
-  if (distance <= target.radius) return
-  const travel = Math.min(enemy.speed * enemy.slowFactor * STEP, distance - target.radius) / distance
-  enemy.x += (target.x - enemy.x) * travel
-  enemy.y += (target.y - enemy.y) * travel
+function applyAuras(world: World): void {
+  for (const enemy of world.enemies) enemy.haste = 1
+  for (const enemy of world.enemies) {
+    if (!enemy.dead) AURAS[enemy.kind]?.(world, enemy)
+  }
 }
 
 function touchHero(world: World, enemy: Enemy): void {

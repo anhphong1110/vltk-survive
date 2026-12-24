@@ -4,6 +4,7 @@ import type { CharacterDef } from '../data/types'
 import { isDashing } from '../sim/hero'
 import type { Coin, Enemy, World } from '../sim/world'
 import { COLORS, ELEMENT_COLORS, skillColor } from './colors'
+import { drawBody } from './enemyShapes'
 import type { Painter } from './painter'
 import { HERO_ORIGIN_Y, enemyFrame, hasCharacterArt, heroFrame } from './sprites'
 
@@ -24,18 +25,6 @@ export function drawEnemies(painter: Painter, world: World): void {
     } else drawBody(painter, enemy)
     drawStatuses(painter, enemy)
   }
-}
-
-function drawBody(painter: Painter, { kind, element, x, y, radius }: Enemy): void {
-  const color = ELEMENT_COLORS[element]
-  if (kind === 'roiGiay') {
-    painter.draw('diamond', x, y, radius * 2, radius * 2.4, color, 0.85)
-    painter.draw('square', x, y, radius * 0.5, radius * 0.5, COLORS.black, 0.7)
-    return
-  }
-  painter.disc(x, y, radius, COLORS.black, 0.8)
-  painter.disc(x, y, radius - 2, color, 0.75)
-  painter.draw('square', x, y - radius + 2, radius, 4, COLORS.trunk)
 }
 
 function drawStatuses(painter: Painter, enemy: Enemy): void {

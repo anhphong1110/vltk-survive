@@ -6,6 +6,7 @@ import { ARENA, clamp } from './arena'
 import type { Cast } from './cast'
 import { dropCoins } from './coins'
 import type { Enemy } from './enemies'
+import { DEATH_RATTLES } from './enemyBrains'
 import { blockWithGuard } from './guards'
 import { isDashing } from './hero'
 import { neigongOf } from './neigong'
@@ -117,6 +118,7 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, crit: bo
   dropCoins(world, x, y, enemy.coins)
   world.events.push({ type: 'enemyDeath', x, y, kind, element })
   neigongOf(world).onEnemyDeath?.(world, enemy)
+  DEATH_RATTLES[kind]?.(world, enemy)
 }
 
 export function damageHero(world: World, raw: number, source: Enemy | null): void {

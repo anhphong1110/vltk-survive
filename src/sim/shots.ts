@@ -1,4 +1,5 @@
 import type { OwnedSkill } from '../rules/build'
+import { living, type Attacker } from './attacker'
 import { STEP, circlesTouch, countdown, type Point } from './arena'
 import { steerBoomerang } from './behaviors/boomerang'
 import { shatter, steerHoming } from './behaviors/projectile'
@@ -26,15 +27,17 @@ export interface Shot extends Point {
   shards: number
   bursts: boolean
   cast: Cast | null
+  attacker: Attacker | null
 }
 
-type ShotOption = 'cast' | 'skill' | 'pierce' | 'scale' | 'motion' | 'turnAt' | 'shards' | 'bursts'
+type ShotOption = 'attacker' | 'cast' | 'skill' | 'pierce' | 'scale' | 'motion' | 'turnAt' | 'shards' | 'bursts'
 
 export type ShotSpec = Omit<Shot, ShotOption | 'hitIds' | 'returning'> & Partial<Pick<Shot, ShotOption>>
 
 const DEFAULTS = {
   skill: null,
   cast: null,
+  attacker: null,
   pierce: 0,
   scale: 1,
   motion: 'straight',
@@ -87,5 +90,5 @@ function hitEnemies(world: World, shot: Shot): void {
 function hitHero(world: World, shot: Shot): void {
   if (isDashing(world.hero) || !circlesTouch(shot, world.hero)) return
   shot.pierce = -1
-  damageHero(world, shot.damage, null)
+  damageHero(world, shot.damage, living(shot.attacker))
 }

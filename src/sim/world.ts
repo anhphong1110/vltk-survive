@@ -2,7 +2,7 @@ import type { CharacterDef, Element } from '../data/types'
 import { waveDef } from '../data/waves'
 import type { Build, OwnedSkill } from '../rules/build'
 import { createRng, type Rng } from '../rules/rng'
-import { STEP, countdown, type Point } from './arena'
+import { STEP, type Point } from './arena'
 import { stepAreas, type Area } from './areas'
 import { stepOrbits, type Orbit } from './behaviors/orbit'
 import { stepSummons, type Summon } from './behaviors/summon'
@@ -19,22 +19,13 @@ import { shieldCapacity, stepShield } from './shield'
 import { stepShots, type Shot } from './shots'
 import { OPENING_SPAWN_BUDGET, spawnEnemies } from './spawner'
 import { stepStatuses } from './statuses'
+import { stepTelegraphs, type Telegraph } from './telegraphs'
 
 type SkillRank = OwnedSkill['level']
 
 export { ARENA, STEP, VIEW, viewRect } from './arena'
 export { waveDef }
-export type { Area, Coin, Enemy, Hero, Shot }
-
-export interface Telegraph {
-  shape: 'circle' | 'line'
-  x: number
-  y: number
-  size: number
-  angle: number
-  remaining: number
-  total: number
-}
+export type { Area, Coin, Enemy, Hero, Shot, Telegraph }
 
 export interface Input {
   x: -1 | 0 | 1
@@ -142,11 +133,6 @@ export function stepWorld(world: World, input: Input): void {
   stepCoins(world)
   releaseWhere(world.enemies, world.pools.enemies, (enemy) => enemy.dead)
   if (isWaveOver(world)) clearWave(world)
-}
-
-function stepTelegraphs(world: World): void {
-  for (const telegraph of world.telegraphs) telegraph.remaining = countdown(telegraph.remaining)
-  world.telegraphs = world.telegraphs.filter((telegraph) => telegraph.remaining > 0)
 }
 
 function isWaveOver(world: World): boolean {

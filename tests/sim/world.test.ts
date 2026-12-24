@@ -113,7 +113,7 @@ describe('sinh quái', () => {
         expect(insideView).toBe(false)
       }
     }
-    expect([...kinds].sort()).toEqual(['chumTinh', 'roiGiay'])
+    expect([...kinds].sort()).toEqual(['chumTinh', 'denLongMa', 'roiGiay', 'suTuDa'])
     expect(seen.size).toBeGreaterThan(200)
   })
 

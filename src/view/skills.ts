@@ -24,8 +24,14 @@ export function drawEnemyAttacks(painter: Painter, world: World): void {
     if (area.owner === 'enemy') drawArea(painter, world.time, area, COLORS.danger)
   }
   for (const shot of world.shots) {
-    if (shot.owner === 'enemy') drawShot(painter, world.time, shot, COLORS.danger)
+    if (shot.owner === 'enemy') drawHostileShot(painter, shot)
   }
+}
+
+function drawHostileShot(painter: Painter, { x, y, radius }: Shot): void {
+  painter.disc(x, y, radius, COLORS.black)
+  painter.ring(x, y, radius + 2, COLORS.danger)
+  painter.disc(x, y, radius * 0.4, COLORS.danger)
 }
 
 function drawArea(painter: Painter, time: number, area: Area, color: number): void {

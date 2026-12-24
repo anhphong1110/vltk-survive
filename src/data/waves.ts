@@ -1,3 +1,5 @@
+import type { EnemyKind } from './enemies'
+
 export type BossId = 'chumTo' | 'hoaDangNuong' | 'songSu' | 'voDienTongSu'
 
 export type SceneId = 'trucLam' | 'coTran' | 'tuyetSon'
@@ -8,6 +10,25 @@ export interface WaveDef {
   scene: SceneId
   spawnRate: number
   hpScale: number
+}
+
+export interface SpawnEntry {
+  kind: EnemyKind
+  fromWave: number
+  weight: number
+}
+
+const SPAWNS: SpawnEntry[] = [
+  { kind: 'chumTinh', fromWave: 1, weight: 100 },
+  { kind: 'roiGiay', fromWave: 1, weight: 15 },
+  { kind: 'denLongMa', fromWave: 3, weight: 10 },
+  { kind: 'suTuDa', fromWave: 6, weight: 8 },
+  { kind: 'chuongNut', fromWave: 8, weight: 8 },
+  { kind: 'moGo', fromWave: 11, weight: 5 },
+]
+
+export function spawnMix(wave: number): SpawnEntry[] {
+  return SPAWNS.filter((entry) => wave >= entry.fromWave)
 }
 
 const BOSSES: Partial<Record<number, BossId>> = { 5: 'chumTo', 10: 'hoaDangNuong', 15: 'songSu', 20: 'voDienTongSu' }

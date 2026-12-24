@@ -1,12 +1,11 @@
 import { ENEMIES, type EnemyKind } from '../data/enemies'
-import { waveDef } from '../data/waves'
+import { spawnMix, waveDef } from '../data/waves'
 import type { Rng } from '../rules/rng'
 import { ARENA, STEP, viewRect, type Point, type Rect } from './arena'
 import { MAX_ENEMIES, spawnEnemy } from './enemies'
 import type { World } from './world'
 
 export const OPENING_SPAWN_BUDGET = 8
-const PAPER_GROUP_CHANCE = 0.15
 const GROUP_SPREAD = 30
 
 export function spawnEnemies(world: World): void {
@@ -16,7 +15,7 @@ export function spawnEnemies(world: World): void {
 }
 
 function spawnGroup(world: World): void {
-  const kind: EnemyKind = world.rng.next() < PAPER_GROUP_CHANCE ? 'roiGiay' : 'chumTinh'
+  const kind = pickKind(world)
   const view = viewRect(world.hero)
   const anchor = pointOutside(view, world.rng)
   const size = Math.min(ENEMIES[kind].groupSize, MAX_ENEMIES - world.enemies.length)
@@ -29,6 +28,12 @@ function spawnGroup(world: World): void {
     spawnEnemy(world, kind, x, y)
   }
   world.spawnBudget -= size
+}
+
+function pickKind({ wave, rng }: World): EnemyKind {
+  const mix = spawnMix(wave)
+  let roll = rng.next() * mix.reduce((total, entry) => total + entry.weight, 0)
+  return mix.find((entry) => (roll -= entry.weight) < 0)!.kind
 }
 
 function pointOutside(view: Rect, rng: Rng): Point {

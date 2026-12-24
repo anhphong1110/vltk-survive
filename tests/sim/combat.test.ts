@@ -4,6 +4,9 @@ import { damageEnemy, damageHero } from '../../src/sim/combat'
 import { spawnEnemy } from '../../src/sim/enemies'
 import { spawnShot } from '../../src/sim/shots'
 import { STEP, stepWorld, type SimEvent, type World } from '../../src/sim/world'
+import { LINE_WIDTH } from '../../src/sim/telegraphs'
+import type { Painter } from '../../src/view/painter'
+import { drawTelegraphs } from '../../src/view/telegraphs'
 import { IDLE, quietWorld, run } from './setup'
 
 function collectEvents(world: World, seconds: number): SimEvent[] {
@@ -158,6 +161,19 @@ describe('vùng sát thương', () => {
 })
 
 describe('vùng báo trước', () => {
+  test('đường báo có viền đặc nằm trong đúng bề rộng gây sát thương', () => {
+    const lines: { y: number; width: number; alpha: number }[] = []
+    const painter = {
+      line: (from: { y: number }, _to: unknown, width: number, _color: number, alpha = 1) =>
+        lines.push({ y: from.y, width, alpha }),
+    } as unknown as Painter
+    drawTelegraphs(painter, [{ shape: 'line', x: 0, y: 0, size: 100, angle: 0, remaining: 0.4, total: 0.8 }])
+    const edges = lines.filter(({ alpha, width }) => alpha === 1 && width < LINE_WIDTH)
+
+    expect(edges.length).toBeGreaterThanOrEqual(2)
+    expect(Math.max(...edges.map(({ y, width }) => Math.abs(y) + width / 2))).toBe(LINE_WIDTH / 2)
+  })
+
   test('đếm ngược rồi biến mất', () => {
     const world = quietWorld()
     world.telegraphs.push({ shape: 'circle', x: 0, y: 0, size: 40, angle: 0, remaining: 0.7, total: 0.7 })
