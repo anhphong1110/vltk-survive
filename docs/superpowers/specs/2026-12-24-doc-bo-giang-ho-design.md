@@ -1,6 +1,6 @@
 # Độc Bộ Giang Hồ: bản thiết kế
 
-Ngày: 2026-12-24. Trạng thái: chờ duyệt.
+Ngày: 2026-12-24. Trạng thái: đã duyệt.
 
 Ký hiệu: **[Bạn chọn]** là điều chủ dự án đã quyết. **[Đề xuất]** là phần người thiết kế điền vào, có thể sửa.
 
@@ -19,7 +19,7 @@ Game sinh tồn qua màn trên trình duyệt, chủ đề kiếm hiệp, làm c
 **Không làm ở bản này:** chơi chung qua mạng, tài khoản, bảng xếp hạng chung, chế độ vô tận, điều khiển cảm ứng, nạp tiền.
 
 **Điều phải tránh:**
-- Sao chép Võ Lâm Truyền Kỳ hoặc game khác. Tên, nhân vật, môn phái, chiêu, hình, bản đồ, giao diện, nhạc và âm thanh đều là bản gốc. Không dùng, trích xuất hay vẽ lại tài nguyên từ jxdocs.
+- Sao chép Võ Lâm Truyền Kỳ hoặc game khác. Tên, nhân vật, môn phái, chiêu, hình, bản đồ, giao diện, nhạc và âm thanh đều là bản gốc, trừ cảnh vật và tiếng động lấy từ bộ có giấy phép (mục 8). Không dùng, trích xuất hay vẽ lại tài nguyên từ jxdocs.
 - Các nhân vật chơi giống nhau.
 - Hiệu ứng che mất đòn sắp đánh khiến người chơi chết oan.
 
@@ -124,9 +124,10 @@ Mọi đòn nặng đều có vùng đỏ báo trước ít nhất 0,7 giây.
 - Chiêu phủ kín màn hình ngay từ đầu, sét giật liên tục, quái ngã hàng loạt **[Bạn chọn]**. Vì vậy màn 1 đã có nhiều quái máu thấp, và chiêu khởi đầu đã đánh diện rộng.
 - Thứ tự vẽ: nền, xác quái, quái, nhân vật, chiêu, đòn của địch, vùng đỏ, giao diện.
 - Tùy chọn: giảm chớp sáng, tắt rung màn hình, âm lượng nhạc và tiếng động.
-- Hình vẽ mới hoàn toàn, tạo từ mã nguồn trong dự án. Mỗi nhân vật có 4 hướng, gồm đứng, chạy và lướt.
+- Nguồn hình kết hợp **[Bạn chọn]**: nhân vật, quái, boss, chiêu và giao diện là thiết kế mới, tạo từ mã nguồn trong dự án. Mỗi nhân vật có 4 hướng, gồm đứng, chạy và lướt.
+- Cây, đá, nhà, nền đất và tiếng động được lấy từ bộ có giấy phép cho dùng lại, ưu tiên CC0, chỉnh màu cho khớp. Mỗi bộ ghi tên, tác giả, link và giấy phép trong `CREDITS.md`. Không rõ giấy phép thì không dùng.
 - Làm mẫu trước 1 nhân vật, 1 loại quái và 1 cảnh. Chủ dự án duyệt mẫu rồi mới vẽ hàng loạt **[Đề xuất]**.
-- Âm thanh và nhạc nền tổng hợp bằng mã, giai điệu mới. Có thể thay bằng file thu âm có quyền sử dụng về sau.
+- Nhạc nền tổng hợp bằng mã, giai điệu mới. Có thể thay bằng file thu âm có quyền sử dụng về sau.
 - Ba cảnh: Trúc Lâm (màn 1-7), Cổ Trấn (8-14), Tuyết Sơn (15-20).
 
 ## 9. Cột mốc và lưu trữ [Đề xuất]
