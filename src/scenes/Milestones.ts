@@ -1,4 +1,5 @@
 import { Scene } from 'phaser'
+import { audio } from '../audio/engine'
 import { MODES } from '../data/modes'
 import { MODE_IDS } from '../data/types'
 import { createMenu } from '../view/menu'
@@ -19,6 +20,7 @@ export class Milestones extends Scene {
   }
 
   create(): void {
+    audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     write(this, 10, 9, 'Cột Mốc', { size: 16, color: INK.gold })
     this.drawConditions()

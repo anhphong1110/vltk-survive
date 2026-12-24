@@ -1,4 +1,5 @@
 import { Scene, type GameObjects } from 'phaser'
+import { audio } from '../audio/engine'
 import { MODES } from '../data/modes'
 import type { ModeId } from '../data/types'
 import { createMenu, type ButtonSpec } from '../view/menu'
@@ -23,6 +24,7 @@ export class Select extends Scene {
   }
 
   create(): void {
+    audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     write(this, 10, 9, `Chọn nhân vật · ${MODES[this.mode].name}`, { size: 16, color: INK.gold })
     panel(this, DETAILS)

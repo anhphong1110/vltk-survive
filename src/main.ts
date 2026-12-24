@@ -1,4 +1,5 @@
 import { AUTO, Game, Scale } from 'phaser'
+import { audio, browserAudioHost } from './audio/engine'
 import { Battle } from './scenes/Battle'
 import { Boot } from './scenes/Boot'
 import { Menu } from './scenes/Menu'
@@ -10,8 +11,11 @@ import { Settings } from './scenes/Settings'
 import { Shop } from './scenes/Shop'
 import { VIEW } from './sim/world'
 
+audio.install(browserAudioHost())
+
 new Game({
   type: AUTO,
+  audio: { noAudio: true },
   parent: 'game',
   width: VIEW.w,
   height: VIEW.h,

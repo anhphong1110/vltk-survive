@@ -1,4 +1,5 @@
 import { Scene } from 'phaser'
+import { audio } from '../audio/engine'
 import { VIEW } from '../sim/world'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
 import { settingRows, type SettingRow } from '../view/settingsView'
@@ -16,6 +17,7 @@ export class Settings extends Scene {
   }
 
   create(): void {
+    audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     this.menu = createMenu(this, () => this.scene.start('Menu'))
     this.render()
@@ -44,6 +46,7 @@ export class Settings extends Scene {
       enabled: control.next !== null,
       onPress: () => {
         sessionOf(this).updateSettings(control.next!)
+        audio.setVolume(control.next!)
         this.render()
       },
     }))

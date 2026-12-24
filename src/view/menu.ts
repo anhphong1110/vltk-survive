@@ -1,4 +1,5 @@
 import { Scenes, type GameObjects, type Scene } from 'phaser'
+import { audio } from '../audio/engine'
 import { menuKey, moveFocus, stepFocus, type Box, type MenuCommand } from './focus'
 import { INK, THEME, write } from './theme'
 
@@ -31,7 +32,9 @@ export function createMenu(scene: Scene, onBack?: () => void): Menu {
 
   const activate = () => {
     const button = buttons[focused]
-    if (button.enabled !== false) button.onPress()
+    if (button.enabled === false) return
+    button.onPress()
+    audio.play('click')
   }
 
   const run = (command: MenuCommand) => {

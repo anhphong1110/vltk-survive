@@ -1,4 +1,5 @@
 import { Scene } from 'phaser'
+import { audio } from '../audio/engine'
 import { MODES } from '../data/modes'
 import { MODE_IDS } from '../data/types'
 import { createMenu } from '../view/menu'
@@ -11,6 +12,7 @@ export class Menu extends Scene {
   }
 
   create(): void {
+    audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     write(this, VIEW.w / 2, 62, 'Độc Bộ Giang Hồ', { size: 36, color: INK.gold, originX: 0.5, originY: 0.5 })
     this.add.rectangle(VIEW.w / 2, 92, 220, 2, THEME.gold)

@@ -1,3 +1,4 @@
+import { isBoss } from '../data/bosses'
 import { spawnArea } from './areas'
 import { attackerOf, living, type Attacker } from './attacker'
 import { circlesTouch, clamp, countdown, type Point } from './arena'
@@ -53,6 +54,7 @@ export function spawnTelegraph(world: World, spec: TelegraphSpec): Telegraph {
     attacker: attackerOf(attacker),
   }
   world.telegraphs.push(telegraph)
+  if (isBoss(attacker.kind)) world.events.push({ type: 'warning', x: shape.x, y: shape.y })
   return telegraph
 }
 

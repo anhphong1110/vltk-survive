@@ -1,4 +1,5 @@
 import { Scene } from 'phaser'
+import { audio } from '../audio/engine'
 import type { RunEvent } from '../rules/milestones'
 import { buy, merge, nextWave, reroll, sell, toggleLock, FINAL_WAVE, type Run } from '../sim/run'
 import { mergeEvents, purchaseEvents } from '../sim/runEvents'
@@ -23,6 +24,7 @@ export class Shop extends Scene {
   }
 
   create(): void {
+    audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     this.menu = createMenu(this)
     this.render()

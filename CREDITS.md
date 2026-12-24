@@ -9,6 +9,17 @@ Toàn bộ hình trong game là bản gốc, được tạo bằng mã trong `sr
 - [Bamboo Forest Basic Tiles](https://momongaa.itch.io/bamboo-forest-basic-tiles) của MOMONGA, CC0 1.0: hình nhìn ngang.
 - [[LPC] bamboo, cave rocks, misc. objects](https://opengameart.org/content/lpc-bamboo-cave-rocks-misc-objects) của tapatilorenzo, CC0: chủ yếu là vật trong hang, tre quá ít.
 
+## Nhạc
+
+Nhạc nền là giai điệu mới, được soạn và tổng hợp bằng mã trong `src/audio`.
+
+## Tiếng động
+
+Các file trong `public/assets/sfx` lấy từ hai bộ CC0 dưới đây, đã đổi sang MP3 mono và chỉnh âm lượng.
+
+- [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) của rubberduck, CC0: `hit` (wood_02), `crit` (blade_01), `death` (stones_04), `strike` (spell_02), `explosion` (spell_fire_07), `hero-hit` (creature_hurt_01), `shield` (metal_02), `block` (metal_01), `heal` (spell_01).
+- [RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) của artisticdude, CC0: `coin` (coin3), `cast` (swing2), `attack` (swing3), `warning` (metal-ringing), `click` (interface1).
+
 ## Thư viện
 
 - [Phaser](https://phaser.io), MIT.

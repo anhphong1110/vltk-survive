@@ -1,4 +1,5 @@
 import { Scene } from 'phaser'
+import { audio } from '../audio/engine'
 import { characterById } from '../data/characters'
 import { MODES } from '../data/modes'
 import { FINAL_WAVE, type Run } from '../sim/run'
@@ -21,6 +22,7 @@ export class Result extends Scene {
   create(): void {
     const { phase, characterId, mode, wave, coins } = this.run
     const center = { originX: 0.5, originY: 0.5 }
+    audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     write(this, VIEW.w / 2, 80, phase === 'won' ? 'Độc bộ giang hồ!' : 'Bại trận', { ...center, size: 32, color: INK.gold })
     write(this, VIEW.w / 2, 130, `${characterById(characterId).name} · ${MODES[mode].name}`, { ...center, size: 15 })

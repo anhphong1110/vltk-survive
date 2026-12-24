@@ -40,6 +40,7 @@ export type SimEvent =
   | { type: 'enemyDeath'; x: number; y: number; kind: ActorKind; element: Element }
   | { type: 'lineStrike'; x: number; y: number; angle: number; length: number }
   | { type: 'heroHit'; x: number; y: number; amount: number }
+  | { type: 'warning'; x: number; y: number }
   | { type: 'pickup'; x: number; y: number; value: number }
   | { type: 'cast'; skillId: string; level: SkillRank; x: number; y: number; radius: number; points: Point[] }
   | { type: 'attack'; skillId: string; level: SkillRank; x: number; y: number; radius: number; from: Point }

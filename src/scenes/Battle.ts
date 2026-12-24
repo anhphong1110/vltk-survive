@@ -1,4 +1,7 @@
 import { Scene, Scenes } from 'phaser'
+import { audio } from '../audio/engine'
+import { trackForWave } from '../audio/music'
+import { soundFor } from '../audio/sfx'
 import { characterById } from '../data/characters'
 import { FINAL_WAVE, createBattle, finishWave, type Run } from '../sim/run'
 import { stepBattle } from '../sim/runEvents'
@@ -20,6 +23,7 @@ export class Battle extends Scene {
   private readonly loop = createLoop(() => {
     for (const event of stepBattle(this.run, this.world, this.controls.read())) sessionOf(this).record(event)
     this.view.step(this.world)
+    for (const event of this.world.events) audio.play(soundFor(event))
   })
 
   constructor() {
@@ -35,6 +39,7 @@ export class Battle extends Scene {
     const { reduceFlash, screenShake } = sessionOf(this).progress.settings
     this.view = createBattleView(this, character, { reduceFlash, screenShake, purse: this.run.coins })
     this.world = createBattle(this.run)
+    audio.playTrack(trackForWave(this.world.wave))
     this.loop.resume()
     this.listen()
     if (document.hidden) this.pause()
@@ -61,12 +66,19 @@ export class Battle extends Scene {
 
   private pause(): void {
     this.controls.clear()
-    if (!this.state.over) this.loop.pause()
+    if (this.state.over) return
+    this.loop.pause()
+    audio.hold(true)
+  }
+
+  private resume(): void {
+    this.loop.resume()
+    audio.hold(false)
   }
 
   private perform(command: BattleCommand | null): void {
     if (command === 'pause') this.pause()
-    else if (command === 'resume') this.loop.resume()
+    else if (command === 'resume') this.resume()
     else if (command === 'continue') this.leave()
   }
 
@@ -95,6 +107,7 @@ export class Battle extends Scene {
       this.listeners.abort()
       this.controls.clear()
       this.loop.pause()
+      audio.hold(false)
     })
   }
 }
