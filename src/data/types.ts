@@ -80,6 +80,21 @@ export interface BaseStats {
   attackSpeed: number
 }
 
+export interface Stats extends BaseStats {
+  damage: number
+  crit: number
+  leech: number
+  dashCooldown: number
+  luck: number
+}
+
+export interface ItemDef {
+  id: string
+  name: string
+  price: number
+  modifiers: Partial<Stats>
+}
+
 export interface CharacterDef {
   id: string
   name: string

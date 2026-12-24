@@ -1,4 +1,4 @@
-import type { SectDef } from './types'
+import type { Element, SectDef, SectId } from './types'
 
 export const SECTS: readonly SectDef[] = [
   { id: 'thietSon', name: 'Thiết Sơn Môn', element: 'kim' },
@@ -12,3 +12,9 @@ export const SECTS: readonly SectDef[] = [
   { id: 'huyenLoi', name: 'Huyền Lôi Quán', element: 'tho' },
   { id: 'hoangSa', name: 'Hoàng Sa Bảo', element: 'tho' },
 ]
+
+const ELEMENTS_BY_SECT = new Map(SECTS.map((sect) => [sect.id, sect.element]))
+
+export function elementOfSect(id: SectId): Element {
+  return ELEMENTS_BY_SECT.get(id)!
+}

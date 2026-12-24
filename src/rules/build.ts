@@ -1,0 +1,68 @@
+import { itemById } from '../data/items'
+import { elementOfSect } from '../data/sects'
+import { skillById } from '../data/skills'
+import type { BaseStats, CharacterDef, ModeId, NeigongId, SectId, Stats } from '../data/types'
+import { generates } from './elements'
+
+export interface OwnedSkill {
+  skillId: string
+  level: 1 | 2 | 3 | 4
+}
+
+export interface Build {
+  stats: Stats
+  resonance: Partial<Record<SectId, number>>
+  generation: number
+  neigong: NeigongId | null
+}
+
+const MIN_DASH_COOLDOWN = 1
+const GENERATION_PERCENT_PER_PAIR = 8
+
+export function computeBuild(
+  character: CharacterDef,
+  mode: ModeId,
+  skills: OwnedSkill[],
+  itemIds: string[],
+): Build {
+  const sects = skills.map((skill) => skillById(skill.skillId).sect)
+  return {
+    stats: computeStats(character.base, itemIds),
+    resonance: mode === 'loanVo' ? {} : computeResonance(sects),
+    generation: mode === 'chinhTong' ? 0 : computeGeneration(sects),
+    neigong: mode === 'loanVo' ? null : character.neigong,
+  }
+}
+
+function computeStats(base: BaseStats, itemIds: string[]): Stats {
+  const stats: Stats = { ...base, damage: 100, crit: 0.05, leech: 0, dashCooldown: 3, luck: 0 }
+  for (const itemId of itemIds) {
+    for (const [key, value] of Object.entries(itemById(itemId).modifiers)) {
+      stats[key as keyof Stats] += value
+    }
+  }
+  stats.dashCooldown = Math.max(MIN_DASH_COOLDOWN, stats.dashCooldown)
+  return stats
+}
+
+function computeResonance(sects: SectId[]): Build['resonance'] {
+  const resonance: Build['resonance'] = {}
+  for (const sect of new Set(sects)) {
+    const bonus = resonanceBonus(sects.filter((other) => other === sect).length)
+    if (bonus > 0) resonance[sect] = bonus
+  }
+  return resonance
+}
+
+function resonanceBonus(count: number): number {
+  if (count >= 6) return 0.5
+  if (count >= 4) return 0.25
+  if (count >= 2) return 0.1
+  return 0
+}
+
+function computeGeneration(sects: SectId[]): number {
+  const carried = [...new Set(sects.map(elementOfSect))]
+  const pairs = carried.filter((element) => carried.some((other) => generates(element, other)))
+  return (pairs.length * GENERATION_PERCENT_PER_PAIR) / 100
+}
