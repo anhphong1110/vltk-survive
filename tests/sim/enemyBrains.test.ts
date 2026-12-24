@@ -7,7 +7,7 @@ import { STEP, stepWorld, type Telegraph, type World } from '../../src/sim/world
 import { IDLE, newWorld, quietWorld, run } from './setup'
 
 function foe(world: World, kind: EnemyKind, dx: number, dy = 0): Enemy {
-  const enemy = spawnEnemy(world, kind, world.hero.x + dx, world.hero.y + dy)
+  const enemy = spawnEnemy(world, kind, world.hero.x + dx, world.hero.y + dy)!
   enemy.element = 'kim'
   return enemy
 }
@@ -321,7 +321,7 @@ describe('xuất hiện theo màn', () => {
       world.spawnBudget = 1
       world.enemies.length = 0
       spawnEnemies(world)
-      for (const { kind } of world.enemies) seen.set(kind, (seen.get(kind) ?? 0) + 1)
+      for (const { kind } of world.enemies) seen.set(kind as EnemyKind, (seen.get(kind as EnemyKind) ?? 0) + 1)
     }
     return seen
   }

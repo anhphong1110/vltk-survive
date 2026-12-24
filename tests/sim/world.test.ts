@@ -118,7 +118,7 @@ describe('sinh quái', () => {
   })
 
   test('không vượt quá 300 quái', () => {
-    const world = newWorld(20)
+    const world = newWorld(19)
     world.hero.hp = Number.MAX_SAFE_INTEGER
     let most = 0
     for (let step = 0; step < 3599; step++) {
@@ -157,12 +157,11 @@ describe('kết thúc màn', () => {
     expect(world.events).toEqual([])
   })
 
-  test('màn boss tạm thời qua sau 60 giây', () => {
+  test('màn boss không tính giờ', () => {
     const world = quietWorld(5)
-    run(world, 60 - STEP)
+    world.hero.hp = world.hero.maxHp = Number.MAX_SAFE_INTEGER
+    run(world, 120)
     expect(world.status).toBe('fighting')
-    stepWorld(world, IDLE)
-    expect(world.status).toBe('cleared')
   })
 })
 

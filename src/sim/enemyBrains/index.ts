@@ -1,5 +1,5 @@
 import type { EnemyKind } from '../../data/enemies'
-import type { Enemy } from '../enemies'
+import type { ActorKind, Enemy } from '../enemies'
 import type { World } from '../world'
 import { crackBell } from './chuongNut'
 import { denLongMa } from './denLongMa'
@@ -18,6 +18,6 @@ export const BRAINS: Record<EnemyKind, Brain> = {
   moGo: chase,
 }
 
-export const AURAS: Partial<Record<EnemyKind, Brain>> = { moGo }
+export const AURAS: Partial<Record<ActorKind, Brain>> = { moGo }
 
-export const DEATH_RATTLES: Partial<Record<EnemyKind, Brain>> = { chuongNut: crackBell }
+export const DEATH_RATTLES: Partial<Record<ActorKind, Brain>> = { chuongNut: crackBell }

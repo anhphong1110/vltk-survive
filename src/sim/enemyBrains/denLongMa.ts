@@ -4,13 +4,10 @@ import { countdown } from '../arena'
 import type { Enemy } from '../enemies'
 import { spawnShot } from '../shots'
 import type { World } from '../world'
-import { approach, retreat } from './movement'
+import { keepDistance } from './movement'
 
 export function denLongMa(world: World, enemy: Enemy): void {
-  const { hero } = world
-  const distance = Math.hypot(hero.x - enemy.x, hero.y - enemy.y)
-  if (distance < LANTERN.nearest) retreat(enemy, hero)
-  else approach(enemy, hero, LANTERN.farthest)
+  const distance = keepDistance(world, enemy, LANTERN.nearest, LANTERN.farthest)
   enemy.attackIn = countdown(enemy.attackIn)
   if (enemy.attackIn > 0 || distance > LANTERN.range) return
   enemy.attackIn = LANTERN.interval

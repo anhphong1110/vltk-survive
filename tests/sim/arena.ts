@@ -24,7 +24,7 @@ export function armedWorld({ character = 'lucTranNhac', skills = [], neigong, se
 }
 
 export function dummy(world: World, dx: number, dy: number, hp = 1_000_000): Enemy {
-  const enemy = spawnEnemy(world, 'chumTinh', world.hero.x + dx, world.hero.y + dy)
+  const enemy = spawnEnemy(world, 'chumTinh', world.hero.x + dx, world.hero.y + dy)!
   enemy.hp = hp
   enemy.maxHp = hp
   enemy.speed = 0

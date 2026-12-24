@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'vitest'
 import { spawnArea } from '../../src/sim/areas'
 import { damageEnemy, damageHero } from '../../src/sim/combat'
-import { spawnEnemy } from '../../src/sim/enemies'
+import { spawnEnemy as trySpawnEnemy } from '../../src/sim/enemies'
 import { spawnShot } from '../../src/sim/shots'
 import { STEP, stepWorld, type SimEvent, type World } from '../../src/sim/world'
 import { LINE_WIDTH } from '../../src/sim/telegraphs'
 import type { Painter } from '../../src/view/painter'
 import { drawTelegraphs } from '../../src/view/telegraphs'
 import { IDLE, quietWorld, run } from './setup'
+
+const spawnEnemy = (...args: Parameters<typeof trySpawnEnemy>) => trySpawnEnemy(...args)!
 
 function collectEvents(world: World, seconds: number): SimEvent[] {
   const events: SimEvent[] = []

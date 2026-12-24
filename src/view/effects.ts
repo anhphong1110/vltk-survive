@@ -5,6 +5,7 @@ import { ENEMY_ART } from '../art/enemies'
 import { skillById } from '../data/skills'
 import type { Point, Rect } from '../sim/arena'
 import { STEP, type SimEvent } from '../sim/world'
+import { LINE_WIDTH } from '../sim/telegraphs'
 import { COLORS, ELEMENT_COLORS, skillColor } from './colors'
 import type { Painter } from './painter'
 
@@ -125,6 +126,11 @@ export function createEffects(): Effects {
           const color = event.skillId ? skillColor(event.skillId) : ELEMENT_COLORS.hoa
           circle('burst', event, event.radius, color, 0.3)
           circle('wave', event, event.radius, color, 0.3)
+          break
+        }
+        case 'lineStrike': {
+          const to = { x: event.x + Math.cos(event.angle) * event.length, y: event.y + Math.sin(event.angle) * event.length }
+          beam(event, to, LINE_WIDTH, ELEMENT_COLORS.kim, 0.25)
           break
         }
         case 'block':

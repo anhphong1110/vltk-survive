@@ -1,3 +1,4 @@
+import { isBoss } from '../../data/bosses'
 import { STEP, type Point } from '../arena'
 import { spawnArea, type Area } from '../areas'
 import { newCast } from '../cast'
@@ -35,7 +36,7 @@ export const castPull: CastFn = (world, owned, _def, level) => {
 export function dragInward(world: World, area: Area): void {
   for (const enemy of world.grid.inCircle(area.x, area.y, area.radius)) {
     const distance = Math.hypot(area.x - enemy.x, area.y - enemy.y)
-    if (distance === 0) continue
+    if (distance === 0 || isBoss(enemy.kind)) continue
     const travel = Math.min(PULL_SPEED * STEP, distance) / distance
     enemy.x += (area.x - enemy.x) * travel
     enemy.y += (area.y - enemy.y) * travel

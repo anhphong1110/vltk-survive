@@ -1,5 +1,6 @@
 import type { OwnedSkill } from '../rules/build'
 import { circlesTouch, countdown, type Point } from './arena'
+import { living, type Attacker } from './attacker'
 import { dragInward } from './behaviors/pull'
 import { queueBurst } from './blasts'
 import type { Cast } from './cast'
@@ -19,14 +20,16 @@ export interface Area extends Point {
   pull: boolean
   bursts: boolean
   cast: Cast | null
+  attacker: Attacker | null
 }
 
-type AreaOption = 'cast' | 'skill' | 'follow' | 'pull' | 'bursts'
+type AreaOption = 'attacker' | 'cast' | 'skill' | 'follow' | 'pull' | 'bursts'
 
 export type AreaSpec = Omit<Area, AreaOption | 'untilHit'> & Partial<Pick<Area, AreaOption>>
 
 export function spawnArea(world: World, spec: AreaSpec): Area {
-  const area = world.pools.areas.take({ skill: null, cast: null, follow: false, pull: false, bursts: false, ...spec, untilHit: 0 })
+  const defaults = { skill: null, cast: null, attacker: null, follow: false, pull: false, bursts: false }
+  const area = world.pools.areas.take({ ...defaults, ...spec, untilHit: 0 })
   world.areas.push(area)
   return area
 }
@@ -51,7 +54,7 @@ export function stepAreas(world: World): void {
 
 function hit(world: World, area: Area): void {
   if (area.owner === 'enemy') {
-    if (circlesTouch(area, world.hero)) damageHero(world, area.damage, null)
+    if (circlesTouch(area, world.hero)) damageHero(world, area.damage, living(area.attacker))
     return
   }
   for (const enemy of world.grid.inCircle(area.x, area.y, area.radius)) strikeEnemy(world, enemy, area)

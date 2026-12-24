@@ -1,3 +1,4 @@
+import { spawnArea } from './areas'
 import { attackerOf, living, type Attacker } from './attacker'
 import { circlesTouch, clamp, countdown, type Point } from './arena'
 import { damageHero } from './combat'
@@ -14,8 +15,13 @@ export interface Telegraph {
   total: number
   damage?: number
   attacker?: Attacker
-  endsWithAttacker?: boolean
   held?: boolean
+  linger?: Linger
+}
+
+export interface Linger {
+  duration: number
+  interval: number
 }
 
 export interface TelegraphSpec {
@@ -27,19 +33,20 @@ export interface TelegraphSpec {
   duration: number
   damage?: number
   attacker: Enemy
-  endsWithAttacker?: boolean
   held?: boolean
+  linger?: Linger
 }
 
 export const LINE_WIDTH = 24
+export const MIN_WARNING = 0.7
 
 export function spawnTelegraph(world: World, spec: TelegraphSpec): Telegraph {
-  const { attacker, duration, angle = 0, damage = 0, endsWithAttacker = false, held = false, ...shape } = spec
+  const { attacker, duration, angle = 0, damage = 0, held = false, ...shape } = spec
+  if (duration < MIN_WARNING) throw new Error(`Telegraph shorter than ${MIN_WARNING}s: ${duration}s`)
   const telegraph = {
     ...shape,
     angle,
     damage,
-    endsWithAttacker,
     held,
     remaining: duration,
     total: duration,
@@ -52,8 +59,8 @@ export function spawnTelegraph(world: World, spec: TelegraphSpec): Telegraph {
 export function stepTelegraphs(world: World): void {
   const due: Telegraph[] = []
   world.telegraphs = world.telegraphs.filter((telegraph) => {
-    const { held, endsWithAttacker, attacker } = telegraph
-    if ((held || endsWithAttacker) && !living(attacker ?? null)) return false
+    const { held, attacker } = telegraph
+    if (held && !living(attacker ?? null)) return false
     telegraph.remaining = countdown(telegraph.remaining)
     if (held || telegraph.remaining > 0) return true
     due.push(telegraph)
@@ -81,9 +88,17 @@ export function lineTouches(
 }
 
 function strike(world: World, telegraph: Telegraph): void {
-  const { shape, x, y, size, damage, attacker } = telegraph
+  const { shape, x, y, size, angle, damage, attacker, linger } = telegraph
   if (!damage) return
-  if (shape === 'circle') world.events.push({ type: 'explosion', x, y, radius: size, skillId: null, level: 1 })
+  if (linger) {
+    spawnArea(world, { owner: 'enemy', x, y, radius: size, damage, remaining: linger.duration, interval: linger.interval, attacker })
+    return
+  }
+  world.events.push(
+    shape === 'circle'
+      ? { type: 'explosion', x, y, radius: size, skillId: null, level: 1 }
+      : { type: 'lineStrike', x, y, angle, length: size },
+  )
   const hit =
     shape === 'circle' ? circlesTouch({ x, y, radius: size }, world.hero) : lineTouches(telegraph, world.hero, 0, size)
   if (hit) damageHero(world, damage, living(attacker ?? null))

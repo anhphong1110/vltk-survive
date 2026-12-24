@@ -1,8 +1,9 @@
+import { BOSS_STATS } from '../data/bosses'
 import { ENEMIES, type EnemyKind } from '../data/enemies'
-import { spawnMix, waveDef } from '../data/waves'
+import { spawnMix, waveDef, type BossId } from '../data/waves'
 import type { Rng } from '../rules/rng'
 import { ARENA, STEP, viewRect, type Point, type Rect } from './arena'
-import { MAX_ENEMIES, spawnEnemy } from './enemies'
+import { hasRoom, spawnBoss, spawnEnemy } from './enemies'
 import type { World } from './world'
 
 export const OPENING_SPAWN_BUDGET = 8
@@ -11,23 +12,32 @@ const GROUP_SPREAD = 30
 export function spawnEnemies(world: World): void {
   const budget = world.spawnBudget + waveDef(world.wave).spawnRate * STEP
   world.spawnBudget = Math.min(budget, OPENING_SPAWN_BUDGET)
-  while (world.spawnBudget >= 1 && world.enemies.length < MAX_ENEMIES) spawnGroup(world)
+  while (world.spawnBudget >= 1 && hasRoom(world)) spawnGroup(world)
+}
+
+export function spawnBosses(world: World, id: BossId): void {
+  const { count, radius } = BOSS_STATS[id]
+  const view = viewRect(world.hero)
+  const widened = { x: view.x - radius, y: view.y - radius, w: view.w + radius * 2, h: view.h + radius * 2 }
+  for (let rank = 0; rank < count; rank++) {
+    const { x, y } = pointOutside(widened, world.rng)
+    spawnBoss(world, id, x, y).rank = rank
+  }
 }
 
 function spawnGroup(world: World): void {
   const kind = pickKind(world)
   const view = viewRect(world.hero)
   const anchor = pointOutside(view, world.rng)
-  const size = Math.min(ENEMIES[kind].groupSize, MAX_ENEMIES - world.enemies.length)
-  for (let member = 0; member < size; member++) {
+  for (let member = 0; member < ENEMIES[kind].groupSize && hasRoom(world); member++) {
     const near = {
       x: anchor.x + (world.rng.next() * 2 - 1) * GROUP_SPREAD,
       y: anchor.y + (world.rng.next() * 2 - 1) * GROUP_SPREAD,
     }
     const { x, y } = isSpawnPoint(near, view) ? near : anchor
     spawnEnemy(world, kind, x, y)
+    world.spawnBudget -= 1
   }
-  world.spawnBudget -= size
 }
 
 function pickKind({ wave, rng }: World): EnemyKind {

@@ -1,7 +1,9 @@
+import { BOSS_RULES, isBoss } from '../data/bosses'
 import { ENEMIES, type EnemyKind } from '../data/enemies'
 import { ELEMENTS, type Element } from '../data/types'
-import { waveDef } from '../data/waves'
+import { waveDef, type BossId } from '../data/waves'
 import { circlesTouch, countdown, type Point } from './arena'
+import { BOSSES } from './bosses'
 import { damageHero } from './combat'
 import { AURAS, BRAINS } from './enemyBrains'
 import type { Charge } from './enemyBrains/suTuDa'
@@ -10,9 +12,11 @@ import type { World } from './world'
 
 export type { EnemyKind }
 
+export type ActorKind = EnemyKind | BossId
+
 export interface Enemy extends Point {
   id: number
-  kind: EnemyKind
+  kind: ActorKind
   element: Element
   radius: number
   hp: number
@@ -36,26 +40,46 @@ export interface Enemy extends Point {
   haste: number
   attackIn: number
   charge: Charge | null
+  summonerId: number
+  rank: number
+  casts: number
 }
 
-export const MAX_ENEMIES = 300
+const MAX_ENEMIES = 300
 export const CONTACT_INTERVAL = 0.5
 
-export function spawnEnemy(world: World, kind: EnemyKind, x: number, y: number): Enemy {
+type Body = Pick<Enemy, 'hp' | 'radius' | 'speed' | 'damage' | 'coins'>
+
+export function hasRoom(world: World): boolean {
+  return world.enemies.length < MAX_ENEMIES
+}
+
+export function spawnEnemy(world: World, kind: EnemyKind, x: number, y: number): Enemy | null {
+  if (!hasRoom(world)) return null
   const def = ENEMIES[kind]
-  const hp = def.hp * waveDef(world.wave).hpScale
+  return addEnemy(world, kind, x, y, { ...def, hp: def.hp * waveDef(world.wave).hpScale })
+}
+
+export function spawnBoss(world: World, id: BossId, x: number, y: number): Enemy {
+  const boss = addEnemy(world, id, x, y, BOSSES[id])
+  boss.attackIn = BOSS_RULES.openingDelay
+  return boss
+}
+
+function addEnemy(world: World, kind: ActorKind, x: number, y: number, body: Body): Enemy {
+  const { hp, radius, speed, damage, coins } = body
   const enemy = world.pools.enemies.take({
     id: ++world.lastEnemyId,
     kind,
     element: world.rng.pick(ELEMENTS),
     x,
     y,
-    radius: def.radius,
+    radius,
     hp,
     maxHp: hp,
-    speed: def.speed,
-    damage: def.damage,
-    coins: def.coins,
+    speed,
+    damage,
+    coins,
     contactCooldown: 0,
     burnTime: 0,
     burnDamage: 0,
@@ -72,6 +96,9 @@ export function spawnEnemy(world: World, kind: EnemyKind, x: number, y: number):
     haste: 1,
     attackIn: 0,
     charge: null,
+    summonerId: 0,
+    rank: 0,
+    casts: 0,
   })
   world.enemies.push(enemy)
   return enemy
@@ -81,7 +108,8 @@ export function stepEnemies(world: World): void {
   applyAuras(world)
   for (const enemy of world.enemies) {
     if (enemy.dead) continue
-    BRAINS[enemy.kind](world, enemy)
+    const brain = isBoss(enemy.kind) ? BOSSES[enemy.kind].brain : BRAINS[enemy.kind]
+    brain(world, enemy)
     enemy.contactCooldown = countdown(enemy.contactCooldown)
     touchHero(world, enemy)
   }

@@ -1,9 +1,9 @@
-import type { EnemyKind } from '../../data/enemies'
+import type { ActorKind } from '../../sim/enemies'
 import { CHUM_TINH } from './chumTinh'
 import type { EnemyArt } from './types'
 
 export type { EnemyArt }
 
-export const ENEMY_ART: Partial<Record<EnemyKind, EnemyArt>> = {
+export const ENEMY_ART: Partial<Record<ActorKind, EnemyArt>> = {
   chumTinh: CHUM_TINH,
 }

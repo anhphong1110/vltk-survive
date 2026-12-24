@@ -1,3 +1,4 @@
+import { BOSS_RULES } from './bosses'
 import type { EnemyKind } from './enemies'
 
 export type BossId = 'chumTo' | 'hoaDangNuong' | 'songSu' | 'voDienTongSu'
@@ -42,7 +43,7 @@ export function waveDef(wave: number): WaveDef {
     duration: boss ? null : (OPENING_DURATIONS[past] ?? FULL_DURATION),
     boss,
     scene: sceneOf(wave),
-    spawnRate: 4 + 0.8 * past,
+    spawnRate: (4 + 0.8 * past) * (boss ? BOSS_RULES.spawnShare : 1),
     hpScale: 1 + 0.2 * past + 0.02 * past ** 2,
   }
 }

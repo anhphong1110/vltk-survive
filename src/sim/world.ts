@@ -1,3 +1,4 @@
+import { isBoss } from '../data/bosses'
 import type { CharacterDef, Element } from '../data/types'
 import { waveDef } from '../data/waves'
 import type { Build, OwnedSkill } from '../rules/build'
@@ -9,7 +10,7 @@ import { stepSummons, type Summon } from './behaviors/summon'
 import { stepBlasts, type Blast } from './blasts'
 import { stepSkills } from './casting'
 import { collectAllCoins, stepCoins, type Coin } from './coins'
-import { stepEnemies, type Enemy, type EnemyKind } from './enemies'
+import { stepEnemies, type ActorKind, type Enemy } from './enemies'
 import { createGrid, type Grid } from './grid'
 import { stepGuards, type Guard } from './guards'
 import { createHero, stepHero, type Hero } from './hero'
@@ -17,7 +18,7 @@ import { createPool, releaseWhere, type Pool } from './pool'
 import { separateEnemies } from './separation'
 import { shieldCapacity, stepShield } from './shield'
 import { stepShots, type Shot } from './shots'
-import { OPENING_SPAWN_BUDGET, spawnEnemies } from './spawner'
+import { OPENING_SPAWN_BUDGET, spawnBosses, spawnEnemies } from './spawner'
 import { stepStatuses } from './statuses'
 import { stepTelegraphs, type Telegraph } from './telegraphs'
 
@@ -35,7 +36,8 @@ export interface Input {
 
 export type SimEvent =
   | { type: 'enemyHit'; x: number; y: number; amount: number; crit: boolean }
-  | { type: 'enemyDeath'; x: number; y: number; kind: EnemyKind; element: Element }
+  | { type: 'enemyDeath'; x: number; y: number; kind: ActorKind; element: Element }
+  | { type: 'lineStrike'; x: number; y: number; angle: number; length: number }
   | { type: 'heroHit'; x: number; y: number; amount: number }
   | { type: 'pickup'; x: number; y: number; value: number }
   | { type: 'cast'; skillId: string; level: SkillRank; x: number; y: number; radius: number; points: Point[] }
@@ -71,8 +73,6 @@ export interface World {
   lastEnemyId: number
 }
 
-const BOSS_STAND_IN_DURATION = 60
-
 export function createWorld(setup: {
   character: CharacterDef
   build: Build
@@ -107,6 +107,8 @@ export function createWorld(setup: {
     lastEnemyId: 0,
   }
   world.hero.shield = shieldCapacity(world)
+  const { boss } = waveDef(wave)
+  if (boss) spawnBosses(world, boss)
   return world
 }
 
@@ -136,12 +138,20 @@ export function stepWorld(world: World, input: Input): void {
 }
 
 function isWaveOver(world: World): boolean {
-  const length = waveDef(world.wave).duration ?? BOSS_STAND_IN_DURATION
-  return world.status === 'fighting' && world.time > length - STEP / 2
+  const { duration } = waveDef(world.wave)
+  if (duration === null) return !world.enemies.some((enemy) => isBoss(enemy.kind))
+  return world.status === 'fighting' && world.time > duration - STEP / 2
 }
 
 function clearWave(world: World): void {
   world.status = 'cleared'
   world.hero.hp = world.hero.maxHp
   collectAllCoins(world)
+  removeHazards(world)
+}
+
+function removeHazards(world: World): void {
+  world.telegraphs = []
+  releaseWhere(world.shots, world.pools.shots, (shot) => shot.owner === 'enemy')
+  releaseWhere(world.areas, world.pools.areas, (area) => area.owner === 'enemy')
 }

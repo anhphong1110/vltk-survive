@@ -1,3 +1,4 @@
+import { isBoss } from '../data/bosses'
 import { skillById } from '../data/skills'
 import type { Level3Effect, Tag } from '../data/types'
 import type { OwnedSkill } from '../rules/build'
@@ -64,7 +65,7 @@ function pushes(skill: OwnedSkill): boolean {
 }
 
 export function knockback(world: World, enemy: Enemy, cast?: Cast | null): void {
-  if (cast?.pushed.has(enemy.id)) return
+  if (isBoss(enemy.kind) || cast?.pushed.has(enemy.id)) return
   cast?.pushed.add(enemy.id)
   const dx = enemy.x - world.hero.x
   const dy = enemy.y - world.hero.y
