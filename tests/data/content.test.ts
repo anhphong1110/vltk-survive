@@ -1,0 +1,57 @@
+import { describe, expect, test } from 'vitest'
+import { CHARACTERS, NEIGONGS } from '../../src/data/characters'
+import { SECTS } from '../../src/data/sects'
+import { SKILLS, skillById } from '../../src/data/skills'
+import { ELEMENTS } from '../../src/data/types'
+
+describe('nội dung', () => {
+  test('đủ nội dung', () => {
+    expect(SECTS).toHaveLength(10)
+    expect(CHARACTERS).toHaveLength(10)
+    expect(SKILLS).toHaveLength(40)
+  })
+
+  test('mỗi hành hai phái, mỗi phái bốn chiêu', () => {
+    for (const e of ELEMENTS) expect(SECTS.filter((s) => s.element === e)).toHaveLength(2)
+    for (const s of SECTS) expect(SKILLS.filter((k) => k.sect === s.id)).toHaveLength(4)
+  })
+
+  test('chiêu khởi đầu thuộc phái mình', () => {
+    for (const c of CHARACTERS) expect(skillById(c.starter).sect).toBe(c.sect)
+  })
+
+  test('mỗi nhân vật có một nội công riêng', () => {
+    expect(new Set(CHARACTERS.map((c) => c.neigong)).size).toBe(10)
+    expect(NEIGONGS.map((n) => n.id).sort()).toEqual(CHARACTERS.map((c) => c.neigong).sort())
+  })
+
+  test('cấp sau mạnh hơn cấp trước', () => {
+    for (const k of SKILLS)
+      for (let i = 1; i < 4; i++)
+        expect(k.levels[i].damage / k.levels[i].cooldown).toBeGreaterThan(k.levels[i - 1].damage / k.levels[i - 1].cooldown)
+  })
+
+  test('cấp 2 rộng hơn hoặc thêm tia, cấp sau không co lại', () => {
+    for (const k of SKILLS) {
+      const [first, second] = k.levels
+      expect(second.radius > first.radius || second.count > first.count, k.id).toBe(true)
+      for (let i = 1; i < 4; i++) {
+        expect(k.levels[i].radius, k.id).toBeGreaterThanOrEqual(k.levels[i - 1].radius)
+        expect(k.levels[i].count, k.id).toBeGreaterThanOrEqual(k.levels[i - 1].count)
+      }
+    }
+  })
+
+  test('giá cấp 1 từ 15 đến 30 bạc', () => {
+    for (const k of SKILLS) {
+      expect(k.price, k.id).toBeGreaterThanOrEqual(15)
+      expect(k.price, k.id).toBeLessThanOrEqual(30)
+    }
+  })
+
+  test('id không trùng', () => expect(new Set(SKILLS.map((k) => k.id)).size).toBe(40))
+
+  test('tra id lạ thì báo lỗi', () => {
+    expect(() => skillById('khongCo')).toThrow('khongCo')
+  })
+})
