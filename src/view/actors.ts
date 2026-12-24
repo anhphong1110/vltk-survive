@@ -3,7 +3,7 @@ import { elementOfSect } from '../data/sects'
 import type { CharacterDef } from '../data/types'
 import { isDashing } from '../sim/hero'
 import type { Coin, Enemy, World } from '../sim/world'
-import { COLORS, ELEMENT_COLORS, skillColor } from './colors'
+import { COLORS, ELEMENT_COLORS } from './colors'
 import type { Painter } from './painter'
 import { HERO_ORIGIN_Y, enemyFrame, heroFrame } from './sprites'
 
@@ -46,18 +46,4 @@ export function drawHero(painter: Painter, world: World, character: CharacterDef
   }
   painter.sprite(character.id, frame, x, y, { originY: HERO_ORIGIN_Y })
   if (shield > 0) painter.ring(x, y - 6, radius + 12, ELEMENT_COLORS.tho, 0.9)
-  drawGuards(painter, world)
-}
-
-function drawGuards(painter: Painter, world: World): void {
-  const { x, y, radius } = world.hero
-  world.guards.forEach((guard, index) => {
-    const color = skillColor(guard.skill.skillId)
-    const orbit = radius + 9 + index * 4
-    painter.ring(x, y, orbit, color, 0.8)
-    for (let charge = 0; charge < guard.charges; charge++) {
-      const angle = world.time * 2 + (charge / guard.charges) * Math.PI * 2
-      painter.draw('square', x + Math.cos(angle) * orbit, y + Math.sin(angle) * orbit, 5, 5, color, 1, angle)
-    }
-  })
 }

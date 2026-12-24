@@ -44,8 +44,8 @@ export type SimEvent =
   | { type: 'pickup'; x: number; y: number; value: number }
   | { type: 'cast'; skillId: string; level: SkillRank; x: number; y: number; radius: number; points: Point[] }
   | { type: 'attack'; skillId: string; level: SkillRank; x: number; y: number; radius: number; from: Point }
-  | { type: 'explosion'; x: number; y: number; radius: number; skillId: string | null; level: SkillRank }
-  | { type: 'block'; x: number; y: number; amount: number; skillId: string; level: SkillRank }
+  | { type: 'explosion'; x: number; y: number; radius: number; skillId: string | null; level: SkillRank; hostile: boolean }
+  | { type: 'block'; x: number; y: number; amount: number; skillId: string; level: SkillRank; radius: number }
   | { type: 'shieldHit'; x: number; y: number; amount: number }
   | { type: 'heal'; x: number; y: number; amount: number; skillId: string; level: SkillRank }
 

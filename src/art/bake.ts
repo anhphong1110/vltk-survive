@@ -24,6 +24,18 @@ export function bakePixels(scene: Scene, key: string, pixels: string[], palette:
   texture.refresh()
 }
 
+export function bakeAtlas(scene: Scene, key: string, sprites: Record<string, string[]>, palette: Record<string, string>): void {
+  if (scene.textures.exists(key)) return
+  const entries = Object.entries(sprites)
+  const cell = Math.max(...entries.map(([, rows]) => rows.length)) + 1
+  const texture = scene.textures.createCanvas(key, cell * entries.length, cell)!
+  entries.forEach(([name, rows], index) => {
+    paintPixels(texture.context, rows, palette, index * cell, 0)
+    texture.add(name, 0, index * cell, 0, rows[0].length, rows.length)
+  })
+  texture.refresh()
+}
+
 export function bakeRaster(scene: Scene, key: string, raster: () => Raster): void {
   if (scene.textures.exists(key)) return
   const { width, height, data } = raster()

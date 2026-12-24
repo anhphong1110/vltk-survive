@@ -1,6 +1,7 @@
 import { skillById } from '../data/skills'
 import type { OwnedSkill } from '../rules/build'
 import { countdown } from './arena'
+import { reach } from './behaviors/shared'
 import { queueBlast, queueBurst } from './blasts'
 import type { Cast } from './cast'
 import { hasEffect, strikeEnemy } from './combat'
@@ -25,17 +26,18 @@ export function blockWithGuard(world: World, amount: number, attacker: Enemy | n
   const { skillId, level } = guard.skill
   guard.charges--
   const { x, y } = world.hero
-  world.events.push({ type: 'block', x, y, amount, skillId, level })
+  world.events.push({ type: 'block', x, y, amount, skillId, level, radius: pushRadius(world, guard.skill) })
   retaliate(world, guard, attacker)
   return 0
 }
 
+function pushRadius(world: World, skill: OwnedSkill): number {
+  return reach(world, skillById(skill.skillId).levels[skill.level - 1].radius)
+}
+
 function retaliate(world: World, { skill, cast }: Guard, attacker: Enemy | null): void {
   const { x, y } = world.hero
-  if (hasEffect(skill, 'knockback')) {
-    const { radius } = skillById(skill.skillId).levels[skill.level - 1]
-    queueBlast(world, { x, y, radius: (radius * world.build.stats.range) / 100, skill, cast, pushOnly: true })
-  }
+  if (hasEffect(skill, 'knockback')) queueBlast(world, { x, y, radius: pushRadius(world, skill), skill, cast, pushOnly: true })
   if (!attacker || attacker.dead) return
   queueBurst(world, skill, cast, attacker.x, attacker.y)
   strikeEnemy(world, attacker, { skill, cast, damage: 0 })

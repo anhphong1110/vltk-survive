@@ -1,4 +1,5 @@
 import { BlendModes, type GameObjects, type Scene } from 'phaser'
+import { GLYPH_ATLAS, isGlyph } from '../art/effects/glyphs'
 import type { EffectPainter } from '../art/effects/painter'
 
 export interface Painter extends EffectPainter {
@@ -29,8 +30,10 @@ export function createPainter(scene: Scene, depth: number, { glow = false, fixed
       used = 0
     },
     draw(shape, x, y, width, height, color, alpha = 1, angle = 0) {
-      nextImage(shape)
-        .setTexture(shape)
+      const glyph = isGlyph(shape)
+      const texture = glyph ? GLYPH_ATLAS : shape
+      nextImage(texture)
+        .setTexture(texture, glyph ? shape : undefined)
         .setOrigin(0.5)
         .setPosition(x, y)
         .setDisplaySize(width, height)

@@ -1,4 +1,6 @@
 import type { GameObjects, Scene } from 'phaser'
+import { bakeAtlas } from '../art/bake'
+import { GLYPH_ATLAS, GLYPH_PALETTE, GLYPHS } from '../art/effects/glyphs'
 import type { EffectShape } from '../art/effects/painter'
 import { COLORS } from './colors'
 
@@ -18,6 +20,7 @@ const SHAPES: Partial<Record<ShapeKey, (graphics: GameObjects.Graphics) => void>
 }
 
 export function bakeShapes(scene: Scene): void {
+  bakeAtlas(scene, GLYPH_ATLAS, GLYPHS, GLYPH_PALETTE)
   for (const [key, draw] of Object.entries(SHAPES)) {
     if (scene.textures.exists(key)) continue
     const graphics = scene.make.graphics({}, false).fillStyle(COLORS.white)

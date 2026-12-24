@@ -45,7 +45,7 @@ function detonate(world: World, blast: Blast): void {
     for (const enemy of targets) knockback(world, enemy, cast)
     return
   }
-  world.events.push({ type: 'explosion', x, y, radius, skillId: skill?.skillId ?? null, level: skill?.level ?? 1 })
+  world.events.push({ type: 'explosion', x, y, radius, skillId: skill?.skillId ?? null, level: skill?.level ?? 1, hostile: false })
   for (const enemy of targets) {
     if (!blast.burst || !cast || claimBurst(cast, enemy)) strikeEnemy(world, enemy, blast)
   }

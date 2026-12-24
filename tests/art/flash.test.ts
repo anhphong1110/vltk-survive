@@ -62,7 +62,7 @@ test('cấp cao hơn thì sét dày đặc hơn', () => {
 
 test('mọi ánh sáng lúc chum vỡ cũng giảm còn 35%', () => {
   const shatter = (reduceFlash: boolean) =>
-    record((painter) => drawShatter(painter, { key: 'chumTinh', shards: 5, x: 0, y: 0, color: 0xffffff, age: 0.02, seed: 3 }, reduceFlash))
+    record((painter) => drawShatter(painter, { key: 'chumTinh', shards: 5, x: 0, y: 0, color: 0xffffff, age: 0.02, seed: 3, scale: 1 }, reduceFlash))
       .filter(isFlash)
   const full = shatter(false)
   shatter(true).forEach((drawn, index) => expect(drawn.alpha).toBeCloseTo(full[index].alpha * 0.35))

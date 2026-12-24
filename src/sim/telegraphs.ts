@@ -98,7 +98,7 @@ function strike(world: World, telegraph: Telegraph): void {
   }
   world.events.push(
     shape === 'circle'
-      ? { type: 'explosion', x, y, radius: size, skillId: null, level: 1 }
+      ? { type: 'explosion', x, y, radius: size, skillId: null, level: 1, hostile: true }
       : { type: 'lineStrike', x, y, angle, length: size },
   )
   const hit =
