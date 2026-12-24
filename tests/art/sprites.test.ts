@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { CHARACTER_ART } from '../../src/art/characters'
 import { ENEMY_ART } from '../../src/art/enemies'
-import { ANIM_KEYS, ANIM_LENGTHS, CLEAR, SIDES, type PixelSprite } from '../../src/art/pixels'
+import { ANIM_KEYS, ANIM_LENGTHS, CLEAR, INK, SIDES, type PixelSprite } from '../../src/art/pixels'
 import { SCENERY_ART } from '../../src/art/scenery'
 import { CHARACTERS } from '../../src/data/characters'
 import type { CharacterId } from '../../src/data/types'
@@ -145,6 +145,17 @@ describe('chum tinh', () => {
     expect(art.shards.length).toBeGreaterThan(2)
     for (const shard of art.shards) expectWellFormed(shard, shard[0].length, shard.length, art.sprite.palette)
   })
+})
+
+test('lưỡi kiếm Bạch Sương có viền tối, kể cả khi vắt ngang áo', () => {
+  const sprite = CHARACTER_ART.bachSuong
+  for (const key of ANIM_KEYS) {
+    for (const rows of sprite.frames[key]) {
+      const blade = rows.flatMap((row, y) => [...row].flatMap((pixel, x) => ('mMn'.includes(pixel) ? [{ x, y }] : [])))
+      const edged = blade.filter(({ x, y }) => [rows[y - 1]?.[x], rows[y + 1]?.[x], rows[y][x - 1], rows[y][x + 1]].includes(INK))
+      expect(edged.length / blade.length, key).toBeGreaterThanOrEqual(0.8)
+    }
+  }
 })
 
 test('không hình nhân vật nào bị cắt ở mép khung', () => {

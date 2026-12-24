@@ -1,4 +1,4 @@
-import { mirrored, put, stamp, type PixelGrid } from '../pixels'
+import { CLEAR, INK, mirrored, put, stamp, type PixelGrid } from '../pixels'
 import { LEGS_FRONT, LEGS_SIDE, SLEEVE_SIDE, line, stampSleeves } from './body'
 import { characterSprite, type Hand, type Pose } from './rig'
 
@@ -81,9 +81,17 @@ const RIBBON = [
   ['qqqq...', '...qqq.', '.....qq', '....qq.', '...qq..', '..q....'],
 ]
 
+function edgeOverBody(grid: PixelGrid, fromX: number, fromY: number, toX: number, toY: number): void {
+  const before = grid.map((row) => [...row])
+  line(grid, fromX, fromY - 1, toX, toY - 2, INK)
+  line(grid, fromX, fromY + 2, toX, toY + 1, INK)
+  before.forEach((row, y) => row.forEach((pixel, x) => pixel === CLEAR && put(grid, x, y, CLEAR)))
+}
+
 function paintSword(grid: PixelGrid, handX: number, handY: number, direction: 1 | -1): void {
   const tipX = handX + 7 * direction
   const tipY = Math.min(handY + 10, 37)
+  edgeOverBody(grid, handX + direction, handY, tipX, tipY)
   line(grid, handX + direction, handY + 1, tipX, tipY, 'm')
   line(grid, handX + direction, handY, tipX, tipY - 1, 'M')
   put(grid, tipX, tipY, 'n')
