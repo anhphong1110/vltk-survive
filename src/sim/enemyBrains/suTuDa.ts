@@ -3,7 +3,7 @@ import { ARENA, STEP, clamp, countdown } from '../arena'
 import { damageHero } from '../combat'
 import { CONTACT_INTERVAL, type Enemy } from '../enemies'
 import { isDashing } from '../hero'
-import { lineTouches, spawnTelegraph, type Telegraph } from '../telegraphs'
+import { lineTouches, releaseHeldTelegraphs, spawnTelegraph, type Telegraph } from '../telegraphs'
 import type { World } from '../world'
 import { chase, paceOf } from './movement'
 
@@ -32,7 +32,7 @@ function announce(world: World, enemy: Enemy): Telegraph {
     size: LION.chargeLength,
     duration: LION.warning,
     attacker: enemy,
-    endsWithAttacker: true,
+    held: true,
   })
 }
 
@@ -48,6 +48,7 @@ function rush(world: World, enemy: Enemy, charge: Charge): void {
   if (reached === line.size) {
     enemy.charge = null
     enemy.attackIn = LION.cooldown
+    releaseHeldTelegraphs(world, enemy)
   }
   if (charge.landed || isDashing(world.hero) || !lineTouches(line, world.hero, travelled, reached)) return
   charge.landed = true

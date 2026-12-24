@@ -15,6 +15,7 @@ export interface Telegraph {
   damage?: number
   attacker?: Attacker
   endsWithAttacker?: boolean
+  held?: boolean
 }
 
 export interface TelegraphSpec {
@@ -27,17 +28,19 @@ export interface TelegraphSpec {
   damage?: number
   attacker: Enemy
   endsWithAttacker?: boolean
+  held?: boolean
 }
 
 export const LINE_WIDTH = 24
 
 export function spawnTelegraph(world: World, spec: TelegraphSpec): Telegraph {
-  const { attacker, duration, angle = 0, damage = 0, endsWithAttacker = false, ...shape } = spec
+  const { attacker, duration, angle = 0, damage = 0, endsWithAttacker = false, held = false, ...shape } = spec
   const telegraph = {
     ...shape,
     angle,
     damage,
     endsWithAttacker,
+    held,
     remaining: duration,
     total: duration,
     attacker: attackerOf(attacker),
@@ -49,13 +52,18 @@ export function spawnTelegraph(world: World, spec: TelegraphSpec): Telegraph {
 export function stepTelegraphs(world: World): void {
   const due: Telegraph[] = []
   world.telegraphs = world.telegraphs.filter((telegraph) => {
-    if (telegraph.endsWithAttacker && !living(telegraph.attacker ?? null)) return false
+    const { held, endsWithAttacker, attacker } = telegraph
+    if ((held || endsWithAttacker) && !living(attacker ?? null)) return false
     telegraph.remaining = countdown(telegraph.remaining)
-    if (telegraph.remaining > 0) return true
+    if (held || telegraph.remaining > 0) return true
     due.push(telegraph)
     return false
   })
   for (const telegraph of due) strike(world, telegraph)
+}
+
+export function releaseHeldTelegraphs(world: World, attacker: Enemy): void {
+  world.telegraphs = world.telegraphs.filter((telegraph) => !telegraph.held || telegraph.attacker?.id !== attacker.id)
 }
 
 export function lineTouches(

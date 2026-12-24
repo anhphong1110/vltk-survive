@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { spawnEnemy, type Enemy, type EnemyKind } from '../../src/sim/enemies'
 import { damageEnemy } from '../../src/sim/combat'
 import { spawnEnemies } from '../../src/sim/spawner'
+import { spawnTelegraph } from '../../src/sim/telegraphs'
 import { STEP, stepWorld, type Telegraph, type World } from '../../src/sim/world'
 import { IDLE, newWorld, quietWorld, run } from './setup'
 
@@ -159,6 +160,54 @@ describe('sư tử đá', () => {
     run(world, 0.4)
 
     expect(lost(world)).toBe(after)
+  })
+
+  test.each([
+    ['bình thường', 1],
+    ['bị trói chậm', 0.2],
+  ])('đường báo còn vẽ đầy ở mọi bước húc gây sát thương khi %s', (_, slowFactor) => {
+    const world = bare()
+    const lion = foe(world, 'suTuDa', 140)
+    const warning = warned(world)
+    lion.slowFactor = slowFactor
+    lion.slowTime = 10
+    world.hero.y += 80
+    until(world, () => warning.remaining === 0)
+
+    let steps = 0
+    while (lion.charge) {
+      expect(world.telegraphs).toEqual([warning])
+      expect(warning.remaining).toBe(0)
+      stepWorld(world, IDLE)
+      steps++
+    }
+
+    expect(steps).toBeGreaterThan(30 / slowFactor)
+    expect(world.telegraphs).toEqual([])
+  })
+
+  test('giết sư tử đang húc thì mất đường báo', () => {
+    const world = bare()
+    const lion = foe(world, 'suTuDa', 140)
+    const warning = warned(world)
+    until(world, () => warning.remaining === 0)
+    run(world, 0.1)
+    expect(world.telegraphs).toEqual([warning])
+    kill(world, lion)
+    stepWorld(world, IDLE)
+
+    expect(world.telegraphs).toEqual([])
+  })
+
+  test('đường báo đang giữ không tự gây sát thương', () => {
+    const world = bare()
+    const lion = foe(world, 'chumTinh', 300)
+    const { x, y } = world.hero
+    spawnTelegraph(world, { shape: 'line', x, y, size: 100, duration: 0.8, damage: 50, attacker: lion, held: true })
+    run(world, 2)
+
+    expect(world.telegraphs).toHaveLength(1)
+    expect(lost(world)).toBe(0)
   })
 
   test('giết sư tử thì mất cảnh báo, quái dùng lại chỗ đó không húc tiếp', () => {
