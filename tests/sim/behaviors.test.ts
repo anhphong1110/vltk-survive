@@ -86,7 +86,7 @@ describe('hình chiêu', () => {
     expect(cast?.points).toHaveLength(7)
   })
 
-  test.each(['thienHoa', 'thienKiep', 'manThienVu'])('%s chỉ đánh trong màn hình', (id) => {
+  test.each(['thienHoa', 'thienKiep', 'lacVuDao'])('%s chỉ đánh trong màn hình', (id) => {
     const world = armedWorld({ skills: [[id]] })
     const inside = dummy(world, 300, 150)
     const outside = dummy(world, 0, 0)
@@ -315,7 +315,7 @@ describe('mỗi lần ra chiêu', () => {
     expect(distance).toBeCloseTo(40)
   })
 
-  test.each(['thienHoa', 'thienKiep', 'manThienVu'])('%s cấp 4 không nổ ra ngoài màn hình', (id) => {
+  test.each(['thienHoa', 'thienKiep', 'lacVuDao'])('%s cấp 4 không nổ ra ngoài màn hình', (id) => {
     const world = armedWorld({ skills: [[id, 4]], neigong: null })
     const view = viewRect(world.hero)
     const inside = dummy(world, 0, 0)

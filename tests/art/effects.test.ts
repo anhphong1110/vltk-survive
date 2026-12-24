@@ -101,7 +101,7 @@ test('báo quay đầu theo hướng đứng và hướng vồ', () => {
 })
 
 test('búa và mưa đao rơi mà không thành sét', () => {
-  for (const [id, glyph] of [['lacChuy', 'hammer'], ['manThienVu', 'blade']]) {
+  for (const [id, glyph] of [['lacChuy', 'hammer'], ['lacVuDao', 'blade']]) {
     const falling = draw(skillById(id), 1, false, { age: 0.03 })
     expect(falling.map(({ shape }) => shape)).toContain(glyph)
     expect(falling.map(({ shape }) => shape)).not.toContain('line')

@@ -159,9 +159,9 @@ function worstFrame(skills: string[]): number {
 }
 
 const HEAVY_SETS = [
-  ['lienLoi', 'manThienVu', 'thienHoa', 'thienKiep', 'vanDinh', 'ongDan'],
-  ['manThienVu', 'thienHoa', 'ongDan', 'vanDinh', 'thienKiep', 'kiemVu'],
-  ['manThienVu', 'manThienVu', 'manThienVu', 'manThienVu', 'manThienVu', 'manThienVu'],
+  ['lienLoi', 'lacVuDao', 'thienHoa', 'thienKiep', 'vanDinh', 'ongDan'],
+  ['lacVuDao', 'thienHoa', 'ongDan', 'vanDinh', 'thienKiep', 'kiemVu'],
+  ['lacVuDao', 'lacVuDao', 'lacVuDao', 'lacVuDao', 'lacVuDao', 'lacVuDao'],
   ['ongDan', 'ongDan', 'ongDan', 'ongDan', 'ongDan', 'ongDan'],
   ['saBao', 'luuSa', 'hoaLo', 'thietBich', 'saNhan', 'thachTran'],
 ]

@@ -1,8 +1,15 @@
 import { describe, expect, test } from 'vitest'
 import { STARTING_CHARACTERS } from '../../src/data/milestones'
-import { characterCards } from '../../src/view/selectView'
+import { characterCards, recordText } from '../../src/view/selectView'
 
 const card = (cards: ReturnType<typeof characterCards>, id: string) => cards.find((candidate) => candidate.id === id)!
+
+describe('kỷ lục theo chế độ', () => {
+  test('chưa qua màn nào thì nói rõ, có rồi thì hiện màn xa nhất', () => {
+    expect(recordText(0)).toBe('Chưa qua màn nào')
+    expect(recordText(7)).toBe('Kỷ lục: qua màn 7')
+  })
+})
 
 describe('chọn nhân vật', () => {
   test('đủ 10 nhân vật, chỉ 3 nhân vật ban đầu chơi được', () => {

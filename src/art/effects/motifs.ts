@@ -7,7 +7,7 @@ export const SKILL_GLYPHS: Record<string, Glyph> = {
   vanDinh: 'nail',
   hoiYenDao: 'swallow',
   xuyenVan: 'dagger',
-  manThienVu: 'blade',
+  lacVuDao: 'blade',
   anhDao: 'shadowBlade',
   docVu: 'bubble',
   trienCan: 'root',

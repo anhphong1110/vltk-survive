@@ -6,7 +6,7 @@ import type { World } from '../world'
 import { announce, nearest, reach, spreadCentres, type CastFn } from './shared'
 
 const TARGET_REACH = 220
-const SCREEN_WIDE = ['thienHoa', 'thienKiep', 'manThienVu']
+const SCREEN_WIDE = ['thienHoa', 'thienKiep', 'lacVuDao']
 
 export const castStrike: CastFn = (world, owned, def, level) => {
   const view = SCREEN_WIDE.includes(def.id) ? viewRect(world.hero) : null

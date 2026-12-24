@@ -87,7 +87,7 @@ Chiêu đầu tiên trong mỗi hàng là chiêu khởi đầu.
 | Phái (hành) | Nhân vật | Nội công | Bốn chiêu |
 |---|---|---|---|
 | Thiết Sơn Môn (Kim) | Lục Trấn Nhạc, thợ rèn mang khiên chuông | Phản 30% sát thương nhận vào | Chấn Chung Kích: sóng quanh mình. Thiết Bích: khiên chặn đòn. Lạc Chùy: búa rơi. Vạn Đinh: đinh bắn tỏa |
-| Phi Vân Lâu (Kim) | Tô Yến, người đưa thư | Càng đứng xa càng đánh đau | Hồi Yến Đao: đao bay về. Xuyên Vân: phi đao xuyên hàng. Mãn Thiên Vũ: mưa đao. Ảnh Đao: đao xoay quanh mình |
+| Phi Vân Lâu (Kim) | Tô Yến, người đưa thư | Càng đứng xa càng đánh đau | Hồi Yến Đao: đao bay về. Xuyên Vân: phi đao xuyên hàng. Lạc Vũ Đao: mưa đao. Ảnh Đao: đao xoay quanh mình |
 | Thanh Đằng Cốc (Mộc) | Mạc Thanh Đằng, thầy thuốc | Độc cộng dồn không giới hạn | Độc Vụ: vũng độc. Triền Căn: rễ trói. Bạo Nang: nang độc nổ. Phi Diệp: lá độc đuổi mục tiêu |
 | Bách Linh Trại (Mộc) | A Linh, người gọi thú | Thú gọi ra đánh nhanh hơn 30% | Gọi Báo: báo vồ. Gọi Ưng: ưng bổ nhào. Ong Đàn: bầy ong. Linh Mộc: cây thần hồi máu |
 | Hàn Nguyệt Các (Thủy) | Bạch Sương, kiếm khách | Đánh quái đang chậm dễ chí mạng | Nguyệt Nha: trăng khuyết băng, vỡ thành mảnh. Sương Vực: vùng chậm. Băng Trụ: cột băng. Kiếm Vũ: kiếm khí tỏa tròn |

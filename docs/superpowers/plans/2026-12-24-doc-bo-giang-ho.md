@@ -97,7 +97,7 @@ Tên và mô tả lấy nguyên từ mục 6 của spec. `id` là tên bỏ dấ
 | Phái | Chiêu: kiểu [nhãn] |
 |---|---|
 | thietSon | chanChungKich: nova [canChien]; thietBich: guard [canChien]; lacChuy: strike [vung]; vanDinh: projectile [tamXa] |
-| phiVan | hoiYenDao: boomerang [tamXa]; xuyenVan: projectile [tamXa]; manThienVu: strike [tamXa, vung]; anhDao: orbit [canChien] |
+| phiVan | hoiYenDao: boomerang [tamXa]; xuyenVan: projectile [tamXa]; lacVuDao: strike [tamXa, vung]; anhDao: orbit [canChien] |
 | thanhDang | docVu: zone [doc, vung]; trienCan: zone [cham, vung]; baoNang: strike [doc, vung]; phiDiep: projectile [doc, tamXa] |
 | bachLinh | goiBao, goiUng, ongDan: summon [trieuHoi]; linhMoc: summon [trieuHoi, hutMau] |
 | hanNguyet | nguyetNha: projectile [cham, tamXa]; suongVuc: zone [cham, vung]; bangTru: strike [cham, vung]; kiemVu: nova [tamXa] |

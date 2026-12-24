@@ -33,7 +33,7 @@ export const KIM_SKILLS: readonly SkillDef[] = [
     levels: levels({ damage: 18, cooldown: 1.3, radius: 12, count: 1, duration: 1 }, { count: 2 }),
   },
   {
-    id: 'manThienVu', name: 'Mãn Thiên Vũ', description: 'Mưa đao',
+    id: 'lacVuDao', name: 'Lạc Vũ Đao', description: 'Mưa đao',
     sect: 'phiVan', behavior: 'strike', tags: ['tamXa', 'vung'], price: 28, level3Effect: 'slow',
     levels: levels({ damage: 12, cooldown: 3, radius: 36, count: 8, duration: 0 }, { count: 12 }),
   },
