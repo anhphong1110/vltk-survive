@@ -10,6 +10,7 @@ import { RunMenu } from './scenes/RunMenu'
 import { Select } from './scenes/Select'
 import { Settings } from './scenes/Settings'
 import { Shop } from './scenes/Shop'
+import { ShopInfo } from './scenes/ShopInfo'
 import { VIEW } from './sim/world'
 
 audio.install(browserAudioHost())
@@ -22,5 +23,5 @@ new Game({
   height: VIEW.h,
   pixelArt: true,
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
-  scene: [Boot, Menu, Select, Battle, Shop, Result, Milestones, Settings, RunMenu, Notices],
+  scene: [Boot, Menu, Select, Battle, Shop, Result, Milestones, Settings, RunMenu, ShopInfo, Notices],
 })

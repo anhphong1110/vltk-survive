@@ -158,6 +158,13 @@ export class Shop extends Scene {
         enabled: canReroll,
         onPress: () => this.apply(reroll(this.run)),
       },
+      {
+        id: 'info',
+        box: { x: 218, y: 328, w: 98, h: 26 },
+        label: 'Thông tin',
+        size: 11,
+        onPress: () => openOverlay(this, 'ShopInfo', { run: this.run }),
+      },
       { id: 'menu', box: { x: 324, y: 328, w: 98, h: 26 }, label: 'Menu (Esc)', size: 11, onPress: () => this.openMenu() },
       {
         id: 'next',

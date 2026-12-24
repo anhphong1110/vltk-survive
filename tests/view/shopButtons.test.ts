@@ -121,6 +121,15 @@ describe('vẽ lại nút trong tiệm', () => {
     ])
   })
 
+  test('nút Thông tin mở bảng thông tin của lượt hiện tại', () => {
+    const run = inShop({ coins: 100 })
+    const { at, plugin } = openShop(run)
+
+    at(218, 328).emit('pointerdown')
+
+    expect(plugin.launch).toHaveBeenCalledExactlyOnceWith('ShopInfo', { from: 'Shop', run })
+  })
+
   test('tiệm đang dừng không nhận phím', () => {
     const { plugin, sys, list } = openShop()
     sys.isActive.mockReturnValue(false)

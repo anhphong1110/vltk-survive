@@ -21,7 +21,7 @@ export type BlastSpec = Pick<Blast, 'x' | 'y' | 'radius'> & Partial<Blast>
 
 const BURST_LEVEL = 4
 const BURST_RADIUS = 48
-const BURST_SCALE = 0.5
+export const BURST_SCALE = 0.5
 
 export function queueBlast(world: World, spec: BlastSpec): void {
   world.blasts.push({ damage: 0, skill: null, scale: 1, cast: null, burst: false, pushOnly: false, ...spec })

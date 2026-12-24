@@ -11,7 +11,7 @@ export interface HitContext {
   targetSlowed: boolean
 }
 
-const COUNTER_MULTIPLIER = 1.25
+export const COUNTER_MULTIPLIER = 1.25
 const CRIT_MULTIPLIER = 2
 const ARMOR_HALVING_POINT = 20
 const LONG_SHOT_MAX_BONUS = 0.5

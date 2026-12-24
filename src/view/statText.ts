@@ -19,7 +19,10 @@ export function modifierText(modifiers: Partial<Stats>): string {
     .join(' · ')
 }
 
+export function formatNumber(value: number): string {
+  return String(Math.round(value * 10) / 10).replace('.', ',')
+}
+
 function signed(value: number): string {
-  const rounded = Math.round(value * 10) / 10
-  return `${rounded > 0 ? '+' : ''}${String(rounded).replace('.', ',')}`
+  return `${Math.round(value * 10) > 0 ? '+' : ''}${formatNumber(value)}`
 }
