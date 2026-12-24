@@ -4,7 +4,7 @@ import { frameName } from '../art/bake'
 import { MODES } from '../data/modes'
 import type { ModeId } from '../data/types'
 import { createMenu, type ButtonSpec } from '../view/menu'
-import { characterCards, type CharacterCard } from '../view/selectView'
+import { characterCards, recordText, type CharacterCard } from '../view/selectView'
 import { bakeCharacter } from '../view/sprites'
 import { INK, THEME, elementTextColor, panel, write } from '../view/theme'
 import { freshRun } from './freshRun'
@@ -33,7 +33,8 @@ export class Select extends Scene {
     write(this, 10, 9, `Chọn nhân vật · ${MODES[this.mode].name}`, { size: 16, color: INK.gold })
     panel(this, DETAILS)
     const back = () => this.scene.start('Menu')
-    const { unlocked } = sessionOf(this).progress
+    const { unlocked, bestWave } = sessionOf(this).progress
+    write(this, 630, 12, recordText(bestWave[this.mode]), { color: INK.gold, originX: 1 })
     const roster = characterCards(this.mode, unlocked)
     for (const card of roster) bakeCharacter(this, card.id)
     const cards = roster.map((card, index) => this.cardButton(card, index))

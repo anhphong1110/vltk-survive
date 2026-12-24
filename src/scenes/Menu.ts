@@ -3,8 +3,10 @@ import { audio } from '../audio/engine'
 import { MODES } from '../data/modes'
 import { MODE_IDS } from '../data/types'
 import { createMenu } from '../view/menu'
+import { recordText } from '../view/selectView'
 import { INK, THEME, write } from '../view/theme'
 import { VIEW } from '../sim/world'
+import { sessionOf } from './sessionOf'
 
 export class Menu extends Scene {
   constructor() {
@@ -22,6 +24,8 @@ export class Menu extends Scene {
       originX: 0.5,
       originY: 0.5,
     })
+    const { bestWave } = sessionOf(this).progress
+    MODE_IDS.forEach((mode, index) => write(this, 508, 154 + index * 54, recordText(bestWave[mode]), { color: INK.gold, originY: 0.5 }))
     createMenu(this).show([
       ...MODE_IDS.map((mode, index) => ({
         id: mode,
