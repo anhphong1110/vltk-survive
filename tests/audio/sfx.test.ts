@@ -57,9 +57,21 @@ test('trận đông quái: người chơi trúng đòn và cảnh báo boss có 
   expect(soundFor({ type: 'enemyHit', x: 0, y: 0, amount: 1, crit: false })).toBe('hit')
 })
 
-test('mọi tiếng động đều có file', () => {
+test('quái sinh con có tiếng riêng, đẻ cả lứa cũng chỉ kêu một lần', () => {
+  const limiter = createVoiceLimiter()
+
+  expect(soundFor({ type: 'birth', x: 0, y: 0 })).toBe('birth')
+  expect([play(limiter, 'birth', 1), play(limiter, 'birth', 1), play(limiter, 'birth', 1.2), play(limiter, 'birth', 1.3)]).toEqual([
+    true,
+    false,
+    false,
+    true,
+  ])
+})
+
+test('mọi tiếng động từ file đều có file', () => {
   const shipped = Object.keys(import.meta.glob('../../public/assets/sfx/*.mp3'))
-  const used = Object.values(SOUNDS).map(({ file }) => `../../public/assets/sfx/${file}.mp3`)
+  const used = Object.values(SOUNDS).flatMap(({ source }) => (typeof source === 'string' ? [`../../public/assets/sfx/${source}.mp3`] : []))
 
   expect(shipped.sort()).toEqual(used.sort())
 })

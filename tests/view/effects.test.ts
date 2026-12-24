@@ -103,6 +103,30 @@ test('đòn nổ có báo trước là nổ của địch', () => {
   expect(events.find((event) => event.type === 'explosion')).toMatchObject({ hostile: true })
 })
 
+test('khi giảm hạt chỉ bớt mảnh vỡ và tia sét phụ, giữ tia chính và đòn địch', () => {
+  const effects = effectsFor(
+    death('chumTinh'),
+    { type: 'cast', skillId: 'lienLoi', level: 4, x: 0, y: 0, radius: 170, points: [{ x: 80, y: 0 }, { x: 120, y: 40 }] },
+    { type: 'explosion', x: 0, y: 0, radius: 60, skillId: null, level: 1, hostile: true },
+  )
+  effects.tick()
+  const frame = (lean: boolean) => ({
+    corpses: recordDraws((painter) => effects.drawCorpses(painter, false, lean)),
+    skills: recordDraws((painter) => effects.draw(painter, VIEW, false, lean)),
+    hostile: recordDraws((painter) => effects.drawHostile(painter, false)),
+  })
+  const full = frame(false)
+  const lean = frame(true)
+  const count = (list: Drawn[], wanted: string) => list.filter(({ shape }) => shape.startsWith(wanted)).length
+  const boltCores = (list: Drawn[]) => list.filter(({ shape, width }) => shape === 'line' && width === 2.8).length
+
+  expect(count(lean.corpses, 'chumTinh-shard-')).toBeLessThan(count(full.corpses, 'chumTinh-shard-'))
+  expect(count(lean.corpses, 'chumTinh-shard-')).toBeGreaterThan(0)
+  expect(lean.skills.length).toBeLessThan(full.skills.length / 2)
+  expect(boltCores(lean.skills)).toBeGreaterThan(0)
+  expect(lean.hostile).toEqual(full.hostile)
+})
+
 function crowd(world: World): void {
   while (world.enemies.length < 300) {
     const index = world.lastEnemyId

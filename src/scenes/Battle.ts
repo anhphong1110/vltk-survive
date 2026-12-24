@@ -8,6 +8,7 @@ import { stepBattle } from '../sim/runEvents'
 import type { World } from '../sim/world'
 import { battleClick, battleKey, type BattleCommand, type BattleState } from '../view/battleKeys'
 import { createBattleView, type BattleView } from '../view/battleView'
+import { createFrameBudget } from '../view/frameBudget'
 import { createInputState } from '../view/input'
 import { createLoop } from '../view/loop'
 import { sessionOf } from './sessionOf'
@@ -20,6 +21,7 @@ export class Battle extends Scene {
   private view!: BattleView
   private listeners!: AbortController
   private readonly controls = createInputState()
+  private readonly budget = createFrameBudget()
   private readonly loop = createLoop(() => {
     for (const event of stepBattle(this.run, this.world, this.controls.read())) sessionOf(this).record(event)
     this.view.step(this.world)
@@ -41,13 +43,15 @@ export class Battle extends Scene {
     this.world = createBattle(this.run)
     audio.playTrack(trackForWave(this.world.wave))
     this.loop.resume()
+    this.budget.interrupt()
     this.listen()
     if (document.hidden) this.pause()
   }
 
   update(_time: number, delta: number): void {
+    if (!this.loop.paused) this.budget.record(this.game.loop.rawDelta)
     this.loop.advance(delta)
-    this.view.draw(this.world, this.message())
+    this.view.draw(this.world, this.message(), this.budget.lean)
   }
 
   private get state(): BattleState {
@@ -73,6 +77,7 @@ export class Battle extends Scene {
 
   private resume(): void {
     this.loop.resume()
+    this.budget.interrupt()
     audio.hold(false)
   }
 

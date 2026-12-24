@@ -11,10 +11,19 @@ class FakeParam {
 class FakeNode {
   gain = new FakeParam()
   frequency = new FakeParam()
+  threshold = new FakeParam()
+  knee = new FakeParam()
+  ratio = new FakeParam()
+  attack = new FakeParam()
+  release = new FakeParam()
   buffer: unknown = null
   type = ''
   onended = null
-  connect = <T>(next: T) => next
+  outputs: unknown[] = []
+  connect = <T>(next: T) => {
+    this.outputs.push(next)
+    return next
+  }
   disconnect = () => {}
   start = vi.fn()
   stop = () => {}
@@ -23,17 +32,24 @@ class FakeNode {
 class FakeContext {
   state = 'suspended'
   currentTime = 0
+  sampleRate = 44100
   destination = new FakeNode()
   gains: FakeNode[] = []
   sources: FakeNode[] = []
   oscillators: FakeNode[] = []
+  compressors: FakeNode[] = []
   resume = async () => void (this.state = 'running')
   suspend = async () => void (this.state = 'suspended')
   createGain = () => this.keep(this.gains)
   createBufferSource = () => this.keep(this.sources)
   createOscillator = () => this.keep(this.oscillators)
+  createDynamicsCompressor = () => this.keep(this.compressors)
   createBiquadFilter = () => new FakeNode()
   decodeAudioData = async () => ({ duration: 0.2 })
+  createBuffer = (_channels: number, length: number, sampleRate: number) => {
+    const data = new Float32Array(length)
+    return { duration: length / sampleRate, data, copyToChannel: (from: Float32Array) => data.set(from) }
+  }
 
   private keep(list: FakeNode[]) {
     const node = new FakeNode()
@@ -140,6 +156,32 @@ describe('âm thanh', () => {
       audio.hold(true)
       audio.setVolume({ music: 1, sfx: 1 })
     }).not.toThrow()
+  })
+
+  test('nhạc và tiếng động cùng đi qua bộ nén để trận đông không bị vỡ tiếng', async () => {
+    vi.useFakeTimers()
+    const { context, press } = hosted()
+    await press()
+
+    const [compressor] = context.compressors
+    const [music, sfx] = context.gains
+    expect(music.outputs).toEqual([compressor])
+    expect(sfx.outputs).toEqual([compressor])
+    expect(compressor.outputs).toEqual([context.destination])
+  })
+
+  test('tiếng quái sinh con được tạo bằng mã, không cần tải file', async () => {
+    vi.useFakeTimers()
+    const { audio, context, press } = hosted({ load: async () => { throw new Error('404') } })
+    await press()
+
+    audio.play('birth')
+
+    const { data } = context.sources[0].buffer as { data: Float32Array }
+    const peak = Math.max(...data.map(Math.abs))
+    expect(peak).toBeGreaterThan(0.3)
+    expect(peak).toBeLessThanOrEqual(1)
+    expect(data.length / context.sampleRate).toBeLessThan(0.4)
   })
 
   test('chưa gắn vào trình duyệt thì mọi lệnh không làm gì', () => {

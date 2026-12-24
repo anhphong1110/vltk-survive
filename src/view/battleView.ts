@@ -16,7 +16,7 @@ import { drawTelegraphs } from './telegraphs'
 
 export interface BattleView {
   step(world: World): void
-  draw(world: World, message: string | null): void
+  draw(world: World, message: string | null, lean: boolean): void
 }
 
 export interface BattleViewOptions {
@@ -71,18 +71,18 @@ export function createBattleView(
         if (screenShake) shakeFor(scene, event)
       }
     },
-    draw(world, message) {
+    draw(world, message, lean) {
       const view = viewRect(world.hero)
       scene.cameras.main.setScroll(view.x, view.y)
       scenery.show(waveDef(world.wave).scene)
       for (const layer of layers) layer.begin()
-      effects.drawCorpses(corpses, reduceFlash)
+      effects.drawCorpses(corpses, reduceFlash, lean)
       drawCoins(corpses, world.coins)
       drawShadows(corpses, world.enemies)
       drawEnemies(enemies, world)
       drawHero(hero, world, character, moving)
       drawSkills(skills, world, reduceFlash)
-      effects.draw(skills, view, reduceFlash)
+      effects.draw(skills, view, reduceFlash, lean)
       effects.drawHostile(enemyAttacks, reduceFlash)
       drawEnemyAttacks(enemyAttacks, world)
       drawTelegraphs(telegraphs, world.telegraphs)

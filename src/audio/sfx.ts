@@ -1,4 +1,5 @@
 import type { SimEvent } from '../sim/world'
+import { birthSamples } from './birthSound'
 
 export type SoundId =
   | 'hit'
@@ -15,9 +16,10 @@ export type SoundId =
   | 'heal'
   | 'warning'
   | 'click'
+  | 'birth'
 
 export interface Sound {
-  file: string
+  source: string | ((sampleRate: number) => Float32Array<ArrayBuffer>)
   level: number
   priority: number
   gap: number
@@ -26,7 +28,7 @@ export interface Sound {
 const URGENT = 2
 const GAP = 0.05
 
-const sound = (file: string, level: number, priority = 0, gap = GAP): Sound => ({ file, level, priority, gap })
+const sound = (source: Sound['source'], level: number, priority = 0, gap = GAP): Sound => ({ source, level, priority, gap })
 
 export const SOUNDS: Record<SoundId, Sound> = {
   hit: sound('hit', 0.3),
@@ -43,6 +45,7 @@ export const SOUNDS: Record<SoundId, Sound> = {
   heal: sound('heal', 0.45),
   warning: sound('warning', 0.9, URGENT, 0.2),
   click: sound('click', 0.6, 1),
+  birth: sound(birthSamples, 0.5, 0, 0.25),
 }
 
 export function soundFor(event: SimEvent): SoundId {

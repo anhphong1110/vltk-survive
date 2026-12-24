@@ -48,6 +48,7 @@ export type SimEvent =
   | { type: 'block'; x: number; y: number; amount: number; skillId: string; level: SkillRank; radius: number }
   | { type: 'shieldHit'; x: number; y: number; amount: number }
   | { type: 'heal'; x: number; y: number; amount: number; skillId: string; level: SkillRank }
+  | { type: 'birth'; x: number; y: number }
 
 export interface World {
   time: number

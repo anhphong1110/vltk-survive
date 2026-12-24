@@ -49,6 +49,7 @@ export function frameOf(skill: SkillDef, level: Level, overrides: Partial<Effect
     count: stats.count,
     points: [{ x: CENTRE.x + (skill.behavior === 'chain' ? radius * 0.85 : 0), y: CENTRE.y }],
     view: { x: 180, y: 220, w: 640, h: 360 },
+    lean: false,
     ...overrides,
   }
 }

@@ -30,8 +30,8 @@ interface Playing {
 export interface Effects {
   add(event: SimEvent, hero: Point): void
   tick(): void
-  drawCorpses(painter: EffectPainter, reduceFlash: boolean): void
-  draw(painter: EffectPainter, view: Rect, reduceFlash: boolean): void
+  drawCorpses(painter: EffectPainter, reduceFlash: boolean, lean?: boolean): void
+  draw(painter: EffectPainter, view: Rect, reduceFlash: boolean, lean?: boolean): void
   drawHostile(painter: EffectPainter, reduceFlash: boolean): void
 }
 
@@ -165,14 +165,14 @@ export function createEffects(): Effects {
       }
       advance(shatters, (shatter) => (shatter.age += STEP) < SHATTER_LIFE)
     },
-    drawCorpses(painter, reduceFlash) {
-      for (const shatter of shatters) drawShatter(painter, shatter, reduceFlash)
+    drawCorpses(painter, reduceFlash, lean) {
+      for (const shatter of shatters) drawShatter(painter, shatter, reduceFlash, lean)
     },
-    draw(painter, view, reduceFlash) {
+    draw(painter, view, reduceFlash, lean = false) {
       paint(painter, casts, reduceFlash)
       paint(painter, blasts, reduceFlash)
       paint(painter, marks, reduceFlash)
-      for (const { frame } of lightnings) frame.view = view
+      for (const { frame } of lightnings) Object.assign(frame, { view, lean })
       paint(painter, lightnings, reduceFlash)
     },
     drawHostile(painter, reduceFlash) {

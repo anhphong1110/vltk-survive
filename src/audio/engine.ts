@@ -30,6 +30,16 @@ const START_DELAY = 0.05
 const FADE = 0.3
 const MUSIC_LEVEL = 0.6
 const ACTIVATIONS = ['pointerdown', 'pointerup', 'keydown', 'touchend']
+const COMPRESSION = { threshold: -8, knee: 6, ratio: 20, attack: 0.003, release: 0.2 }
+
+function limitPeaks(context: AudioContext): DynamicsCompressorNode {
+  const compressor = context.createDynamicsCompressor()
+  for (const [name, value] of Object.entries(COMPRESSION)) {
+    compressor[name as keyof typeof COMPRESSION].value = value
+  }
+  compressor.connect(context.destination)
+  return compressor
+}
 
 export function createAudio() {
   let host: AudioHost | null = null
@@ -67,8 +77,9 @@ export function createAudio() {
       }
       const music = context.createGain()
       const sfx = context.createGain()
-      music.connect(context.destination)
-      sfx.connect(context.destination)
+      const compressor = limitPeaks(context)
+      music.connect(compressor)
+      sfx.connect(compressor)
       output = { context, music, sfx }
     } catch {
       blocked = true
@@ -81,12 +92,23 @@ export function createAudio() {
   }
 
   async function loadSound(from: AudioHost, context: AudioContext, id: SoundId): Promise<void> {
+    const { source } = SOUNDS[id]
     try {
-      const data = await from.load(`${import.meta.env.BASE_URL}assets/sfx/${SOUNDS[id].file}.mp3`)
-      buffers.set(id, await context.decodeAudioData(data))
+      if (typeof source === 'string') {
+        const data = await from.load(`${import.meta.env.BASE_URL}assets/sfx/${source}.mp3`)
+        buffers.set(id, await context.decodeAudioData(data))
+      } else {
+        buffers.set(id, synthesized(context, source(context.sampleRate)))
+      }
     } catch {
       buffers.delete(id)
     }
+  }
+
+  function synthesized(context: AudioContext, samples: Float32Array<ArrayBuffer>): AudioBuffer {
+    const buffer = context.createBuffer(1, samples.length, context.sampleRate)
+    buffer.copyToChannel(samples, 0)
+    return buffer
   }
 
   function fadeOut({ context }: Output, { bus }: Playing): void {

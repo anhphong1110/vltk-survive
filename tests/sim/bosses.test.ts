@@ -276,6 +276,7 @@ describe('Chum Tổ', () => {
 
     expect(world.births).toHaveLength(0)
     expect(brood(world)).toHaveLength(marks.length)
+    expect(world.events.filter((event) => event.type === 'birth')).toHaveLength(marks.length)
     brood(world).forEach((jar, index) => expect(Math.hypot(jar.x - marks[index].x, jar.y - marks[index].y)).toBeLessThan(2))
   })
 

@@ -10,6 +10,7 @@ export interface Strike {
   level: 1 | 2 | 3 | 4
   age: number
   seed: number
+  lean?: boolean
 }
 
 export const STRIKE_LIFE = 0.45
@@ -62,8 +63,12 @@ export function jaggedPath(from: Point, to: Point, seed: number): Point[] {
   return path
 }
 
+function trimmed(power: Power): Power {
+  return { ...power, forks: 0, sparks: Math.ceil(power.sparks / 4), skyEvery: 0, strands: 1 }
+}
+
 export function drawStrike(painter: EffectPainter, strike: Strike, view: Rect, reduceFlash: boolean): void {
-  const power = POWER[strike.level]
+  const power = strike.lean ? trimmed(POWER[strike.level]) : POWER[strike.level]
   drawScreenFlash(painter, strike.age, power, view, reduceFlash)
   drawDischarge(painter, strike, power, reduceFlash)
   strike.points.forEach((point, index) => {
@@ -91,7 +96,8 @@ function drawDischarge(painter: EffectPainter, { from, age, seed }: Strike, powe
   const fade = 1 - age / BOLT_LIFE
   const flicker = reduceFlash ? seed : seed + Math.floor(age / FLICKER) * 131
   painter.draw('glow', from.x, from.y, power.flash, power.flash, BOLT.glow, flashAlpha(0.8 * fade, reduceFlash))
-  for (let arc = 0; arc < power.forks + 1; arc++) {
+  const arcs = power.forks && power.forks + 1
+  for (let arc = 0; arc < arcs; arc++) {
     const angle = noise(flicker, arc) * Math.PI * 2
     const reach = 14 + noise(flicker, arc + 20) * power.glow
     const tip = { x: from.x + Math.cos(angle) * reach, y: from.y + Math.sin(angle) * reach * 0.7 }

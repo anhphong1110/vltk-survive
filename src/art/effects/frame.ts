@@ -20,6 +20,7 @@ export interface EffectFrame {
   count: number
   points: readonly Point[]
   view: Rect
+  lean: boolean
 }
 
 export type EffectArt = (painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean) => void
@@ -29,7 +30,7 @@ export const TURN = Math.PI * 2
 export function emptyFrame(): EffectFrame {
   return {
     x: 0, y: 0, radius: 0, level: 1, color: 0, glyph: 'flame', trait: 'burn',
-    age: 0, seed: 0, heading: 0, count: 1, points: [], view: { x: 0, y: 0, w: 0, h: 0 },
+    age: 0, seed: 0, heading: 0, count: 1, points: [], view: { x: 0, y: 0, w: 0, h: 0 }, lean: false,
   }
 }
 

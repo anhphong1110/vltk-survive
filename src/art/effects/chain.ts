@@ -25,9 +25,9 @@ export const drawChain: EffectArt = (painter, frame, reduceFlash) => {
   })
 }
 
-function drawLightning(painter: EffectPainter, { x, y, points, level, age, seed, view }: EffectFrame, reduceFlash: boolean): void {
+function drawLightning(painter: EffectPainter, { x, y, points, level, age, seed, view, lean }: EffectFrame, reduceFlash: boolean): void {
   const chest = points.map((point) => ({ x: point.x, y: point.y - CHEST_HEIGHT }))
-  drawStrike(painter, { from: { x, y: y - HAND_HEIGHT }, points: chest, level, age, seed }, view, reduceFlash)
+  drawStrike(painter, { from: { x, y: y - HAND_HEIGHT }, points: chest, level, age, seed, lean }, view, reduceFlash)
 }
 
 function drawHop(painter: EffectPainter, frame: EffectFrame, from: Point, to: Point, age: number, reduceFlash: boolean): void {

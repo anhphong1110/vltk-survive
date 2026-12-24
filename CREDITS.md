@@ -20,6 +20,8 @@ Các file trong `public/assets/sfx` lấy từ hai bộ CC0 dưới đây, đã 
 - [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) của rubberduck, CC0: `hit` (wood_02), `crit` (blade_01), `death` (stones_04), `strike` (spell_02), `explosion` (spell_fire_07), `hero-hit` (creature_hurt_01), `shield` (metal_02), `block` (metal_01), `heal` (spell_01).
 - [RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) của artisticdude, CC0: `coin` (coin3), `cast` (swing2), `attack` (swing3), `warning` (metal-ringing), `click` (interface1).
 
+Riêng tiếng quái sinh con là bản gốc, được tổng hợp bằng mã trong `src/audio/birthSound.ts`.
+
 ## Thư viện
 
 - [Phaser](https://phaser.io), MIT.
