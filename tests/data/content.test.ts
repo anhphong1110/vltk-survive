@@ -70,6 +70,10 @@ describe('nội dung', () => {
     }
   })
 
+  test('quái thường chạm vào gây không quá 20 sát thương vì không có báo trước', () => {
+    for (const { id, damage } of Object.values(ENEMIES)) expect(damage, id).toBeLessThanOrEqual(20)
+  })
+
   test('chiêu khởi đầu hạ chum tinh màn 1 trong hai đòn', () => {
     const hp = ENEMIES.chumTinh.hp * waveDef(1).hpScale
     for (const { starter } of CHARACTERS)

@@ -48,7 +48,7 @@ export function waveDef(wave: number): WaveDef {
     boss,
     scene: sceneOf(wave),
     spawnRate: (4 + 0.8 * past + 0.03 * past ** 2) * (boss ? BOSS_RULES.spawnShare : 1),
-    hpScale: 1 + 0.14 * past + 0.0045 * past ** 3,
+    hpScale: 1 + 0.14 * past + 0.0025 * past ** 3,
   }
 }
 
