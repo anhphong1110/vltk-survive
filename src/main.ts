@@ -1,10 +1,14 @@
-import { AUTO, Game, Scale, Scene } from 'phaser'
+import { AUTO, Game, Scale } from 'phaser'
+import { Battle } from './scenes/Battle'
+import { Boot } from './scenes/Boot'
+import { VIEW } from './sim/world'
 
 new Game({
   type: AUTO,
   parent: 'game',
-  width: 1280,
-  height: 720,
+  width: VIEW.w,
+  height: VIEW.h,
+  pixelArt: true,
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
-  scene: class extends Scene {},
+  scene: [Boot, Battle],
 })

@@ -99,7 +99,7 @@ describe('sinh quái', () => {
         if (seen.has(enemy.id)) continue
         seen.add(enemy.id)
         kinds.add(enemy.kind)
-        const travelled = enemy.speed * STEP
+        const travelled = enemy.speed * STEP * 2
         expect(Math.hypot(enemy.x - world.hero.x, enemy.y - world.hero.y)).toBeGreaterThanOrEqual(140)
         expect(enemy.x).toBeGreaterThanOrEqual(0)
         expect(enemy.x).toBeLessThanOrEqual(ARENA.w)

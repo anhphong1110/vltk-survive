@@ -78,10 +78,10 @@ export function stepEnemies(world: World): void {
   }
 }
 
-function chase(enemy: Enemy, target: Point): void {
+function chase(enemy: Enemy, target: Point & { radius: number }): void {
   const distance = Math.hypot(target.x - enemy.x, target.y - enemy.y)
-  if (distance === 0) return
-  const travel = Math.min(enemy.speed * enemy.slowFactor * STEP, distance) / distance
+  if (distance <= target.radius) return
+  const travel = Math.min(enemy.speed * enemy.slowFactor * STEP, distance - target.radius) / distance
   enemy.x += (target.x - enemy.x) * travel
   enemy.y += (target.y - enemy.y) * travel
 }

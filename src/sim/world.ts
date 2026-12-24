@@ -14,6 +14,7 @@ import { createGrid, type Grid } from './grid'
 import { stepGuards, type Guard } from './guards'
 import { createHero, stepHero, type Hero } from './hero'
 import { createPool, releaseWhere, type Pool } from './pool'
+import { separateEnemies } from './separation'
 import { shieldCapacity, stepShield } from './shield'
 import { stepShots, type Shot } from './shots'
 import { OPENING_SPAWN_BUDGET, spawnEnemies } from './spawner'
@@ -127,6 +128,8 @@ export function stepWorld(world: World, input: Input): void {
   spawnEnemies(world)
   stepStatuses(world)
   stepEnemies(world)
+  world.grid.rebuild(world.enemies)
+  separateEnemies(world)
   world.grid.rebuild(world.enemies)
   stepSkills(world)
   stepSummons(world)
