@@ -5,7 +5,7 @@ import { shardKey } from '../art/effects/shatter'
 import { ENEMY_ART } from '../art/enemies'
 import { ELEMENT_EYES } from '../art/palette'
 import type { AnimKey, Side } from '../art/pixels'
-import { ELEMENTS } from '../data/types'
+import { ELEMENTS, type CharacterId } from '../data/types'
 import type { Point } from '../sim/arena'
 import type { ActorKind, Enemy } from '../sim/enemies'
 
@@ -15,9 +15,10 @@ const ENEMY_FPS = 8
 const RUN_FPS = 11
 const IDLE_FPS = 2.5
 
-export function bakeActors(scene: Scene, characterId: string): void {
-  const character = CHARACTER_ART[characterId]
-  if (character) bakeSprite(scene, characterId, character)
+export const bakeCharacter = (scene: Scene, id: CharacterId) => bakeSprite(scene, id, CHARACTER_ART[id])
+
+export function bakeActors(scene: Scene, characterId: CharacterId): void {
+  bakeCharacter(scene, characterId)
   for (const [kind, art] of Object.entries(ENEMY_ART)) {
     for (const element of ELEMENTS) {
       const { bright, dim } = ELEMENT_EYES[element]
@@ -47,4 +48,3 @@ export function enemyFrame(enemy: Enemy, target: Point, time: number): string {
 }
 
 export const hasEnemyArt = (kind: ActorKind) => kind in ENEMY_ART
-export const hasCharacterArt = (id: string) => id in CHARACTER_ART

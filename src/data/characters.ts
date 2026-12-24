@@ -30,7 +30,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
   { id: 'saMan', name: 'Sa Mạn', description: 'Người dẫn đường sa mạc', sect: 'hoangSa', starter: 'luuSa', base: stats(115, 3, 155, 100, 90), neigong: 'khienCat' },
 ]
 
-const CHARACTERS_BY_ID = new Map(CHARACTERS.map((character) => [character.id, character]))
+const CHARACTERS_BY_ID = new Map<string, CharacterDef>(CHARACTERS.map((character) => [character.id, character]))
 
 export function characterById(id: string): CharacterDef {
   const character = CHARACTERS_BY_ID.get(id)

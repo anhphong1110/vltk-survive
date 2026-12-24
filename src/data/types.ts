@@ -97,8 +97,20 @@ export interface ItemDef {
   modifiers: Partial<Stats>
 }
 
+export type CharacterId =
+  | 'lucTranNhac'
+  | 'toYen'
+  | 'macThanhDang'
+  | 'aLinh'
+  | 'bachSuong'
+  | 'haiTrieu'
+  | 'hongLac'
+  | 'doanLiet'
+  | 'truongCo'
+  | 'saMan'
+
 export interface CharacterDef {
-  id: string
+  id: CharacterId
   name: string
   description: string
   sect: SectId

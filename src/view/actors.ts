@@ -6,7 +6,7 @@ import type { Coin, Enemy, World } from '../sim/world'
 import { COLORS, ELEMENT_COLORS, skillColor } from './colors'
 import { drawBody } from './enemyShapes'
 import type { Painter } from './painter'
-import { HERO_ORIGIN_Y, enemyFrame, hasCharacterArt, heroFrame } from './sprites'
+import { HERO_ORIGIN_Y, enemyFrame, heroFrame } from './sprites'
 
 export function drawCoins(painter: Painter, coins: readonly Coin[]): void {
   for (const { x, y } of coins) painter.draw('diamond', x, y, 6, 8, COLORS.silver)
@@ -42,15 +42,12 @@ export function drawHero(painter: Painter, world: World, character: CharacterDef
   const frame = heroFrame(facing, dashing, moving, world.time)
   painter.draw('disc', x, y + radius - 1, 24, 9, COLORS.black, 0.5)
   painter.draw('ring', x, y + radius - 1, 30, 13, color, 0.7)
-  if (!hasCharacterArt(character.id)) painter.disc(x, y, radius, color)
-  else {
-    if (dashing) {
-      for (const trail of [3, 2, 1]) {
-        painter.sprite(character.id, frame, x - facing.x * trail * 14, y - facing.y * trail * 14, { originY: HERO_ORIGIN_Y, alpha: 0.45 / trail, tint: color })
-      }
+  if (dashing) {
+    for (const trail of [3, 2, 1]) {
+      painter.sprite(character.id, frame, x - facing.x * trail * 14, y - facing.y * trail * 14, { originY: HERO_ORIGIN_Y, alpha: 0.45 / trail, tint: color })
     }
-    painter.sprite(character.id, frame, x, y, { originY: HERO_ORIGIN_Y })
   }
+  painter.sprite(character.id, frame, x, y, { originY: HERO_ORIGIN_Y })
   if (shield > 0) painter.ring(x, y - 6, radius + 12, ELEMENT_COLORS.tho, 0.9)
   drawGuards(painter, world)
 }

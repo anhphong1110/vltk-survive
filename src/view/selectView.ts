@@ -2,10 +2,10 @@ import { CHARACTERS, NEIGONGS } from '../data/characters'
 import { MILESTONES, STARTING_CHARACTERS } from '../data/milestones'
 import { ELEMENT_NAMES, sectById } from '../data/sects'
 import { skillById } from '../data/skills'
-import type { CharacterDef, ModeId, SectId } from '../data/types'
+import type { CharacterDef, CharacterId, ModeId, SectId } from '../data/types'
 
 export interface CharacterCard {
-  id: string
+  id: CharacterId
   name: string
   description: string
   sectId: SectId

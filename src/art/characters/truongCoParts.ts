@@ -114,22 +114,6 @@ export const SKIRT_SIDE = [
   'CrrrRrrRrrrR',
 ]
 
-export const LEGS_FRONT = {
-  stand: ['dd....dd', 'dd....dd', 'ff....ff', 'fff..fff'],
-  stepLeft: ['dd....DD', 'dd....FF', 'ff....FF', 'fff.....'],
-  passing: ['.dd..dd.', '.dd..dd.', '.ff..ff.', '.ff..ff.'],
-  stepRight: ['DD....dd', 'FF....dd', 'FF....ff', '.....fff'],
-}
-
-export const LEGS_SIDE = {
-  stand: ['....ddDD....', '....dd.DD...', '....ff.FF...', '...fff.FF...'],
-  stepNear: ['...dd..DD...', '..dd....DD..', '.ff......FF.', 'fff......FF.'],
-  passNear: ['.....ddDD...', '.....ddDDFF.', '.....ff.....', '....fff.....'],
-  stepFar: ['...DD..dd...', '..DD....dd..', '.FF......ff.', 'FFF......ff.'],
-  passFar: ['.....DDdd...', '...FFDDdd...', '.......ff...', '......fff...'],
-  leap: ['...dd...DD..', '.dd......DD.', 'ff........DF', 'f..........F'],
-}
-
 export const DRUM_SIDE = [
   '.....BB.',
   '....BggB',
