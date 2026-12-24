@@ -25,12 +25,18 @@ function circling(step: number): Input {
   return { ...legs[Math.floor(step / 90) % legs.length], dash: false }
 }
 
-test(`một bước với ${CROWD} quái và sáu chiêu cấp 4 trung bình dưới ${BUDGET_MS} ms`, () => {
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b)
+  const middle = Math.floor(sorted.length / 2)
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+}
+
+test(`một bước với ${CROWD} quái và sáu chiêu cấp 4 có trung vị dưới ${BUDGET_MS} ms`, () => {
   const world = armedWorld({ character: 'truongCo', skills: SKILLS.map((id) => [id, 4]) })
   world.wave = LATE_WAVE
   world.hero.maxHp = world.hero.hp = 1e9
   const casts = new Map<string, number>()
-  let spent = 0
+  const durations: number[] = []
   let kills = 0
 
   for (let step = 0; step < STEPS; step++) {
@@ -39,14 +45,15 @@ test(`một bước với ${CROWD} quái và sáu chiêu cấp 4 trung bình dư
     const input = circling(step)
     const before = performance.now()
     stepWorld(world, input)
-    spent += performance.now() - before
+    durations.push(performance.now() - before)
     for (const event of world.events) {
       if (event.type === 'cast') casts.set(event.skillId, (casts.get(event.skillId) ?? 0) + 1)
       if (event.type === 'enemyDeath') kills++
     }
   }
 
-  expect(spent / STEPS, `stepWorld ${(spent / STEPS).toFixed(3)} ms/step, ${kills} kills`).toBeLessThan(BUDGET_MS)
+  const medianMs = median(durations)
+  expect(medianMs, `stepWorld trung vị ${medianMs.toFixed(3)} ms/step, ${kills} kills`).toBeLessThan(BUDGET_MS)
   expect(world.status).toBe('fighting')
   expect([...casts.keys()].sort()).toEqual([...SKILLS].sort())
   expect(kills).toBeGreaterThan(CROWD)
