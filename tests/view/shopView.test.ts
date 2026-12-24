@@ -18,7 +18,7 @@ describe('món trong tiệm', () => {
     const run = inShop({}, [offer({ kind: 'item', id: 'xaCapDaDe' }), offer({ kind: 'item', id: 'ngocHuyetDu' })])
     const [boots, gem] = shopView(run).offers
     expect(boots.description).toBe('Tốc chạy +8 · Hồi khinh công -0,2 giây')
-    expect(gem.description).toBe('Hút máu +1,5% · Máu +15')
+    expect(gem.description).toBe('Hút máu +0,4% · Máu +15')
   })
 
   test('đủ 6 ô mà không ghép được thì báo đầy ô', () => {
@@ -33,7 +33,7 @@ describe('ô chiêu', () => {
   test('luôn 6 ô, có giá bán và ô để ghép', () => {
     const { slots } = shopView(inShop({ skills: [skill('lienLoi'), skill('tranPhu'), skill('lienLoi')] }))
     expect(slots).toHaveLength(6)
-    expect(slots[0]).toMatchObject({ name: 'Liên Lôi', kind: 'Huyền Lôi · cấp 1', sellPrice: 9, mergeWith: 2 })
+    expect(slots[0]).toMatchObject({ name: 'Liên Lôi', kind: 'Huyền Lôi · cấp 1', sellPrice: 22, mergeWith: 2 })
     expect(slots[1]).toMatchObject({ name: 'Trấn Phù', mergeWith: null })
     expect(slots[2]).toMatchObject({ mergeWith: 0 })
     expect(slots[3]).toBeNull()

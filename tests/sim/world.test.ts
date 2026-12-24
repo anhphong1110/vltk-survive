@@ -160,7 +160,9 @@ describe('kết thúc màn', () => {
   test('màn boss không tính giờ', () => {
     const world = quietWorld(5)
     world.hero.hp = world.hero.maxHp = Number.MAX_SAFE_INTEGER
-    run(world, 120)
+    run(world, 3)
+    for (const enemy of world.enemies) enemy.hp = Number.MAX_SAFE_INTEGER
+    run(world, 117)
     expect(world.status).toBe('fighting')
   })
 })

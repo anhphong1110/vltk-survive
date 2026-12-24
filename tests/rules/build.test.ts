@@ -77,8 +77,8 @@ describe('chỉ số', () => {
       const keys = Object.keys(item.modifiers) as (keyof Stats)[]
       expect(keys.length).toBeGreaterThanOrEqual(1)
       expect(keys.length).toBeLessThanOrEqual(2)
-      expect(item.price).toBeGreaterThanOrEqual(18)
-      expect(item.price).toBeLessThanOrEqual(30)
+      expect(item.price).toBeGreaterThanOrEqual(45)
+      expect(item.price).toBeLessThanOrEqual(75)
       for (const key of keys) covered.add(key)
     }
     expect(covered.size).toBe(10)

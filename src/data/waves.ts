@@ -24,8 +24,8 @@ const SPAWNS: SpawnEntry[] = [
   { kind: 'roiGiay', fromWave: 1, weight: 15 },
   { kind: 'denLongMa', fromWave: 3, weight: 10 },
   { kind: 'suTuDa', fromWave: 6, weight: 8 },
-  { kind: 'chuongNut', fromWave: 8, weight: 8 },
-  { kind: 'moGo', fromWave: 11, weight: 5 },
+  { kind: 'chuongNut', fromWave: 8, weight: 6 },
+  { kind: 'moGo', fromWave: 11, weight: 4 },
 ]
 
 export function spawnMix(wave: number): SpawnEntry[] {
@@ -45,8 +45,8 @@ export function waveDef(wave: number): WaveDef {
     duration: boss ? null : (OPENING_DURATIONS[past] ?? FULL_DURATION),
     boss,
     scene: sceneOf(wave),
-    spawnRate: (4 + 0.8 * past) * (boss ? BOSS_RULES.spawnShare : 1),
-    hpScale: 1 + 0.2 * past + 0.02 * past ** 2,
+    spawnRate: (2.2 + 0.3 * past + 0.042 * past ** 2) * (boss ? BOSS_RULES.spawnShare : 1),
+    hpScale: 1 + 0.14 * past + 0.13 * past ** 2 + 0.003 * past ** 3,
   }
 }
 

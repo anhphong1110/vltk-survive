@@ -48,10 +48,10 @@ describe('nội dung', () => {
     expect(duplicated.map((k) => k.id)).toEqual([])
   })
 
-  test('giá cấp 1 từ 15 đến 30 bạc', () => {
+  test('giá cấp 1 từ 45 đến 75 bạc', () => {
     for (const k of SKILLS) {
-      expect(k.price, k.id).toBeGreaterThanOrEqual(15)
-      expect(k.price, k.id).toBeLessThanOrEqual(30)
+      expect(k.price, k.id).toBeGreaterThanOrEqual(45)
+      expect(k.price, k.id).toBeLessThanOrEqual(75)
     }
   })
 
