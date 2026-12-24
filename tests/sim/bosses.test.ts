@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest'
+import { CHUM_TO, SONG_SU } from '../../src/data/bosses'
 import { BOSSES } from '../../src/sim/bosses'
 import { spawnArea } from '../../src/sim/areas'
 import { dragInward } from '../../src/sim/behaviors/pull'
 import { damageEnemy, knockback } from '../../src/sim/combat'
-import { spawnEnemy, type Enemy } from '../../src/sim/enemies'
+import { spawnBoss, spawnEnemy, type Enemy } from '../../src/sim/enemies'
 import { applyStatus } from '../../src/sim/statuses'
 import { LINE_WIDTH, spawnTelegraph } from '../../src/sim/telegraphs'
 import { ARENA, STEP, stepWorld, viewRect, waveDef, type SimEvent, type World } from '../../src/sim/world'
@@ -100,6 +101,7 @@ describe('kết thúc màn boss', () => {
 
   test.each(BOSS_WAVES)('màn %i: boss và nhân vật chết cùng bước thì cleared', (wave) => {
     const world = arena(wave)
+    world.time = SONG_SU.period / 2
     world.hero.hp = 1
     const bosses = bossesOf(world)
     const last = bosses.pop()!
@@ -117,6 +119,7 @@ describe('kết thúc màn boss', () => {
 
   test('một sư tử còn sống mà nhân vật chết thì thua', () => {
     const world = arena(15)
+    world.time = SONG_SU.period / 2
     world.hero.hp = 1
     const [first, second] = bossesOf(world)
     Object.assign(second, { x: world.hero.x, y: world.hero.y, contactCooldown: 0 })
@@ -187,6 +190,7 @@ describe('bạc trên màn boss', () => {
     const world = immortal(5)
     bossOf(world).attackIn = 0
     stepWorld(world, IDLE)
+    run(world, CHUM_TO.birthWarning)
     const brood = world.enemies.filter((enemy) => enemy.kind === 'chumTinh')
     expect(brood.length).toBeGreaterThan(0)
 
@@ -257,11 +261,56 @@ describe('Chum Tổ', () => {
     expect(brood(world)).toHaveLength(20)
   })
 
+  test('dấu sinh hiện trước, chum con ra đúng chỗ đó sau', () => {
+    const world = immortal(5)
+    bossOf(world).attackIn = 0
+    stepWorld(world, IDLE)
+    const marks = world.births.map(({ x, y }) => ({ x, y }))
+
+    expect(marks).toHaveLength(CHUM_TO.broodSize)
+    expect(world.telegraphs).toHaveLength(0)
+    run(world, CHUM_TO.birthWarning - STEP)
+    expect(brood(world)).toHaveLength(0)
+
+    stepWorld(world, IDLE)
+
+    expect(world.births).toHaveLength(0)
+    expect(brood(world)).toHaveLength(marks.length)
+    brood(world).forEach((jar, index) => expect(Math.hypot(jar.x - marks[index].x, jar.y - marks[index].y)).toBeLessThan(2))
+  })
+
+  test('chum đang chờ sinh cũng tính vào giới hạn 20', () => {
+    const world = immortal(5)
+    for (let step = 0; step < 15; step++) {
+      bossOf(world).attackIn = 0
+      stepWorld(world, IDLE)
+    }
+
+    expect(world.births).toHaveLength(CHUM_TO.broodLimit)
+  })
+
+  test('Chum Tổ chết thì chum đang chờ sinh bị huỷ', () => {
+    const world = immortal(5)
+    const parent = bossOf(world)
+    spawnBoss(world, 'chumTo', 20, 20)
+    parent.attackIn = 0
+    stepWorld(world, IDLE)
+    expect(world.births.length).toBeGreaterThan(0)
+
+    kill(world, parent)
+    run(world, 1)
+
+    expect(world.status).toBe('fighting')
+    expect(world.births).toHaveLength(0)
+    expect(brood(world)).toHaveLength(0)
+  })
+
   test('chum con không hiện đè lên người chơi', () => {
     const world = immortal(5)
     const boss = bossOf(world)
     Object.assign(boss, { x: world.hero.x + 40, y: world.hero.y, attackIn: 0 })
     stepWorld(world, IDLE)
+    run(world, CHUM_TO.birthWarning)
 
     expect(brood(world).length).toBeGreaterThan(0)
     for (const jar of brood(world)) {
@@ -307,6 +356,17 @@ describe('Song Sư', () => {
     watch(world, 3, () => undefined)
     return world
   }
+
+  test('không trúng đòn nào trong lúc sư tử nhảy vào vị trí', () => {
+    const world = immortal(15)
+    let hits = 0
+    watch(world, 30, () => {
+      if (world.time % SONG_SU.period >= SONG_SU.gather - STEP) return
+      hits += world.events.filter((event) => event.type === 'heroHit').length
+    })
+
+    expect(hits).toBe(0)
+  })
 
   function warned(world: World) {
     for (let step = 0; step < 600 && world.telegraphs.length === 0; step++) stepWorld(world, IDLE)

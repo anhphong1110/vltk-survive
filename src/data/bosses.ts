@@ -23,7 +23,7 @@ export function isBoss(kind: string): kind is BossId {
 
 export const BOSS_RULES = { openingDelay: 2, maxSlow: 0.3, spawnShare: 0.35, coinWindow: 60 }
 
-export const CHUM_TO = { interval: 3, broodSize: 3, broodLimit: 20, broodSpread: 0.7 }
+export const CHUM_TO = { interval: 3, broodSize: 3, broodLimit: 20, broodSpread: 0.7, birthWarning: 0.7 }
 
 export interface RingStyle {
   slots: number

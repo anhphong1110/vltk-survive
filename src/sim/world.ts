@@ -7,6 +7,7 @@ import { STEP, type Point } from './arena'
 import { stepAreas, type Area } from './areas'
 import { stepOrbits, type Orbit } from './behaviors/orbit'
 import { stepSummons, type Summon } from './behaviors/summon'
+import { stepBirths, type Birth } from './births'
 import { stepBlasts, type Blast } from './blasts'
 import { stepSkills } from './casting'
 import { collectAllCoins, stepCoins, type Coin } from './coins'
@@ -55,6 +56,7 @@ export interface World {
   shots: Shot[]
   areas: Area[]
   telegraphs: Telegraph[]
+  births: Birth[]
   coins: Coin[]
   events: SimEvent[]
   status: 'fighting' | 'cleared' | 'dead'
@@ -89,6 +91,7 @@ export function createWorld(setup: {
     shots: [],
     areas: [],
     telegraphs: [],
+    births: [],
     coins: [],
     events: [],
     status: 'fighting',
@@ -120,6 +123,7 @@ export function stepWorld(world: World, input: Input): void {
   stepShield(world)
   spawnEnemies(world)
   stepStatuses(world)
+  stepBirths(world)
   stepEnemies(world)
   world.grid.rebuild(world.enemies)
   separateEnemies(world)
@@ -152,6 +156,7 @@ function clearWave(world: World): void {
 
 function removeHazards(world: World): void {
   world.telegraphs = []
+  world.births = []
   releaseWhere(world.shots, world.pools.shots, (shot) => shot.owner === 'enemy')
   releaseWhere(world.areas, world.pools.areas, (area) => area.owner === 'enemy')
 }

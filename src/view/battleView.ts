@@ -2,6 +2,7 @@ import type { Scene } from 'phaser'
 import type { CharacterDef } from '../data/types'
 import { viewRect, waveDef, type World } from '../sim/world'
 import { drawCoins, drawEnemies, drawHero, drawShadows } from './actors'
+import { drawBirths } from './births'
 import { createDamageNumbers } from './damageNumbers'
 import { createEffects } from './effects'
 import { createHud } from './hud'
@@ -84,6 +85,7 @@ export function createBattleView(
       effects.draw(skills, view, reduceFlash)
       drawEnemyAttacks(enemyAttacks, world)
       drawTelegraphs(telegraphs, world.telegraphs)
+      drawBirths(telegraphs, world.births)
       for (const layer of layers) layer.end()
       hud.draw(world, message)
     },

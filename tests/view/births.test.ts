@@ -1,0 +1,20 @@
+import { describe, expect, test } from 'vitest'
+import { drawBirths } from '../../src/view/births'
+import { COLORS } from '../../src/view/colors'
+import type { Painter } from '../../src/view/painter'
+
+describe('dấu sinh', () => {
+  test('vẽ tại chỗ sắp sinh, không dùng màu đỏ cảnh báo', () => {
+    const marks: { x: number; y: number; color: number }[] = []
+    const record = (x: number, y: number, _radius: number, color: number) => marks.push({ x, y, color })
+    const painter = { disc: record, ring: record } as unknown as Painter
+
+    drawBirths(painter, [{ kind: 'chumTinh', x: 30, y: 40, remaining: 0.35, total: 0.7, parentId: 1 }])
+
+    expect(marks.length).toBeGreaterThan(0)
+    for (const mark of marks) {
+      expect(mark).toMatchObject({ x: 30, y: 40 })
+      expect(mark.color).not.toBe(COLORS.danger)
+    }
+  })
+})
