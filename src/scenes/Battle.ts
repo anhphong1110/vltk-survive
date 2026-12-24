@@ -1,23 +1,19 @@
 import { Scene, Scenes } from 'phaser'
-import { CHARACTERS } from '../data/characters'
-import { computeBuild, type OwnedSkill } from '../rules/build'
-import { createWorld, stepWorld, type World } from '../sim/world'
+import { characterById } from '../data/characters'
+import { FINAL_WAVE, createBattle, finishWave, type Run } from '../sim/run'
+import { stepWorld, type World } from '../sim/world'
+import { battleClick, battleKey, type BattleCommand, type BattleState } from '../view/battleKeys'
 import { createBattleView, type BattleView } from '../view/battleView'
 import { createInputState } from '../view/input'
 import { createLoop } from '../view/loop'
 
-const CHARACTER = CHARACTERS.find((character) => character.id === 'truongCo')!
 const SCROLL_KEYS = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
-function newBattle(): World {
-  const skills: OwnedSkill[] = [{ skillId: CHARACTER.starter, level: 1 }]
-  const build = computeBuild(CHARACTER, 'dungHop', skills, [])
-  return createWorld({ character: CHARACTER, build, skills, wave: 1, seed: 1 })
-}
-
 export class Battle extends Scene {
+  private run!: Run
   private world!: World
   private view!: BattleView
+  private listeners!: AbortController
   private readonly controls = createInputState()
   private readonly loop = createLoop(() => {
     stepWorld(this.world, this.controls.read())
@@ -28,9 +24,15 @@ export class Battle extends Scene {
     super('Battle')
   }
 
+  init({ run }: { run: Run }): void {
+    this.run = run
+  }
+
   create(): void {
-    this.view = createBattleView(this, CHARACTER, { reduceFlash: false, screenShake: true })
-    this.restart()
+    const character = characterById(this.run.characterId)
+    this.view = createBattleView(this, character, { reduceFlash: false, screenShake: true, purse: this.run.coins })
+    this.world = createBattle(this.run)
+    this.loop.resume()
     this.listen()
     if (document.hidden) this.pause()
   }
@@ -40,44 +42,56 @@ export class Battle extends Scene {
     this.view.draw(this.world, this.message())
   }
 
-  private restart(): void {
-    this.world = newBattle()
-    this.view.reset()
-    this.loop.resume()
+  private get state(): BattleState {
+    return { over: this.world.status !== 'fighting', paused: this.loop.paused }
   }
 
   private message(): string | null {
-    if (this.world.status === 'cleared') return `Qua màn ${this.world.wave}!\nNhấn Enter để chơi lại`
-    if (this.world.status === 'dead') return 'Bạn đã gục ngã\nNhấn Enter để chơi lại'
+    const { status, wave } = this.world
+    if (status === 'dead') return 'Bạn đã gục ngã\nNhấn Enter hoặc bấm chuột để xem kết quả'
+    if (status === 'cleared') {
+      const next = wave >= FINAL_WAVE ? 'xem kết quả' : 'vào tiệm'
+      return `Qua màn ${wave}!\nNhấn Enter hoặc bấm chuột để ${next}`
+    }
     return this.loop.paused ? 'Tạm dừng\nNhấn Esc hoặc bấm chuột để chơi tiếp' : null
   }
 
   private pause(): void {
-    this.loop.pause()
     this.controls.clear()
+    if (!this.state.over) this.loop.pause()
+  }
+
+  private perform(command: BattleCommand | null): void {
+    if (command === 'pause') this.pause()
+    else if (command === 'resume') this.loop.resume()
+    else if (command === 'continue') this.leave()
   }
 
   private keyDown(event: KeyboardEvent): void {
     if (SCROLL_KEYS.includes(event.code)) event.preventDefault()
-    if (event.code === 'Escape') {
-      if (event.repeat) return
-      if (this.loop.paused) this.loop.resume()
-      else this.pause()
-    } else if (event.code === 'Enter' || event.code === 'NumpadEnter') {
-      if (!event.repeat && this.world.status !== 'fighting') this.restart()
-    } else if (!this.loop.paused) {
-      this.controls.press(event.code, event.metaKey)
-    }
+    const command = battleKey(event.code, event.repeat, this.state)
+    if (command === 'control') this.controls.press(event.code, event.metaKey)
+    else this.perform(command)
+  }
+
+  private leave(): void {
+    this.listeners.abort()
+    const run = finishWave(this.run, this.world)
+    this.scene.start(run.phase === 'shop' ? 'Shop' : 'Result', { run })
   }
 
   private listen(): void {
-    const stop = new AbortController()
-    const options = { signal: stop.signal }
+    this.listeners = new AbortController()
+    const options = { signal: this.listeners.signal }
     window.addEventListener('keydown', (event) => this.keyDown(event), options)
     window.addEventListener('keyup', (event) => this.controls.release(event.code), options)
+    window.addEventListener('pointerdown', () => this.perform(battleClick(this.state)), options)
     window.addEventListener('blur', () => this.pause(), options)
     document.addEventListener('visibilitychange', () => this.pause(), options)
-    this.input.on('pointerdown', () => this.loop.resume())
-    this.events.once(Scenes.Events.SHUTDOWN, () => stop.abort())
+    this.events.once(Scenes.Events.SHUTDOWN, () => {
+      this.listeners.abort()
+      this.controls.clear()
+      this.loop.pause()
+    })
   }
 }

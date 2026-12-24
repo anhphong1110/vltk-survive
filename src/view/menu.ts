@@ -1,0 +1,97 @@
+import { Scenes, type GameObjects, type Scene } from 'phaser'
+import { menuKey, moveFocus, stepFocus, type Box, type MenuCommand } from './focus'
+import { INK, THEME, write } from './theme'
+
+export interface ButtonSpec {
+  id: string
+  box: Box
+  label: string
+  detail?: string
+  size?: number
+  enabled?: boolean
+  onPress(): void
+  onFocus?(): void
+}
+
+export interface Menu {
+  show(buttons: ButtonSpec[]): void
+}
+
+export function createMenu(scene: Scene, onBack?: () => void): Menu {
+  let buttons: ButtonSpec[] = []
+  let frames: GameObjects.Rectangle[] = []
+  let focused = 0
+
+  const focus = (index: number) => {
+    paint(frames[focused], buttons[focused], false)
+    focused = index
+    paint(frames[focused], buttons[focused], true)
+    buttons[focused].onFocus?.()
+  }
+
+  const activate = () => {
+    const button = buttons[focused]
+    if (button.enabled !== false) button.onPress()
+  }
+
+  const run = (command: MenuCommand) => {
+    if (command.type === 'move') focus(moveFocus(buttons.map((button) => button.box), focused, command.direction))
+    else if (command.type === 'step') focus(stepFocus(buttons.length, focused, command.step))
+    else if (command.type === 'activate') activate()
+    else onBack?.()
+  }
+
+  listenForKeys(scene, run)
+
+  return {
+    show(next) {
+      const previousId = buttons[focused]?.id
+      const sameButton = next.findIndex((button) => button.id === previousId)
+      buttons = next
+      frames = next.map((button, index) =>
+        drawButton(scene, button)
+          .on('pointerover', () => focus(index))
+          .on('pointerdown', () => {
+            focus(index)
+            activate()
+          }),
+      )
+      focused = sameButton < 0 ? Math.min(focused, next.length - 1) : sameButton
+      focus(focused)
+    },
+  }
+}
+
+function listenForKeys(scene: Scene, run: (command: MenuCommand) => void): void {
+  const stop = new AbortController()
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const command = menuKey(event.code, event.shiftKey, event.repeat)
+      if (command || event.code === 'Space') event.preventDefault()
+      if (command) run(command)
+    },
+    { signal: stop.signal },
+  )
+  scene.events.once(Scenes.Events.SHUTDOWN, () => stop.abort())
+}
+
+function drawButton(scene: Scene, { box, label, detail, size = 12, enabled = true }: ButtonSpec): GameObjects.Rectangle {
+  const frame = scene.add.rectangle(box.x, box.y, box.w, box.h).setOrigin(0).setInteractive({ useHandCursor: enabled })
+  const center = box.x + box.w / 2
+  const color = enabled ? INK.paper : INK.muted
+  const labelY = box.y + box.h / 2 - (detail ? size * 0.7 : 0)
+  write(scene, center, labelY, label, { size, color, originX: 0.5, originY: 0.5 })
+  if (detail) {
+    write(scene, center, box.y + box.h - 4, detail, { size: 10, color: INK.muted, originX: 0.5, originY: 1, width: box.w - 8 })
+  }
+  return frame
+}
+
+function paint(frame: GameObjects.Rectangle | undefined, button: ButtonSpec | undefined, focused: boolean): void {
+  if (!frame?.active || !button) return
+  const idle = button.enabled === false ? THEME.disabled : THEME.lacquer
+  const lit = button.enabled === false ? THEME.disabled : THEME.lacquerLit
+  frame.setFillStyle(focused ? lit : idle).setStrokeStyle(focused ? 2 : 1, focused ? THEME.gold : THEME.goldDim)
+}

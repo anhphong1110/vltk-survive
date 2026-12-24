@@ -13,8 +13,14 @@ export const SECTS: readonly SectDef[] = [
   { id: 'hoangSa', name: 'Hoàng Sa Bảo', element: 'tho' },
 ]
 
-const ELEMENTS_BY_SECT = new Map(SECTS.map((sect) => [sect.id, sect.element]))
+export const ELEMENT_NAMES: Record<Element, string> = { kim: 'Kim', moc: 'Mộc', thuy: 'Thủy', hoa: 'Hỏa', tho: 'Thổ' }
+
+const SECTS_BY_ID = new Map(SECTS.map((sect) => [sect.id, sect]))
+
+export function sectById(id: SectId): SectDef {
+  return SECTS_BY_ID.get(id)!
+}
 
 export function elementOfSect(id: SectId): Element {
-  return ELEMENTS_BY_SECT.get(id)!
+  return sectById(id).element
 }

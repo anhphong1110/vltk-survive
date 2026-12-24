@@ -1,6 +1,10 @@
 import { AUTO, Game, Scale } from 'phaser'
 import { Battle } from './scenes/Battle'
 import { Boot } from './scenes/Boot'
+import { Menu } from './scenes/Menu'
+import { Result } from './scenes/Result'
+import { Select } from './scenes/Select'
+import { Shop } from './scenes/Shop'
 import { VIEW } from './sim/world'
 
 new Game({
@@ -10,5 +14,5 @@ new Game({
   height: VIEW.h,
   pixelArt: true,
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
-  scene: [Boot, Battle],
+  scene: [Boot, Menu, Select, Battle, Shop, Result],
 })

@@ -29,3 +29,11 @@ export const CHARACTERS: readonly CharacterDef[] = [
   { id: 'truongCo', name: 'Trương Cổ', description: 'Đạo sĩ mang trống đồng', sect: 'huyenLoi', starter: 'lienLoi', base: stats(95, 1, 165, 110, 100), neigong: 'loiNay' },
   { id: 'saMan', name: 'Sa Mạn', description: 'Người dẫn đường sa mạc', sect: 'hoangSa', starter: 'luuSa', base: stats(115, 3, 155, 100, 90), neigong: 'khienCat' },
 ]
+
+const CHARACTERS_BY_ID = new Map(CHARACTERS.map((character) => [character.id, character]))
+
+export function characterById(id: string): CharacterDef {
+  const character = CHARACTERS_BY_ID.get(id)
+  if (!character) throw new Error(`Unknown character: ${id}`)
+  return character
+}

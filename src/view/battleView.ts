@@ -16,12 +16,12 @@ import { drawTelegraphs } from './telegraphs'
 export interface BattleView {
   step(world: World): void
   draw(world: World, message: string | null): void
-  reset(): void
 }
 
 export interface BattleViewOptions {
   reduceFlash: boolean
   screenShake: boolean
+  purse: number
 }
 
 const DEPTH = {
@@ -39,7 +39,7 @@ const DEPTH = {
 export function createBattleView(
   scene: Scene,
   character: CharacterDef,
-  { reduceFlash = false, screenShake = true }: Partial<BattleViewOptions> = {},
+  { reduceFlash = false, screenShake = true, purse = 0 }: Partial<BattleViewOptions> = {},
 ): BattleView {
   bakeShapes(scene)
   bakeActors(scene, character.id)
@@ -53,7 +53,7 @@ export function createBattleView(
   const layers = [corpses, enemies, hero, skills, enemyAttacks, telegraphs]
   const effects = createEffects()
   const numbers = createDamageNumbers(scene, DEPTH.numbers)
-  const hud = createHud(scene, DEPTH.hud)
+  const hud = createHud(scene, DEPTH.hud, purse)
   let previous = { x: 0, y: 0 }
   let moving = false
 
@@ -86,13 +86,6 @@ export function createBattleView(
       drawTelegraphs(telegraphs, world.telegraphs)
       for (const layer of layers) layer.end()
       hud.draw(world, message)
-    },
-    reset() {
-      previous = { x: 0, y: 0 }
-      moving = false
-      effects.clear()
-      numbers.clear()
-      scene.cameras.main.resetFX()
     },
   }
 }

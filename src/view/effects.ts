@@ -21,7 +21,6 @@ export interface Effects {
   tick(): void
   drawCorpses(painter: Painter, reduceFlash: boolean): void
   draw(painter: Painter, view: Rect, reduceFlash: boolean): void
-  clear(): void
 }
 
 const MAX_EFFECTS = 120
@@ -158,12 +157,6 @@ export function createEffects(): Effects {
     draw(painter, view, reduceFlash) {
       for (const effect of effects) drawEffect(painter, effect, reduceFlash)
       for (const strike of strikes) drawStrike(painter, strike, view, reduceFlash)
-    },
-    clear() {
-      effects.length = 0
-      corpses.length = 0
-      shatters.length = 0
-      strikes.length = 0
     },
   }
 }

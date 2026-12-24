@@ -4,7 +4,6 @@ import { STEP, type SimEvent } from '../sim/world'
 export interface DamageNumbers {
   add(event: SimEvent): void
   tick(): void
-  clear(): void
 }
 
 const MAX_NUMBERS = 40
@@ -53,12 +52,6 @@ export function createDamageNumbers(scene: Scene, depth: number): DamageNumbers 
         slot.text.y -= RISE * STEP
         slot.text.setAlpha(Math.min(1, 2 * (1 - slot.age / LIFE)))
         if (slot.age >= LIFE) slot.text.setVisible(false)
-      }
-    },
-    clear() {
-      for (const slot of slots) {
-        slot.age = LIFE
-        slot.text.setVisible(false)
       }
     },
   }

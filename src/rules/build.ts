@@ -16,6 +16,12 @@ export interface Build {
   neigong: NeigongId | null
 }
 
+export const RESONANCE_TIERS = [
+  { count: 2, bonus: 0.1 },
+  { count: 4, bonus: 0.25 },
+  { count: 6, bonus: 0.5 },
+] as const
+
 const MIN_DASH_COOLDOWN = 1
 const GENERATION_PERCENT_PER_PAIR = 8
 
@@ -55,10 +61,7 @@ function computeResonance(sects: SectId[]): Build['resonance'] {
 }
 
 function resonanceBonus(count: number): number {
-  if (count >= 6) return 0.5
-  if (count >= 4) return 0.25
-  if (count >= 2) return 0.1
-  return 0
+  return RESONANCE_TIERS.findLast((tier) => count >= tier.count)?.bonus ?? 0
 }
 
 function computeGeneration(sects: SectId[]): number {

@@ -2,6 +2,7 @@ import type { Scene } from 'phaser'
 import { VIEW, waveDef, type World } from '../sim/world'
 import { COLORS } from './colors'
 import { createPainter, type Painter } from './painter'
+import { TEXT_STYLE } from './theme'
 
 export interface Hud {
   draw(world: World, message: string | null): void
@@ -10,11 +11,11 @@ export interface Hud {
 const BAR_WIDTH = 150
 const MARGIN = 10
 
-export function createHud(scene: Scene, depth: number): Hud {
+export function createHud(scene: Scene, depth: number, purse: number): Hud {
   const painter = createPainter(scene, depth, { fixed: true })
   const label = (x: number, y: number, originX: number, fontSize = 13) =>
     scene.add
-      .text(x, y, '', { fontFamily: 'sans-serif', fontSize: `${fontSize}px`, align: 'center', stroke: '#000000', strokeThickness: 3 })
+      .text(x, y, '', { ...TEXT_STYLE, fontSize: `${fontSize}px`, align: 'center', stroke: '#000000', strokeThickness: 3 })
       .setOrigin(originX, 0)
       .setScrollFactor(0)
       .setDepth(depth + 1)
@@ -36,7 +37,7 @@ export function createHud(scene: Scene, depth: number): Hud {
       health.setText(`${Math.ceil(hero.hp)}/${hero.maxHp}`)
       dash.setText('Khinh công')
       timer.setText(length === null ? `Màn ${world.wave}` : `Màn ${world.wave} · ${Math.ceil(Math.max(0, length - world.time))}`)
-      silver.setText(`Bạc: ${world.collected}`)
+      silver.setText(`Bạc: ${purse + world.collected}`)
       banner.setText(message ?? '').setVisible(message !== null)
     },
   }

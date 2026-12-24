@@ -6,6 +6,6 @@ export class Boot extends Scene {
   }
 
   create(): void {
-    this.scene.start('Battle')
+    this.scene.start('Menu')
   }
 }
