@@ -34,7 +34,6 @@ const CHEST_HEIGHT = 6
 
 export function createEffects(): Effects {
   const effects: Effect[] = []
-  const corpses: Effect[] = []
   const shatters: Shatter[] = []
   const strikes: Strike[] = []
   let casts = 0
@@ -98,9 +97,7 @@ export function createEffects(): Effects {
 
   const death = ({ x, y, kind, element }: Death) => {
     const color = ELEMENT_COLORS[element]
-    const art = ENEMY_ART[kind]
-    if (art) push(shatters, MAX_CORPSES, { key: kind, shards: art.shards.length, x, y, color, age: 0, seed: ++casts * 31 })
-    else push(corpses, MAX_CORPSES, { shape: 'burst', x, y, radius: 11, color, age: 0, life: 0.6 })
+    push(shatters, MAX_CORPSES, { key: kind, shards: ENEMY_ART[kind].shards.length, x, y, color, age: 0, seed: ++casts * 31 })
   }
 
   const age = <T extends { age: number }>(list: T[], lifeOf: (item: T) => number) => {
@@ -152,12 +149,10 @@ export function createEffects(): Effects {
     },
     tick() {
       age(effects, (effect) => effect.life)
-      age(corpses, (effect) => effect.life)
       age(shatters, () => SHATTER_LIFE)
       age(strikes, () => STRIKE_LIFE)
     },
     drawCorpses(painter, reduceFlash) {
-      for (const effect of corpses) drawEffect(painter, effect, reduceFlash)
       for (const shatter of shatters) drawShatter(painter, shatter, reduceFlash)
     },
     draw(painter, view, reduceFlash) {

@@ -7,7 +7,7 @@ import { ELEMENT_EYES } from '../art/palette'
 import type { AnimKey, Side } from '../art/pixels'
 import { ELEMENTS, type CharacterId } from '../data/types'
 import type { Point } from '../sim/arena'
-import type { ActorKind, Enemy } from '../sim/enemies'
+import type { Enemy } from '../sim/enemies'
 
 export const HERO_ORIGIN_Y = 0.7
 
@@ -46,5 +46,3 @@ export function enemyFrame(enemy: Enemy, target: Point, time: number): string {
   const anim: AnimKey = `run-${side}`
   return frameName(anim, Math.floor(time * ENEMY_FPS + enemy.id * 1.7) % 4)
 }
-
-export const hasEnemyArt = (kind: ActorKind) => kind in ENEMY_ART

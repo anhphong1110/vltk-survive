@@ -4,7 +4,7 @@ import { COLORS } from '../../src/view/colors'
 import type { Painter } from '../../src/view/painter'
 
 describe('dấu sinh', () => {
-  test('vẽ tại chỗ sắp sinh, không dùng màu đỏ cảnh báo', () => {
+  test('vẽ tại chỗ sắp sinh, không lẫn với tiền hay màu đỏ cảnh báo', () => {
     const marks: { x: number; y: number; color: number }[] = []
     const record = (x: number, y: number, _radius: number, color: number) => marks.push({ x, y, color })
     const painter = { disc: record, ring: record } as unknown as Painter
@@ -15,6 +15,7 @@ describe('dấu sinh', () => {
     for (const mark of marks) {
       expect(mark).toMatchObject({ x: 30, y: 40 })
       expect(mark.color).not.toBe(COLORS.danger)
+      expect(mark.color).not.toBe(COLORS.silver)
     }
   })
 })

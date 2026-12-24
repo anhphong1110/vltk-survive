@@ -16,6 +16,7 @@ export const COLORS = {
   silver: 0xd8dde6,
   heal: 0x7dff8a,
   trunk: 0x7a5230,
+  clay: 0xc8743c,
 } as const
 
 export function skillColor(skillId: string): number {

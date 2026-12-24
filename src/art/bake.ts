@@ -1,5 +1,5 @@
 import type { Scene } from 'phaser'
-import { ANIM_KEYS, ANIM_LENGTHS, type AnimKey, type PixelSprite } from './pixels'
+import { ANIM_KEYS, ANIM_LENGTHS, CLEAR, type AnimKey, type PixelSprite } from './pixels'
 import type { Raster } from './scenery/raster'
 
 export const frameName = (anim: AnimKey, index: number) => `${anim}/${index}`
@@ -34,9 +34,11 @@ export function bakeRaster(scene: Scene, key: string, raster: () => Raster): voi
 
 function paintPixels(context: CanvasRenderingContext2D, pixels: string[], palette: Record<string, string>, left: number, top: number): void {
   pixels.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) {
-      context.fillStyle = palette[row[x]]
-      context.fillRect(left + x, top + y, 1, 1)
+    for (let start = 0, end = 1; start < row.length; start = end++) {
+      while (row[end] === row[start]) end++
+      if (row[start] === CLEAR) continue
+      context.fillStyle = palette[row[start]]
+      context.fillRect(left + start, top + y, end - start, 1)
     }
   })
 }

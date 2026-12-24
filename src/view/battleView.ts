@@ -11,7 +11,7 @@ import { createScenery } from './scenery'
 import { shakeFor } from './shake'
 import { bakeShapes } from './shapes'
 import { drawEnemyAttacks, drawSkills } from './skills'
-import { bakeActors, hasEnemyArt } from './sprites'
+import { bakeActors } from './sprites'
 import { drawTelegraphs } from './telegraphs'
 
 export interface BattleView {
@@ -78,7 +78,7 @@ export function createBattleView(
       for (const layer of layers) layer.begin()
       effects.drawCorpses(corpses, reduceFlash)
       drawCoins(corpses, world.coins)
-      drawShadows(corpses, world.enemies.filter((enemy) => hasEnemyArt(enemy.kind)))
+      drawShadows(corpses, world.enemies)
       drawEnemies(enemies, world)
       drawHero(hero, world, character, moving)
       drawSkills(skills, world)
