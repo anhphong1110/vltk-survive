@@ -65,5 +65,5 @@ function drawBurst(painter: EffectPainter, { x, y, color, age, seed }: Shatter, 
   if (age >= WISP_LIFE) return
   const rise = age / WISP_LIFE
   const sway = Math.sin(age * 14 + seed) * 4
-  painter.draw('glow', x + sway, y - 6 - rise * 24, 14 * (1 - rise * 0.6), 18 * (1 - rise * 0.6), color, 0.85 * (1 - rise))
+  painter.draw('glow', x + sway, y - 6 - rise * 24, 14 * (1 - rise * 0.6), 18 * (1 - rise * 0.6), color, flashAlpha(0.85 * (1 - rise), reduceFlash))
 }

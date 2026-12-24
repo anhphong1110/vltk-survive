@@ -152,7 +152,7 @@ export function createEffects(): Effects {
       age(strikes, () => STRIKE_LIFE)
     },
     drawCorpses(painter, reduceFlash) {
-      for (const effect of corpses) drawEffect(painter, effect, false)
+      for (const effect of corpses) drawEffect(painter, effect, reduceFlash)
       for (const shatter of shatters) drawShatter(painter, shatter, reduceFlash)
     },
     draw(painter, view, reduceFlash) {

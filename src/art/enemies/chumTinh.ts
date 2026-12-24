@@ -141,6 +141,8 @@ export const CHUM_TINH: EnemyArt = {
     frames: animate(paint),
   },
   eyes: { bright: 'E', dim: 'e' },
+  originY: 0.625,
+  statusOffset: 14,
   shards: [
     ['..KKK.', '.KlmmK', 'KhlmdK', 'KlmdK.', '.KKK..'],
     ['KKKK.', 'KnDnK', 'KmmdK', '.KddK', '..KK.'],

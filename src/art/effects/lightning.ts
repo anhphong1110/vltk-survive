@@ -89,20 +89,21 @@ function drawScreenFlash(painter: EffectPainter, age: number, { screen }: Power,
 function drawDischarge(painter: EffectPainter, { from, age, seed }: Strike, power: Power, reduceFlash: boolean): void {
   if (age >= BOLT_LIFE) return
   const fade = 1 - age / BOLT_LIFE
-  const flicker = seed + Math.floor(age / FLICKER) * 131
+  const flicker = reduceFlash ? seed : seed + Math.floor(age / FLICKER) * 131
   painter.draw('glow', from.x, from.y, power.flash, power.flash, BOLT.glow, flashAlpha(0.8 * fade, reduceFlash))
   for (let arc = 0; arc < power.forks + 1; arc++) {
     const angle = noise(flicker, arc) * Math.PI * 2
     const reach = 14 + noise(flicker, arc + 20) * power.glow
     const tip = { x: from.x + Math.cos(angle) * reach, y: from.y + Math.sin(angle) * reach * 0.7 }
-    strokePath(painter, jaggedPath(from, tip, flicker + arc), 1, BOLT.mid, fade)
+    strokePath(painter, jaggedPath(from, tip, flicker + arc), 1, BOLT.mid, flashAlpha(fade, reduceFlash))
   }
 }
 
 function drawBolt(painter: EffectPainter, from: Point, to: Point, age: number, seed: number, power: Power, reduceFlash: boolean): void {
   if (age >= BOLT_LIFE) return
   const fade = 1 - (age / BOLT_LIFE) ** 2
-  const frame = seed + Math.floor(age / FLICKER) * 7919
+  const dimmed = flashAlpha(fade, reduceFlash)
+  const frame = reduceFlash ? seed : seed + Math.floor(age / FLICKER) * 7919
   for (let strand = 0; strand < power.strands; strand++) {
     const path = jaggedPath(from, to, frame + strand * 613)
     const weight = strand === 0 ? 1 : 0.55
@@ -110,10 +111,10 @@ function drawBolt(painter: EffectPainter, from: Point, to: Point, age: number, s
     for (let index = 1; index < path.length; index += 2) {
       strokeGlow(painter, path[index - 1], path[Math.min(index + 1, path.length - 1)], power.glow * weight, glowAlpha)
     }
-    strokePath(painter, path, power.core * 2.6 * weight, BOLT.edge, 0.55 * fade)
-    strokePath(painter, path, power.core * 1.6 * weight, BOLT.mid, 0.9 * fade)
-    strokePath(painter, path, power.core * weight, BOLT.core, fade)
-    if (strand === 0) drawForks(painter, path, frame, power, fade)
+    strokePath(painter, path, power.core * 2.6 * weight, BOLT.edge, 0.55 * dimmed)
+    strokePath(painter, path, power.core * 1.6 * weight, BOLT.mid, 0.9 * dimmed)
+    strokePath(painter, path, power.core * weight, BOLT.core, strand === 0 ? fade : dimmed)
+    if (strand === 0) drawForks(painter, path, frame, power, dimmed)
   }
 }
 
@@ -151,7 +152,7 @@ function drawImpact(painter: EffectPainter, point: Point, age: number, seed: num
   painter.draw('glow', point.x, point.y, size, size, BOLT.glow, flashAlpha(0.9 * fade * fade, reduceFlash))
   painter.draw('glow', point.x, point.y, size * 0.45, size * 0.45, BOLT.core, flashAlpha(fade * fade, reduceFlash))
   if (progress < 0.4) drawStar(painter, point, seed, power.flash * (0.5 + progress), flashAlpha(1 - progress / 0.4, reduceFlash))
-  drawSparks(painter, point, age, seed, power.sparks, fade)
+  drawSparks(painter, point, age, seed, power.sparks, fade, flashAlpha(fade, reduceFlash))
 }
 
 function drawStar(painter: EffectPainter, { x, y }: Point, seed: number, reach: number, alpha: number): void {
@@ -162,7 +163,7 @@ function drawStar(painter: EffectPainter, { x, y }: Point, seed: number, reach: 
   }
 }
 
-function drawSparks(painter: EffectPainter, point: Point, age: number, seed: number, count: number, fade: number): void {
+function drawSparks(painter: EffectPainter, point: Point, age: number, seed: number, count: number, fade: number, alpha: number): void {
   for (let spark = 0; spark < count; spark++) {
     const angle = noise(seed, spark + 100) * Math.PI * 2
     const speed = 45 + noise(seed, spark + 200) * 130
@@ -171,6 +172,6 @@ function drawSparks(painter: EffectPainter, point: Point, age: number, seed: num
     const x = point.x + vx * age
     const y = point.y + vy * age + 210 * age * age
     const heading = Math.atan2(vy + 420 * age, vx)
-    painter.draw('diamond', x, y, 3 + 7 * fade, 2.5, spark % 3 === 0 ? BOLT.core : BOLT.mid, fade, heading)
+    painter.draw('diamond', x, y, 3 + 7 * fade, 2.5, spark % 3 === 0 ? BOLT.core : BOLT.mid, alpha, heading)
   }
 }

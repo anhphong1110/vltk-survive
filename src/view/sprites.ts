@@ -10,7 +10,6 @@ import type { Point } from '../sim/arena'
 import type { Enemy, EnemyKind } from '../sim/enemies'
 
 export const HERO_ORIGIN_Y = 0.7
-export const ENEMY_ORIGIN_Y = 0.625
 
 const ENEMY_FPS = 8
 const RUN_FPS = 11
