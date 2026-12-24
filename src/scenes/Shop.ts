@@ -32,7 +32,7 @@ export class Shop extends Scene {
   }
 
   private render(): void {
-    this.children.removeAll(true)
+    for (const child of [...this.children.list]) child.destroy()
     const view = shopView(this.run)
     this.drawHeader(view)
     this.drawBuild(view)
