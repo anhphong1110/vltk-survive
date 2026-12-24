@@ -1,0 +1,32 @@
+export type BossId = 'chumTo' | 'hoaDangNuong' | 'songSu' | 'voDienTongSu'
+
+export type SceneId = 'trucLam' | 'coTran' | 'tuyetSon'
+
+export interface WaveDef {
+  duration: number | null
+  boss: BossId | null
+  scene: SceneId
+  spawnRate: number
+  hpScale: number
+}
+
+const BOSSES: Partial<Record<number, BossId>> = { 5: 'chumTo', 10: 'hoaDangNuong', 15: 'songSu', 20: 'voDienTongSu' }
+const OPENING_DURATIONS = [30, 35, 40, 45, 50, 55]
+const FULL_DURATION = 60
+
+export function waveDef(wave: number): WaveDef {
+  const boss = BOSSES[wave] ?? null
+  const past = wave - 1
+  return {
+    duration: boss ? null : (OPENING_DURATIONS[past] ?? FULL_DURATION),
+    boss,
+    scene: sceneOf(wave),
+    spawnRate: 4 + 0.8 * past,
+    hpScale: 1 + 0.2 * past + 0.02 * past ** 2,
+  }
+}
+
+function sceneOf(wave: number): SceneId {
+  if (wave <= 7) return 'trucLam'
+  return wave <= 14 ? 'coTran' : 'tuyetSon'
+}
