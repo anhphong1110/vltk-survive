@@ -16,7 +16,7 @@ export class Menu extends Scene {
   create(): void {
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
-    write(this, VIEW.w / 2, 62, 'Độc Bộ Giang Hồ', { size: 36, color: INK.gold, originX: 0.5, originY: 0.5 })
+    write(this, VIEW.w / 2, 62, 'Võ Nhân', { size: 36, color: INK.gold, originX: 0.5, originY: 0.5 })
     this.add.rectangle(VIEW.w / 2, 92, 220, 2, THEME.gold)
     write(this, VIEW.w / 2, 114, 'Chọn chế độ', { size: 13, originX: 0.5, originY: 0.5 })
     write(this, VIEW.w / 2, 336, 'Mũi tên hoặc Tab để chọn · Enter hoặc bấm chuột để vào', {

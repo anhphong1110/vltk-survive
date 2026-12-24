@@ -1,4 +1,4 @@
-# Độc Bộ Giang Hồ: bản thiết kế
+# Võ Nhân: bản thiết kế
 
 Ngày: 2026-12-24. Trạng thái: đã duyệt.
 

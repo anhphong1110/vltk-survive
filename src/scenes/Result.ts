@@ -24,7 +24,7 @@ export class Result extends Scene {
     const center = { originX: 0.5, originY: 0.5 }
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
-    write(this, VIEW.w / 2, 80, phase === 'won' ? 'Độc bộ giang hồ!' : 'Bại trận', { ...center, size: 32, color: INK.gold })
+    write(this, VIEW.w / 2, 80, phase === 'won' ? 'Võ nhân bất bại!' : 'Bại trận', { ...center, size: 32, color: INK.gold })
     write(this, VIEW.w / 2, 130, `${characterById(characterId).name} · ${MODES[mode].name}`, { ...center, size: 15 })
     write(this, VIEW.w / 2, 160, phase === 'won' ? `Đã phá đảo cả ${FINAL_WAVE} màn` : `Gục ngã ở màn ${wave}/${FINAL_WAVE}`, {
       ...center,
