@@ -43,6 +43,10 @@ export function highlight(color: number): number {
 
 export const glyphSize = (radius: number) => Math.min(18, Math.max(6, radius * 0.35))
 
+const CROWDED_POINTS = 3
+
+export const isCrowded = ({ points }: EffectFrame) => points.length > CROWDED_POINTS
+
 export const phase = (age: number, period: number) => (age % period) / period
 
 export function orbiting(

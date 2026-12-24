@@ -6,11 +6,12 @@ import { ELEMENT_COLORS } from '../../src/art/palette'
 import { elementOfSect } from '../../src/data/sects'
 import { SKILLS, skillById } from '../../src/data/skills'
 import type { Behavior, SkillDef } from '../../src/data/types'
-import { frameOf, recordDraws, reachOf, type Drawn } from './recorder'
+import { castPoints, frameOf, recordDraws, reachOf, type Drawn } from './recorder'
 
 const LEVELS: readonly Level[] = [1, 2, 3, 4]
 const BEHAVIORS = Object.keys(EFFECTS) as Behavior[]
-const PER_EFFECT_LIMIT = 48
+const PER_IMPACT_LIMIT = 48
+const PER_CAST_LIMIT = 240
 const AGE = 0.2
 const LIGHTNING = 'lienLoi'
 
@@ -67,10 +68,38 @@ describe.each(BEHAVIORS)('hiệu ứng %s', (behavior) => {
 
     test.runIf(id !== LIGHTNING)('số lệnh vẽ có giới hạn', () => {
       for (const level of LEVELS) {
-        for (const age of [0, 0.05, AGE, 0.3]) expect(draw(skill, level, false, { age }).length).toBeLessThanOrEqual(PER_EFFECT_LIMIT)
+        for (const age of [0, 0.05, AGE, 0.3]) expect(draw(skill, level, false, { age }).length).toBeLessThanOrEqual(PER_IMPACT_LIMIT)
       }
     })
+
+    test.runIf(id !== LIGHTNING && (behavior === 'strike' || behavior === 'chain'))('cả lần tung nhiều điểm vẫn có giới hạn và khác hình theo cấp', () => {
+      const casts = LEVELS.map((level) => {
+        const points = castPoints(skill, level)
+        for (const age of [0, 0.05, AGE, 0.35]) expect(draw(skill, level, false, { age, points }).length).toBeLessThanOrEqual(PER_CAST_LIMIT)
+        return shapesOf(draw(skill, level, false, { points }))
+      })
+      for (const level of [1, 2, 3]) expect(casts[level]).not.toBe(casts[level - 1])
+    })
   })
+})
+
+test('giảm chớp sáng làm tối cả hình tia sét trời', () => {
+  const skill = skillById('thienKiep')
+  const bolt = (level: Level, reduceFlash: boolean) => draw(skill, level, reduceFlash).find(({ shape }) => shape === 'skyBolt')!
+  for (const level of LEVELS) expect(bolt(level, true).alpha).toBeCloseTo(bolt(level, false).alpha * 0.35)
+})
+
+test('báo quay đầu theo hướng đứng và hướng vồ', () => {
+  const skill = skillById('goiBao')
+  const leopard = (drawn: Drawn[]) => drawn.find(({ shape }) => shape === 'leopard')!.width
+  expect(leopard(draw(skill, 1, false, { heading: 0 }))).toBeGreaterThan(0)
+  expect(leopard(draw(skill, 1, false, { heading: Math.PI }))).toBeLessThan(0)
+  const pounce = (fromX: number) => {
+    const frame = frameOf(skill, 1)
+    return leopard(recordDraws((painter) => drawPounce(painter, { ...frame, points: [{ x: fromX, y: frame.y }] }, false)))
+  }
+  expect(pounce(0)).toBeGreaterThan(0)
+  expect(pounce(1000)).toBeLessThan(0)
 })
 
 test('búa và mưa đao rơi mà không thành sét', () => {

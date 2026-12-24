@@ -20,7 +20,7 @@ function drawBeast(painter: EffectPainter, frame: EffectFrame, reduceFlash: bool
   const beat = Math.sin(age * 12)
   const height = glyph === 'eagle' ? size * (0.75 + 0.25 * beat) : size
   glow(painter, x, y, size * 1.5, color, 0.45, reduceFlash)
-  painter.draw(glyph, x, y, size, height, color, 1, glyph === 'eagle' ? beat * 0.12 : facingLeft ? beat * 0.08 - 0.1 : beat * 0.08 + 0.1)
+  painter.draw(glyph, x, y, facingLeft ? -size : size, height, color, 1, glyph === 'eagle' ? beat * 0.12 : facingLeft ? beat * 0.08 - 0.1 : beat * 0.08 + 0.1)
   painter.draw('diamond', x + (facingLeft ? -1 : 1) * size * 0.3, y - size * 0.2, 4, 4, highlight(color), 1)
   drawRank(painter, { ...frame, radius: Math.min(radius, 22), level }, reduceFlash)
 }
@@ -69,6 +69,7 @@ export const drawPounce: EffectArt = (painter, frame, reduceFlash) => {
   glow(painter, x, y, radius * 2, color, 0.6 * fade, reduceFlash)
   circle(painter, 'ring', x, y, radius * (0.6 + 0.4 * Math.min(1, age / 0.08)), color, flashAlpha(fade, reduceFlash))
   rays(painter, frame, level >= 2 ? 5 : 3, radius * 0.2, radius * 0.9, Math.max(2, radius * 0.1), -0.9, flashAlpha(fade, reduceFlash))
-  painter.draw(glyph, x, y, Math.min(BODY, radius * 1.4), Math.min(BODY, radius * 1.4), color, fade)
+  const body = Math.min(BODY, radius * 1.4)
+  painter.draw(glyph, x, y, from && from.x > x ? -body : body, body, color, fade)
   drawLevelLayers(painter, frame, reduceFlash)
 }

@@ -1,4 +1,4 @@
-import { TURN, circle, glow, highlight, rays, type EffectArt, type EffectFrame } from './frame'
+import { TURN, circle, glow, highlight, isCrowded, rays, type EffectArt, type EffectFrame } from './frame'
 import type { Glyph } from './glyphs'
 import { drawLevelLayers } from './layers'
 import { jaggedPath } from './lightning'
@@ -38,10 +38,12 @@ function drawImpact(painter: EffectPainter, frame: EffectFrame, reduceFlash: boo
   const { x, y, radius, color, age, level, seed } = frame
   const fade = Math.max(0, 1 - age / STRIKE_ART_LIFE)
   const spread = Math.min(1, age / FALL_TIME)
-  circle(painter, 'disc', x, y, radius, color, flashAlpha(0.2 * fade, reduceFlash))
+  const crowded = isCrowded(frame)
+  if (!crowded) circle(painter, 'disc', x, y, radius, color, flashAlpha(0.2 * fade, reduceFlash))
   circle(painter, 'ring', x, y, radius, color, flashAlpha(fade, reduceFlash))
   glow(painter, x, y, radius * 2, color, 0.75 * fade * fade, reduceFlash)
-  rays(painter, frame, level >= 2 ? 9 : 6, radius * 0.3 * spread, radius * (0.5 + 0.45 * spread), 4, noise(seed, 1) * TURN, flashAlpha(fade, reduceFlash))
+  const spokes = crowded ? (level >= 2 ? 5 : 3) : level >= 2 ? 9 : 6
+  rays(painter, frame, spokes, radius * 0.3 * spread, radius * (0.5 + 0.45 * spread), 4, noise(seed, 1) * TURN, flashAlpha(fade, reduceFlash))
   if (frame.glyph === 'skyBolt') drawSkyBolt(painter, frame, reduceFlash)
   else drawFalling(painter, frame, fade)
   drawLevelLayers(painter, frame, reduceFlash)
@@ -51,7 +53,8 @@ function drawFalling(painter: EffectPainter, frame: EffectFrame, fade: number): 
   const { x, y, radius, color, glyph, age, level, seed } = frame
   const style = FALLING[glyph] ?? HEAVY
   const remaining = Math.max(0, 1 - age / FALL_TIME)
-  const copies = style.copies + (level >= 2 ? style.extra : 0)
+  const full = style.copies + (level >= 2 ? style.extra : 0)
+  const copies = isCrowded(frame) ? Math.ceil(full / 2) : full
   const size = Math.min(radius * style.size, 80)
   const room = radius - size / 2
   for (let copy = 0; copy < copies; copy++) {
@@ -64,12 +67,13 @@ function drawFalling(painter: EffectPainter, frame: EffectFrame, fade: number): 
   if (level >= 2 && style.extra === 0) painter.draw(glyph, x, y - remaining * style.height * 1.5, size * 0.7, size * 0.7, color, fade * 0.5, style.angle)
 }
 
-function drawSkyBolt(painter: EffectPainter, { x, y, color, glyph, age, radius, seed }: EffectFrame, reduceFlash: boolean): void {
-  painter.draw(glyph, x, y, radius, radius, highlight(color), Math.max(0, 1 - age / STRIKE_ART_LIFE))
+function drawSkyBolt(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {
+  const { x, y, color, glyph, age, radius, seed } = frame
+  painter.draw(glyph, x, y, radius, radius, highlight(color), flashAlpha(Math.max(0, 1 - age / STRIKE_ART_LIFE), reduceFlash))
   if (age >= FALL_TIME * 1.6) return
   const path = jaggedPath({ x, y: y - SKY_BOLT_HEIGHT }, { x, y }, seed)
   for (let index = 1; index < path.length; index++) {
-    painter.line(path[index - 1], path[index], 7, color, flashAlpha(0.6, reduceFlash))
-    painter.line(path[index - 1], path[index], 2.5, highlight(color), flashAlpha(1, reduceFlash))
+    if (!isCrowded(frame)) painter.line(path[index - 1], path[index], 7, color, flashAlpha(0.6, reduceFlash))
+    painter.line(path[index - 1], path[index], isCrowded(frame) ? 4 : 2.5, highlight(color), flashAlpha(1, reduceFlash))
   }
 }

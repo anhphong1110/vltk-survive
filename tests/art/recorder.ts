@@ -31,6 +31,7 @@ export function recordDraws(paint: (painter: EffectPainter) => void): Drawn[] {
 
 const CENTRE = { x: 500, y: 400 }
 const GUARD_ORBIT = 22
+const EXTRA_BOUNCES = 3
 
 export function frameOf(skill: SkillDef, level: Level, overrides: Partial<EffectFrame> = {}): EffectFrame {
   const stats = skill.levels[level - 1]
@@ -50,6 +51,14 @@ export function frameOf(skill: SkillDef, level: Level, overrides: Partial<Effect
     view: { x: 180, y: 220, w: 640, h: 360 },
     ...overrides,
   }
+}
+
+export function castPoints(skill: SkillDef, level: Level): Point[] {
+  const count = skill.levels[level - 1].count + (skill.behavior === 'chain' && skill.tags.includes('nay') ? EXTRA_BOUNCES : 0)
+  return Array.from({ length: count }, (_, index) => {
+    const angle = index * 2.399
+    return { x: CENTRE.x + Math.cos(angle) * 90, y: CENTRE.y + Math.sin(angle) * 90 }
+  })
 }
 
 export function reachOf({ x, y, width, height, ends }: Drawn, centre: Point): number {

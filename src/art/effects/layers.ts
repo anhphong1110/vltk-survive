@@ -1,5 +1,5 @@
 import type { Level3Effect } from '../../data/types'
-import { TURN, circle, glow, glyphSize, orbiting, phase, rays, type EffectFrame } from './frame'
+import { TURN, circle, glow, glyphSize, isCrowded, orbiting, phase, rays, type EffectFrame } from './frame'
 import type { Glyph } from './glyphs'
 import { flashAlpha, type EffectPainter } from './painter'
 
@@ -32,8 +32,9 @@ export function drawTrait(painter: EffectPainter, frame: EffectFrame, reduceFlas
   const size = glyphSize(frame.radius)
   const distance = trait.place(frame.radius, size, phase(frame.age, CYCLE))
   const alpha = flashAlpha(0.95, reduceFlash)
-  for (let index = 0; index < trait.count; index++) {
-    const bearing = frame.heading + frame.age * trait.spin + ((index + 0.5) / trait.count) * TURN
+  const count = isCrowded(frame) ? Math.ceil(trait.count / 2) : trait.count
+  for (let index = 0; index < count; index++) {
+    const bearing = frame.heading + frame.age * trait.spin + ((index + 0.5) / count) * TURN
     orbiting(painter, frame, trait.glyph, bearing, distance, size, alpha, trait.angle(bearing))
   }
 }
@@ -47,7 +48,7 @@ export function drawBurstLayer(painter: EffectPainter, frame: EffectFrame, reduc
   const fade = 1 - cycle
   glow(painter, x, y, radius * 2, color, 0.25 + 0.3 * fade, reduceFlash)
   circle(painter, 'ring', x, y, radius * (0.35 + 0.65 * cycle), color, flashAlpha(0.9 * fade, reduceFlash))
-  rays(painter, frame, 8, radius * 0.45, radius * 0.95, Math.max(2, radius * 0.06), frame.heading + 0.39, flashAlpha(0.35 + 0.5 * fade, reduceFlash))
+  rays(painter, frame, isCrowded(frame) ? 4 : 8, radius * 0.45, radius * 0.95, Math.max(2, radius * 0.06), frame.heading + 0.39, flashAlpha(0.35 + 0.5 * fade, reduceFlash))
 }
 
 export function drawLevelLayers(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {
