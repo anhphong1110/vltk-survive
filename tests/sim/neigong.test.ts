@@ -74,6 +74,17 @@ test('hutMauKep gấp đôi mọi nguồn hút máu', () => {
   expect(withIt).toBeCloseTo(without * 2)
 })
 
+test('hutMauKep gấp đôi máu Linh Mộc hồi', () => {
+  const [without, withIt] = versus((neigong) => {
+    const world = armedWorld({ character: 'haiTrieu', skills: [['linhMoc']], neigong })
+    world.hero.hp = 10
+    const healed = record(world, 0.05).filter((event) => event.type === 'heal')
+    return [world.hero.hp - 10, healed[0]?.amount]
+  }, 'hutMauKep')
+  expect(without).toEqual([3, 3])
+  expect(withIt).toEqual([6, 6])
+})
+
 describe('hoaBao', () => {
   test('quái đang cháy chết thì nổ 50% đòn cuối trong 48 px', () => {
     const [without, withIt] = versus((neigong) => {

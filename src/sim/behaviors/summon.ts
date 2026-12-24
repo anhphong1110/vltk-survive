@@ -4,7 +4,7 @@ import type { OwnedSkill } from '../../rules/build'
 import { STEP, circlesTouch, countdown, type Point } from '../arena'
 import { queueBurst } from '../blasts'
 import { newCast, type Cast } from '../cast'
-import { hasEffect, healHero, strikeEnemy } from '../combat'
+import { hasEffect, healHero, leechMultiplier, strikeEnemy } from '../combat'
 import type { Enemy } from '../enemies'
 import { neigongOf } from '../neigong'
 import { SLOW_POWER, applyStatus } from '../statuses'
@@ -110,10 +110,11 @@ function tend(world: World, tree: Summon, level: SkillLevel): void {
   if (tree.attackIn > 0) return
   tree.attackIn = TREE_INTERVAL / summonSpeed(world)
   if (Math.hypot(world.hero.x - tree.x, world.hero.y - tree.y) > level.radius) return
-  healHero(world, level.damage)
+  const amount = level.damage * leechMultiplier(world)
+  healHero(world, amount)
   const { x, y } = world.hero
   const { skillId, level: rank } = tree.skill
-  world.events.push({ type: 'heal', x, y, amount: level.damage, skillId, level: rank })
+  world.events.push({ type: 'heal', x, y, amount, skillId, level: rank })
 }
 
 function summonSpeed(world: World): number {

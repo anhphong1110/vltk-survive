@@ -95,7 +95,7 @@ function heroLeech(world: World): number {
   return world.build.stats.leech * leechMultiplier(world)
 }
 
-function leechMultiplier(world: World): number {
+export function leechMultiplier(world: World): number {
   return neigongOf(world).leechMultiplier ?? 1
 }
 
