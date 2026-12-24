@@ -9,12 +9,12 @@ export const THUY_SKILLS: readonly SkillDef[] = [
   },
   {
     id: 'suongVuc', name: 'Sương Vực', description: 'Vùng chậm',
-    sect: 'hanNguyet', behavior: 'zone', tags: ['cham', 'vung'], price: 20, level3Effect: 'slow',
+    sect: 'hanNguyet', behavior: 'zone', tags: ['cham', 'vung'], price: 20, level3Effect: 'poison',
     levels: levels({ damage: 6, cooldown: 3, radius: 100, count: 1, duration: 3 }, { radius: 130 }),
   },
   {
     id: 'bangTru', name: 'Băng Trụ', description: 'Cột băng',
-    sect: 'hanNguyet', behavior: 'strike', tags: ['cham', 'vung'], price: 24, level3Effect: 'slow',
+    sect: 'hanNguyet', behavior: 'strike', tags: ['cham', 'vung'], price: 24, level3Effect: 'knockback',
     levels: levels({ damage: 24, cooldown: 2.4, radius: 50, count: 2, duration: 0 }, { count: 3 }),
   },
   {
@@ -24,7 +24,7 @@ export const THUY_SKILLS: readonly SkillDef[] = [
   },
   {
     id: 'noTrieu', name: 'Nộ Triều', description: 'Sóng đẩy lùi',
-    sect: 'trieuAm', behavior: 'nova', tags: ['hutMau'], price: 18, level3Effect: 'knockback',
+    sect: 'trieuAm', behavior: 'nova', tags: ['hutMau'], price: 18, level3Effect: 'slow',
     levels: levels({ damage: 13, cooldown: 1.7, radius: 120, count: 1, duration: 0 }, { radius: 150 }),
   },
   {
@@ -34,12 +34,12 @@ export const THUY_SKILLS: readonly SkillDef[] = [
   },
   {
     id: 'thuyTien', name: 'Thủy Tiên', description: 'Roi nước',
-    sect: 'trieuAm', behavior: 'nova', tags: ['hutMau', 'canChien'], price: 20, level3Effect: 'leech',
+    sect: 'trieuAm', behavior: 'nova', tags: ['hutMau', 'canChien'], price: 20, level3Effect: 'knockback',
     levels: levels({ damage: 15, cooldown: 1.2, radius: 95, count: 1, duration: 0 }, { radius: 120 }),
   },
   {
     id: 'vuDan', name: 'Vũ Đạn', description: 'Giọt nước nảy',
-    sect: 'trieuAm', behavior: 'chain', tags: ['nay', 'hutMau'], price: 22, level3Effect: 'leech',
+    sect: 'trieuAm', behavior: 'chain', tags: ['nay', 'hutMau'], price: 22, level3Effect: 'slow',
     levels: levels({ damage: 12, cooldown: 1.4, radius: 160, count: 4, duration: 0 }, { count: 6 }),
   },
 ]

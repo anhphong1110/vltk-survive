@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { CHARACTERS, NEIGONGS } from '../../src/data/characters'
 import { SECTS } from '../../src/data/sects'
 import { SKILLS, skillById } from '../../src/data/skills'
-import { ELEMENTS } from '../../src/data/types'
+import { ELEMENTS, type Level3Effect, type Tag } from '../../src/data/types'
 
 describe('nội dung', () => {
   test('đủ nội dung', () => {
@@ -40,6 +40,12 @@ describe('nội dung', () => {
         expect(k.levels[i].count, k.id).toBeGreaterThanOrEqual(k.levels[i - 1].count)
       }
     }
+  })
+
+  test('hiệu ứng cấp 3 không trùng nhãn hiệu ứng sẵn có', () => {
+    const tagOfEffect: Partial<Record<Level3Effect, Tag>> = { burn: 'chay', poison: 'doc', slow: 'cham', leech: 'hutMau' }
+    const duplicated = SKILLS.filter((k) => k.tags.some((tag) => tag === tagOfEffect[k.level3Effect]))
+    expect(duplicated.map((k) => k.id)).toEqual([])
   })
 
   test('giá cấp 1 từ 15 đến 30 bạc', () => {

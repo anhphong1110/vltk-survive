@@ -29,7 +29,7 @@ export const KIM_SKILLS: readonly SkillDef[] = [
   },
   {
     id: 'xuyenVan', name: 'Xuyên Vân', description: 'Phi đao xuyên hàng',
-    sect: 'phiVan', behavior: 'projectile', tags: ['tamXa'], price: 20, level3Effect: 'pierce',
+    sect: 'phiVan', behavior: 'projectile', tags: ['tamXa'], price: 20, level3Effect: 'knockback',
     levels: levels({ damage: 18, cooldown: 1.3, radius: 12, count: 1, duration: 1 }, { count: 2 }),
   },
   {
