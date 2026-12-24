@@ -1,0 +1,65 @@
+import { Scene } from 'phaser'
+import { MODES } from '../data/modes'
+import { MODE_IDS } from '../data/types'
+import { createMenu } from '../view/menu'
+import { milestoneRows, winRows } from '../view/milestonesView'
+import { INK, THEME, panel, write } from '../view/theme'
+import { sessionOf } from './sessionOf'
+
+const CONDITIONS = { x: 10, y: 34, w: 306, h: 286 }
+const TABLE = { x: 324, y: 34, w: 306, h: 286 }
+const CONDITION_PITCH = 40
+const ROW_PITCH = 24
+const MODE_LEFT = TABLE.x + 132
+const MODE_PITCH = 60
+
+export class Milestones extends Scene {
+  constructor() {
+    super('Milestones')
+  }
+
+  create(): void {
+    this.cameras.main.setBackgroundColor(THEME.night)
+    write(this, 10, 9, 'Cột Mốc', { size: 16, color: INK.gold })
+    this.drawConditions()
+    this.drawWins()
+    const back = () => this.scene.start('Menu')
+    createMenu(this, back).show([{ id: 'back', box: { x: 10, y: 328, w: 100, h: 26 }, label: 'Quay lại', onPress: back }])
+  }
+
+  private drawConditions(): void {
+    panel(this, CONDITIONS)
+    const left = CONDITIONS.x + 8
+    milestoneRows(sessionOf(this).progress).forEach((row, index) => {
+      const top = CONDITIONS.y + 6 + index * CONDITION_PITCH
+      write(this, left, top, row.name, { size: 13, color: row.unlocked ? INK.gold : INK.paper })
+      write(this, CONDITIONS.x + CONDITIONS.w - 8, top + 1, row.status, {
+        color: row.unlocked ? INK.gold : INK.muted,
+        originX: 1,
+      })
+      write(this, left, top + 19, row.description, { color: INK.muted })
+    })
+  }
+
+  private drawWins(): void {
+    panel(this, TABLE)
+    const left = TABLE.x + 8
+    write(this, left, TABLE.y + 6, 'Đã thắng', { color: INK.gold })
+    MODE_IDS.forEach((mode, column) => {
+      write(this, MODE_LEFT + column * MODE_PITCH + MODE_PITCH / 2, TABLE.y + 6, MODES[mode].name, {
+        color: INK.gold,
+        originX: 0.5,
+      })
+    })
+    winRows(sessionOf(this).progress).forEach((row, index) => {
+      const top = TABLE.y + 30 + index * ROW_PITCH
+      write(this, left, top, row.name, { color: row.unlocked ? INK.paper : INK.muted })
+      row.wins.forEach((won, column) => {
+        write(this, MODE_LEFT + column * MODE_PITCH + MODE_PITCH / 2, top, won ? '✓' : '—', {
+          color: won ? INK.gold : INK.muted,
+          originX: 0.5,
+        })
+      })
+    })
+  }
+}

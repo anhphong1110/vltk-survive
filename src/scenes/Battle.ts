@@ -1,11 +1,13 @@
 import { Scene, Scenes } from 'phaser'
 import { characterById } from '../data/characters'
 import { FINAL_WAVE, createBattle, finishWave, type Run } from '../sim/run'
-import { stepWorld, type World } from '../sim/world'
+import { stepBattle } from '../sim/runEvents'
+import type { World } from '../sim/world'
 import { battleClick, battleKey, type BattleCommand, type BattleState } from '../view/battleKeys'
 import { createBattleView, type BattleView } from '../view/battleView'
 import { createInputState } from '../view/input'
 import { createLoop } from '../view/loop'
+import { sessionOf } from './sessionOf'
 
 const SCROLL_KEYS = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
@@ -16,7 +18,7 @@ export class Battle extends Scene {
   private listeners!: AbortController
   private readonly controls = createInputState()
   private readonly loop = createLoop(() => {
-    stepWorld(this.world, this.controls.read())
+    for (const event of stepBattle(this.run, this.world, this.controls.read())) sessionOf(this).record(event)
     this.view.step(this.world)
   })
 
@@ -30,7 +32,8 @@ export class Battle extends Scene {
 
   create(): void {
     const character = characterById(this.run.characterId)
-    this.view = createBattleView(this, character, { reduceFlash: false, screenShake: true, purse: this.run.coins })
+    const { reduceFlash, screenShake } = sessionOf(this).progress.settings
+    this.view = createBattleView(this, character, { reduceFlash, screenShake, purse: this.run.coins })
     this.world = createBattle(this.run)
     this.loop.resume()
     this.listen()

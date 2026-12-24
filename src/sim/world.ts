@@ -61,6 +61,8 @@ export interface World {
   events: SimEvent[]
   status: 'fighting' | 'cleared' | 'dead'
   collected: number
+  kills: number
+  clearedHpRatio: number
   rng: Rng
   skills: OwnedSkill[]
   cooldowns: number[]
@@ -96,6 +98,8 @@ export function createWorld(setup: {
     events: [],
     status: 'fighting',
     collected: 0,
+    kills: 0,
+    clearedHpRatio: 0,
     rng: createRng(seed),
     skills: skills.map((skill) => ({ ...skill })),
     cooldowns: skills.map(() => 0),
@@ -149,6 +153,7 @@ function isWaveOver(world: World): boolean {
 
 function clearWave(world: World): void {
   world.status = 'cleared'
+  world.clearedHpRatio = world.hero.hp / world.hero.maxHp
   world.hero.hp = world.hero.maxHp
   collectAllCoins(world)
   removeHazards(world)

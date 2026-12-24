@@ -54,6 +54,15 @@ describe('createStore', () => {
     ['null settings', JSON.stringify({ ...valid, settings: null })],
     ['text volume', JSON.stringify({ ...valid, settings: { ...valid.settings, music: 'loud' } })],
     ['numeric toggle', JSON.stringify({ ...valid, settings: { ...valid.settings, screenShake: 1 } })],
+    ['a missing starting character', JSON.stringify({ ...valid, unlocked: valid.unlocked.slice(1) })],
+    ['an unknown character', JSON.stringify({ ...valid, unlocked: [...valid.unlocked, 'ai'] })],
+    ['negative kills', JSON.stringify({ ...valid, kills: -1 })],
+    ['fractional kills', JSON.stringify({ ...valid, kills: 1.5 })],
+    ['a negative wave', JSON.stringify({ ...valid, bestWave: { ...valid.bestWave, loanVo: -1 } })],
+    ['a fractional wave', JSON.stringify({ ...valid, bestWave: { ...valid.bestWave, loanVo: 2.5 } })],
+    ['a wave past the last', JSON.stringify({ ...valid, bestWave: { ...valid.bestWave, loanVo: 21 } })],
+    ['a volume above 1', JSON.stringify({ ...valid, settings: { ...valid.settings, music: 1.1 } })],
+    ['a negative volume', JSON.stringify({ ...valid, settings: { ...valid.settings, sfx: -0.1 } })],
   ])('reports %s as corrupt and starts fresh', (_, saved) => {
     expect(createStore(memoryStorage(saved)).load()).toEqual(corrupt)
   })

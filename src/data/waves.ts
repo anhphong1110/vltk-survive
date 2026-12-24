@@ -32,6 +32,8 @@ export function spawnMix(wave: number): SpawnEntry[] {
   return SPAWNS.filter((entry) => wave >= entry.fromWave)
 }
 
+export const FINAL_WAVE = 20
+
 const BOSSES: Partial<Record<number, BossId>> = { 5: 'chumTo', 10: 'hoaDangNuong', 15: 'songSu', 20: 'voDienTongSu' }
 const OPENING_DURATIONS = [30, 35, 40, 45, 50, 55]
 const FULL_DURATION = 60

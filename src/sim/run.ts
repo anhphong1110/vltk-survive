@@ -1,5 +1,6 @@
 import { characterById } from '../data/characters'
 import type { ModeId } from '../data/types'
+import { FINAL_WAVE } from '../data/waves'
 import { computeBuild, type OwnedSkill } from '../rules/build'
 import { addSkill, mergeAt } from '../rules/loadout'
 import { createRng } from '../rules/rng'
@@ -18,7 +19,7 @@ export interface Run {
   phase: 'battle' | 'shop' | 'won' | 'lost'
 }
 
-export const FINAL_WAVE = 20
+export { FINAL_WAVE }
 
 export function startRun(characterId: string, mode: ModeId, seed: number): Run {
   const skills: OwnedSkill[] = [{ skillId: characterById(characterId).starter, level: 1 }]

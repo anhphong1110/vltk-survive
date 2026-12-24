@@ -1,8 +1,11 @@
 import { Scene } from 'phaser'
+import type { RunEvent } from '../rules/milestones'
 import { buy, merge, nextWave, reroll, sell, toggleLock, FINAL_WAVE, type Run } from '../sim/run'
+import { mergeEvents, purchaseEvents } from '../sim/runEvents'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
 import { shopView, type OfferView, type ShopView, type SlotView } from '../view/shopView'
 import { INK, THEME, elementTextColor, panel, write } from '../view/theme'
+import { sessionOf } from './sessionOf'
 
 const OFFER = { left: 10, top: 28, w: 152, h: 114, pitch: 156 }
 const SLOT = { left: 10, top: 174, w: 100, h: 38, pitch: 104 }
@@ -29,6 +32,22 @@ export class Shop extends Scene {
     if (!run) return
     this.run = run
     this.render()
+  }
+
+  private buyOffer(index: number): void {
+    const bought = buy(this.run, index)
+    if (bought) this.record(purchaseEvents(this.run, bought))
+    this.apply(bought)
+  }
+
+  private mergeSlots(a: number, b: number): void {
+    const merged = merge(this.run, a, b)
+    if (merged) this.record(mergeEvents(merged, a, b))
+    this.apply(merged)
+  }
+
+  private record(events: RunEvent[]): void {
+    for (const event of events) sessionOf(this).record(event)
   }
 
   private render(): void {
@@ -65,7 +84,7 @@ export class Shop extends Scene {
         label: offer.buyLabel,
         size: 11,
         enabled: offer.canBuy,
-        onPress: () => this.apply(buy(this.run, index)),
+        onPress: () => this.buyOffer(index),
       },
       {
         id: `lock-${index}`,
@@ -96,7 +115,7 @@ export class Shop extends Scene {
         label: 'Ghép',
         size: 10,
         enabled: slot.mergeWith !== null,
-        onPress: () => this.apply(slot.mergeWith === null ? null : merge(this.run, index, slot.mergeWith)),
+        onPress: () => slot.mergeWith !== null && this.mergeSlots(index, slot.mergeWith),
       },
       {
         id: `sell-${index}`,

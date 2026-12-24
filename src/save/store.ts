@@ -1,4 +1,7 @@
+import { CHARACTERS } from '../data/characters'
+import { STARTING_CHARACTERS } from '../data/milestones'
 import { MODE_IDS, type ModeId } from '../data/types'
+import { FINAL_WAVE } from '../data/waves'
 import { createProgress, type Progress, type Settings } from '../rules/milestones'
 
 const SAVE_KEY = 'docBoGiangHo'
@@ -20,13 +23,29 @@ function isWonModes(value: unknown): boolean {
   return Array.isArray(value) && value.every((mode) => MODE_IDS.includes(mode as ModeId))
 }
 
+function isCount(value: unknown, max = Number.MAX_SAFE_INTEGER): boolean {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= max
+}
+
+function isVolume(value: unknown): boolean {
+  return typeof value === 'number' && value >= 0 && value <= 1
+}
+
+function isUnlocked(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every((id) => CHARACTERS.some((character) => character.id === id)) &&
+    STARTING_CHARACTERS.every((id) => value.includes(id))
+  )
+}
+
 function isSettings(value: unknown): value is Settings {
   return (
     isRecord(value) &&
     typeof value.reduceFlash === 'boolean' &&
     typeof value.screenShake === 'boolean' &&
-    Number.isFinite(value.music) &&
-    Number.isFinite(value.sfx)
+    isVolume(value.music) &&
+    isVolume(value.sfx)
   )
 }
 
@@ -35,13 +54,12 @@ function isProgress(value: unknown): value is Progress {
   const { version, kills, bestWave, wins, unlocked, settings } = value
   return (
     version === 1 &&
-    Number.isFinite(kills) &&
+    isCount(kills) &&
     isRecord(bestWave) &&
-    MODE_IDS.every((mode) => Number.isFinite(bestWave[mode])) &&
+    MODE_IDS.every((mode) => isCount(bestWave[mode], FINAL_WAVE)) &&
     isRecord(wins) &&
     Object.values(wins).every(isWonModes) &&
-    Array.isArray(unlocked) &&
-    unlocked.every((id) => typeof id === 'string') &&
+    isUnlocked(unlocked) &&
     isSettings(settings)
   )
 }

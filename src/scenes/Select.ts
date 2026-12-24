@@ -1,26 +1,24 @@
 import { Scene, type GameObjects } from 'phaser'
 import { MODES } from '../data/modes'
-import { STARTING_CHARACTERS } from '../data/milestones'
 import type { ModeId } from '../data/types'
 import { createMenu, type ButtonSpec } from '../view/menu'
 import { characterCards, type CharacterCard } from '../view/selectView'
 import { INK, THEME, elementTextColor, panel, write } from '../view/theme'
 import { freshRun } from './freshRun'
+import { sessionOf } from './sessionOf'
 
 const DETAILS = { x: 378, y: 34, w: 252, h: 318 }
 
 export class Select extends Scene {
   private mode!: ModeId
-  private unlocked!: readonly string[]
   private details: GameObjects.GameObject[] = []
 
   constructor() {
     super('Select')
   }
 
-  init({ mode, unlocked = STARTING_CHARACTERS }: { mode: ModeId; unlocked?: readonly string[] }): void {
+  init({ mode }: { mode: ModeId }): void {
     this.mode = mode
-    this.unlocked = unlocked
     this.details = []
   }
 
@@ -29,7 +27,8 @@ export class Select extends Scene {
     write(this, 10, 9, `Chọn nhân vật · ${MODES[this.mode].name}`, { size: 16, color: INK.gold })
     panel(this, DETAILS)
     const back = () => this.scene.start('Menu')
-    const cards = characterCards(this.mode, this.unlocked).map((card, index) => this.cardButton(card, index))
+    const { unlocked } = sessionOf(this).progress
+    const cards = characterCards(this.mode, unlocked).map((card, index) => this.cardButton(card, index))
     createMenu(this, back).show([
       ...cards,
       { id: 'back', box: { x: 10, y: 326, w: 100, h: 26 }, label: 'Quay lại', onPress: back },

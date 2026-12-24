@@ -116,6 +116,7 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, crit: bo
   world.events.push({ type: 'enemyHit', x, y, amount, crit })
   if (enemy.hp > 0) return
   enemy.dead = true
+  world.kills += 1
   dropCoins(world, x, y, enemy.coins)
   world.events.push({ type: 'enemyDeath', x, y, kind, element })
   neigongOf(world).onEnemyDeath?.(world, enemy)
