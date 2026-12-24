@@ -94,12 +94,10 @@ test('báo quay đầu theo hướng đứng và hướng vồ', () => {
   const leopard = (drawn: Drawn[]) => drawn.find(({ shape }) => shape === 'leopard')!.width
   expect(leopard(draw(skill, 1, false, { heading: 0 }))).toBeGreaterThan(0)
   expect(leopard(draw(skill, 1, false, { heading: Math.PI }))).toBeLessThan(0)
-  const pounce = (fromX: number) => {
-    const frame = frameOf(skill, 1)
-    return leopard(recordDraws((painter) => drawPounce(painter, { ...frame, points: [{ x: fromX, y: frame.y }] }, false)))
-  }
+  const pounce = (heading: number) =>
+    leopard(recordDraws((painter) => drawPounce(painter, frameOf(skill, 1, { heading }), false)))
   expect(pounce(0)).toBeGreaterThan(0)
-  expect(pounce(1000)).toBeLessThan(0)
+  expect(pounce(Math.PI)).toBeLessThan(0)
 })
 
 test('búa và mưa đao rơi mà không thành sét', () => {

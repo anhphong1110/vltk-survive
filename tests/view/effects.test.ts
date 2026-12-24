@@ -11,11 +11,12 @@ import { armedWorld, dummy } from '../sim/arena'
 import { IDLE } from '../sim/setup'
 
 const VIEW = { x: 0, y: 0, w: 640, h: 360 }
+const HERO = { x: 0, y: 0 }
 const WORST_CASE_LIMIT = 6500
 
 function effectsFor(...events: SimEvent[]): Effects {
   const effects = createEffects()
-  for (const event of events) effects.add(event)
+  for (const event of events) effects.add(event, HERO)
   return effects
 }
 
@@ -73,6 +74,24 @@ test.each<[string, SimEvent]>([
   expect(total(drawn(effectsFor(event), true))).toBeLessThan(total(drawn(effectsFor(event))))
 })
 
+test.each([
+  ['trái', -150, -1],
+  ['phải', 150, 1],
+])('báo vồ quay cùng hướng với báo đang đứng khi ở bên %s', (_side, dx, facing) => {
+  const world = armedWorld({ skills: [['goiBao', 1]] })
+  dummy(world, dx, 0)
+  const effects = createEffects()
+  let bite: SimEvent | undefined
+  for (let step = 0; step < 300 && !bite; step++) {
+    stepWorld(world, IDLE)
+    bite = world.events.find((event) => event.type === 'attack')
+  }
+  effects.add(bite!, world.hero)
+  const leopard = (list: Drawn[]) => list.find(({ shape }) => shape === 'leopard')!.width
+  expect(Math.sign(leopard(recordDraws((painter) => drawSkills(painter, world, false))))).toBe(facing)
+  expect(Math.sign(leopard(drawn(effects)))).toBe(facing)
+})
+
 test('đòn nổ có báo trước là nổ của địch', () => {
   const world = armedWorld()
   spawnTelegraph(world, { shape: 'circle', x: 0, y: 0, size: 40, duration: 0.7, damage: 5, attacker: dummy(world, 300, 0) })
@@ -103,7 +122,7 @@ function worstFrame(skills: string[]): number {
     crowd(world)
     stepWorld(world, IDLE)
     effects.tick()
-    for (const event of world.events) effects.add(event)
+    for (const event of world.events) effects.add(event, world.hero)
     const frame = recordDraws((painter) => {
       effects.drawCorpses(painter, false)
       drawSkills(painter, world, false)

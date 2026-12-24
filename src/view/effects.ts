@@ -13,7 +13,7 @@ import type { Point, Rect } from '../sim/arena'
 import { LINE_WIDTH } from '../sim/telegraphs'
 import { STEP, type SimEvent } from '../sim/world'
 import { COLORS, ELEMENT_COLORS } from './colors'
-import { dressFrame } from './effectFrame'
+import { dressFrame, headingFrom } from './effectFrame'
 
 type Cast = Extract<SimEvent, { type: 'cast' }>
 type Death = Extract<SimEvent, { type: 'enemyDeath' }>
@@ -28,7 +28,7 @@ interface Playing {
 }
 
 export interface Effects {
-  add(event: SimEvent): void
+  add(event: SimEvent, hero: Point): void
   tick(): void
   drawCorpses(painter: EffectPainter, reduceFlash: boolean): void
   draw(painter: EffectPainter, view: Rect, reduceFlash: boolean): void
@@ -124,7 +124,7 @@ export function createEffects(): Effects {
   }
 
   return {
-    add(event) {
+    add(event, hero) {
       switch (event.type) {
         case 'cast':
           cast(event)
@@ -132,6 +132,7 @@ export function createEffects(): Effects {
         case 'attack': {
           const frame = dressFrame(frameAt(event, event.radius, 0), event.skillId, event.level)
           frame.points = [event.from]
+          frame.heading = headingFrom(hero, event)
           play(blasts, MAX_BLASTS, drawPounce, frame, POUNCE_LIFE)
           break
         }

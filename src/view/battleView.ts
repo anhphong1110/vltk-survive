@@ -66,7 +66,7 @@ export function createBattleView(
       effects.tick()
       numbers.tick()
       for (const event of world.events) {
-        effects.add(event)
+        effects.add(event, world.hero)
         numbers.add(event)
         if (screenShake) shakeFor(scene, event)
       }

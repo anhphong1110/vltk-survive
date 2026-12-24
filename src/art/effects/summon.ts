@@ -7,6 +7,8 @@ export const POUNCE_LIFE = 0.3
 const BODY = 26
 const TREE = 46
 
+const facesLeft = (heading: number) => Math.cos(heading) < 0
+
 export const drawSummoned: EffectArt = (painter, frame, reduceFlash) => {
   if (frame.glyph === 'tree') drawTree(painter, frame, reduceFlash)
   else if (frame.glyph === 'bee') drawSwarm(painter, frame, reduceFlash)
@@ -16,7 +18,7 @@ export const drawSummoned: EffectArt = (painter, frame, reduceFlash) => {
 function drawBeast(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {
   const { x, y, radius, color, glyph, heading, age, level } = frame
   const size = Math.min(BODY, radius * 1.4)
-  const facingLeft = Math.cos(heading) < 0
+  const facingLeft = facesLeft(heading)
   const beat = Math.sin(age * 12)
   const height = glyph === 'eagle' ? size * (0.75 + 0.25 * beat) : size
   glow(painter, x, y, size * 1.5, color, 0.45, reduceFlash)
@@ -62,7 +64,7 @@ function drawTree(painter: EffectPainter, frame: EffectFrame, reduceFlash: boole
 }
 
 export const drawPounce: EffectArt = (painter, frame, reduceFlash) => {
-  const { x, y, radius, color, glyph, age, level, points } = frame
+  const { x, y, radius, color, glyph, age, level, points, heading } = frame
   const fade = Math.max(0, 1 - age / POUNCE_LIFE)
   const [from] = points
   if (from && (from.x !== x || from.y !== y)) painter.line(from, frame, level >= 3 ? 9 : 4, color, flashAlpha(0.7 * fade, reduceFlash))
@@ -70,6 +72,6 @@ export const drawPounce: EffectArt = (painter, frame, reduceFlash) => {
   circle(painter, 'ring', x, y, radius * (0.6 + 0.4 * Math.min(1, age / 0.08)), color, flashAlpha(fade, reduceFlash))
   rays(painter, frame, level >= 2 ? 5 : 3, radius * 0.2, radius * 0.9, Math.max(2, radius * 0.1), -0.9, flashAlpha(fade, reduceFlash))
   const body = Math.min(BODY, radius * 1.4)
-  painter.draw(glyph, x, y, from && from.x > x ? -body : body, body, color, fade)
+  painter.draw(glyph, x, y, facesLeft(heading) ? -body : body, body, color, fade)
   drawLevelLayers(painter, frame, reduceFlash)
 }

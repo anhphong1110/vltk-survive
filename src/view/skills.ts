@@ -8,7 +8,7 @@ import type { Summon } from '../sim/behaviors/summon'
 import type { Guard } from '../sim/guards'
 import type { Area, Shot, World } from '../sim/world'
 import { COLORS } from './colors'
-import { dressFrame } from './effectFrame'
+import { dressFrame, headingFrom } from './effectFrame'
 import type { Painter } from './painter'
 
 const PULL_PERIOD = 0.5
@@ -85,7 +85,7 @@ function drawOrbit(painter: EffectPainter, world: World, orbit: Orbit, frame: Ef
 function drawSummon(painter: EffectPainter, world: World, summon: Summon, index: number, frame: EffectFrame, reduceFlash: boolean): void {
   const { skillId, level } = summon.skill
   place(frame, summon.x, summon.y, skillById(skillId).levels[level - 1].radius, world.time)
-  frame.heading = summon.x < world.hero.x ? Math.PI : 0
+  frame.heading = headingFrom(world.hero, summon)
   frame.seed = index
   paint(painter, 'summon', frame, summon.skill, reduceFlash)
 }
