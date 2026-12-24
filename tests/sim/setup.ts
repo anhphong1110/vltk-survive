@@ -14,6 +14,7 @@ export function newWorld(wave = 1, seed = 1): World {
 export function quietWorld(wave = 1): World {
   const world = newWorld(wave)
   world.spawnBudget = Number.NEGATIVE_INFINITY
+  world.cooldowns.fill(Number.POSITIVE_INFINITY)
   return world
 }
 

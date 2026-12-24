@@ -1,5 +1,8 @@
 import type { OwnedSkill } from '../rules/build'
 import { STEP, circlesTouch, countdown, type Point } from './arena'
+import { steerBoomerang } from './behaviors/boomerang'
+import { shatter, steerHoming } from './behaviors/projectile'
+import { queueBurst } from './blasts'
 import { damageHero, strikeEnemy } from './combat'
 import { isDashing } from './hero'
 import { releaseWhere } from './pool'
@@ -15,25 +18,57 @@ export interface Shot extends Point {
   remaining: number
   pierce: number
   hitIds: number[]
+  scale: number
+  motion: 'straight' | 'homing' | 'boomerang'
+  turnAt: number
+  returning: boolean
+  shards: number
+  bursts: boolean
 }
 
-export type ShotSpec = Omit<Shot, 'skill' | 'pierce' | 'hitIds'> & Partial<Pick<Shot, 'skill' | 'pierce'>>
+type ShotOption = 'skill' | 'pierce' | 'scale' | 'motion' | 'turnAt' | 'shards' | 'bursts'
+
+export type ShotSpec = Omit<Shot, ShotOption | 'hitIds' | 'returning'> & Partial<Pick<Shot, ShotOption>>
+
+const DEFAULTS = {
+  skill: null,
+  pierce: 0,
+  scale: 1,
+  motion: 'straight',
+  turnAt: 0,
+  shards: 0,
+  bursts: false,
+} as const
 
 export function spawnShot(world: World, spec: ShotSpec): Shot {
-  const shot = world.pools.shots.take({ skill: null, pierce: 0, ...spec, hitIds: [] })
+  const shot = world.pools.shots.take({ ...DEFAULTS, ...spec, returning: false, hitIds: [] })
   world.shots.push(shot)
   return shot
 }
 
 export function stepShots(world: World): void {
-  for (const shot of world.shots) {
+  const inFlight = world.shots.length
+  for (let index = 0; index < inFlight; index++) {
+    const shot = world.shots[index]
+    if (shot.motion === 'homing') steerHoming(world, shot)
+    else if (shot.motion === 'boomerang') steerBoomerang(world, shot)
     shot.x += shot.vx * STEP
     shot.y += shot.vy * STEP
     if (shot.owner === 'hero') hitEnemies(world, shot)
     else hitHero(world, shot)
     shot.remaining = countdown(shot.remaining)
+    if (isSpent(shot)) finish(world, shot)
   }
-  releaseWhere(world.shots, world.pools.shots, (shot) => shot.remaining === 0 || shot.pierce < 0)
+  releaseWhere(world.shots, world.pools.shots, isSpent)
+}
+
+function isSpent(shot: Shot): boolean {
+  return shot.remaining === 0 || (shot.pierce < 0 && shot.motion !== 'boomerang')
+}
+
+function finish(world: World, shot: Shot): void {
+  if (shot.shards > 0) shatter(world, shot)
+  if (shot.bursts && shot.skill) queueBurst(world, shot.skill, shot.x, shot.y)
 }
 
 function hitEnemies(world: World, shot: Shot): void {

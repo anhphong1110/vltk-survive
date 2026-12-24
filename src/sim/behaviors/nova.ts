@@ -1,0 +1,45 @@
+import type { OwnedSkill } from '../../rules/build'
+import { queueBurst } from '../blasts'
+import { hasEffect, spendHealth, strikeEnemy } from '../combat'
+import { spawnShot } from '../shots'
+import type { World } from '../world'
+import { announce, nearest, reach, type CastFn } from './shared'
+
+const BLOOD_PRICE = 0.05
+const MAX_BURSTS = 8
+const WAVE_SHOTS = 8
+const WAVE_SPEED = 360
+const WAVE_DURATION = 0.6
+
+export const castNova: CastFn = (world, owned, def, level) => {
+  const radius = reach(world, level.radius)
+  const targets = nearest(world, world.hero, radius)
+  if (targets.length === 0) return false
+  announce(world, owned, radius, [world.hero])
+  if (def.id === 'nhienHuyet') spendHealth(world, BLOOD_PRICE)
+  for (const enemy of targets.slice(0, MAX_BURSTS)) queueBurst(world, owned, enemy.x, enemy.y)
+  for (const enemy of targets) strikeEnemy(world, enemy, { skill: owned, damage: 0 })
+  if (hasEffect(owned, 'pierce')) releaseSwordWave(world, owned)
+  return true
+}
+
+function releaseSwordWave(world: World, owned: OwnedSkill): void {
+  const { x, y } = world.hero
+  const speed = reach(world, WAVE_SPEED)
+  for (let index = 0; index < WAVE_SHOTS; index++) {
+    const angle = (index / WAVE_SHOTS) * Math.PI * 2
+    spawnShot(world, {
+      owner: 'hero',
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      radius: 10,
+      damage: 0,
+      scale: 0.5,
+      skill: owned,
+      remaining: WAVE_DURATION,
+      pierce: Number.POSITIVE_INFINITY,
+    })
+  }
+}

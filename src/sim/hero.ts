@@ -8,6 +8,8 @@ export interface Hero extends Point {
   facing: Point
   dashTime: number
   dashCooldown: number
+  shield: number
+  shieldDelay: number
 }
 
 const HERO_RADIUS = 10
@@ -24,6 +26,8 @@ export function createHero(maxHp: number): Hero {
     facing: { x: 0, y: 1 },
     dashTime: 0,
     dashCooldown: 0,
+    shield: 0,
+    shieldDelay: 0,
   }
 }
 

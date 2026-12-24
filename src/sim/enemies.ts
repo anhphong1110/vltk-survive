@@ -25,6 +25,11 @@ export interface Enemy extends Point {
   poisonStacks: number
   slowTime: number
   slowFactor: number
+  poisonDamage: number
+  dotPending: number
+  dotClock: number
+  dotLeech: number
+  lastHit: number
   dead: boolean
 }
 
@@ -53,6 +58,11 @@ export function spawnEnemy(world: World, kind: EnemyKind, x: number, y: number):
     poisonStacks: 0,
     slowTime: 0,
     slowFactor: 1,
+    poisonDamage: 0,
+    dotPending: 0,
+    dotClock: 0,
+    dotLeech: 0,
+    lastHit: 0,
     dead: false,
   })
   world.enemies.push(enemy)
@@ -71,7 +81,7 @@ export function stepEnemies(world: World): void {
 function chase(enemy: Enemy, target: Point): void {
   const distance = Math.hypot(target.x - enemy.x, target.y - enemy.y)
   if (distance === 0) return
-  const travel = Math.min(enemy.speed * STEP, distance) / distance
+  const travel = Math.min(enemy.speed * enemy.slowFactor * STEP, distance) / distance
   enemy.x += (target.x - enemy.x) * travel
   enemy.y += (target.y - enemy.y) * travel
 }

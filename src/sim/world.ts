@@ -2,15 +2,24 @@ import type { CharacterDef, Element } from '../data/types'
 import { waveDef } from '../data/waves'
 import type { Build, OwnedSkill } from '../rules/build'
 import { createRng, type Rng } from '../rules/rng'
-import { STEP, countdown } from './arena'
+import { STEP, countdown, type Point } from './arena'
 import { stepAreas, type Area } from './areas'
+import { stepOrbits, type Orbit } from './behaviors/orbit'
+import { stepSummons, type Summon } from './behaviors/summon'
+import { stepBlasts, type Blast } from './blasts'
+import { stepSkills } from './casting'
 import { collectAllCoins, stepCoins, type Coin } from './coins'
 import { stepEnemies, type Enemy, type EnemyKind } from './enemies'
 import { createGrid, type Grid } from './grid'
+import { stepGuards, type Guard } from './guards'
 import { createHero, stepHero, type Hero } from './hero'
 import { createPool, releaseWhere, type Pool } from './pool'
+import { shieldCapacity, stepShield } from './shield'
 import { stepShots, type Shot } from './shots'
 import { OPENING_SPAWN_BUDGET, spawnEnemies } from './spawner'
+import { stepStatuses } from './statuses'
+
+type SkillRank = OwnedSkill['level']
 
 export { ARENA, STEP, VIEW, viewRect } from './arena'
 export { waveDef }
@@ -37,6 +46,12 @@ export type SimEvent =
   | { type: 'enemyDeath'; x: number; y: number; kind: EnemyKind; element: Element }
   | { type: 'heroHit'; x: number; y: number; amount: number }
   | { type: 'pickup'; x: number; y: number; value: number }
+  | { type: 'cast'; skillId: string; level: SkillRank; x: number; y: number; radius: number; points: Point[] }
+  | { type: 'attack'; skillId: string; level: SkillRank; x: number; y: number; radius: number; from: Point }
+  | { type: 'explosion'; x: number; y: number; radius: number; skillId: string | null; level: SkillRank }
+  | { type: 'block'; x: number; y: number; amount: number; skillId: string; level: SkillRank }
+  | { type: 'shieldHit'; x: number; y: number; amount: number }
+  | { type: 'heal'; x: number; y: number; amount: number; skillId: string; level: SkillRank }
 
 export interface World {
   time: number
@@ -52,6 +67,11 @@ export interface World {
   collected: number
   rng: Rng
   skills: OwnedSkill[]
+  cooldowns: number[]
+  orbits: Orbit[]
+  summons: Summon[]
+  guards: Guard[]
+  blasts: Blast[]
   build: Build
   pools: { enemies: Pool<Enemy>; shots: Pool<Shot>; areas: Pool<Area>; coins: Pool<Coin> }
   grid: Grid
@@ -69,7 +89,7 @@ export function createWorld(setup: {
   seed: number
 }): World {
   const { build, skills, wave, seed } = setup
-  return {
+  const world: World = {
     time: 0,
     wave,
     hero: createHero(build.stats.hp),
@@ -82,13 +102,20 @@ export function createWorld(setup: {
     status: 'fighting',
     collected: 0,
     rng: createRng(seed),
-    skills,
+    skills: skills.map((skill) => ({ ...skill })),
+    cooldowns: skills.map(() => 0),
+    orbits: [],
+    summons: [],
+    guards: [],
+    blasts: [],
     build,
     pools: { enemies: createPool(), shots: createPool(), areas: createPool(), coins: createPool() },
     grid: createGrid(),
     spawnBudget: OPENING_SPAWN_BUDGET,
     lastEnemyId: 0,
   }
+  world.hero.shield = shieldCapacity(world)
+  return world
 }
 
 export function stepWorld(world: World, input: Input): void {
@@ -96,11 +123,18 @@ export function stepWorld(world: World, input: Input): void {
   if (world.status !== 'fighting') return
   world.time += STEP
   stepHero(world, input)
+  stepShield(world)
   spawnEnemies(world)
+  stepStatuses(world)
   stepEnemies(world)
   world.grid.rebuild(world.enemies)
+  stepSkills(world)
+  stepSummons(world)
+  stepOrbits(world)
+  stepGuards(world)
   stepShots(world)
   stepAreas(world)
+  stepBlasts(world)
   stepTelegraphs(world)
   stepCoins(world)
   releaseWhere(world.enemies, world.pools.enemies, (enemy) => enemy.dead)
