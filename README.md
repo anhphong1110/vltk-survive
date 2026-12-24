@@ -1,6 +1,6 @@
 # Độc Bộ Giang Hồ
 
-Game võ hiệp chơi trên trình duyệt. Bạn chọn một trong 10 nhân vật, một mình chống lại bầy quái qua 20 màn (trùm ở màn 5, 10, 15 và 20). Chiêu thức tự ra đòn, việc của bạn là di chuyển, né, và giữa các màn thì vào tiệm mua, bán, ghép chiêu và vật phẩm. Lúc đầu có 3 nhân vật, những người còn lại mở dần khi bạn đạt các cột mốc.
+Game võ hiệp chơi trên trình duyệt. Bạn chọn một trong 10 nhân vật, một mình chống lại bầy quái qua 20 màn (trùm ở màn 5, 10, 15 và 20). Chiêu thức tự ra đòn, việc của bạn là di chuyển, né, và giữa các màn thì vào tiệm mua chiêu và vật phẩm, bán hoặc ghép chiêu. Lúc đầu có 3 nhân vật, những người còn lại mở dần khi bạn đạt các cột mốc.
 
 ## Cài đặt và chạy
 
@@ -26,7 +26,7 @@ Trong trận:
 
 Game tự tạm dừng khi bạn chuyển sang cửa sổ hoặc thẻ khác.
 
-Trong menu và tiệm: chọn bằng phím mũi tên, `W` `A` `S` `D` hoặc `Tab`; xác nhận bằng `Enter`, `Space` hoặc bấm chuột; `Esc` để quay lại.
+Trong menu và tiệm: chọn bằng phím mũi tên, `W` `A` `S` `D` hoặc `Tab`; xác nhận bằng `Enter`, `Space` hoặc bấm chuột. `Esc` để quay lại ở các màn chọn nhân vật, cột mốc, tùy chọn và kết quả; trong tiệm phím này không có tác dụng.
 
 Mục **Tùy chọn** cho phép giảm chớp sáng, tắt rung màn hình, chỉnh âm lượng nhạc và tiếng động.
 
@@ -41,7 +41,7 @@ Mục **Tùy chọn** cho phép giảm chớp sáng, tắt rung màn hình, ch�
 Gõ `npm run build`. Game đóng gói nằm trong thư mục `dist`; chỉ cần đưa thư mục này lên một nơi chứa web tĩnh, kể cả trong thư mục con. Hai nơi có gói miễn phí:
 
 - **Netlify Drop:** mở [app.netlify.com/drop](https://app.netlify.com/drop) rồi kéo thả thư mục `dist` vào trang.
-- **GitHub Pages:** tạo một kho (repository) trên GitHub, tải toàn bộ **nội dung bên trong** `dist` lên, rồi vào *Settings → Pages* và chọn nhánh vừa tải lên.
+- **GitHub Pages:** tạo một kho (repository) trên GitHub (tài khoản miễn phí cần để kho ở chế độ công khai, *public*), tải toàn bộ **nội dung bên trong** `dist` lên, rồi vào *Settings → Pages* và chọn nhánh vừa tải lên.
 
 Bấm đúp vào `dist/index.html` sẽ không chạy được, game cần được phục vụ qua web. Để thử bản đóng gói trên máy, gõ `npx vite preview` rồi mở địa chỉ hiện ra.
 

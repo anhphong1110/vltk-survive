@@ -46,9 +46,8 @@ test(`một bước với ${CROWD} quái và sáu chiêu cấp 4 trung bình dư
     }
   }
 
-  console.info(`stepWorld ${(spent / STEPS).toFixed(3)} ms/step, ${kills} kills`)
+  expect(spent / STEPS, `stepWorld ${(spent / STEPS).toFixed(3)} ms/step, ${kills} kills`).toBeLessThan(BUDGET_MS)
   expect(world.status).toBe('fighting')
   expect([...casts.keys()].sort()).toEqual([...SKILLS].sort())
   expect(kills).toBeGreaterThan(CROWD)
-  expect(spent / STEPS).toBeLessThan(BUDGET_MS)
 })

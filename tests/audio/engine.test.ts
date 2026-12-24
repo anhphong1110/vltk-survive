@@ -168,6 +168,8 @@ describe('âm thanh', () => {
     expect(music.outputs).toEqual([compressor])
     expect(sfx.outputs).toEqual([compressor])
     expect(compressor.outputs).toEqual([context.destination])
+    expect(compressor.threshold.value).toBe(-8)
+    expect(compressor.ratio.value).toBe(20)
   })
 
   test('tiếng quái sinh con được tạo bằng mã, không cần tải file', async () => {

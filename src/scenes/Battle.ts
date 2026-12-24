@@ -43,7 +43,7 @@ export class Battle extends Scene {
     this.world = createBattle(this.run)
     audio.playTrack(trackForWave(this.world.wave))
     this.loop.resume()
-    this.budget.interrupt()
+    this.budget.interrupt(2)
     this.listen()
     if (document.hidden) this.pause()
   }

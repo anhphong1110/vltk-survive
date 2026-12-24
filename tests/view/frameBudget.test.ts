@@ -47,6 +47,54 @@ test('khung đầu sau khi tạm dừng hoặc ẩn tab không tính', () => {
   expect(budget.lean).toBe(false)
 })
 
+test('bỏ hai khung khi vừa tạo trận nên khung dựng cảnh không tính', () => {
+  const budget = createFrameBudget()
+  budget.interrupt(2)
+  budget.record(FAST)
+  budget.record(150)
+  play(budget, FAST, 1)
+
+  expect(budget.lean).toBe(false)
+})
+
+test('máy chạy đều dưới 4 khung mỗi giây vẫn giảm hạt', () => {
+  const budget = started()
+
+  play(budget, 300, 3)
+
+  expect(budget.lean).toBe(true)
+})
+
+test('một khung rất dài sau khi ẩn tab không giảm hạt', () => {
+  const budget = started()
+  play(budget, FAST, 0.5)
+  budget.record(5000)
+  play(budget, FAST, 2)
+
+  expect(budget.lean).toBe(false)
+})
+
+test('đã nhiều lần tái phát, thỉnh thoảng giật một khung vẫn vẽ đủ lại được', () => {
+  const budget = started()
+  for (let elapsed = 0; elapsed < 600_000; ) {
+    const frameMs = budget.lean ? FAST : SLOW
+    budget.record(frameMs)
+    elapsed += frameMs
+  }
+  let total = 0
+  let leanTime = 0
+
+  for (let sinceHitch = 0; total < 600_000; ) {
+    const frameMs = sinceHitch >= 30_000 ? 120 : FAST
+    sinceHitch = frameMs === FAST ? sinceHitch + frameMs : 0
+    budget.record(frameMs)
+    total += frameMs
+    if (budget.lean) leanTime += frameMs
+  }
+
+  expect(leanTime / total).toBeLessThan(0.3)
+})
+
 test('khung nhanh trở lại vài giây thì vẽ đủ lại', () => {
   const budget = started()
   play(budget, SLOW, 2)
