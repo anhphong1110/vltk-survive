@@ -66,7 +66,7 @@ export class Battle extends Scene {
     } else if (event.code === 'Enter' || event.code === 'NumpadEnter') {
       if (!event.repeat && this.world.status !== 'fighting') this.restart()
     } else if (!this.loop.paused) {
-      this.controls.press(event.code)
+      this.controls.press(event.code, event.metaKey)
     }
   }
 

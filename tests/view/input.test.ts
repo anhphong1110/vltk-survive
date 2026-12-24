@@ -32,6 +32,23 @@ describe('điều khiển', () => {
     expect(input.read()).toEqual({ x: 0, y: 0, dash: false })
   })
 
+  test('phím bấm khi đang giữ Cmd không được tính', () => {
+    const input = createInputState()
+    input.press('KeyA', true)
+    input.press('KeyD', true)
+    input.press('Space', true)
+    expect(input.read()).toEqual({ x: 0, y: 0, dash: false })
+  })
+
+  test.each(['MetaLeft', 'MetaRight'])('bấm hoặc nhả %s thì bỏ mọi phím đang giữ', (meta) => {
+    const input = holding('KeyD', 'Space')
+    input.press(meta, true)
+    expect(input.read()).toEqual({ x: 0, y: 0, dash: false })
+    input.press('KeyW')
+    input.release(meta)
+    expect(input.read().y).toBe(0)
+  })
+
   test('dash chỉ đúng một lần mỗi lần bấm, kể cả khi phím tự lặp', () => {
     const input = holding('Space')
     expect(input.read().dash).toBe(true)
