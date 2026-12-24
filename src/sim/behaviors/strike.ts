@@ -1,5 +1,6 @@
-import { viewRect, type Point, type Rect } from '../arena'
+import { isInside, viewRect, type Point, type Rect } from '../arena'
 import { queueBurst } from '../blasts'
+import { newCast } from '../cast'
 import { strikeEnemy } from '../combat'
 import type { World } from '../world'
 import { announce, nearest, reach, spreadCentres, type CastFn } from './shared'
@@ -14,11 +15,12 @@ export const castStrike: CastFn = (world, owned, def, level) => {
     : spreadCentres(nearest(world, world.hero, reach(world, TARGET_REACH)), level.count, level.radius)
   if (points.length === 0) return false
   announce(world, owned, level.radius, points)
+  const cast = newCast(view)
   for (const { x, y } of points) {
     for (const enemy of world.grid.inCircle(x, y, level.radius)) {
-      if (!view || isInside(view, enemy)) strikeEnemy(world, enemy, { skill: owned, damage: 0 })
+      if (!view || isInside(view, enemy)) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
     }
-    queueBurst(world, owned, x, y)
+    queueBurst(world, owned, cast, x, y)
   }
   return true
 }
@@ -37,8 +39,4 @@ function screenPoints(world: World, view: Rect, count: number): Point[] {
 
 function randomPoint({ rng }: World, view: Rect): Point {
   return { x: view.x + rng.next() * view.w, y: view.y + rng.next() * view.h }
-}
-
-function isInside(view: Rect, { x, y }: Point): boolean {
-  return x >= view.x && x <= view.x + view.w && y >= view.y && y <= view.y + view.h
 }

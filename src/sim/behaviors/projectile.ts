@@ -1,3 +1,4 @@
+import { newCast } from '../cast'
 import { hasEffect } from '../combat'
 import { spawnShot, type Shot, type ShotSpec } from '../shots'
 import type { World } from '../world'
@@ -18,6 +19,7 @@ export const castProjectile: CastFn = (world, owned, def, level) => {
   const { x, y } = world.hero
   announce(world, owned, speed * level.duration, targets.slice(0, level.count))
   const pierces = def.id === 'xuyenVan' || hasEffect(owned, 'pierce')
+  const cast = newCast()
   for (let index = 0; index < level.count; index++) {
     const angle = def.id === 'vanDinh' ? (index / level.count) * Math.PI * 2 : aim(world, targets, index)
     spawnShot(world, {
@@ -29,6 +31,7 @@ export const castProjectile: CastFn = (world, owned, def, level) => {
       radius: level.radius,
       damage: 0,
       skill: owned,
+      cast,
       remaining: level.duration,
       pierce: pierces ? Number.POSITIVE_INFINITY : 0,
       motion: def.id === 'phiDiep' ? 'homing' : 'straight',
@@ -70,6 +73,7 @@ export function shatter(world: World, shot: Shot): void {
       radius: SHARD_RADIUS,
       damage: 0,
       skill: shot.skill,
+      cast: shot.cast,
       scale: SHARD_SCALE,
       remaining: SHARD_DURATION,
     }

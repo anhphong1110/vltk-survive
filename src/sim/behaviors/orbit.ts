@@ -1,6 +1,7 @@
 import type { OwnedSkill } from '../../rules/build'
 import { STEP, countdown } from '../arena'
 import { queueBurst } from '../blasts'
+import { newCast, type Cast } from '../cast'
 import { strikeEnemy } from '../combat'
 import type { Enemy } from '../enemies'
 import type { World } from '../world'
@@ -8,6 +9,7 @@ import { announce, reach, type CastFn } from './shared'
 
 export interface Orbit {
   skill: OwnedSkill
+  cast: Cast
   count: number
   radius: number
   angle: number
@@ -22,7 +24,7 @@ const BLADE_HALF_ARC = 0.35
 export const castOrbit: CastFn = (world, owned, _def, level) => {
   const radius = reach(world, level.radius)
   const current = world.orbits.find((orbit) => orbit.skill === owned)
-  const fresh = { count: level.count, radius, remaining: level.duration, hitIds: new Set<number>(), burstReady: true }
+  const fresh = { cast: newCast(), count: level.count, radius, remaining: level.duration, hitIds: new Set<number>(), burstReady: true }
   if (current) Object.assign(current, fresh)
   else world.orbits.push({ skill: owned, angle: 0, ...fresh })
   announce(world, owned, radius, [world.hero])
@@ -43,9 +45,9 @@ function sweep(world: World, orbit: Orbit): void {
   for (const enemy of world.grid.inCircle(x, y, orbit.radius)) {
     if (orbit.hitIds.has(enemy.id) || !underBlade(world, orbit, enemy)) continue
     orbit.hitIds.add(enemy.id)
-    if (orbit.burstReady) queueBurst(world, orbit.skill, enemy.x, enemy.y)
+    if (orbit.burstReady) queueBurst(world, orbit.skill, orbit.cast, enemy.x, enemy.y)
     orbit.burstReady = false
-    strikeEnemy(world, enemy, { skill: orbit.skill, damage: 0 })
+    strikeEnemy(world, enemy, { skill: orbit.skill, cast: orbit.cast, damage: 0 })
   }
 }
 

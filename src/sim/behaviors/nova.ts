@@ -1,5 +1,6 @@
 import type { OwnedSkill } from '../../rules/build'
 import { queueBurst } from '../blasts'
+import { newCast, type Cast } from '../cast'
 import { hasEffect, spendHealth, strikeEnemy } from '../combat'
 import { spawnShot } from '../shots'
 import type { World } from '../world'
@@ -17,13 +18,14 @@ export const castNova: CastFn = (world, owned, def, level) => {
   if (targets.length === 0) return false
   announce(world, owned, radius, [world.hero])
   if (def.id === 'nhienHuyet') spendHealth(world, BLOOD_PRICE)
-  for (const enemy of targets.slice(0, MAX_BURSTS)) queueBurst(world, owned, enemy.x, enemy.y)
-  for (const enemy of targets) strikeEnemy(world, enemy, { skill: owned, damage: 0 })
-  if (hasEffect(owned, 'pierce')) releaseSwordWave(world, owned)
+  const cast = newCast()
+  for (const enemy of targets.slice(0, MAX_BURSTS)) queueBurst(world, owned, cast, enemy.x, enemy.y)
+  for (const enemy of targets) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
+  if (hasEffect(owned, 'pierce')) releaseSwordWave(world, owned, cast)
   return true
 }
 
-function releaseSwordWave(world: World, owned: OwnedSkill): void {
+function releaseSwordWave(world: World, owned: OwnedSkill, cast: Cast): void {
   const { x, y } = world.hero
   const speed = reach(world, WAVE_SPEED)
   for (let index = 0; index < WAVE_SHOTS; index++) {
@@ -38,6 +40,7 @@ function releaseSwordWave(world: World, owned: OwnedSkill): void {
       damage: 0,
       scale: 0.5,
       skill: owned,
+      cast,
       remaining: WAVE_DURATION,
       pierce: Number.POSITIVE_INFINITY,
     })

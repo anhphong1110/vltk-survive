@@ -22,7 +22,7 @@ export function applyStatus(enemy: Enemy, status: Status, power: number, maxStac
     enemy.poisonDamage = Math.max(enemy.poisonDamage, power * POISON_PER_SECOND)
     enemy.poisonStacks = Math.min(enemy.poisonStacks + 1, maxStacks)
     enemy.poisonTime = POISON_DURATION
-  } else {
+  } else if (enemy.slowTime === 0 || 1 - power <= enemy.slowFactor) {
     enemy.slowFactor = 1 - power
     enemy.slowTime = SLOW_DURATION
   }

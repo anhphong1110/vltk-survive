@@ -1,5 +1,6 @@
 import type { Point } from '../arena'
 import { queueBurst } from '../blasts'
+import { newCast } from '../cast'
 import { strikeEnemy } from '../combat'
 import type { Enemy } from '../enemies'
 import { neigongOf } from '../neigong'
@@ -20,7 +21,8 @@ export const castChain: CastFn = (world, owned, def, level) => {
   }
   if (visited.size === 0) return false
   announce(world, owned, hop, points)
-  for (const enemy of visited) strikeEnemy(world, enemy, { skill: owned, damage: 0 })
-  queueBurst(world, owned, from.x, from.y)
+  const cast = newCast()
+  for (const enemy of visited) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
+  queueBurst(world, owned, cast, from.x, from.y)
   return true
 }

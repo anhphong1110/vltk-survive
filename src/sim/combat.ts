@@ -3,6 +3,7 @@ import type { Level3Effect, Tag } from '../data/types'
 import type { OwnedSkill } from '../rules/build'
 import { damageTaken, hitDamage } from '../rules/damage'
 import { ARENA, clamp } from './arena'
+import type { Cast } from './cast'
 import { dropCoins } from './coins'
 import type { Enemy } from './enemies'
 import { blockWithGuard } from './guards'
@@ -16,9 +17,14 @@ export interface HitSource {
   skill: OwnedSkill | null
   damage: number
   scale?: number
+  cast?: Cast | null
+  burst?: boolean
 }
 
 const KNOCKBACK_DISTANCE = 40
+const BIND_POWER = 0.8
+const BINDING_SKILLS = ['trienCan']
+const PUSHING_SKILLS = ['noTrieu']
 const LEECH_SHARE = 0.03
 const STATUS_TAGS: readonly [Tag, Level3Effect, Status][] = [
   ['chay', 'burn', 'burn'],
@@ -44,15 +50,21 @@ export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void
   }
   const hit = hitDamage(skill, world.build, context, world.rng)
   const amount = hit.amount * (source.scale ?? 1)
-  const leech = leechRate(world, skill)
-  afflict(world, enemy, skill, amount, leech)
+  const leech = source.burst ? heroLeech(world) : skillLeech(world, skill)
+  if (!source.burst) afflict(world, enemy, skill, amount, leech)
   enemy.lastHit = amount
   healHero(world, Math.min(amount, enemy.hp) * leech)
   damageEnemy(world, enemy, amount, hit.crit)
-  if (!enemy.dead && hasEffect(skill, 'knockback')) knockback(world, enemy)
+  if (!enemy.dead && !source.burst && pushes(skill)) knockback(world, enemy, source.cast)
 }
 
-export function knockback(world: World, enemy: Enemy): void {
+function pushes(skill: OwnedSkill): boolean {
+  return PUSHING_SKILLS.includes(skill.skillId) || hasEffect(skill, 'knockback')
+}
+
+export function knockback(world: World, enemy: Enemy, cast?: Cast | null): void {
+  if (cast?.pushed.has(enemy.id)) return
+  cast?.pushed.add(enemy.id)
   const dx = enemy.x - world.hero.x
   const dy = enemy.y - world.hero.y
   const distance = Math.hypot(dx, dy)
@@ -65,15 +77,24 @@ function afflict(world: World, enemy: Enemy, skill: OwnedSkill, amount: number, 
   const { tags } = skillById(skill.skillId)
   for (const [tag, effect, status] of STATUS_TAGS) {
     if (!tags.includes(tag) && !hasEffect(skill, effect)) continue
-    applyStatus(enemy, status, status === 'slow' ? SLOW_POWER : amount, neigongOf(world).maxPoisonStacks)
+    const slowPower = BINDING_SKILLS.includes(skill.skillId) ? BIND_POWER : SLOW_POWER
+    applyStatus(enemy, status, status === 'slow' ? slowPower : amount, neigongOf(world).maxPoisonStacks)
     if (status !== 'slow') enemy.dotLeech = leech
   }
 }
 
-function leechRate(world: World, skill: OwnedSkill): number {
+function skillLeech(world: World, skill: OwnedSkill): number {
   const tagged = skillById(skill.skillId).tags.includes('hutMau') ? LEECH_SHARE : 0
   const added = hasEffect(skill, 'leech') ? LEECH_SHARE : 0
-  return (world.build.stats.leech + tagged + added) * (neigongOf(world).leechMultiplier ?? 1)
+  return heroLeech(world) + (tagged + added) * leechMultiplier(world)
+}
+
+function heroLeech(world: World): number {
+  return world.build.stats.leech * leechMultiplier(world)
+}
+
+function leechMultiplier(world: World): number {
+  return neigongOf(world).leechMultiplier ?? 1
 }
 
 export function healHero(world: World, amount: number): void {
@@ -101,7 +122,7 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, crit: bo
 export function damageHero(world: World, raw: number, source: Enemy | null): void {
   const { hero } = world
   if (world.status !== 'fighting' || isDashing(hero)) return
-  const amount = absorbWithShield(world, blockWithGuard(world, damageTaken(raw, world.build.stats.armor)))
+  const amount = absorbWithShield(world, blockWithGuard(world, damageTaken(raw, world.build.stats.armor), source))
   if (amount === 0) return
   hero.hp = Math.max(0, hero.hp - amount)
   world.events.push({ type: 'heroHit', x: hero.x, y: hero.y, amount })

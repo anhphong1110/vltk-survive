@@ -2,6 +2,7 @@ import type { OwnedSkill } from '../rules/build'
 import { circlesTouch, countdown, type Point } from './arena'
 import { dragInward } from './behaviors/pull'
 import { queueBurst } from './blasts'
+import type { Cast } from './cast'
 import { damageHero, strikeEnemy } from './combat'
 import { releaseWhere } from './pool'
 import type { World } from './world'
@@ -17,14 +18,15 @@ export interface Area extends Point {
   follow: boolean
   pull: boolean
   bursts: boolean
+  cast: Cast | null
 }
 
-type AreaOption = 'skill' | 'follow' | 'pull' | 'bursts'
+type AreaOption = 'cast' | 'skill' | 'follow' | 'pull' | 'bursts'
 
 export type AreaSpec = Omit<Area, AreaOption | 'untilHit'> & Partial<Pick<Area, AreaOption>>
 
 export function spawnArea(world: World, spec: AreaSpec): Area {
-  const area = world.pools.areas.take({ skill: null, follow: false, pull: false, bursts: false, ...spec, untilHit: 0 })
+  const area = world.pools.areas.take({ skill: null, cast: null, follow: false, pull: false, bursts: false, ...spec, untilHit: 0 })
   world.areas.push(area)
   return area
 }
@@ -42,7 +44,7 @@ export function stepAreas(world: World): void {
     }
     area.untilHit = countdown(area.untilHit)
     area.remaining = countdown(area.remaining)
-    if (area.remaining === 0 && area.bursts && area.skill) queueBurst(world, area.skill, area.x, area.y)
+    if (area.remaining === 0 && area.bursts && area.skill) queueBurst(world, area.skill, area.cast, area.x, area.y)
   }
   releaseWhere(world.areas, world.pools.areas, (area) => area.remaining === 0)
 }

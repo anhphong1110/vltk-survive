@@ -3,7 +3,8 @@ import { SKILLS, skillById } from '../../src/data/skills'
 import { BEHAVIORS } from '../../src/sim/behaviors'
 import { damageHero } from '../../src/sim/combat'
 import { applyStatus } from '../../src/sim/statuses'
-import { viewRect } from '../../src/sim/world'
+import type { Enemy } from '../../src/sim/enemies'
+import { viewRect, type World } from '../../src/sim/world'
 import { armedWorld, damageDone, dummy, record, surround } from './arena'
 import { run } from './setup'
 
@@ -209,6 +210,151 @@ describe('trạng thái', () => {
     run(world, 0.02)
     const cost = id === 'nhienHuyet' ? world.hero.maxHp * 0.05 : 0
     expect(world.hero.hp).toBeCloseTo(50 - cost + damageDone([enemy]) * rate)
+  })
+})
+
+const cluster = (world: World) =>
+  Array.from({ length: 10 }, (_, index) => dummy(world, 45 + index * 2, (index - 5) * 3))
+
+const moved = (enemies: Enemy[], act: () => void) => {
+  const starts = enemies.map(({ x, y }) => ({ x, y }))
+  act()
+  return enemies.map(({ x, y }, index) => Math.hypot(x - starts[index].x, y - starts[index].y))
+}
+
+describe('khiên', () => {
+  const guarded = (level: number) => {
+    const world = armedWorld({ skills: [['thietBich', level]], neigong: null })
+    world.build.stats.armor = 0
+    return world
+  }
+
+  test.each([20, 40, 1000])('một lớp chặn trọn đòn %i', (raw) => {
+    const world = guarded(1)
+    run(world, 0.02)
+    damageHero(world, raw, null)
+    expect(world.hero.hp).toBe(world.hero.maxHp)
+    expect(world.guards[0]?.charges ?? 0).toBe(0)
+  })
+
+  test.each([
+    [1, 15],
+    [3, 30],
+    [4, 63],
+  ])('cấp %i đánh trả kẻ tấn công %i sát thương', (level, damage) => {
+    const world = guarded(level)
+    const attacker = dummy(world, 20, 0)
+    run(world, 0.02)
+    damageHero(world, 20, attacker)
+    run(world, 0.02)
+    expect(damageDone([attacker])).toBeCloseTo(damage)
+  })
+
+  test('không có kẻ tấn công thì không đánh ai', () => {
+    const world = guarded(4)
+    const bystander = dummy(world, 20, 0)
+    run(world, 0.02)
+    damageHero(world, 20, null)
+    run(world, 0.02)
+    expect(damageDone([bystander])).toBe(0)
+  })
+})
+
+describe('mỗi lần ra chiêu', () => {
+  test.each(['chanChungKich', 'loiTrong', 'thuyTien', 'lietQuyen'])('%s cấp 4 chỉ đẩy lùi 40 px', (id) => {
+    const world = armedWorld({ skills: [[id, 4]], neigong: null })
+    const enemies = cluster(world)
+    for (const distance of moved(enemies, () => run(world, 0.02))) expect(distance).toBeCloseTo(40)
+  })
+
+  test('đòn rơi chồng nhau chỉ đẩy lùi một lần', () => {
+    const world = armedWorld({ skills: [['tranPhu', 3]], neigong: null })
+    const enemy = dummy(world, 60, 0)
+    const [distance] = moved([enemy], () => run(world, 0.02))
+    expect(distance).toBeCloseTo(40)
+  })
+
+  test('nổ cấp 4 không thêm lớp độc', () => {
+    const world = armedWorld({ skills: [['baoNang', 4]], neigong: null })
+    const enemy = dummy(world, 60, 0)
+    run(world, 0.02)
+    expect(enemy.poisonStacks).toBe(1)
+  })
+
+  test.each([
+    [0, 0.03 * 36],
+    [0.1, 0.03 * 36 + 0.1 * 54],
+  ])('nổ cấp 4 chỉ hút máu theo chỉ số %f của nhân vật', (leech, healed) => {
+    const world = armedWorld({ skills: [['noTrieu', 4]], neigong: null })
+    world.build.stats.leech = leech
+    dummy(world, 40, 0)
+    world.hero.hp = 10
+    run(world, 0.02)
+    expect(world.hero.hp - 10).toBeCloseTo(healed)
+  })
+
+  test('mỗi quái chỉ chịu một vụ nổ dù cả đám cùng nổ', () => {
+    const world = armedWorld({ skills: [['noTrieu', 4]], neigong: null })
+    const enemies = cluster(world)
+    run(world, 0.02)
+    for (const enemy of enemies) expect(damageDone([enemy])).toBeCloseTo(36 * 1.5)
+  })
+
+  test('hai đòn rơi trúng cùng quái chỉ nổ một lần', () => {
+    const world = armedWorld({ skills: [['lacChuy', 4]], neigong: null })
+    const enemy = dummy(world, 60, 0)
+    run(world, 0.02)
+    expect(damageDone([enemy])).toBeCloseTo(84 * 2 + 42)
+  })
+
+  test('hai thú cùng vồ chỉ nổ một lần và đẩy lùi một lần', () => {
+    const world = armedWorld({ skills: [['goiBao', 4]], neigong: null })
+    const enemy = dummy(world, 30, 0)
+    const [distance] = moved([enemy], () => run(world, 0.02))
+    expect(damageDone([enemy])).toBeCloseTo(45 * 2 + 22.5)
+    expect(distance).toBeCloseTo(40)
+  })
+
+  test.each(['thienHoa', 'thienKiep', 'manThienVu'])('%s cấp 4 không nổ ra ngoài màn hình', (id) => {
+    const world = armedWorld({ skills: [[id, 4]], neigong: null })
+    const view = viewRect(world.hero)
+    const inside = dummy(world, 0, 0)
+    inside.x = view.x + 5
+    const outside = dummy(world, 0, 0)
+    outside.x = view.x - 20
+    run(world, 0.02)
+    expect(damageDone([inside])).toBeGreaterThan(0)
+    expect(damageDone([outside])).toBe(0)
+  })
+})
+
+describe('Nộ Triều và Triền Căn', () => {
+  test.each([1, 2, 3, 4])('noTrieu cấp %i đẩy lùi 40 px, từ cấp 3 thêm làm chậm', (level) => {
+    const world = armedWorld({ skills: [['noTrieu', level]], neigong: null })
+    const enemy = dummy(world, 60, 0)
+    const [distance] = moved([enemy], () => run(world, 0.02))
+    expect(distance).toBeCloseTo(40)
+    expect(enemy.slowTime > 0).toBe(level >= 3)
+  })
+
+  test('trienCan làm chậm 80%', () => {
+    const world = armedWorld({ skills: [['trienCan']], neigong: null })
+    const enemy = dummy(world, 150, 0)
+    enemy.speed = 60
+    run(world, 0.02)
+    const [distance] = moved([enemy], () => run(world, 1))
+    expect(distance).toBeCloseTo(12)
+  })
+
+  test('chậm yếu hơn không gỡ rễ trói', () => {
+    const world = armedWorld()
+    const enemy = dummy(world, 300, 0)
+    applyStatus(enemy, 'slow', 0.8)
+    applyStatus(enemy, 'slow', 0.4)
+    expect(enemy.slowFactor).toBeCloseTo(0.2)
+    run(world, 2.1)
+    applyStatus(enemy, 'slow', 0.4)
+    expect(enemy.slowFactor).toBeCloseTo(0.6)
   })
 })
 

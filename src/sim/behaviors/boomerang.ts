@@ -1,4 +1,5 @@
 import { queueBurst } from '../blasts'
+import { newCast } from '../cast'
 import { hasEffect } from '../combat'
 import { spawnShot, type Shot } from '../shots'
 import type { World } from '../world'
@@ -14,6 +15,7 @@ export const castBoomerang: CastFn = (world, owned, _def, level) => {
   const { x, y } = world.hero
   const speed = distance / (level.duration / 2)
   announce(world, owned, distance, targets.slice(0, level.count))
+  const cast = newCast()
   for (let index = 0; index < level.count; index++) {
     const angle = aim(world, targets, index)
     spawnShot(world, {
@@ -25,6 +27,7 @@ export const castBoomerang: CastFn = (world, owned, _def, level) => {
       radius: level.radius,
       damage: 0,
       skill: owned,
+      cast,
       remaining: level.duration,
       pierce: hasEffect(owned, 'pierce') ? Number.POSITIVE_INFINITY : 0,
       motion: 'boomerang',
@@ -45,5 +48,5 @@ function turnBack(world: World, shot: Shot): void {
   shot.returning = true
   shot.hitIds.length = 0
   if (shot.pierce !== Number.POSITIVE_INFINITY) shot.pierce = 0
-  if (shot.skill) queueBurst(world, shot.skill, shot.x, shot.y)
+  if (shot.skill) queueBurst(world, shot.skill, shot.cast, shot.x, shot.y)
 }

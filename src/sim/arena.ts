@@ -32,6 +32,10 @@ export function viewRect(hero: Point): Rect {
   }
 }
 
+export function isInside(rect: Rect, { x, y }: Point): boolean {
+  return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h
+}
+
 export function circlesTouch(a: Point & { radius: number }, b: Point & { radius: number }): boolean {
   const reach = a.radius + b.radius
   return (a.x - b.x) ** 2 + (a.y - b.y) ** 2 <= reach ** 2

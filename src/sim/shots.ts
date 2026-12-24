@@ -3,6 +3,7 @@ import { STEP, circlesTouch, countdown, type Point } from './arena'
 import { steerBoomerang } from './behaviors/boomerang'
 import { shatter, steerHoming } from './behaviors/projectile'
 import { queueBurst } from './blasts'
+import type { Cast } from './cast'
 import { damageHero, strikeEnemy } from './combat'
 import { isDashing } from './hero'
 import { releaseWhere } from './pool'
@@ -24,14 +25,16 @@ export interface Shot extends Point {
   returning: boolean
   shards: number
   bursts: boolean
+  cast: Cast | null
 }
 
-type ShotOption = 'skill' | 'pierce' | 'scale' | 'motion' | 'turnAt' | 'shards' | 'bursts'
+type ShotOption = 'cast' | 'skill' | 'pierce' | 'scale' | 'motion' | 'turnAt' | 'shards' | 'bursts'
 
 export type ShotSpec = Omit<Shot, ShotOption | 'hitIds' | 'returning'> & Partial<Pick<Shot, ShotOption>>
 
 const DEFAULTS = {
   skill: null,
+  cast: null,
   pierce: 0,
   scale: 1,
   motion: 'straight',
@@ -68,7 +71,7 @@ function isSpent(shot: Shot): boolean {
 
 function finish(world: World, shot: Shot): void {
   if (shot.shards > 0) shatter(world, shot)
-  if (shot.bursts && shot.skill) queueBurst(world, shot.skill, shot.x, shot.y)
+  if (shot.bursts && shot.skill) queueBurst(world, shot.skill, shot.cast, shot.x, shot.y)
 }
 
 function hitEnemies(world: World, shot: Shot): void {

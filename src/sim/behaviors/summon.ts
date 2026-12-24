@@ -3,6 +3,7 @@ import type { SkillLevel } from '../../data/types'
 import type { OwnedSkill } from '../../rules/build'
 import { STEP, circlesTouch, countdown, type Point } from '../arena'
 import { queueBurst } from '../blasts'
+import { newCast, type Cast } from '../cast'
 import { hasEffect, healHero, strikeEnemy } from '../combat'
 import type { Enemy } from '../enemies'
 import { neigongOf } from '../neigong'
@@ -12,6 +13,7 @@ import { announce, castInterval, nearest, reach, type CastFn } from './shared'
 
 export interface Summon extends Point {
   skill: OwnedSkill
+  cast: Cast
   remaining: number
   attackIn: number
 }
@@ -26,13 +28,15 @@ const SPAWN_GAP = 16
 export const castSummon: CastFn = (world, owned, def, level) => {
   const current = world.summons.filter((summon) => summon.skill === owned)
   const { x, y } = world.hero
+  const cast = newCast()
   for (const summon of current) {
+    summon.cast = cast
     summon.remaining = level.duration
     if (def.id === 'linhMoc') Object.assign(summon, { x, y })
   }
   for (let index = current.length; index < level.count; index++) {
     const offset = (index - (level.count - 1) / 2) * SPAWN_GAP
-    world.summons.push({ skill: owned, x: x + offset, y, remaining: level.duration, attackIn: 0 })
+    world.summons.push({ skill: owned, cast, x: x + offset, y, remaining: level.duration, attackIn: 0 })
   }
   announce(world, owned, level.radius, [world.hero])
   return true
@@ -46,7 +50,7 @@ export function stepSummons(world: World): void {
     const { levels } = skillById(summon.skill.skillId)
     act(world, summon, levels[summon.skill.level - 1], rank)
     summon.remaining = countdown(summon.remaining)
-    if (summon.remaining === 0) queueBurst(world, summon.skill, summon.x, summon.y)
+    if (summon.remaining === 0) queueBurst(world, summon.skill, summon.cast, summon.x, summon.y)
   }
   world.summons = world.summons.filter((summon) => summon.remaining > 0)
 }
@@ -95,8 +99,8 @@ function alongLine(world: World, from: Point, to: Point): Enemy[] {
 function pounce(world: World, summon: Summon, level: SkillLevel, targets: Enemy[], from: Point = summon): void {
   summon.attackIn = castInterval(world, level) / summonSpeed(world)
   announceAttack(world, summon, level.radius, from)
-  queueBurst(world, summon.skill, summon.x, summon.y)
-  for (const enemy of targets) strikeEnemy(world, enemy, { skill: summon.skill, damage: 0 })
+  queueBurst(world, summon.skill, summon.cast, summon.x, summon.y)
+  for (const enemy of targets) strikeEnemy(world, enemy, { skill: summon.skill, cast: summon.cast, damage: 0 })
 }
 
 function tend(world: World, tree: Summon, level: SkillLevel): void {

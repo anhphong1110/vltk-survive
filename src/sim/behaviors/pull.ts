@@ -1,5 +1,6 @@
 import { STEP, type Point } from '../arena'
 import { spawnArea, type Area } from '../areas'
+import { newCast } from '../cast'
 import type { World } from '../world'
 import { announce, nearest, reach, spreadCentres, type CastFn } from './shared'
 
@@ -12,6 +13,7 @@ export const castPull: CastFn = (world, owned, _def, level) => {
   const centres: Point[] = spreadCentres(targets, level.count, level.radius)
   if (centres.length === 0) return false
   announce(world, owned, level.radius, centres)
+  const cast = newCast()
   for (const { x, y } of centres) {
     spawnArea(world, {
       owner: 'hero',
@@ -20,6 +22,7 @@ export const castPull: CastFn = (world, owned, _def, level) => {
       radius: level.radius,
       damage: 0,
       skill: owned,
+      cast,
       remaining: level.duration,
       interval: INTERVAL,
       pull: true,
