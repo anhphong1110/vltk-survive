@@ -18,8 +18,8 @@ function buildFor(characterId: string, mode: ModeId = 'dungHop', skills: OwnedSk
 describe('hitDamage', () => {
   test('lấy sát thương theo cấp chiêu', () => {
     const build = buildFor('lucTranNhac')
-    expect(hitDamage(skill, build, ctx, noCrit)).toEqual({ amount: 22, crit: false })
-    expect(hitDamage({ ...skill, level: 4 }, build, ctx, noCrit).amount).toBe(62)
+    expect(hitDamage(skill, build, ctx, noCrit)).toEqual({ amount: 14, crit: false })
+    expect(hitDamage({ ...skill, level: 4 }, build, ctx, noCrit).amount).toBe(39)
   })
 
   test('tương khắc nhân đúng 1.25', () => {
@@ -31,20 +31,20 @@ describe('hitDamage', () => {
   test('các phần cộng gộp với nhau, tương khắc nhân sau cùng', () => {
     const build = buildFor('toYen', 'dungHop', [skill, skill, { skillId: 'luuSa', level: 1 }, { skillId: 'phaoLoi', level: 1 }], ['daMaiSac'])
     const target: HitContext = { ...ctx, distance: 300, targetElement: 'thuy' }
-    expect(hitDamage(skill, build, target, noCrit).amount).toBeCloseTo(22 * (1 + 0.08 + 0.1 + 0.08 + 0.5) * 1.25)
+    expect(hitDamage(skill, build, target, noCrit).amount).toBeCloseTo(14 * (1 + 0.08 + 0.1 + 0.08 + 0.5) * 1.25)
   })
 
   test('chí mạng nhân đôi', () => {
     const build = buildFor('lucTranNhac')
-    expect(hitDamage(skill, build, ctx, rolls(0.049))).toEqual({ amount: 44, crit: true })
+    expect(hitDamage(skill, build, ctx, rolls(0.049))).toEqual({ amount: 28, crit: true })
     expect(hitDamage(skill, build, ctx, rolls(0.05)).crit).toBe(false)
   })
 
   test.each([
-    [0, 22],
-    [150, 27.5],
-    [300, 33],
-    [900, 33],
+    [0, 14],
+    [150, 17.5],
+    [300, 21],
+    [900, 21],
   ])('xạ kích ở %i px', (distance, amount) => {
     expect(hitDamage(skill, buildFor('toYen'), { ...ctx, distance }, noCrit).amount).toBeCloseTo(amount)
   })
@@ -57,7 +57,7 @@ describe('hitDamage', () => {
   })
 
   test('Loạn Võ không có nội công', () => {
-    expect(hitDamage(skill, buildFor('toYen', 'loanVo'), { ...ctx, distance: 300 }, noCrit).amount).toBe(22)
+    expect(hitDamage(skill, buildFor('toYen', 'loanVo'), { ...ctx, distance: 300 }, noCrit).amount).toBe(14)
     expect(hitDamage(skill, buildFor('bachSuong', 'loanVo'), { ...ctx, targetSlowed: true }, rolls(0.2)).crit).toBe(false)
   })
 })

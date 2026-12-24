@@ -106,7 +106,7 @@ describe('đạn', () => {
     world.build.stats.crit = 0
     spawnShot(world, { ...shot, skill: world.skills[0] })
     run(world, 0.2)
-    expect(enemy.maxHp - enemy.hp).toBe(20)
+    expect(enemy.maxHp - enemy.hp).toBe(14)
   })
 
   test('đạn của địch trúng nhân vật, lướt thì xuyên qua', () => {

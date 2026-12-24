@@ -33,7 +33,7 @@ describe('ô chiêu', () => {
   test('luôn 6 ô, có giá bán và ô để ghép', () => {
     const { slots } = shopView(inShop({ skills: [skill('lienLoi'), skill('tranPhu'), skill('lienLoi')] }))
     expect(slots).toHaveLength(6)
-    expect(slots[0]).toMatchObject({ name: 'Liên Lôi', kind: 'Huyền Lôi · cấp 1', sellPrice: 22, mergeWith: 2 })
+    expect(slots[0]).toMatchObject({ name: 'Liên Lôi', kind: 'Huyền Lôi · cấp 1', sellPrice: 9, mergeWith: 2 })
     expect(slots[1]).toMatchObject({ name: 'Trấn Phù', mergeWith: null })
     expect(slots[2]).toMatchObject({ mergeWith: 0 })
     expect(slots[3]).toBeNull()

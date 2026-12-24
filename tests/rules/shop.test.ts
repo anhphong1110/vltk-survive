@@ -118,7 +118,7 @@ describe('giá', () => {
   })
 
   test('bán chiêu được nửa giá mua', () => {
-    expect(sellPrice({ skillId: 'thietBich', level: 1 })).toBe(25)
-    expect(sellPrice({ skillId: 'thietBich', level: 4 })).toBe(200)
+    expect(sellPrice({ skillId: 'thietBich', level: 1 })).toBe(10)
+    expect(sellPrice({ skillId: 'thietBich', level: 4 })).toBe(80)
   })
 })

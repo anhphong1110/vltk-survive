@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import { CHARACTERS, NEIGONGS } from '../../src/data/characters'
+import { ENEMIES } from '../../src/data/enemies'
 import { SECTS } from '../../src/data/sects'
 import { SKILLS, skillById } from '../../src/data/skills'
 import { ELEMENTS, type Level3Effect, type Tag } from '../../src/data/types'
+import { FINAL_WAVE, waveDef } from '../../src/data/waves'
 
 describe('nội dung', () => {
   test('đủ nội dung', () => {
@@ -48,10 +50,10 @@ describe('nội dung', () => {
     expect(duplicated.map((k) => k.id)).toEqual([])
   })
 
-  test('giá cấp 1 từ 45 đến 75 bạc', () => {
+  test('giá cấp 1 từ 15 đến 30 bạc', () => {
     for (const k of SKILLS) {
-      expect(k.price, k.id).toBeGreaterThanOrEqual(45)
-      expect(k.price, k.id).toBeLessThanOrEqual(75)
+      expect(k.price, k.id).toBeGreaterThanOrEqual(15)
+      expect(k.price, k.id).toBeLessThanOrEqual(30)
     }
   })
 
@@ -59,5 +61,18 @@ describe('nội dung', () => {
 
   test('tra id lạ thì báo lỗi', () => {
     expect(() => skillById('khongCo')).toThrow('khongCo')
+  })
+
+  test('màn thường sinh quái không ít hơn 4 + 0,8 mỗi giây cho mỗi màn đã qua', () => {
+    for (let wave = 1; wave <= FINAL_WAVE; wave++) {
+      const { boss, spawnRate } = waveDef(wave)
+      if (!boss) expect(spawnRate, `màn ${wave}`).toBeGreaterThanOrEqual(4 + 0.8 * (wave - 1))
+    }
+  })
+
+  test('chiêu khởi đầu hạ chum tinh màn 1 trong hai đòn', () => {
+    const hp = ENEMIES.chumTinh.hp * waveDef(1).hpScale
+    for (const { starter } of CHARACTERS)
+      expect(2 * skillById(starter).levels[0].damage, starter).toBeGreaterThanOrEqual(hp)
   })
 })

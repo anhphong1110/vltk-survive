@@ -12,12 +12,12 @@ export interface EnemyDef {
 }
 
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
-  chumTinh: { id: 'chumTinh', name: 'Chum tinh', hp: 20, speed: 85, damage: 14, radius: 12, coins: 1, groupSize: 1 },
-  roiGiay: { id: 'roiGiay', name: 'Rối giấy', hp: 8, speed: 110, damage: 9, radius: 9, coins: 1, groupSize: 6 },
-  denLongMa: { id: 'denLongMa', name: 'Đèn lồng ma', hp: 16, speed: 60, damage: 12, radius: 11, coins: 2, groupSize: 1 },
-  suTuDa: { id: 'suTuDa', name: 'Sư tử đá', hp: 60, speed: 60, damage: 20, radius: 14, coins: 3, groupSize: 1 },
-  chuongNut: { id: 'chuongNut', name: 'Chuông nứt', hp: 30, speed: 70, damage: 14, radius: 13, coins: 2, groupSize: 1 },
-  moGo: { id: 'moGo', name: 'Mõ gỗ', hp: 35, speed: 60, damage: 12, radius: 12, coins: 2, groupSize: 1 },
+  chumTinh: { id: 'chumTinh', name: 'Chum tinh', hp: 20, speed: 70, damage: 8, radius: 12, coins: 1, groupSize: 1 },
+  roiGiay: { id: 'roiGiay', name: 'Rối giấy', hp: 8, speed: 90, damage: 4, radius: 9, coins: 1, groupSize: 6 },
+  denLongMa: { id: 'denLongMa', name: 'Đèn lồng ma', hp: 16, speed: 60, damage: 26, radius: 11, coins: 2, groupSize: 1 },
+  suTuDa: { id: 'suTuDa', name: 'Sư tử đá', hp: 60, speed: 70, damage: 45, radius: 14, coins: 3, groupSize: 1 },
+  chuongNut: { id: 'chuongNut', name: 'Chuông nứt', hp: 30, speed: 75, damage: 20, radius: 13, coins: 2, groupSize: 1 },
+  moGo: { id: 'moGo', name: 'Mõ gỗ', hp: 35, speed: 60, damage: 20, radius: 12, coins: 2, groupSize: 1 },
 }
 
 export const LANTERN = {
@@ -27,7 +27,7 @@ export const LANTERN = {
   interval: 2.2,
   shotSpeed: 140,
   shotRadius: 6,
-  shotDamage: 14,
+  shotDamage: 36,
   shotDuration: 2.5,
 }
 
@@ -36,10 +36,10 @@ export const LION = {
   warning: 0.8,
   chargeLength: 220,
   chargeSpeed: 360,
-  chargeDamage: 30,
+  chargeDamage: 75,
   cooldown: 3,
 }
 
-export const BELL = { warning: 0.8, blastRadius: 60, blastDamage: 24 }
+export const BELL = { warning: 0.8, blastRadius: 60, blastDamage: 60 }
 
 export const DRUM = { reach: 90, haste: 1.25 }

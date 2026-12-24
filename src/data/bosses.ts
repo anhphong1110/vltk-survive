@@ -11,17 +11,17 @@ export interface BossStats {
 }
 
 export const BOSS_STATS: Record<BossId, BossStats> = {
-  chumTo: { name: 'Chum Tổ', hp: 1000, count: 1, speed: 45, damage: 22, radius: 30, coins: 30 },
-  hoaDangNuong: { name: 'Hoa Đăng Nương', hp: 4000, count: 1, speed: 50, damage: 24, radius: 28, coins: 50 },
-  songSu: { name: 'Song Sư', hp: 5000, count: 2, speed: 90, damage: 30, radius: 26, coins: 40 },
-  voDienTongSu: { name: 'Vô Diện Tông Sư', hp: 14000, count: 1, speed: 70, damage: 36, radius: 32, coins: 100 },
+  chumTo: { name: 'Chum Tổ', hp: 1500, count: 1, speed: 45, damage: 22, radius: 30, coins: 30 },
+  hoaDangNuong: { name: 'Hoa Đăng Nương', hp: 7000, count: 1, speed: 50, damage: 24, radius: 28, coins: 50 },
+  songSu: { name: 'Song Sư', hp: 9000, count: 2, speed: 90, damage: 30, radius: 26, coins: 40 },
+  voDienTongSu: { name: 'Vô Diện Tông Sư', hp: 9000, count: 1, speed: 70, damage: 45, radius: 32, coins: 100 },
 }
 
 export function isBoss(kind: string): kind is BossId {
   return Object.hasOwn(BOSS_STATS, kind)
 }
 
-export const BOSS_RULES = { openingDelay: 2, maxSlow: 0.3, spawnShare: 0.42, coinWindow: 60 }
+export const BOSS_RULES = { openingDelay: 2, maxSlow: 0.3, spawnShare: 0.35, coinWindow: 60 }
 
 export const CHUM_TO = { interval: 3, broodSize: 3, broodLimit: 20, broodSpread: 0.7, birthWarning: 0.7 }
 

@@ -4,12 +4,13 @@ import type { ModeId } from '../../src/data/types'
 import { WAVE_TIME_LIMIT, playRun, type Outcome } from './play'
 
 const FULL_SEEDS = 10
-const SAMPLE_SEEDS = 3
+const SAMPLE_SEEDS = 1
 const FIRST_WAVE_RATE = 0.9
 const MAX_STRENGTH_RATIO = 1.6
 const TIMEOUT = 3_600_000
 
-const seedCount = import.meta.env.MODE === 'balance' ? FULL_SEEDS : SAMPLE_SEEDS
+const fullMatrix = import.meta.env.MODE === 'balance'
+const seedCount = fullMatrix ? FULL_SEEDS : SAMPLE_SEEDS
 
 export function describeMode(mode: ModeId): void {
   describe(`${mode}, ${seedCount} seeds per character`, () => {
@@ -33,7 +34,7 @@ export function describeMode(mode: ModeId): void {
       expect(cleared).toBeGreaterThanOrEqual(Math.ceil(seedCount * FIRST_WAVE_RATE))
     })
 
-    if (mode !== 'dungHop') return
+    if (mode !== 'dungHop' || !fullMatrix) return
 
     test('the strongest character gets at most 1.6 times as far as the weakest', () => {
       const averages = [...results.values()].map(

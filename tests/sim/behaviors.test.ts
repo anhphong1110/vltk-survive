@@ -234,13 +234,13 @@ describe('khiên', () => {
     run(world, 0.02)
     damageHero(world, raw, null)
     expect(world.hero.hp).toBe(world.hero.maxHp)
-    expect(world.guards[0]?.charges ?? 0).toBe(1)
+    expect(world.guards[0]?.charges ?? 0).toBe(0)
   })
 
   test.each([
-    [1, 50],
-    [3, 100],
-    [4, 210],
+    [1, 15],
+    [3, 30],
+    [4, 63],
   ])('cấp %i đánh trả kẻ tấn công %i sát thương', (level, damage) => {
     const world = guarded(level)
     const attacker = dummy(world, 20, 0)
@@ -282,8 +282,8 @@ describe('mỗi lần ra chiêu', () => {
   })
 
   test.each([
-    [0, 0.03 * 50],
-    [0.1, 0.03 * 50 + 0.1 * 75],
+    [0, 0.03 * 45],
+    [0.1, 0.03 * 45 + 0.1 * 67.5],
   ])('nổ cấp 4 chỉ hút máu theo chỉ số %f của nhân vật', (leech, healed) => {
     const world = armedWorld({ skills: [['noTrieu', 4]], neigong: null })
     world.build.stats.leech = leech
@@ -297,21 +297,21 @@ describe('mỗi lần ra chiêu', () => {
     const world = armedWorld({ skills: [['noTrieu', 4]], neigong: null })
     const enemies = cluster(world)
     run(world, 0.02)
-    for (const enemy of enemies) expect(damageDone([enemy])).toBeCloseTo(50 * 1.5)
+    for (const enemy of enemies) expect(damageDone([enemy])).toBeCloseTo(45 * 1.5)
   })
 
   test('hai đòn rơi trúng cùng quái chỉ nổ một lần', () => {
     const world = armedWorld({ skills: [['lacChuy', 4]], neigong: null })
     const enemy = dummy(world, 60, 0)
     run(world, 0.02)
-    expect(damageDone([enemy])).toBeCloseTo(126 * 2 + 63)
+    expect(damageDone([enemy])).toBeCloseTo(84 * 2 + 42)
   })
 
   test('hai thú cùng vồ chỉ nổ một lần và đẩy lùi một lần', () => {
     const world = armedWorld({ skills: [['goiBao', 4]], neigong: null })
     const enemy = dummy(world, 30, 0)
     const [distance] = moved([enemy], () => run(world, 0.02))
-    expect(damageDone([enemy])).toBeCloseTo(84 * 2 + 42)
+    expect(damageDone([enemy])).toBeCloseTo(67 * 2 + 33.5)
     expect(distance).toBeCloseTo(40)
   })
 
