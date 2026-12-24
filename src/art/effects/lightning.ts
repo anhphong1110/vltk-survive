@@ -1,0 +1,176 @@
+import type { Point, Rect } from '../../sim/arena'
+import { BOLT } from '../palette'
+import { flashAlpha, noise, type EffectPainter } from './painter'
+
+export type { EffectPainter }
+
+export interface Strike {
+  from: Point
+  points: Point[]
+  level: 1 | 2 | 3 | 4
+  age: number
+  seed: number
+}
+
+export const STRIKE_LIFE = 0.45
+
+interface Power {
+  core: number
+  glow: number
+  forks: number
+  sparks: number
+  flash: number
+  screen: number
+  skyEvery: number
+  strands: number
+}
+
+const POWER: Record<Strike['level'], Power> = {
+  1: { core: 1.6, glow: 14, forks: 2, sparks: 8, flash: 40, screen: 0.1, skyEvery: 0, strands: 1 },
+  2: { core: 2, glow: 17, forks: 3, sparks: 10, flash: 48, screen: 0.13, skyEvery: 0, strands: 1 },
+  3: { core: 2.4, glow: 20, forks: 4, sparks: 13, flash: 56, screen: 0.17, skyEvery: 3, strands: 1 },
+  4: { core: 2.8, glow: 24, forks: 5, sparks: 16, flash: 68, screen: 0.23, skyEvery: 2, strands: 2 },
+}
+
+const HOP_DELAY = 0.014
+const FLICKER = 0.055
+const BOLT_LIFE = 0.3
+const SKY_HEIGHT = 230
+const SCREEN_LIFE = 0.12
+
+export function jaggedPath(from: Point, to: Point, seed: number): Point[] {
+  const length = Math.hypot(to.x - from.x, to.y - from.y)
+  let path = [from, to]
+  let spread = Math.min(length * 0.22, 22)
+  let draw = 0
+  for (let split = 0; split < (length > 70 ? 4 : 3); split++) {
+    const next = [path[0]]
+    for (let index = 1; index < path.length; index++) {
+      const start = path[index - 1]
+      const end = path[index]
+      const span = Math.hypot(end.x - start.x, end.y - start.y) || 1
+      const bend = (noise(seed, draw++) - 0.5) * 2 * spread
+      next.push({
+        x: (start.x + end.x) / 2 - ((end.y - start.y) / span) * bend,
+        y: (start.y + end.y) / 2 + ((end.x - start.x) / span) * bend,
+      })
+      next.push(end)
+    }
+    path = next
+    spread *= 0.52
+  }
+  return path
+}
+
+export function drawStrike(painter: EffectPainter, strike: Strike, view: Rect, reduceFlash: boolean): void {
+  const power = POWER[strike.level]
+  drawScreenFlash(painter, strike.age, power, view, reduceFlash)
+  drawDischarge(painter, strike, power, reduceFlash)
+  strike.points.forEach((point, index) => {
+    const age = strike.age - index * HOP_DELAY
+    if (age < 0) return
+    const seed = strike.seed + index * 97
+    const from = strike.points[index - 1] ?? strike.from
+    drawBolt(painter, from, point, age, seed, power, reduceFlash)
+    if (power.skyEvery && index % power.skyEvery === 0) {
+      const sky = { x: point.x + (noise(seed, 3) - 0.5) * 70, y: point.y - SKY_HEIGHT }
+      drawBolt(painter, sky, point, age, seed + 41, power, reduceFlash)
+    }
+    drawImpact(painter, point, age, seed, power, reduceFlash)
+  })
+}
+
+function drawScreenFlash(painter: EffectPainter, age: number, { screen }: Power, view: Rect, reduceFlash: boolean): void {
+  if (age >= SCREEN_LIFE) return
+  const alpha = flashAlpha(screen * (1 - age / SCREEN_LIFE), reduceFlash)
+  painter.draw('square', view.x + view.w / 2, view.y + view.h / 2, view.w + 16, view.h + 16, BOLT.glow, alpha)
+}
+
+function drawDischarge(painter: EffectPainter, { from, age, seed }: Strike, power: Power, reduceFlash: boolean): void {
+  if (age >= BOLT_LIFE) return
+  const fade = 1 - age / BOLT_LIFE
+  const flicker = seed + Math.floor(age / FLICKER) * 131
+  painter.draw('glow', from.x, from.y, power.flash, power.flash, BOLT.glow, flashAlpha(0.8 * fade, reduceFlash))
+  for (let arc = 0; arc < power.forks + 1; arc++) {
+    const angle = noise(flicker, arc) * Math.PI * 2
+    const reach = 14 + noise(flicker, arc + 20) * power.glow
+    const tip = { x: from.x + Math.cos(angle) * reach, y: from.y + Math.sin(angle) * reach * 0.7 }
+    strokePath(painter, jaggedPath(from, tip, flicker + arc), 1, BOLT.mid, fade)
+  }
+}
+
+function drawBolt(painter: EffectPainter, from: Point, to: Point, age: number, seed: number, power: Power, reduceFlash: boolean): void {
+  if (age >= BOLT_LIFE) return
+  const fade = 1 - (age / BOLT_LIFE) ** 2
+  const frame = seed + Math.floor(age / FLICKER) * 7919
+  for (let strand = 0; strand < power.strands; strand++) {
+    const path = jaggedPath(from, to, frame + strand * 613)
+    const weight = strand === 0 ? 1 : 0.55
+    const glowAlpha = flashAlpha(0.6 * fade * weight, reduceFlash)
+    for (let index = 1; index < path.length; index += 2) {
+      strokeGlow(painter, path[index - 1], path[Math.min(index + 1, path.length - 1)], power.glow * weight, glowAlpha)
+    }
+    strokePath(painter, path, power.core * 2.6 * weight, BOLT.edge, 0.55 * fade)
+    strokePath(painter, path, power.core * 1.6 * weight, BOLT.mid, 0.9 * fade)
+    strokePath(painter, path, power.core * weight, BOLT.core, fade)
+    if (strand === 0) drawForks(painter, path, frame, power, fade)
+  }
+}
+
+function drawForks(painter: EffectPainter, path: Point[], seed: number, power: Power, fade: number): void {
+  for (let fork = 0; fork < power.forks; fork++) {
+    const at = 1 + Math.floor(noise(seed, fork + 50) * (path.length - 2))
+    const root = path[at]
+    const heading = Math.atan2(path[at + 1].y - root.y, path[at + 1].x - root.x)
+    const angle = heading + (noise(seed, fork + 60) < 0.5 ? -1 : 1) * (0.6 + noise(seed, fork + 70) * 0.8)
+    const reach = 10 + noise(seed, fork + 80) * power.glow * 1.4
+    const tip = { x: root.x + Math.cos(angle) * reach, y: root.y + Math.sin(angle) * reach }
+    const branch = jaggedPath(root, tip, seed + fork * 31)
+    strokePath(painter, branch, power.core * 1.4, BOLT.edge, 0.6 * fade)
+    strokePath(painter, branch, power.core * 0.6, BOLT.core, 0.85 * fade)
+  }
+}
+
+function strokePath(painter: EffectPainter, path: Point[], width: number, color: number, alpha: number): void {
+  for (let index = 1; index < path.length; index++) painter.line(path[index - 1], path[index], width, color, alpha)
+}
+
+function strokeGlow(painter: EffectPainter, from: Point, to: Point, width: number, alpha: number): void {
+  const dx = to.x - from.x
+  const dy = to.y - from.y
+  const length = Math.hypot(dx, dy) + width * 0.3
+  painter.draw('soft', from.x + dx / 2, from.y + dy / 2, length, width, BOLT.glow, alpha, Math.atan2(dy, dx))
+}
+
+function drawImpact(painter: EffectPainter, point: Point, age: number, seed: number, power: Power, reduceFlash: boolean): void {
+  if (age >= STRIKE_LIFE) return
+  const progress = age / STRIKE_LIFE
+  const fade = 1 - progress
+  const size = power.flash * (0.8 + progress * 0.5)
+  painter.draw('glow', point.x, point.y + 8, size * 1.5, size * 0.7, BOLT.glow, flashAlpha(0.55 * fade, reduceFlash))
+  painter.draw('glow', point.x, point.y, size, size, BOLT.glow, flashAlpha(0.9 * fade * fade, reduceFlash))
+  painter.draw('glow', point.x, point.y, size * 0.45, size * 0.45, BOLT.core, flashAlpha(fade * fade, reduceFlash))
+  if (progress < 0.4) drawStar(painter, point, seed, power.flash * (0.5 + progress), flashAlpha(1 - progress / 0.4, reduceFlash))
+  drawSparks(painter, point, age, seed, power.sparks, fade)
+}
+
+function drawStar(painter: EffectPainter, { x, y }: Point, seed: number, reach: number, alpha: number): void {
+  const turn = noise(seed, 9) * Math.PI
+  for (let ray = 0; ray < 4; ray++) {
+    const angle = turn + (ray / 4) * Math.PI
+    painter.draw('diamond', x, y, reach * (ray % 2 === 0 ? 1.3 : 0.8), 4, BOLT.core, alpha, angle)
+  }
+}
+
+function drawSparks(painter: EffectPainter, point: Point, age: number, seed: number, count: number, fade: number): void {
+  for (let spark = 0; spark < count; spark++) {
+    const angle = noise(seed, spark + 100) * Math.PI * 2
+    const speed = 45 + noise(seed, spark + 200) * 130
+    const vx = Math.cos(angle) * speed
+    const vy = Math.sin(angle) * speed * 0.7 - 60
+    const x = point.x + vx * age
+    const y = point.y + vy * age + 210 * age * age
+    const heading = Math.atan2(vy + 420 * age, vx)
+    painter.draw('diamond', x, y, 3 + 7 * fade, 2.5, spark % 3 === 0 ? BOLT.core : BOLT.mid, fade, heading)
+  }
+}

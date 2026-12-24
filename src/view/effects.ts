@@ -1,5 +1,9 @@
+import { drawStrike, STRIKE_LIFE, type Strike } from '../art/effects/lightning'
+import { flashAlpha } from '../art/effects/painter'
+import { drawShatter, SHATTER_LIFE, type Shatter } from '../art/effects/shatter'
+import { ENEMY_ART } from '../art/enemies'
 import { skillById } from '../data/skills'
-import type { Point } from '../sim/arena'
+import type { Point, Rect } from '../sim/arena'
 import { STEP, type SimEvent } from '../sim/world'
 import { COLORS, ELEMENT_COLORS, skillColor } from './colors'
 import type { Painter } from './painter'
@@ -10,26 +14,34 @@ type Effect = { color: number; age: number; life: number } & (
 )
 
 type Cast = Extract<SimEvent, { type: 'cast' }>
+type Death = Extract<SimEvent, { type: 'enemyDeath' }>
 
 export interface Effects {
   add(event: SimEvent): void
   tick(): void
-  drawCorpses(painter: Painter): void
-  draw(painter: Painter): void
+  drawCorpses(painter: Painter, reduceFlash: boolean): void
+  draw(painter: Painter, view: Rect, reduceFlash: boolean): void
   clear(): void
 }
 
 const MAX_EFFECTS = 120
 const MAX_CORPSES = 60
+const MAX_STRIKES = 6
 const BOLT_HEIGHT = 130
+const LIGHTNING_SKILLS = new Set(['lienLoi'])
+const HAND_HEIGHT = 14
+const CHEST_HEIGHT = 6
 
 export function createEffects(): Effects {
   const effects: Effect[] = []
   const corpses: Effect[] = []
+  const shatters: Shatter[] = []
+  const strikes: Strike[] = []
+  let casts = 0
 
-  const push = (list: Effect[], limit: number, effect: Effect) => {
+  const push = <T>(list: T[], limit: number, item: T) => {
     if (list.length >= limit) list.shift()
-    list.push(effect)
+    list.push(item)
   }
   const circle = (shape: 'wave' | 'burst', { x, y }: Point, radius: number, color: number, life: number) =>
     push(effects, MAX_EFFECTS, { shape, x, y, radius, color, age: 0, life })
@@ -46,7 +58,17 @@ export function createEffects(): Effects {
     beam(middle, to, 4, color, 0.22)
   }
 
+  const lightning = ({ x, y, points, level }: Cast) =>
+    push(strikes, MAX_STRIKES, {
+      from: { x, y: y - HAND_HEIGHT },
+      points: points.map((point) => ({ x: point.x, y: point.y - CHEST_HEIGHT })),
+      level,
+      age: 0,
+      seed: ++casts * 1009,
+    })
+
   const cast = (event: Cast) => {
+    if (LIGHTNING_SKILLS.has(event.skillId)) return lightning(event)
     const color = skillColor(event.skillId)
     switch (skillById(event.skillId).behavior) {
       case 'nova':
@@ -74,11 +96,18 @@ export function createEffects(): Effects {
     }
   }
 
-  const age = (list: Effect[]) => {
+  const death = ({ x, y, kind, element }: Death) => {
+    const color = ELEMENT_COLORS[element]
+    const art = ENEMY_ART[kind]
+    if (art) push(shatters, MAX_CORPSES, { key: kind, shards: art.shards.length, x, y, color, age: 0, seed: ++casts * 31 })
+    else push(corpses, MAX_CORPSES, { shape: 'burst', x, y, radius: 11, color, age: 0, life: 0.6 })
+  }
+
+  const age = <T extends { age: number }>(list: T[], lifeOf: (item: T) => number) => {
     let kept = 0
-    for (const effect of list) {
-      effect.age += STEP
-      if (effect.age < effect.life) list[kept++] = effect
+    for (const item of list) {
+      item.age += STEP
+      if (item.age < lifeOf(item)) list[kept++] = item
     }
     list.length = kept
   }
@@ -111,34 +140,38 @@ export function createEffects(): Effects {
         case 'heroHit':
           circle('burst', event, 18, COLORS.danger, 0.2)
           break
-        case 'enemyDeath': {
-          const { x, y } = event
-          push(corpses, MAX_CORPSES, { shape: 'burst', x, y, radius: 11, color: ELEMENT_COLORS[event.element], age: 0, life: 0.6 })
+        case 'enemyDeath':
+          death(event)
           break
-        }
       }
     },
     tick() {
-      age(effects)
-      age(corpses)
+      age(effects, (effect) => effect.life)
+      age(corpses, (effect) => effect.life)
+      age(shatters, () => SHATTER_LIFE)
+      age(strikes, () => STRIKE_LIFE)
     },
-    drawCorpses(painter) {
-      for (const effect of corpses) drawEffect(painter, effect)
+    drawCorpses(painter, reduceFlash) {
+      for (const effect of corpses) drawEffect(painter, effect, false)
+      for (const shatter of shatters) drawShatter(painter, shatter, reduceFlash)
     },
-    draw(painter) {
-      for (const effect of effects) drawEffect(painter, effect)
+    draw(painter, view, reduceFlash) {
+      for (const effect of effects) drawEffect(painter, effect, reduceFlash)
+      for (const strike of strikes) drawStrike(painter, strike, view, reduceFlash)
     },
     clear() {
       effects.length = 0
       corpses.length = 0
+      shatters.length = 0
+      strikes.length = 0
     },
   }
 }
 
-function drawEffect(painter: Painter, effect: Effect): void {
+function drawEffect(painter: Painter, effect: Effect, reduceFlash: boolean): void {
   const progress = effect.age / effect.life
   const fade = 1 - progress
   if (effect.shape === 'beam') painter.line(effect.from, effect.to, effect.width, effect.color, fade)
   else if (effect.shape === 'wave') painter.ring(effect.x, effect.y, effect.radius * (0.3 + 0.7 * progress), effect.color, fade)
-  else painter.disc(effect.x, effect.y, effect.radius, effect.color, 0.45 * fade)
+  else painter.disc(effect.x, effect.y, effect.radius, effect.color, flashAlpha(0.45 * fade, reduceFlash))
 }

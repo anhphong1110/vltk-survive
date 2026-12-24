@@ -1,13 +1,10 @@
 import { BlendModes, type GameObjects, type Scene } from 'phaser'
-import type { Point } from '../sim/arena'
-import type { ShapeKey } from './shapes'
+import type { EffectPainter } from '../art/effects/painter'
 
-export interface Painter {
+export interface Painter extends EffectPainter {
   begin(): void
-  draw(shape: ShapeKey, x: number, y: number, width: number, height: number, color: number, alpha?: number, angle?: number): void
   disc(x: number, y: number, radius: number, color: number, alpha?: number): void
   ring(x: number, y: number, radius: number, color: number, alpha?: number): void
-  line(from: Point, to: Point, width: number, color: number, alpha?: number): void
   end(): void
 }
 
@@ -15,10 +12,10 @@ export function createPainter(scene: Scene, depth: number, { glow = false, fixed
   const images: GameObjects.Image[] = []
   let used = 0
 
-  const nextImage = (shape: ShapeKey) => {
+  const nextImage = (texture: string) => {
     let image = images[used]
     if (!image) {
-      image = scene.add.image(0, 0, shape).setDepth(depth)
+      image = scene.add.image(0, 0, texture).setDepth(depth)
       if (glow) image.setBlendMode(BlendModes.ADD)
       if (fixed) image.setScrollFactor(0)
       images.push(image)
@@ -34,9 +31,21 @@ export function createPainter(scene: Scene, depth: number, { glow = false, fixed
     draw(shape, x, y, width, height, color, alpha = 1, angle = 0) {
       nextImage(shape)
         .setTexture(shape)
+        .setOrigin(0.5)
         .setPosition(x, y)
         .setDisplaySize(width, height)
         .setTint(color)
+        .setAlpha(alpha)
+        .setRotation(angle)
+        .setVisible(true)
+    },
+    sprite(key, frame, x, y, { alpha = 1, angle = 0, scale = 1, originY = 0.5, tint = 0xffffff } = {}) {
+      nextImage(key)
+        .setTexture(key, frame)
+        .setOrigin(0.5, originY)
+        .setPosition(Math.round(x), Math.round(y))
+        .setScale(scale)
+        .setTint(tint)
         .setAlpha(alpha)
         .setRotation(angle)
         .setVisible(true)

@@ -1,20 +1,27 @@
 import type { Scene } from 'phaser'
-import type { SectId } from '../data/types'
-import { viewRect, type World } from '../sim/world'
-import { drawCoins, drawEnemies, drawHero } from './actors'
+import type { CharacterDef } from '../data/types'
+import { viewRect, waveDef, type World } from '../sim/world'
+import { drawCoins, drawEnemies, drawHero, drawShadows } from './actors'
 import { createDamageNumbers } from './damageNumbers'
 import { createEffects } from './effects'
-import { drawFloor } from './floor'
 import { createHud } from './hud'
 import { createPainter } from './painter'
+import { createScenery } from './scenery'
+import { shakeFor } from './shake'
 import { bakeShapes } from './shapes'
 import { drawEnemyAttacks, drawSkills } from './skills'
+import { bakeActors, hasEnemyArt } from './sprites'
 import { drawTelegraphs } from './telegraphs'
 
 export interface BattleView {
   step(world: World): void
   draw(world: World, message: string | null): void
   reset(): void
+}
+
+export interface BattleViewOptions {
+  reduceFlash: boolean
+  screenShake: boolean
 }
 
 const DEPTH = {
@@ -29,9 +36,14 @@ const DEPTH = {
   hud: 8,
 } as const
 
-export function createBattleView(scene: Scene, sect: SectId): BattleView {
+export function createBattleView(
+  scene: Scene,
+  character: CharacterDef,
+  { reduceFlash = false, screenShake = true }: Partial<BattleViewOptions> = {},
+): BattleView {
   bakeShapes(scene)
-  drawFloor(scene, DEPTH.floor)
+  bakeActors(scene, character.id)
+  const scenery = createScenery(scene, DEPTH.floor)
   const corpses = createPainter(scene, DEPTH.corpses)
   const enemies = createPainter(scene, DEPTH.enemies)
   const hero = createPainter(scene, DEPTH.hero)
@@ -42,34 +54,45 @@ export function createBattleView(scene: Scene, sect: SectId): BattleView {
   const effects = createEffects()
   const numbers = createDamageNumbers(scene, DEPTH.numbers)
   const hud = createHud(scene, DEPTH.hud)
+  let previous = { x: 0, y: 0 }
+  let moving = false
 
   return {
     step(world) {
+      const { x, y } = world.hero
+      moving = x !== previous.x || y !== previous.y
+      previous = { x, y }
       effects.tick()
       numbers.tick()
       for (const event of world.events) {
         effects.add(event)
         numbers.add(event)
+        if (screenShake) shakeFor(scene, event)
       }
     },
     draw(world, message) {
-      const { x, y } = viewRect(world.hero)
-      scene.cameras.main.setScroll(x, y)
+      const view = viewRect(world.hero)
+      scene.cameras.main.setScroll(view.x, view.y)
+      scenery.show(waveDef(world.wave).scene)
       for (const layer of layers) layer.begin()
-      effects.drawCorpses(corpses)
+      effects.drawCorpses(corpses, reduceFlash)
       drawCoins(corpses, world.coins)
-      drawEnemies(enemies, world.enemies)
-      drawHero(hero, world, sect)
+      drawShadows(corpses, world.enemies.filter((enemy) => hasEnemyArt(enemy.kind)))
+      drawEnemies(enemies, world)
+      drawHero(hero, world, character, moving)
       drawSkills(skills, world)
-      effects.draw(skills)
+      effects.draw(skills, view, reduceFlash)
       drawEnemyAttacks(enemyAttacks, world)
       drawTelegraphs(telegraphs, world.telegraphs)
       for (const layer of layers) layer.end()
       hud.draw(world, message)
     },
     reset() {
+      previous = { x: 0, y: 0 }
+      moving = false
       effects.clear()
       numbers.clear()
+      scene.cameras.main.resetFX()
     },
   }
 }

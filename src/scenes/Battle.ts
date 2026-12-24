@@ -29,7 +29,7 @@ export class Battle extends Scene {
   }
 
   create(): void {
-    this.view = createBattleView(this, CHARACTER.sect)
+    this.view = createBattleView(this, CHARACTER, { reduceFlash: false, screenShake: true })
     this.restart()
     this.listen()
     if (document.hidden) this.pause()

@@ -1,12 +1,13 @@
 import type { GameObjects, Scene } from 'phaser'
+import type { EffectShape } from '../art/effects/painter'
 import { COLORS } from './colors'
 
-export type ShapeKey = 'disc' | 'ring' | 'square' | 'diamond'
+export type ShapeKey = EffectShape
 
 const SIZE = 64
 const RING_WIDTH = 3
 
-const SHAPES: Record<ShapeKey, (graphics: GameObjects.Graphics) => void> = {
+const SHAPES: Partial<Record<ShapeKey, (graphics: GameObjects.Graphics) => void>> = {
   disc: (graphics) => graphics.fillCircle(SIZE / 2, SIZE / 2, SIZE / 2),
   ring: (graphics) => graphics.lineStyle(RING_WIDTH, COLORS.white).strokeCircle(SIZE / 2, SIZE / 2, (SIZE - RING_WIDTH) / 2),
   square: (graphics) => graphics.fillRect(0, 0, SIZE, SIZE),
@@ -24,4 +25,16 @@ export function bakeShapes(scene: Scene): void {
     graphics.generateTexture(key, SIZE, SIZE)
     graphics.destroy()
   }
+  bakeGradient(scene, 'glow', (context) => context.createRadialGradient(SIZE / 2, SIZE / 2, 0, SIZE / 2, SIZE / 2, SIZE / 2), [1, 0.55, 0.16, 0])
+  bakeGradient(scene, 'soft', (context) => context.createLinearGradient(0, 0, 0, SIZE), [0, 0.3, 1, 0.3, 0])
+}
+
+function bakeGradient(scene: Scene, key: ShapeKey, create: (context: CanvasRenderingContext2D) => CanvasGradient, alphas: number[]): void {
+  if (scene.textures.exists(key)) return
+  const texture = scene.textures.createCanvas(key, SIZE, SIZE)!
+  const gradient = create(texture.context)
+  alphas.forEach((alpha, index) => gradient.addColorStop(index / (alphas.length - 1), `rgba(255, 255, 255, ${alpha})`))
+  texture.context.fillStyle = gradient
+  texture.context.fillRect(0, 0, SIZE, SIZE)
+  texture.refresh()
 }

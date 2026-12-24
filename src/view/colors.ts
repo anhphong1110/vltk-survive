@@ -1,14 +1,8 @@
+import { ELEMENT_COLORS } from '../art/palette'
 import { elementOfSect } from '../data/sects'
 import { skillById } from '../data/skills'
-import type { Element } from '../data/types'
 
-export const ELEMENT_COLORS: Record<Element, number> = {
-  kim: 0xf4e3a1,
-  moc: 0x4fbf5a,
-  thuy: 0x3f9bff,
-  hoa: 0xff8a2a,
-  tho: 0xd99a2b,
-}
+export { ELEMENT_COLORS }
 
 export const COLORS = {
   ground: 0x1d241f,

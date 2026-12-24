@@ -1,17 +1,25 @@
 import { elementOfSect } from '../data/sects'
-import type { SectId } from '../data/types'
+import type { CharacterDef } from '../data/types'
 import { isDashing } from '../sim/hero'
 import type { Coin, Enemy, World } from '../sim/world'
 import { COLORS, ELEMENT_COLORS, skillColor } from './colors'
 import type { Painter } from './painter'
+import { ENEMY_ORIGIN_Y, HERO_ORIGIN_Y, enemyFrame, hasCharacterArt, hasEnemyArt, heroFrame } from './sprites'
 
 export function drawCoins(painter: Painter, coins: readonly Coin[]): void {
   for (const { x, y } of coins) painter.draw('diamond', x, y, 6, 8, COLORS.silver)
 }
 
-export function drawEnemies(painter: Painter, enemies: readonly Enemy[]): void {
-  for (const enemy of enemies) {
-    drawBody(painter, enemy)
+export function drawShadows(painter: Painter, enemies: readonly Enemy[]): void {
+  for (const { x, y, radius } of enemies) painter.draw('disc', x, y + radius - 2, radius * 2.1, radius * 0.8, COLORS.black, 0.45)
+}
+
+export function drawEnemies(painter: Painter, world: World): void {
+  const { enemies, hero, time } = world
+  for (const enemy of [...enemies].sort((a, b) => a.y - b.y)) {
+    if (hasEnemyArt(enemy.kind)) {
+      painter.sprite(`${enemy.kind}-${enemy.element}`, enemyFrame(enemy, hero, time), enemy.x, enemy.y, { originY: ENEMY_ORIGIN_Y })
+    } else drawBody(painter, enemy)
     drawStatuses(painter, enemy)
   }
 }
@@ -30,24 +38,29 @@ function drawBody(painter: Painter, { kind, element, x, y, radius }: Enemy): voi
 
 function drawStatuses(painter: Painter, enemy: Enemy): void {
   const { x, y, radius } = enemy
-  if (enemy.slowTime > 0) painter.ring(x, y, radius + 3, ELEMENT_COLORS.thuy)
-  if (enemy.burnTime > 0) painter.draw('diamond', x - 4, y - radius - 5, 6, 9, ELEMENT_COLORS.hoa)
-  if (enemy.poisonStacks > 0) painter.disc(x + 4, y - radius - 5, 3, ELEMENT_COLORS.moc)
+  const above = y - radius - (hasEnemyArt(enemy.kind) ? 14 : 5)
+  if (enemy.slowTime > 0) painter.ring(x, y + radius / 2, radius + 3, ELEMENT_COLORS.thuy)
+  if (enemy.burnTime > 0) painter.draw('diamond', x - 4, above, 6, 9, ELEMENT_COLORS.hoa)
+  if (enemy.poisonStacks > 0) painter.disc(x + 4, above, 3, ELEMENT_COLORS.moc)
 }
 
-export function drawHero(painter: Painter, world: World, sect: SectId): void {
+export function drawHero(painter: Painter, world: World, character: CharacterDef, moving: boolean): void {
   const { x, y, radius, facing, shield } = world.hero
-  const color = ELEMENT_COLORS[elementOfSect(sect)]
-  if (isDashing(world.hero)) {
-    for (const trail of [1, 2, 3]) {
-      painter.disc(x - facing.x * trail * 12, y - facing.y * trail * 12, radius, color, 0.4 / trail)
+  const color = ELEMENT_COLORS[elementOfSect(character.sect)]
+  const dashing = isDashing(world.hero)
+  const frame = heroFrame(facing, dashing, moving, world.time)
+  painter.draw('disc', x, y + radius - 1, 24, 9, COLORS.black, 0.5)
+  painter.draw('ring', x, y + radius - 1, 30, 13, color, 0.7)
+  if (!hasCharacterArt(character.id)) painter.disc(x, y, radius, color)
+  else {
+    if (dashing) {
+      for (const trail of [3, 2, 1]) {
+        painter.sprite(character.id, frame, x - facing.x * trail * 14, y - facing.y * trail * 14, { originY: HERO_ORIGIN_Y, alpha: 0.45 / trail, tint: color })
+      }
     }
+    painter.sprite(character.id, frame, x, y, { originY: HERO_ORIGIN_Y })
   }
-  painter.disc(x, y, radius + 2, COLORS.black)
-  painter.disc(x, y, radius, COLORS.white)
-  painter.disc(x, y, radius - 4, color)
-  painter.disc(x + facing.x * radius, y + facing.y * radius, 3, color)
-  if (shield > 0) painter.ring(x, y, radius + 5, ELEMENT_COLORS.tho, 0.9)
+  if (shield > 0) painter.ring(x, y - 6, radius + 12, ELEMENT_COLORS.tho, 0.9)
   drawGuards(painter, world)
 }
 
