@@ -12,6 +12,7 @@ const MAGNET_RADIUS = 60
 const FLIGHT_SPEED = 420
 
 export function dropCoins(world: World, x: number, y: number, value: number): void {
+  if (value <= 0) return
   world.coins.push(world.pools.coins.take({ x, y, value, flying: false, collected: false }))
 }
 

@@ -25,5 +25,6 @@ function breed(world: World, jar: Enemy): void {
     const child = spawnEnemy(world, 'chumTinh', x, y)
     if (!child) return
     child.summonerId = jar.id
+    child.coins = 0
   }
 }

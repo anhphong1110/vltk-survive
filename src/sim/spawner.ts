@@ -1,4 +1,4 @@
-import { BOSS_STATS } from '../data/bosses'
+import { BOSS_RULES, BOSS_STATS } from '../data/bosses'
 import { ENEMIES, type EnemyKind } from '../data/enemies'
 import { spawnMix, waveDef, type BossId } from '../data/waves'
 import type { Rng } from '../rules/rng'
@@ -35,9 +35,14 @@ function spawnGroup(world: World): void {
       y: anchor.y + (world.rng.next() * 2 - 1) * GROUP_SPREAD,
     }
     const { x, y } = isSpawnPoint(near, view) ? near : anchor
-    spawnEnemy(world, kind, x, y)
+    const enemy = spawnEnemy(world, kind, x, y)
+    if (enemy && !paysCoins(world)) enemy.coins = 0
     world.spawnBudget -= 1
   }
+}
+
+function paysCoins({ wave, time }: World): boolean {
+  return !waveDef(wave).boss || time <= BOSS_RULES.coinWindow
 }
 
 function pickKind({ wave, rng }: World): EnemyKind {
