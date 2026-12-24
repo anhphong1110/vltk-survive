@@ -3,7 +3,6 @@ import { bakeRaster } from '../art/bake'
 import { SCENERY_ART } from '../art/scenery'
 import type { SceneId } from '../data/waves'
 import { ARENA } from '../sim/arena'
-import { drawFloor } from './floor'
 
 export interface Scenery {
   show(id: SceneId): void
@@ -23,10 +22,17 @@ export function createScenery(scene: Scene, depth: number): Scenery {
   }
 }
 
+const textureKey = (id: string) => `scenery-${id}`
+
 function createBackdrop(scene: Scene, id: SceneId, depth: number) {
-  const art = SCENERY_ART[id]
-  if (!art) return drawFloor(scene, depth)
-  const key = `scenery-${id}`
-  bakeRaster(scene, key, () => art.paint(ARENA.w, ARENA.h))
+  discardOtherScenes(scene, id)
+  const key = textureKey(id)
+  bakeRaster(scene, key, () => SCENERY_ART[id].paint(ARENA.w, ARENA.h))
   return scene.add.image(0, 0, key).setOrigin(0).setDepth(depth)
+}
+
+function discardOtherScenes(scene: Scene, kept: SceneId): void {
+  for (const id of Object.keys(SCENERY_ART)) {
+    if (id !== kept && scene.textures.exists(textureKey(id))) scene.textures.remove(textureKey(id))
+  }
 }

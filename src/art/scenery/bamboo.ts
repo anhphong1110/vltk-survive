@@ -1,12 +1,9 @@
 import type { Rng } from '../../rules/rng'
+import { between } from './brush'
 import { dot, ellipse, type Raster } from './raster'
 
 const STALK = { edge: 0x16231a, shade: 0x243a27, body: 0x35543a, light: 0x4b6e45, node: 0x6b7a48 }
 const LEAVES = [0x1d3524, 0x27462c, 0x335834, 0x42693b]
-
-export function between(rng: Rng, min: number, max: number): number {
-  return min + rng.next() * (max - min)
-}
 
 export function stalk(raster: Raster, rng: Rng, x: number, base: number, height: number): void {
   const lean = between(rng, -0.09, 0.09)

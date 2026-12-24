@@ -5,9 +5,6 @@ import { skillById } from '../data/skills'
 export { ELEMENT_COLORS }
 
 export const COLORS = {
-  ground: 0x1d241f,
-  groundLine: 0x2a342c,
-  border: 0x6b5a3a,
   white: 0xffffff,
   black: 0x000000,
   danger: 0xff3030,

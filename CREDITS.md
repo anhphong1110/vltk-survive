@@ -2,7 +2,7 @@
 
 ## Hình
 
-Toàn bộ hình trong game là bản gốc, được tạo bằng mã trong `src/art`: nhân vật, quái, hiệu ứng chiêu và cảnh Trúc Lâm (tre, đá, nền đất, măng, lá). Dự án không dùng bộ hình nào của bên thứ ba.
+Toàn bộ hình trong game là bản gốc, được tạo bằng mã trong `src/art`: nhân vật, quái, hiệu ứng chiêu và ba cảnh: Trúc Lâm (tre, đá, nền đất, măng, lá), Cổ Trấn (đường lát đá, nhà mái ngói, đèn lồng, tường, chum vại) và Tuyết Sơn (tuyết, băng, vách đá, thông). Dự án không dùng bộ hình nào của bên thứ ba.
 
 Đã xem xét hai bộ cảnh CC0 nhưng không dùng vì không hợp góc nhìn và phong cách:
 

@@ -4,6 +4,8 @@ import { ENEMY_ART } from '../../src/art/enemies'
 import { ELEMENT_EYES } from '../../src/art/palette'
 import { ANIM_KEYS, ANIM_LENGTHS, CLEAR, INK, SIDES, type PixelSprite } from '../../src/art/pixels'
 import { SCENERY_ART } from '../../src/art/scenery'
+import type { Raster } from '../../src/art/scenery/raster'
+import type { SceneId } from '../../src/data/waves'
 import { BOSS_STATS, isBoss } from '../../src/data/bosses'
 import { CHARACTERS } from '../../src/data/characters'
 import { ENEMIES } from '../../src/data/enemies'
@@ -324,16 +326,58 @@ function luminance(color: string): number {
   return 0.299 * (value >> 16) + 0.587 * ((value >> 8) & 255) + 0.114 * (value & 255)
 }
 
-test('nền Trúc Lâm tối hơn hẳn nhân vật và quái', () => {
-  const { data } = SCENERY_ART.trucLam!.paint(ARENA.w, ARENA.h)
-  let ground = 0
-  for (let index = 0; index < data.length; index += 4) {
-    ground += 0.299 * data[index] + 0.587 * data[index + 1] + 0.114 * data[index + 2]
+const SCENES: SceneId[] = ['trucLam', 'coTran', 'tuyetSon']
+
+const painted = new Map<SceneId, Raster>()
+
+function paintedScene(id: SceneId): Raster {
+  const raster = painted.get(id) ?? SCENERY_ART[id].paint(ARENA.w, ARENA.h)
+  painted.set(id, raster)
+  return raster
+}
+
+test('mỗi màn đều có cảnh', () => {
+  expect(Object.keys(SCENERY_ART).sort()).toEqual([...SCENES].sort())
+})
+
+describe.each(SCENES)('cảnh %s', (id) => {
+  test('phủ kín đấu trường', () => {
+    const { width, height, data } = paintedScene(id)
+    expect([width, height, data.length]).toEqual([ARENA.w, ARENA.h, ARENA.w * ARENA.h * 4])
+    expect(data.every((value, index) => index % 4 !== 3 || value === 255)).toBe(true)
+  })
+
+  test('vẽ lại ra đúng hình cũ', () => {
+    const again = SCENERY_ART[id].paint(ARENA.w, ARENA.h)
+    const first = paintedScene(id).data
+    expect(again.data.every((value, index) => value === first[index])).toBe(true)
+  })
+
+  test('nền tối hơn hẳn nhân vật và quái', () => {
+    const { data } = paintedScene(id)
+    let ground = 0
+    for (let index = 0; index < data.length; index += 4) {
+      ground += 0.299 * data[index] + 0.587 * data[index + 1] + 0.114 * data[index + 2]
+    }
+    ground /= data.length / 4
+    for (const [actorId, sprite] of sprites) {
+      const lit = [...sprite.frames['idle-down'][0].join('')].map((pixel) => sprite.palette[pixel]).filter((color) => color.startsWith('#'))
+      const actor = lit.reduce((sum, color) => sum + luminance(color), 0) / lit.length
+      expect(ground, actorId).toBeLessThan(actor * 0.7)
+    }
+  })
+})
+
+test.each([
+  ['trucLam', 'coTran'],
+  ['trucLam', 'tuyetSon'],
+  ['coTran', 'tuyetSon'],
+] as const)('cảnh %s và %s khác hẳn nhau', (first, second) => {
+  const one = paintedScene(first).data
+  const other = paintedScene(second).data
+  let differing = 0
+  for (let index = 0; index < one.length; index += 4) {
+    if (Math.abs(one[index] - other[index]) + Math.abs(one[index + 1] - other[index + 1]) + Math.abs(one[index + 2] - other[index + 2]) > 12) differing++
   }
-  ground /= data.length / 4
-  for (const [, sprite] of sprites) {
-    const lit = [...sprite.frames['idle-down'][0].join('')].map((pixel) => sprite.palette[pixel]).filter((color) => color.startsWith('#'))
-    const actor = lit.reduce((sum, color) => sum + luminance(color), 0) / lit.length
-    expect(ground).toBeLessThan(actor * 0.7)
-  }
+  expect(differing / (one.length / 4)).toBeGreaterThan(0.5)
 })
