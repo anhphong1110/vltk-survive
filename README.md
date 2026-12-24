@@ -21,12 +21,14 @@ Trong trận:
 | --- | --- |
 | `W` `A` `S` `D` hoặc phím mũi tên | Di chuyển |
 | `Space` | Lướt né (không trúng đòn trong chốc lát, sau đó phải chờ hồi) |
-| `Esc` | Tạm dừng, bấm lần nữa (hoặc bấm chuột) để chơi tiếp |
+| `Esc` | Tạm dừng và mở menu; bấm lần nữa để chơi tiếp |
 | `Enter` hoặc bấm chuột | Đi tiếp khi qua màn hoặc khi gục ngã |
 
 Game tự tạm dừng khi bạn chuyển sang cửa sổ hoặc thẻ khác.
 
-Trong menu và tiệm: chọn bằng phím mũi tên, `W` `A` `S` `D` hoặc `Tab`; xác nhận bằng `Enter`, `Space` hoặc bấm chuột. `Esc` để quay lại ở các màn chọn nhân vật, cột mốc, tùy chọn và kết quả; trong tiệm phím này không có tác dụng.
+Khi tạm dừng, menu có **Chơi tiếp**, **Tùy chọn** và **Về menu** (bấm ra ngoài khung cũng là chơi tiếp). Về menu phải xác nhận: lượt chơi sẽ mất, quái đã hạ trong màn đang dở không được tính, nhân vật đã mở vẫn giữ.
+
+Trong menu và tiệm: chọn bằng phím mũi tên, `W` `A` `S` `D` hoặc `Tab`; xác nhận bằng `Enter`, `Space` hoặc bấm chuột. `Esc` để quay lại ở các màn chọn nhân vật, cột mốc, tùy chọn và kết quả; trong tiệm, `Esc` mở menu đó và bấm lần nữa để đóng. Nút **Thông tin** trong tiệm cho xem chỉ số, trang bị đang có, sức mạnh từng cấp chiêu và tương khắc.
 
 Mục **Tùy chọn** cho phép giảm chớp sáng, tắt rung màn hình, chỉnh âm lượng nhạc và tiếng động.
 
@@ -35,6 +37,8 @@ Mục **Tùy chọn** cho phép giảm chớp sáng, tắt rung màn hình, ch�
 - **Chính Tông:** chỉ dùng chiêu của phái mình, có nội công và cộng hưởng.
 - **Dung Hợp:** nửa chiêu phái mình, nửa chiêu phái khác, có đủ mọi cơ chế.
 - **Loạn Võ:** chiêu phái nào cũng như nhau, chỉ còn tương sinh.
+
+Tương khắc (cả ba chế độ): chiêu đánh quái thuộc hành bị khắc gây thêm 25% sát thương, theo vòng Kim → Mộc → Thổ → Thủy → Hỏa → Kim.
 
 ## Đưa game lên mạng
 
@@ -47,7 +51,7 @@ Bấm đúp vào `dist/index.html` sẽ không chạy được, game cần đư�
 
 ## Tiến trình được lưu ở đâu
 
-Nhân vật đã mở, cột mốc và tùy chọn được lưu ngay trong trình duyệt (localStorage, mục `docBoGiangHo`), không gửi đi đâu. Mỗi trình duyệt và mỗi địa chỉ web có bản lưu riêng; xóa dữ liệu trang web là mất. Lượt chơi đang dở không được lưu: đóng hoặc tải lại trang là phải bắt đầu lượt mới.
+Nhân vật đã mở, cột mốc và tùy chọn được lưu ngay trong trình duyệt (localStorage, mục `docBoGiangHo`), không gửi đi đâu. Mỗi trình duyệt và mỗi địa chỉ web có bản lưu riêng; xóa dữ liệu trang web là mất. Lượt chơi đang dở không được lưu: đóng hoặc tải lại trang là phải bắt đầu lượt mới. Đừng chơi ở hai thẻ cùng lúc: thẻ này có thể ghi đè tiến trình thẻ kia vừa lưu.
 
 ## Kiểm tra (dành cho người sửa game)
 
