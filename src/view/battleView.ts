@@ -1,5 +1,6 @@
 import type { Scene } from 'phaser'
 import type { CharacterDef } from '../data/types'
+import type { Settings } from '../rules/milestones'
 import { viewRect, waveDef, type World } from '../sim/world'
 import { drawCoins, drawEnemies, drawHero, drawShadows } from './actors'
 import { drawBirths } from './births'
@@ -19,9 +20,10 @@ export interface BattleView {
   draw(world: World, message: string | null, lean: boolean): void
 }
 
+type Comfort = Pick<Settings, 'reduceFlash' | 'screenShake'>
+
 export interface BattleViewOptions {
-  reduceFlash: boolean
-  screenShake: boolean
+  comfort: () => Comfort
   purse: number
 }
 
@@ -40,7 +42,7 @@ const DEPTH = {
 export function createBattleView(
   scene: Scene,
   character: CharacterDef,
-  { reduceFlash = false, screenShake = true, purse = 0 }: Partial<BattleViewOptions> = {},
+  { comfort = () => ({ reduceFlash: false, screenShake: true }), purse = 0 }: Partial<BattleViewOptions> = {},
 ): BattleView {
   bakeShapes(scene)
   bakeActors(scene, character.id)
@@ -65,6 +67,7 @@ export function createBattleView(
       previous = { x, y }
       effects.tick()
       numbers.tick()
+      const { screenShake } = comfort()
       for (const event of world.events) {
         effects.add(event, world.hero)
         numbers.add(event)
@@ -76,6 +79,7 @@ export function createBattleView(
       scene.cameras.main.setScroll(view.x, view.y)
       scenery.show(waveDef(world.wave).scene)
       for (const layer of layers) layer.begin()
+      const { reduceFlash } = comfort()
       effects.drawCorpses(corpses, reduceFlash, lean)
       drawCoins(corpses, world.coins)
       drawShadows(corpses, world.enemies)

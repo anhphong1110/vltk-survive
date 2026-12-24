@@ -15,7 +15,7 @@ export interface ButtonSpec {
 }
 
 export interface Menu {
-  show(buttons: ButtonSpec[]): void
+  show(buttons: ButtonSpec[], focusId?: string): void
 }
 
 export function createMenu(scene: Scene, onBack?: () => void): Menu {
@@ -47,9 +47,8 @@ export function createMenu(scene: Scene, onBack?: () => void): Menu {
   listenForKeys(scene, run)
 
   return {
-    show(next) {
-      const previousId = buttons[focused]?.id
-      const sameButton = next.findIndex((button) => button.id === previousId)
+    show(next, focusId = buttons[focused]?.id) {
+      const wanted = next.findIndex((button) => button.id === focusId)
       buttons = next
       frames = next.map((button, index) =>
         drawButton(scene, button)
@@ -59,7 +58,7 @@ export function createMenu(scene: Scene, onBack?: () => void): Menu {
             activate()
           }),
       )
-      focused = sameButton < 0 ? Math.min(focused, next.length - 1) : sameButton
+      focused = wanted < 0 ? Math.min(focused, next.length - 1) : wanted
       focus(focused)
     },
   }
@@ -70,7 +69,7 @@ function listenForKeys(scene: Scene, run: (command: MenuCommand) => void): void 
   window.addEventListener(
     'keydown',
     (event) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (!scene.sys.isActive() || event.metaKey || event.ctrlKey || event.altKey) return
       const command = menuKey(event.code, event.shiftKey, event.repeat)
       if (command || event.code === 'Space') event.preventDefault()
       if (command) run(command)

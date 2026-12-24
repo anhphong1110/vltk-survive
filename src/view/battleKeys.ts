@@ -3,21 +3,17 @@ export interface BattleState {
   paused: boolean
 }
 
-export type BattleCommand = 'pause' | 'resume' | 'continue' | 'control'
+export type BattleCommand = 'pause' | 'continue' | 'control'
 
 const CONTINUE_KEYS = ['Enter', 'NumpadEnter']
 
 export function battleKey(code: string, repeat: boolean, { over, paused }: BattleState): BattleCommand | null {
-  if (code === 'Escape') {
-    if (repeat || over) return null
-    return paused ? 'resume' : 'pause'
-  }
+  if (code === 'Escape') return repeat || over || paused ? null : 'pause'
   if (CONTINUE_KEYS.includes(code)) return over && !repeat ? 'continue' : null
   const repeatedDash = code === 'Space' && repeat
   return over || paused || repeatedDash ? null : 'control'
 }
 
-export function battleClick({ over, paused }: BattleState): BattleCommand | null {
-  if (over) return 'continue'
-  return paused ? 'resume' : null
+export function battleClick({ over }: BattleState): BattleCommand | null {
+  return over ? 'continue' : null
 }

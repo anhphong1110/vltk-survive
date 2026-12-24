@@ -6,9 +6,9 @@ const paused = { over: false, paused: true }
 const over = { over: true, paused: false }
 
 describe('phím trong trận', () => {
-  test('Esc bật tắt tạm dừng khi đang đánh, bỏ qua khi phím tự lặp', () => {
+  test('Esc mở menu, khi đang tạm dừng và trận đã xong thì không làm gì', () => {
     expect(battleKey('Escape', false, fighting)).toBe('pause')
-    expect(battleKey('Escape', false, paused)).toBe('resume')
+    expect(battleKey('Escape', false, paused)).toBeNull()
     expect(battleKey('Escape', true, fighting)).toBeNull()
   })
 
@@ -31,8 +31,8 @@ describe('phím trong trận', () => {
     expect(battleKey('Space', false, over)).toBeNull()
   })
 
-  test('bấm chuột chơi tiếp khi tạm dừng, sang cảnh khi trận xong', () => {
-    expect(battleClick(paused)).toBe('resume')
+  test('bấm chuột sang cảnh khi trận xong, menu tạm dừng tự lo việc chơi tiếp', () => {
+    expect(battleClick(paused)).toBeNull()
     expect(battleClick(over)).toBe('continue')
     expect(battleClick(fighting)).toBeNull()
   })

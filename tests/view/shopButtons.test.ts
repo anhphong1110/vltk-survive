@@ -42,7 +42,10 @@ function openShop(run: Run = inShop({ coins: 500 })) {
   const list: FakeObject[] = []
   const start = vi.fn()
   const record = vi.fn()
+  const plugin = { key: 'Shop', start, pause: vi.fn(), launch: vi.fn() }
+  const sys = { isActive: vi.fn(() => true) }
   const shop = Object.assign(new Shop(), {
+    sys,
     registry: { get: () => ({ record }) },
     add: {
       rectangle: (x: number, y: number) => new FakeObject(list, x, y),
@@ -51,12 +54,16 @@ function openShop(run: Run = inShop({ coins: 500 })) {
     children: { list, removeAll: (_skipCallback?: boolean) => list.splice(0) },
     cameras: { main: { setBackgroundColor: () => {} } },
     events: { once: () => {} },
-    scene: { start },
+    scene: plugin,
   })
   shop.init({ run })
   shop.create()
   const at = (x: number, y: number) => list.find((object) => object.x === x && object.y === y)!
-  return { list, start, at, record }
+  return { list, start, at, record, plugin, sys }
+}
+
+function press(code: string) {
+  window.dispatchEvent(Object.assign(new Event('keydown'), { code }))
 }
 
 const MERGE_FIRST_SLOT = [10, 215] as const
@@ -99,6 +106,31 @@ describe('vẽ lại nút trong tiệm', () => {
     at(...BUY_FIRST_OFFER).emit('pointerdown')
 
     expect(record.mock.calls).toEqual([[{ type: 'merged', level: 3 }]])
+  })
+
+  test('Esc và nút Menu mở menu trên tiệm đang dừng', () => {
+    const { at, plugin } = openShop()
+
+    press('Escape')
+    at(324, 328).emit('pointerdown')
+
+    expect(plugin.pause).toHaveBeenCalledTimes(2)
+    expect(plugin.launch.mock.calls).toEqual([
+      ['RunMenu', { from: 'Shop' }],
+      ['RunMenu', { from: 'Shop' }],
+    ])
+  })
+
+  test('tiệm đang dừng không nhận phím', () => {
+    const { plugin, sys, list } = openShop()
+    sys.isActive.mockReturnValue(false)
+    const before = [...list]
+
+    press('Enter')
+    press('Escape')
+
+    expect(list).toEqual(before)
+    expect(plugin.launch).not.toHaveBeenCalled()
   })
 
   test('mọi đối tượng của lần vẽ trước đều bị hủy', () => {

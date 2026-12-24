@@ -11,6 +11,7 @@ import { createBattleView, type BattleView } from '../view/battleView'
 import { createFrameBudget } from '../view/frameBudget'
 import { createInputState } from '../view/input'
 import { createLoop } from '../view/loop'
+import { openOverlay } from './overlay'
 import { sessionOf } from './sessionOf'
 
 const SCROLL_KEYS = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
@@ -38,8 +39,7 @@ export class Battle extends Scene {
 
   create(): void {
     const character = characterById(this.run.characterId)
-    const { reduceFlash, screenShake } = sessionOf(this).progress.settings
-    this.view = createBattleView(this, character, { reduceFlash, screenShake, purse: this.run.coins })
+    this.view = createBattleView(this, character, { comfort: () => sessionOf(this).progress.settings, purse: this.run.coins })
     this.world = createBattle(this.run)
     audio.playTrack(trackForWave(this.world.wave))
     this.loop.resume()
@@ -65,14 +65,15 @@ export class Battle extends Scene {
       const next = wave >= FINAL_WAVE ? 'xem kết quả' : 'vào tiệm'
       return `Qua màn ${wave}!\nNhấn Enter hoặc bấm chuột để ${next}`
     }
-    return this.loop.paused ? 'Tạm dừng\nNhấn Esc hoặc bấm chuột để chơi tiếp' : null
+    return null
   }
 
   private pause(): void {
     this.controls.clear()
-    if (this.state.over) return
+    if (this.state.over || this.state.paused) return
     this.loop.pause()
     audio.hold(true)
+    openOverlay(this, 'RunMenu')
   }
 
   private resume(): void {
@@ -83,7 +84,6 @@ export class Battle extends Scene {
 
   private perform(command: BattleCommand | null): void {
     if (command === 'pause') this.pause()
-    else if (command === 'resume') this.resume()
     else if (command === 'continue') this.leave()
   }
 
@@ -108,7 +108,9 @@ export class Battle extends Scene {
     window.addEventListener('pointerdown', () => this.perform(battleClick(this.state)), options)
     window.addEventListener('blur', () => this.pause(), options)
     document.addEventListener('visibilitychange', () => this.pause(), options)
+    this.events.on(Scenes.Events.RESUME, this.resume, this)
     this.events.once(Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Scenes.Events.RESUME, this.resume, this)
       this.listeners.abort()
       this.controls.clear()
       this.loop.pause()

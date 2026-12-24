@@ -6,6 +6,7 @@ import { mergeEvents, purchaseEvents } from '../sim/runEvents'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
 import { shopView, type OfferView, type ShopView, type SlotView } from '../view/shopView'
 import { INK, THEME, elementTextColor, panel, write } from '../view/theme'
+import { openOverlay } from './overlay'
 import { sessionOf } from './sessionOf'
 
 const OFFER = { left: 10, top: 28, w: 152, h: 114, pitch: 156 }
@@ -26,8 +27,12 @@ export class Shop extends Scene {
   create(): void {
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
-    this.menu = createMenu(this)
+    this.menu = createMenu(this, () => this.openMenu())
     this.render()
+  }
+
+  private openMenu(): void {
+    openOverlay(this, 'RunMenu')
   }
 
   private apply(run: Run | null): void {
@@ -153,6 +158,7 @@ export class Shop extends Scene {
         enabled: canReroll,
         onPress: () => this.apply(reroll(this.run)),
       },
+      { id: 'menu', box: { x: 324, y: 328, w: 98, h: 26 }, label: 'Menu (Esc)', size: 11, onPress: () => this.openMenu() },
       {
         id: 'next',
         box: { x: 430, y: 328, w: 200, h: 26 },

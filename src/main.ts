@@ -6,6 +6,7 @@ import { Menu } from './scenes/Menu'
 import { Milestones } from './scenes/Milestones'
 import { Notices } from './scenes/Notices'
 import { Result } from './scenes/Result'
+import { RunMenu } from './scenes/RunMenu'
 import { Select } from './scenes/Select'
 import { Settings } from './scenes/Settings'
 import { Shop } from './scenes/Shop'
@@ -21,5 +22,5 @@ new Game({
   height: VIEW.h,
   pixelArt: true,
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
-  scene: [Boot, Menu, Select, Battle, Shop, Result, Milestones, Settings, Notices],
+  scene: [Boot, Menu, Select, Battle, Shop, Result, Milestones, Settings, RunMenu, Notices],
 })
