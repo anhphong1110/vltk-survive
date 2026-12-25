@@ -41,7 +41,7 @@ Mục đích gốc không đổi: game kiếm hiệp gợi kỷ niệm cũ, chơ
 | Đổi luật cả 10 phái trước, vẽ sau | Sớm đủ 10 phái | Hình thấy cuối cùng, chỉnh luật phải chỉnh 10 lần |
 | Làm một lượt | Chỉ xem một lần | Sai hướng thì sửa cả 10 phái |
 
-**Chặng 1, bản chơi thử:** Trương Cổ, chế độ Chính Tông, màn 1-5 ở Trúc Lâm, ba loại quái (thổ phỉ, sói, cung thủ), boss đầu. Có đủ ngắm chuột, cây, ba buff, cửa hàng, bảo vật, chữ mới. **Chủ dự án chơi và đồng ý rồi mới sang chặng 2.**
+**Chặng 1, bản chơi thử:** Trương Cổ, chế độ Chính Tông, màn 1-5 ở Trúc Lâm, ba loại quái (thổ phỉ, sói, cung thủ), boss đầu. Có đủ ngắm chuột, cây, ba buff, cửa hàng, bảo vật, chữ mới. Năm màn này chạy đúng nhịp thật, nên sẽ không kịp mở hết cây. Vì vậy có thêm **sân tập**: cho sẵn đủ kinh nghiệm học cả cây, nâng lúc nào cũng được, có quái đứng yên và quái chạy để đánh thử, không tính kỷ lục hay cột mốc **[Đã nghe]**. **Chủ dự án chơi và đồng ý rồi mới sang chặng 2.**
 
 **Chặng 2:** 9 phái còn lại, ba loại quái, ba boss, hai cảnh, hai chế độ, cân bằng 20 màn.
 
@@ -67,7 +67,18 @@ Giữ Phaser, TypeScript, Vite và phần lõi trong `src/sim` (va chạm, sinh 
 | Sét nảy, roi | Trúng quái gần nhất trong hình nón 20 độ mỗi bên quanh hướng ngắm, rồi nảy như cũ. Không có quái thì đánh vào khoảng không theo hướng đó |
 | Đánh xuống, đặt vùng, hố hút | Rơi tại con trỏ, tối đa đến hết tầm đánh. Nhiều cái thì rải quanh con trỏ |
 | Thú gọi ra | Ưu tiên quái gần con trỏ nhất |
-| Quanh mình, xoay quanh, khiên, vùng dưới chân, khắp màn hình | Không cần ngắm, giữ như cũ **[Đã nghe]** |
+| Quanh mình, xoay quanh, khiên, vùng dưới chân, khắp màn hình | Không cần ngắm, giữ như cũ **[Đã nghe]**, trừ bốn chiêu dưới đây |
+
+**Nhân vật nào cũng phải ngắm [Bạn chọn].** Bốn chiêu quanh mình đổi thành hướng về con trỏ, và đánh đau hơn vì trúng ít quái hơn:
+
+| Nhân vật | Chiêu | Hình mới |
+|---|---|---|
+| Lục Trấn Nhạc | Chấn Chung Kích | Sóng chuông hình quạt phía trước |
+| | Vạn Đinh | Đinh xòe quạt phía trước, cấp 10 dày nhất |
+| Đoàn Liệt | Liệt Quyền | Đấm liên hoàn hình quạt hẹp |
+| | Hỏa Cước | Đá quét nửa vòng phía trước |
+
+Thiết Bích, Tâm Diệm và Nhiên Huyết vẫn ở quanh mình.
 
 Tương sinh, tương khắc, trạng thái và nội công tính như cũ.
 
@@ -201,9 +212,9 @@ Con số sát thương, giá, lượng kinh nghiệm và vàng; danh sách 25 tr
 
 ## 14. Thế nào là xong
 
-**Chặng 1:** chơi được màn 1-5 với Trương Cổ từ menu đến khi hạ boss, theo đủ mục 4, 5, 7, 9, 10. Hạ boss xong, bảo vật còn trong bộ sưu tập sau khi tải lại trang. Kiểm thử đạt, bản đóng gói mở không lỗi. Chủ dự án chơi và đồng ý.
+**Chặng 1:** sân tập học được hết cây Trương Cổ. Chơi được màn 1-5 với Trương Cổ từ menu đến khi hạ boss, theo đủ mục 4, 5, 7, 9, 10. Hạ boss xong, bảo vật còn trong bộ sưu tập sau khi tải lại trang. Kiểm thử đạt, bản đóng gói mở không lỗi. Chủ dự án chơi và đồng ý.
 
-**Chặng 2:** 10 nhân vật và 3 chế độ chơi trọn 20 màn. Cả hai lối của mỗi phái đều thắng được trong bộ cân bằng. Không còn hình, tiệm và luật ghép của bản 1.
+**Chặng 2:** 10 nhân vật và 3 chế độ chơi trọn 20 màn. Thắng được khi chưa có bảo vật nào **[Đã nghe]**. Trong bộ cân bằng, bot không mang bảo vật thắng ít nhất một trong số ván thử với mỗi lối của mỗi phái ở Chính Tông, và với mỗi nhân vật ở Dung Hợp và Loạn Võ **[Đề xuất]**. Không còn hình, tiệm và luật ghép của bản 1.
 
 ## Phụ lục A. Mười cây
 
