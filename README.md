@@ -131,4 +131,4 @@ Tiến trình của bản cũ được giữ khi mở bằng bản này ở cùn
 
 ## Bản quyền
 
-Game, hình ảnh và nhạc đều là bản gốc, được tạo bằng mã. Tiếng quái sinh con cũng được tạo bằng mã; các tiếng động còn lại lấy từ những bộ miễn phí bản quyền (CC0). Nguồn cụ thể ghi trong [CREDITS.md](CREDITS.md).
+Game, hình ảnh và nhạc đều là bản gốc. Hình được tạo bằng mã, riêng biểu tượng chiêu và trang bị là tranh minh họa do AI vẽ cho dự án. Nhạc và tiếng quái sinh con được tạo bằng mã; các tiếng động còn lại lấy từ những bộ miễn phí bản quyền (CC0). Nguồn cụ thể ghi trong [CREDITS.md](CREDITS.md).

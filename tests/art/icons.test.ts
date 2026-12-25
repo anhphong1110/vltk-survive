@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { bakeIcons, ICONS, ICON_SIZE, iconKey } from '../../src/art/icons'
+import { bakeIcons, ICONS, ICON_SIZE, iconKey, loadIconSheets } from '../../src/art/icons'
 import { GEAR } from '../../src/data/gear'
 import { RELICS } from '../../src/data/relics'
 import { HUYEN_LOI_TREE } from '../../src/data/trees/huyenLoi'
@@ -45,6 +45,59 @@ function difference(a: boolean[], b: boolean[]): number {
   }
   return apart / union
 }
+
+const shipped = Object.keys(import.meta.glob('../../public/assets/icons/*.png'))
+
+function sheetCopies(loaded: readonly string[]) {
+  const copies = new Map<string, unknown[]>()
+  bakeIcons({
+    textures: {
+      exists: (key: string) => loaded.includes(key),
+      get: (key: string) => ({ getSourceImage: () => key }),
+      createCanvas: (key: string) => {
+        const record = (name: string | symbol) => (...args: unknown[]) => {
+          if (name === 'drawImage') copies.set(key, args)
+          return { addColorStop: () => {} }
+        }
+        const context = new Proxy({}, { get: (_target, name) => record(name) })
+        return { context, add: () => {}, refresh: () => {} }
+      },
+    },
+  } as never)
+  return copies
+}
+
+const cell = (sheet: string, column: number, row: number) => [sheet, column * 96 + 1, row * 96 + 1, 94, 94, 0, 0, ICON_SIZE, ICON_SIZE]
+
+describe('tấm hình biểu tượng', () => {
+  test('nạp hai tấm hình có kèm trong game theo đường dẫn tương đối', () => {
+    const image = vi.fn()
+    loadIconSheets({ load: { image } } as never)
+    const base = import.meta.env.BASE_URL
+    expect(image.mock.calls).toEqual([
+      ['sheet:skills', `${base}assets/icons/skills.png`],
+      ['sheet:gear', `${base}assets/icons/gear.png`],
+    ])
+    expect(shipped.sort()).toEqual(['../../public/assets/icons/gear.png', '../../public/assets/icons/skills.png'])
+  })
+
+  test('mỗi chiêu và trang bị lấy đúng ô của mình, không lấn ô bên cạnh', () => {
+    const copies = sheetCopies(['sheet:skills', 'sheet:gear'])
+    const painted = [...Object.values(HUYEN_LOI_TREE.nodes), ...GEAR.map((gear) => gear.id)]
+    expect([...copies.keys()].sort()).toEqual(painted.map(iconKey).sort())
+    expect(new Set([...copies.values()].map(String)).size).toBe(painted.length)
+    expect(copies.get(iconKey('thienKiep'))).toEqual(cell('sheet:skills', 2, 0))
+    expect(copies.get(iconKey('tranPhu'))).toEqual(cell('sheet:skills', 0, 2))
+    expect(copies.get(iconKey('chuongGioDong'))).toEqual(cell('sheet:gear', 3, 0))
+    expect(copies.get(iconKey('giayCo'))).toEqual(cell('sheet:gear', 0, 3))
+    expect(copies.get(iconKey('ngocBoiSongNgu'))).toEqual(cell('sheet:gear', 4, 4))
+  })
+
+  test('tấm nào không nạp được thì giữ hình vẽ bằng mã', () => {
+    expect(sheetCopies([]).size).toBe(0)
+    expect([...sheetCopies(['sheet:gear']).keys()].sort()).toEqual(GEAR.map((gear) => iconKey(gear.id)).sort())
+  })
+})
 
 describe('biểu tượng', () => {
   test('mỗi ô cây, 25 trang bị và 4 bảo vật có biểu tượng riêng', () => {
