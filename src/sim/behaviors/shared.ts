@@ -1,6 +1,7 @@
 import type { SkillDef, SkillLevel } from '../../data/types'
 import type { OwnedSkill } from '../../rules/build'
 import type { Point } from '../arena'
+import { buffBonus } from '../buffs'
 import type { Enemy } from '../enemies'
 import { neigongOf } from '../neigong'
 import type { World } from '../world'
@@ -8,7 +9,8 @@ import type { World } from '../world'
 export type CastFn = (world: World, owned: OwnedSkill, def: SkillDef, level: SkillLevel) => boolean
 
 export function castInterval(world: World, level: SkillLevel): number {
-  const attackSpeed = world.build.stats.attackSpeed + (neigongOf(world).attackSpeedBonus?.(world) ?? 0)
+  const bonus = (neigongOf(world).attackSpeedBonus?.(world) ?? 0) + buffBonus(world, 'attackSpeed')
+  const attackSpeed = world.build.stats.attackSpeed + bonus
   return (level.cooldown * 100) / attackSpeed
 }
 

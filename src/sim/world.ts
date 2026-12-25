@@ -1,6 +1,8 @@
 import { isBoss } from '../data/bosses'
+import type { BuffId } from '../data/buffs'
 import type { CharacterDef, Element } from '../data/types'
 import { waveDef } from '../data/waves'
+import { readySlot, type BuffLoadout, type BuffSlot } from '../rules/buffs'
 import type { Build, OwnedSkill } from '../rules/build'
 import type { SkillRank } from '../rules/form'
 import { createRng, type Rng } from '../rules/rng'
@@ -10,8 +12,10 @@ import { stepOrbits, type Orbit } from './behaviors/orbit'
 import { stepSummons, type Summon } from './behaviors/summon'
 import { stepBirths, type Birth } from './births'
 import { stepBlasts, type Blast } from './blasts'
+import { stepBuffs } from './buffs'
 import { stepSkills } from './casting'
 import { collectAllCoins, stepCoins, type Coin } from './coins'
+import { stepEchoes, type Echo } from './echoes'
 import { stepEnemies, type ActorKind, type Enemy } from './enemies'
 import { createGrid, type Grid } from './grid'
 import { stepGuards, type Guard } from './guards'
@@ -33,6 +37,7 @@ export interface Input {
   y: -1 | 0 | 1
   dash: boolean
   aim: Point | null
+  buffs: readonly [boolean, boolean]
 }
 
 export type SimEvent =
@@ -49,6 +54,8 @@ export type SimEvent =
   | { type: 'shieldHit'; x: number; y: number; amount: number }
   | { type: 'heal'; x: number; y: number; amount: number; skillId: string; level: SkillRank }
   | { type: 'birth'; x: number; y: number }
+  | { type: 'buff'; x: number; y: number; id: BuffId }
+  | { type: 'skyBolt'; x: number; y: number }
 
 export interface World {
   time: number
@@ -72,6 +79,8 @@ export interface World {
   summons: Summon[]
   guards: Guard[]
   blasts: Blast[]
+  echoes: Echo[]
+  buffs: [BuffSlot | null, BuffSlot | null]
   build: Build
   pools: { enemies: Pool<Enemy>; shots: Pool<Shot>; areas: Pool<Area>; coins: Pool<Coin> }
   grid: Grid
@@ -85,8 +94,9 @@ export function createWorld(setup: {
   skills: OwnedSkill[]
   wave: number
   seed: number
+  buffs?: BuffLoadout
 }): World {
-  const { build, skills, wave, seed } = setup
+  const { build, skills, wave, seed, buffs: [left, right] = [null, null] } = setup
   const world: World = {
     time: 0,
     wave,
@@ -109,6 +119,8 @@ export function createWorld(setup: {
     summons: [],
     guards: [],
     blasts: [],
+    echoes: [],
+    buffs: [left && readySlot(left), right && readySlot(right)],
     build,
     pools: { enemies: createPool(), shots: createPool(), areas: createPool(), coins: createPool() },
     grid: createGrid(),
@@ -126,6 +138,7 @@ export function stepWorld(world: World, input: Input): void {
   if (world.status !== 'fighting') return
   world.time += STEP
   stepHero(world, input)
+  stepBuffs(world, input)
   stepShield(world)
   spawnEnemies(world)
   stepStatuses(world)
@@ -134,6 +147,7 @@ export function stepWorld(world: World, input: Input): void {
   world.grid.rebuild(world.enemies)
   separateEnemies(world)
   world.grid.rebuild(world.enemies)
+  stepEchoes(world)
   stepSkills(world)
   stepSummons(world)
   stepOrbits(world)
@@ -164,6 +178,7 @@ function clearWave(world: World): void {
 function removeHazards(world: World): void {
   world.telegraphs = []
   world.births = []
+  world.echoes = []
   releaseWhere(world.shots, world.pools.shots, (shot) => shot.owner === 'enemy')
   releaseWhere(world.areas, world.pools.areas, (area) => area.owner === 'enemy')
 }

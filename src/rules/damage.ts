@@ -9,6 +9,7 @@ export interface HitContext {
   distance: number
   targetElement: Element
   targetSlowed: boolean
+  damageBonus?: number
 }
 
 export const COUNTER_MULTIPLIER = 1.25
@@ -25,16 +26,17 @@ export function hitDamage(
   rng: Rng,
 ): { amount: number; crit: boolean } {
   const { sect, levels } = skillById(skill.skillId)
-  const additive =
-    build.stats.damage / 100 + (build.resonance[sect] ?? 0) + build.generation + longShotBonus(build, ctx.distance)
+  const percent = build.stats.damage + (ctx.damageBonus ?? 0)
+  const additive = percent / 100 + (build.resonance[sect] ?? 0) + build.generation + longShotBonus(build, ctx.distance)
   const counter = overcomes(elementOfSect(sect), ctx.targetElement) ? COUNTER_MULTIPLIER : 1
   const crit = rng.next() < critChance(build, ctx)
   const amount = levels[skill.level - 1].damage * additive * counter * (crit ? CRIT_MULTIPLIER : 1)
   return { amount, crit }
 }
 
-export function damageTaken(raw: number, armor: number): number {
-  return Math.max(1, (raw * ARMOR_HALVING_POINT) / (ARMOR_HALVING_POINT + armor))
+export function damageTaken(raw: number, armor: number, guardPercent = 0): number {
+  const armoured = (raw * ARMOR_HALVING_POINT) / (ARMOR_HALVING_POINT + armor)
+  return Math.max(1, (armoured * (100 - guardPercent)) / 100)
 }
 
 function longShotBonus(build: Build, distance: number): number {

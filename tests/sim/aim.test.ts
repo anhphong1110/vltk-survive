@@ -96,6 +96,15 @@ describe('Liên Lôi', () => {
     expect(damageDone([enemy]) > 0).toBe(hit)
   })
 
+  test('thân quái lấn vào nón thì trúng dù tâm lệch 24 độ', () => {
+    const world = chain()
+    const enemy = dummy(world, ...atAngle(24, 100))
+    enemy.radius = 12
+    stepWorld(world, aimed(world, 100, 0))
+
+    expect(damageDone([enemy])).toBeGreaterThan(0)
+  })
+
   test('quái chạm người luôn tính là trong nón', () => {
     const world = chain()
     const touching = dummy(world, -15, 0)

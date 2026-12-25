@@ -1,0 +1,56 @@
+import { perkById, type PerkId } from '../data/perks'
+import { skillById } from '../data/skills'
+import type { OwnedSkill } from '../rules/build'
+import { countdown, type Point } from './arena'
+import { announce, nearest, reach } from './behaviors/shared'
+import { newCast } from './cast'
+import { strikeEnemy } from './combat'
+import type { World } from './world'
+
+export interface Echo {
+  skill: OwnedSkill
+  delay: number
+  scale: number
+}
+
+const ECHO_INTERVAL = 0.35
+const SKY_BOLT_REACH = 120
+
+export function queueEchoes(world: World, skill: OwnedSkill): void {
+  const perk = perkValue(world, 'duAm')
+  if (!perk) return
+  for (let echo = 1; echo <= perk.count; echo++) {
+    world.echoes.push({ skill, delay: echo * ECHO_INTERVAL, scale: perk.scale })
+  }
+}
+
+export function stepEchoes(world: World): void {
+  for (const echo of world.echoes) {
+    echo.delay = countdown(echo.delay)
+    if (echo.delay === 0) resound(world, echo)
+  }
+  world.echoes = world.echoes.filter((echo) => echo.delay > 0)
+}
+
+export function callSkyBolts(world: World, skill: OwnedSkill, from: Point): void {
+  const perk = perkValue(world, 'danLoi')
+  if (!perk) return
+  const targets = nearest(world, from, SKY_BOLT_REACH).filter((enemy) => !enemy.dead)
+  const cast = newCast()
+  for (const enemy of targets.slice(0, perk.count)) {
+    world.events.push({ type: 'skyBolt', x: enemy.x, y: enemy.y })
+    strikeEnemy(world, enemy, { skill, cast, damage: 0, scale: perk.scale })
+  }
+}
+
+function resound(world: World, { skill, scale }: Echo): void {
+  const radius = reach(world, skillById(skill.skillId).levels[skill.level - 1].radius)
+  announce(world, skill, radius, [world.hero])
+  const cast = newCast()
+  for (const enemy of nearest(world, world.hero, radius)) strikeEnemy(world, enemy, { skill, cast, damage: 0, scale })
+}
+
+function perkValue(world: World, id: PerkId) {
+  const level = world.build.perks[id]
+  return level ? perkById(id).values[level - 1] : null
+}

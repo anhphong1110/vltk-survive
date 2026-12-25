@@ -5,6 +5,7 @@ import type { OwnedSkill } from '../rules/build'
 import { damageTaken, hitDamage } from '../rules/damage'
 import { formOf } from '../rules/form'
 import { ARENA, clamp } from './arena'
+import { buffBonus } from './buffs'
 import type { Cast } from './cast'
 import { dropCoins } from './coins'
 import type { Enemy } from './enemies'
@@ -50,6 +51,7 @@ export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void
     distance: Math.hypot(enemy.x - world.hero.x, enemy.y - world.hero.y),
     targetElement: enemy.element,
     targetSlowed: enemy.slowTime > 0,
+    damageBonus: buffBonus(world, 'damage'),
   }
   const hit = hitDamage(skill, world.build, context, world.rng)
   const amount = hit.amount * (source.scale ?? 1)
@@ -127,7 +129,8 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, crit: bo
 export function damageHero(world: World, raw: number, source: Enemy | null): void {
   const { hero } = world
   if (world.status !== 'fighting' || isDashing(hero)) return
-  const amount = absorbWithShield(world, blockWithGuard(world, damageTaken(raw, world.build.stats.armor), source))
+  const hurt = damageTaken(raw, world.build.stats.armor, buffBonus(world, 'guard'))
+  const amount = absorbWithShield(world, blockWithGuard(world, hurt, source))
   if (amount === 0) return
   hero.hp = Math.max(0, hero.hp - amount)
   world.events.push({ type: 'heroHit', x: hero.x, y: hero.y, amount })

@@ -2,6 +2,7 @@ import type { OwnedSkill } from '../../rules/build'
 import { queueBurst } from '../blasts'
 import { newCast, type Cast } from '../cast'
 import { hasEffect, spendHealth, strikeEnemy } from '../combat'
+import { queueEchoes } from '../echoes'
 import { spawnShot } from '../shots'
 import type { World } from '../world'
 import { announce, nearest, reach, type CastFn } from './shared'
@@ -23,6 +24,7 @@ export const castNova: CastFn = (world, owned, def, level) => {
   for (const enemy of targets.slice(0, MAX_BURSTS)) queueBurst(world, owned, cast, enemy.x, enemy.y)
   for (const enemy of targets) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
   if (hasEffect(owned, 'pierce')) releaseSwordWave(world, owned, cast)
+  if (def.id === 'loiTrong') queueEchoes(world, owned)
   return true
 }
 

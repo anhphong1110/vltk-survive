@@ -29,7 +29,7 @@ export function playRun(characterId: string, mode: ModeId, seed: number): Outcom
 }
 
 function fight(world: World): void {
-  let input: Input = { x: 0, y: 0, dash: false, aim: null }
+  let input: Input = { x: 0, y: 0, dash: false, aim: null, buffs: [false, false] }
   for (let step = 0; world.status === 'fighting' && world.time <= WAVE_TIME_LIMIT + STEP; step++) {
     if (step % DECISION_STEPS === 0) input = steer(world)
     else input = { ...input, dash: false }

@@ -9,7 +9,7 @@ const DASH: Input = { ...IDLE, dash: true }
 
 function wanderingInput(step: number): Input {
   const phase = Math.floor(step / 90) % 4
-  return { x: ([1, 0, -1, 0] as const)[phase], y: ([0, 1, 0, -1] as const)[phase], dash: step % 200 === 0, aim: null }
+  return { x: ([1, 0, -1, 0] as const)[phase], y: ([0, 1, 0, -1] as const)[phase], dash: step % 200 === 0, aim: null, buffs: [false, false] }
 }
 
 function snapshot(world: World): string {

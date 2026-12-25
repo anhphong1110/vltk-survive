@@ -43,6 +43,8 @@ const MAX_HOSTILE = 16
 const MAX_CORPSES = 60
 const MAX_STRIKES = 6
 const BLOCK_RADIUS = 34
+const BUFF_RADIUS = 30
+const SKY_BOLT_HEIGHT = 200
 
 function push<T>(list: T[], limit: number, item: T): void {
   if (list.length >= limit) list.shift()
@@ -64,6 +66,7 @@ function paint(painter: EffectPainter, list: Playing[], reduceFlash: boolean): v
 export function createEffects(): Effects {
   const casts: Playing[] = []
   const lightnings: Playing[] = []
+  const skyBolts: Playing[] = []
   const blasts: Playing[] = []
   const marks: Playing[] = []
   const hostile: Playing[] = []
@@ -102,6 +105,13 @@ export function createEffects(): Effects {
 
   const flashRing = (at: Point, radius: number, color: number) =>
     play(marks, MAX_MARKS, drawFlashRing, frameAt(at, radius, color), MARK_LIFE)
+
+  const skyBolt = ({ x, y }: Point) => {
+    const frame = frameAt({ x, y: y - SKY_BOLT_HEIGHT }, 0, 0)
+    frame.glyph = 'skyBolt'
+    frame.points = [{ x, y }]
+    play(skyBolts, MAX_STRIKES, CAST_ART.chain.draw, frame, CAST_ART.chain.life)
+  }
 
   const lineStrike = ({ x, y, angle, length }: LineStrike) => {
     const from = { x, y }
@@ -158,10 +168,16 @@ export function createEffects(): Effects {
         case 'enemyDeath':
           death(event)
           break
+        case 'buff':
+          flashRing(event, BUFF_RADIUS, COLORS.dash)
+          break
+        case 'skyBolt':
+          skyBolt(event)
+          break
       }
     },
     tick() {
-      for (const list of [casts, lightnings, blasts, marks, hostile]) {
+      for (const list of [casts, lightnings, skyBolts, blasts, marks, hostile]) {
         advance(list, ({ frame, life }) => (frame.age += STEP) < life)
       }
       advance(shatters, (shatter) => (shatter.age += STEP) < SHATTER_LIFE)
@@ -173,8 +189,10 @@ export function createEffects(): Effects {
       paint(painter, casts, reduceFlash)
       paint(painter, blasts, reduceFlash)
       paint(painter, marks, reduceFlash)
-      for (const { frame } of lightnings) Object.assign(frame, { view, lean })
-      paint(painter, lightnings, reduceFlash)
+      for (const list of [lightnings, skyBolts]) {
+        for (const { frame } of list) Object.assign(frame, { view, lean })
+        paint(painter, list, reduceFlash)
+      }
     },
     drawHostile(painter, reduceFlash) {
       paint(painter, hostile, reduceFlash)

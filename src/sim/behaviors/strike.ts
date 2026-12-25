@@ -3,6 +3,7 @@ import { isInside, viewRect, type Point, type Rect } from '../arena'
 import { queueBurst } from '../blasts'
 import { newCast } from '../cast'
 import { strikeEnemy } from '../combat'
+import { callSkyBolts } from '../echoes'
 import type { World } from '../world'
 import { announce, nearest, reach, spreadCentres, type CastFn } from './shared'
 
@@ -21,6 +22,7 @@ export const castStrike: CastFn = (world, owned, def, level) => {
       if (!view || isInside(view, enemy)) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
     }
     queueBurst(world, owned, cast, x, y)
+    if (def.id === 'tranPhu') callSkyBolts(world, owned, { x, y })
   }
   return true
 }

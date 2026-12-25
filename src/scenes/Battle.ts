@@ -3,6 +3,7 @@ import { audio } from '../audio/engine'
 import { trackForWave } from '../audio/music'
 import { soundFor } from '../audio/sfx'
 import { characterById } from '../data/characters'
+import type { Side } from '../rules/buffs'
 import { FINAL_WAVE, createBattle, finishWave, type Run } from '../sim/run'
 import { stepBattle } from '../sim/runEvents'
 import type { World } from '../sim/world'
@@ -15,6 +16,7 @@ import { openOverlay } from './overlay'
 import { sessionOf } from './sessionOf'
 
 const SCROLL_KEYS = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
+const BUFF_KEYS: Partial<Record<string, Side>> = { KeyQ: 0, KeyE: 1 }
 
 export class Battle extends Scene {
   private run!: Run
@@ -98,8 +100,14 @@ export class Battle extends Scene {
   private keyDown(event: KeyboardEvent): void {
     if (SCROLL_KEYS.includes(event.code)) event.preventDefault()
     const command = battleKey(event.code, event.repeat, this.state)
-    if (command === 'control') this.controls.press(event.code, event.metaKey)
+    if (command === 'control') this.control(event)
     else this.perform(command)
+  }
+
+  private control({ code, repeat, metaKey }: KeyboardEvent): void {
+    const side = BUFF_KEYS[code]
+    if (side === undefined) this.controls.press(code, metaKey)
+    else if (!repeat && !metaKey) this.controls.cast(side)
   }
 
   private leave(): void {

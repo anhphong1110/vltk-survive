@@ -1,4 +1,5 @@
 import { itemById } from '../data/items'
+import type { PerkId } from '../data/perks'
 import { elementOfSect } from '../data/sects'
 import { skillById } from '../data/skills'
 import type { BaseStats, CharacterDef, ModeId, NeigongId, SectId, Stats } from '../data/types'
@@ -15,6 +16,7 @@ export interface Build {
   resonance: Partial<Record<SectId, number>>
   generation: number
   neigong: NeigongId | null
+  perks: Partial<Record<PerkId, number>>
 }
 
 export const RESONANCE_TIERS = [
@@ -31,6 +33,7 @@ export function computeBuild(
   mode: ModeId,
   skills: OwnedSkill[],
   itemIds: string[],
+  perks: Build['perks'] = {},
 ): Build {
   const sects = skills.map((skill) => skillById(skill.skillId).sect)
   return {
@@ -38,6 +41,7 @@ export function computeBuild(
     resonance: mode === 'loanVo' ? {} : computeResonance(sects),
     generation: mode === 'chinhTong' ? 0 : computeGeneration(sects),
     neigong: mode === 'loanVo' ? null : character.neigong,
+    perks,
   }
 }
 

@@ -15,11 +15,11 @@ export const castChain: CastFn = (world, owned, def, level) => {
   const points: Point[] = []
   let from: Point = world.hero
   let next: Enemy | undefined = inCone(world, hop)[0]
-  while (next && visited.size < level.count + bounces) {
+  while (next) {
     visited.add(next)
     from = { x: next.x, y: next.y }
     points.push(from)
-    next = nearest(world, from, hop).find((enemy) => !visited.has(enemy))
+    next = visited.size < level.count + bounces ? nearest(world, from, hop).find((enemy) => !visited.has(enemy)) : undefined
   }
   const missed = visited.size === 0
   announce(world, owned, hop, missed ? [ahead(world, hop)] : points)
