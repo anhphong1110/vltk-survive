@@ -1,6 +1,6 @@
 # Võ Nhân, đợt hai: bản thiết kế
 
-Ngày: 2026-12-25. Trạng thái: chờ duyệt.
+Ngày: 2026-12-25. Trạng thái: đã duyệt.
 
 Ký hiệu: **[Bạn chọn]** là điều chủ dự án đã quyết. **[Đã nghe]** là đề xuất chủ dự án đã đọc và không sửa. **[Đề xuất]** là phần mới, chưa trao đổi.
 
