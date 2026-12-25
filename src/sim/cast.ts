@@ -9,7 +9,6 @@ export interface Cast {
   struck?: Set<number>
 }
 
-// The mark travels with the skill into shots, areas and fields that hit later.
 export const repeatOf = (skill: OwnedSkill): OwnedSkill => ({ ...skill, repeated: true }) as OwnedSkill
 
 export const isRepeat = (skill: OwnedSkill) => 'repeated' in skill

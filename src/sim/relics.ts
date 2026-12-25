@@ -17,7 +17,6 @@ export function onPrimaryKill(world: World, enemy: Enemy): void {
       radius,
       damage: enemy.lastHit * share,
       raw: true,
-      // The renderer only draws hero shots that carry a skill.
       skill: world.skills[0] ?? null,
       remaining: duration,
     })

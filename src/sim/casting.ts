@@ -9,7 +9,6 @@ import { repeatOf } from './cast'
 import { cooldownScaleOf } from './variants'
 import type { World } from './world'
 
-// Orbits, summons and guards persist, so casting them again only refreshes them.
 const REPEATABLE: readonly Behavior[] = ['nova', 'projectile', 'boomerang', 'chain', 'zone', 'strike', 'pull']
 
 export function stepSkills(world: World): void {
