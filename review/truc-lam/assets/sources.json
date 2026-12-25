@@ -1,5 +1,5 @@
 {
-  "bản": "Trúc Lâm · mẫu chuyển động 02, chưa duyệt để đưa vào game",
+  "bản": "Trúc Lâm · mẫu chuyển động 02 · hành Thổ",
   "nguồn": "Astra dựng hình mới cho Võ Nhân bằng công cụ tạo ảnh và xử lý từng lớp tại máy. Dựa trên bảng ý tưởng nguyên bản 01 (truc-lam.png, vo-cong.png, chieu-thuc.png). Không lấy hình, khung chuyển động hay giao diện của trò chơi khác.",
   "hình": {
     "hero/upper.png": "Hai bảng vẽ mới Trương Cổ tám hướng: giữ trượng và vươn tay. Tách nét áo, chỉnh tay chéo, chuyển trọng tâm, đà vai và tay áo để dựng 192 khung thân trên.",
@@ -10,13 +10,15 @@
     "stage/night.webp": "Cùng tranh và tọa độ với ban ngày. Phối lại sắc xanh, độ bóng đá ướt và phản chiếu hai đèn rìa sân. Mưa được vẽ riêng.",
     "stage/foes.png": "Bốn dáng chạy vẽ mới cho mỗi loại: thổ phỉ, sói xám, cung thủ, Trại Chủ Hắc Lâm. Cắt theo đường bao, bổ sung cung, chỉnh nhịp chân và thân thành sáu khung mỗi hàng.",
     "stage/accents.png": "Mặt nạ lấy từ vải đỏ trên từng dáng địch, lọc theo vùng khăn, vòng cổ và đai, giữ độ đậm nhạt. Đồng minh dùng lại dáng thổ phỉ.",
-    "pilot/baseline.png": "Hai ô nguyên bản Liên Lôi và Thiên Kiếp ở hàng trên cùng, cột 1 và 3 của vo-cong.png bản 01, cắt riêng và thu về 256 px.",
-    "pilot/nostalgia.png": "Vẽ mới nét sét gãy nối điểm và mây nén trên ba cột sét. Giảm số mảng sáng, giữ khoảng chàm để đọc ở 22 px.",
-    "pilot/casts.png": "Nét điện phân nhánh và quầng sáng tự vẽ trên nền trong. Mỗi hàng tách điểm phát, đường sét và dấu trúng; không cắt cảnh từ chieu-thuc.png."
+    "pilot/baseline.png": "Hai ô Liên Lôi và Thiên Kiếp ở hàng trên cùng, cột 1 và 3 của vo-cong.png bản 01, cắt riêng, thu về 256 px và phối lại vàng nâu.",
+    "pilot/nostalgia.png": "Vẽ mới nét sét gãy nối điểm và mây nén trên ba cột sét. Giảm số mảng sáng, giữ khoảng nâu đất để đọc ở 22 px.",
+    "pilot/casts.png": "Nét điện phân nhánh vàng ngà và quầng hổ phách trên nền trong. Mỗi hàng tách điểm phát, đường sét và dấu trúng; không cắt cảnh từ chieu-thuc.png."
   },
   "đốiChiếu": "Chưa đối chiếu chuyển động trực tiếp với trang tham khảo trong đợt dựng này.",
   "lựaChọn": {
-    "lienLoi": "Chờ người chơi duyệt biểu tượng và nhịp nối tia.",
-    "thienKiep": "Chờ người chơi duyệt biểu tượng và nhịp sét giáng."
+    "truongCo": "Đã duyệt hình và chuyển động tại Trúc Lâm.",
+    "màu": "Vàng nâu hành Thổ cho cả biểu tượng và hiệu ứng thi triển.",
+    "lienLoi": "Đã chọn Hoài niệm vàng nâu, tia nối từng mục tiêu.",
+    "thienKiep": "Đã chọn Hoài niệm vàng nâu, từng cột sét giáng."
   }
 }

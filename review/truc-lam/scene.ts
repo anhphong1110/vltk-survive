@@ -88,7 +88,7 @@ export function paint(ctx: CanvasRenderingContext2D, images: Images, scene: Scen
   label(ctx, 'Trương Cổ', hero.x, hero.y - 44, '#fff3d6')
   const boss = foes[bossIndex(foes.length)]
   if (boss) label(ctx, 'Trại Chủ Hắc Lâm', boss.x, boss.y - 70, '#ffb08a')
-  label(ctx, SPELL_NAMES[scene.spell], camera.x + camera.w / 2, camera.y + 18, '#bfe8ff')
+  label(ctx, SPELL_NAMES[scene.spell], camera.x + camera.w / 2, camera.y + 18, '#ffdc82')
 }
 
 function drawTrail(ctx: CanvasRenderingContext2D, images: Images, scene: Scene, travel: Dir) {

@@ -4,7 +4,7 @@ import type { Images } from './stage'
 const CELL = 256
 const SHOWN_SIZES = [22, 88]
 const VERSIONS = [
-  { key: 'pilot/baseline.png', title: 'Chi tiết (bản 01)' },
+  { key: 'pilot/baseline.png', title: 'Chi tiết' },
   { key: 'pilot/nostalgia.png', title: 'Hoài niệm (mới)' },
 ]
 
