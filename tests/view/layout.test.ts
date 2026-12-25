@@ -89,6 +89,16 @@ describe('chữ nằm gọn trong khung với phông Be Vietnam Pro', () => {
     expect(problems(open({ scene: await sceneOf(name), progress: createProgress() }))).toEqual([])
   })
 
+  test.each(['gear', 'relics'])('bộ sưu tập, thẻ %s', async (tab) => {
+    const collected = { foundGear: GEAR.map((gear) => gear.id), firstFullSet: { thienLoi: 'macThanhDang', huyenVu: 'lucTranNhac' } } as const
+    for (const progress of [{ ...veteran, ...collected, foundGear: [...collected.foundGear] }, createProgress()]) {
+      const scene = await sceneOf('Collection')
+      const layout = open({ scene, progress })
+      ;(scene as { show(tab: string): void }).show(tab)
+      expect(problems(layout)).toEqual([])
+    }
+  })
+
   test.each(['chinhTong', 'dungHop', 'loanVo'])('chọn nhân vật, chế độ %s', async (mode) => {
     expect(problems(open({ scene: await sceneOf('Select'), data: { mode } }))).toEqual([])
   })

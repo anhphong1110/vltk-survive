@@ -4,12 +4,14 @@ import { STAGE } from '../data/stage'
 import type { Rarity } from '../data/types'
 import type { SlotId } from '../data/trees/types'
 import { buy, reroll, toggleLock, type Run } from '../sim/run'
+import { gearEvents } from '../sim/runEvents'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
 import { applyDisplay } from '../view/display'
 import { shopView, type OfferView, type ShopView, type WornView } from '../view/shopView'
 import { drawIcon, INK, TEXT, THEME, panel, write } from '../view/theme'
 import { openOverlay } from './overlay'
 import { restFooter } from './restFooter'
+import { sessionOf } from './sessionOf'
 
 const OFFER = { left: 10, top: 25, w: 152, h: 162, pitch: 156 }
 const WORN = { left: 10, top: 211, w: 124, h: 90, pitch: 124 }
@@ -44,6 +46,12 @@ export class Shop extends Scene {
     if (!run) return
     this.run = run
     this.render()
+  }
+
+  private purchase(index: number): void {
+    const bought = buy(this.run, index)
+    for (const event of gearEvents(this.run, bought)) sessionOf(this).record(event)
+    this.apply(bought)
   }
 
   private render(focusId?: string): void {
@@ -93,7 +101,7 @@ export class Shop extends Scene {
         label: offer.buyLabel,
         size: 10,
         enabled: offer.canBuy,
-        onPress: () => this.apply(buy(this.run, index)),
+        onPress: () => this.purchase(index),
       },
       {
         id: `lock-${index}`,

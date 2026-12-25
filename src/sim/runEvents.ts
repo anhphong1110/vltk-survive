@@ -1,3 +1,7 @@
+import { characterById } from '../data/characters'
+import { GEAR_SETS } from '../data/gearSets'
+import { GEAR_SLOTS } from '../data/types'
+import { setCounts } from '../rules/gearSets'
 import type { RunEvent } from '../rules/milestones'
 import { loadoutOf } from './loadout'
 import { FINAL_WAVE, type Run } from './run'
@@ -12,6 +16,22 @@ export function stepBattle(run: Run, world: World, input: Input): RunEvent[] {
 export function restEvents(run: Run): RunEvent[] {
   if (run.training) return []
   return [{ type: 'ranked', level: Math.max(...loadoutOf(run).skills.map((skill) => skill.level)) }]
+}
+
+export function gearEvents(before: Run, after: Run | null): RunEvent[] {
+  if (!after || after.training) return []
+  const bought = GEAR_SLOTS.flatMap((slot) => {
+    const id = after.worn[slot]
+    return id && id !== before.worn[slot] ? [id] : []
+  })
+  return [...bought.map((gearId) => ({ type: 'gearFound' as const, gearId })), ...completedSets(after, bought)]
+}
+
+function completedSets({ worn, characterId }: Run, bought: string[]): RunEvent[] {
+  const counts = setCounts(worn)
+  return GEAR_SETS.filter(
+    ({ id, pieceIds }) => counts[id] === pieceIds.length && bought.some((gearId) => pieceIds.includes(gearId)),
+  ).map(({ id }) => ({ type: 'setCompleted', setId: id, characterId: characterById(characterId).id }))
 }
 
 function waveEndEvents({ mode, characterId }: Run, world: World): RunEvent[] {

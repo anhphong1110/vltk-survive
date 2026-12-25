@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest'
-import { browserStorage, createSession } from '../../src/save/session'
+import { gearById } from '../../src/data/gear'
+import { GEAR_SETS } from '../../src/data/gearSets'
+import { browserStorage, createSession, type Session } from '../../src/save/session'
 import { createStore } from '../../src/save/store'
+import { buy, type Run } from '../../src/sim/run'
+import { gearEvents } from '../../src/sim/runEvents'
+import { inShop, offer } from '../sim/runs'
 
 function memoryStorage(initial?: string) {
   const items = new Map<string, string>(initial === undefined ? [] : [['docBoGiangHo', initial]])
@@ -77,6 +82,43 @@ describe('createSession', () => {
     session.record({ type: 'kills', count: 1 })
     expect(session.takeNotices()).toEqual([])
     expect(session.progress.kills).toBe(2)
+  })
+})
+
+describe('lịch sử trang bị', () => {
+  const [thienLoi] = GEAR_SETS
+  const [last, ...rest] = thienLoi.pieceIds
+  const almost = Object.fromEntries(rest.map((id) => [gearById(id).slot, id]))
+
+  function purchase(session: Session, run: Run): Run {
+    const after = buy(run, 0)!
+    for (const event of gearEvents(run, after)) session.record(event)
+    return after
+  }
+
+  test('mua xong bỏ cuộc ngay, hoặc bán lại rồi thua, lịch sử vẫn còn', () => {
+    const storage = memoryStorage()
+    const session = open(storage)
+    const bought = purchase(session, inShop({ gold: 999 }, [offer({ gearId: 'khanMatMeo' })]))
+    expect(open(storage).progress.foundGear).toEqual(['khanMatMeo'])
+
+    const swapped = purchase(session, { ...bought, shop: { offers: [offer({ gearId: 'khanVan' })], rerolls: 0 } })
+    session.record({ type: 'kills', count: 3 })
+
+    expect(swapped.worn.hat).toBe('khanVan')
+    expect(open(storage).progress.foundGear).toEqual(['khanVan', 'khanMatMeo'])
+  })
+
+  test('mặc trọn lần thứ hai bằng người khác không đổi tên người đầu tiên', () => {
+    const storage = memoryStorage()
+    const session = open(storage)
+
+    for (const characterId of ['truongCo', 'bachSuong']) {
+      purchase(session, inShop({ characterId, gold: 999, worn: almost }, [offer({ gearId: last })]))
+    }
+
+    expect(open(storage).progress.firstFullSet).toEqual({ thienLoi: 'truongCo' })
+    expect(open(storage).progress.foundGear).toEqual([last])
   })
 })
 

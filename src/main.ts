@@ -3,6 +3,7 @@ import { audio, browserAudioHost } from './audio/engine'
 import { Arts } from './scenes/Arts'
 import { Battle } from './scenes/Battle'
 import { Boot } from './scenes/Boot'
+import { Collection } from './scenes/Collection'
 import { GearPreview } from './scenes/GearPreview'
 import { Manuals } from './scenes/Manuals'
 import { Menu } from './scenes/Menu'
@@ -30,5 +31,5 @@ new Game({
   scale: { mode: Scale.NONE },
   render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
   callbacks: { postBoot: fitDisplay },
-  scene: [Boot, Menu, Select, Battle, Arts, Manuals, Shop, Result, Milestones, Settings, RunMenu, ShopInfo, GearPreview, TrainingGear, Notices],
+  scene: [Boot, Menu, Select, Battle, Arts, Manuals, Shop, Result, Milestones, Collection, Settings, RunMenu, ShopInfo, GearPreview, TrainingGear, Notices],
 })

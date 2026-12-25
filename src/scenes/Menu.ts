@@ -46,9 +46,10 @@ export class Menu extends Scene {
           onPress: () => this.scene.start('Select', { mode }),
         }
       }),
-      { id: 'training', box: { x: 140, y: 294, w: 116, h: 28 }, label: 'Sân tập', onPress: () => this.train() },
-      { id: 'milestones', box: { x: 262, y: 294, w: 116, h: 28 }, label: 'Cột Mốc', onPress: () => this.scene.start('Milestones') },
-      { id: 'settings', box: { x: 384, y: 294, w: 116, h: 28 }, label: 'Tùy chọn', onPress: () => this.scene.start('Settings') },
+      { id: 'training', box: { x: 140, y: 294, w: 87, h: 28 }, label: 'Sân tập', onPress: () => this.train() },
+      { id: 'milestones', box: { x: 231, y: 294, w: 87, h: 28 }, label: 'Cột Mốc', onPress: () => this.scene.start('Milestones') },
+      { id: 'collection', box: { x: 322, y: 294, w: 87, h: 28 }, label: 'Bộ Sưu Tập', onPress: () => this.scene.start('Collection') },
+      { id: 'settings', box: { x: 413, y: 294, w: 87, h: 28 }, label: 'Tùy chọn', onPress: () => this.scene.start('Settings') },
     ])
   }
 

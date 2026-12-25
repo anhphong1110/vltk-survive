@@ -48,10 +48,12 @@ function isSettings(value: unknown): value is Settings {
 
 function isProgress(value: unknown): value is Progress {
   if (!isRecord(value)) return false
-  const { version, kills, bestWave, wins, unlocked, settings, relics } = value
+  const { version, kills, bestWave, wins, unlocked, settings, relics, foundGear, firstFullSet } = value
   return (
-    version === 2 &&
+    version === 3 &&
     Array.isArray(relics) &&
+    Array.isArray(foundGear) &&
+    isRecord(firstFullSet) &&
     isCount(kills) &&
     isRecord(bestWave) &&
     MODE_IDS.every((mode) => isCount(bestWave[mode], FINAL_WAVE)) &&

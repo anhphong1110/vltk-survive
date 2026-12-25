@@ -18,6 +18,7 @@ describe('menu chính', () => {
       'chinhTong',
       'training',
       'milestones',
+      'collection',
       'settings',
     ])
     expect(shown.buttons.filter((button) => button.enabled === false).map(({ id, detail }) => [id, detail])).toEqual([

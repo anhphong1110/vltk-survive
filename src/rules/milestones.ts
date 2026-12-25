@@ -1,5 +1,5 @@
 import { MILESTONES, STARTING_CHARACTERS, type UnlockCondition } from '../data/milestones'
-import type { ModeId, RelicId } from '../data/types'
+import type { CharacterId, ModeId, RelicId } from '../data/types'
 
 export interface Settings {
   reduceFlash: boolean
@@ -9,8 +9,10 @@ export interface Settings {
 }
 
 export interface Progress {
-  version: 2
+  version: 3
   relics: RelicId[]
+  foundGear: string[]
+  firstFullSet: Partial<Record<string, CharacterId>>
   kills: number
   bestWave: Record<ModeId, number>
   wins: Record<string, ModeId[]>
@@ -25,11 +27,15 @@ export type RunEvent =
   | { type: 'bossKilled'; hpRatio: number }
   | { type: 'won'; characterId: string; mode: ModeId }
   | { type: 'relicFound'; relicId: RelicId }
+  | { type: 'gearFound'; gearId: string }
+  | { type: 'setCompleted'; setId: string; characterId: CharacterId }
 
 export function createProgress(): Progress {
   return {
-    version: 2,
+    version: 3,
     relics: [],
+    foundGear: [],
+    firstFullSet: {},
     kills: 0,
     bestWave: { chinhTong: 0, dungHop: 0, loanVo: 0 },
     wins: {},
@@ -54,6 +60,12 @@ function record(progress: Progress, event: RunEvent): Progress {
     case 'relicFound':
       if (progress.relics.includes(event.relicId)) return progress
       return { ...progress, relics: [...progress.relics, event.relicId] }
+    case 'gearFound':
+      if (progress.foundGear.includes(event.gearId)) return progress
+      return { ...progress, foundGear: [...progress.foundGear, event.gearId] }
+    case 'setCompleted':
+      if (progress.firstFullSet[event.setId]) return progress
+      return { ...progress, firstFullSet: { ...progress.firstFullSet, [event.setId]: event.characterId } }
     default:
       return progress
   }

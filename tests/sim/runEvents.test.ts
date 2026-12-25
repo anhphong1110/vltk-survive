@@ -1,9 +1,12 @@
 import { describe, expect, test } from 'vitest'
 import { damageEnemy } from '../../src/sim/combat'
 import { spawnEnemy } from '../../src/sim/enemies'
-import { createBattle, startRun, type Run } from '../../src/sim/run'
-import { stepBattle } from '../../src/sim/runEvents'
+import { GEAR_SETS } from '../../src/data/gearSets'
+import { gearById } from '../../src/data/gear'
+import { buy, createBattle, reroll, startRun, toggleLock, type Run } from '../../src/sim/run'
+import { gearEvents, stepBattle } from '../../src/sim/runEvents'
 import { STEP, type World } from '../../src/sim/world'
+import { inShop, offer } from './runs'
 import { IDLE } from './setup'
 
 function battle(wave: number): { run: Run; world: World } {
@@ -96,5 +99,45 @@ describe('sự kiện hết màn', () => {
     world.time = STEP
 
     expect(stepBattle(run, world, IDLE).map((event) => event.type)).toEqual(['kills', 'waveCleared', 'bossKilled', 'relicFound', 'won'])
+  })
+})
+
+describe('sự kiện trang bị khi mua', () => {
+  const [thienLoi] = GEAR_SETS
+  const dress = (ids: readonly string[]) => Object.fromEntries(ids.map((id) => [gearById(id).slot, id]))
+  const shop = (worn: readonly string[], gearId: string, gold = 9999) =>
+    inShop({ gold, worn: dress(worn) }, [offer({ gearId })])
+
+  test('mua thành công ghi đúng món mới mặc', () => {
+    const before = shop(['canGoTao'], 'khanMatMeo')
+
+    expect(gearEvents(before, buy(before, 0))).toEqual([{ type: 'gearFound', gearId: 'khanMatMeo' }])
+  })
+
+  test('mua hỏng, khóa, đổi hàng và tập không ghi gì', () => {
+    const poor = shop([], 'khanMatMeo', 0)
+    const full = shop(thienLoi.pieceIds, 'canGoTao')
+    const training = { ...shop([], 'khanMatMeo'), training: true }
+
+    expect(gearEvents(poor, buy(poor, 0))).toEqual([])
+    expect(gearEvents(full, toggleLock(full, 0))).toEqual([])
+    expect(gearEvents(full, reroll(full))).toEqual([])
+    expect(gearEvents(training, buy(training, 0))).toEqual([])
+  })
+
+  test('mua món thứ năm ghi trọn bộ theo đồ đang mặc và người mặc', () => {
+    const [last, ...rest] = thienLoi.pieceIds
+    const before = shop(rest, last)
+
+    expect(gearEvents(before, buy(before, 0))).toEqual([
+      { type: 'gearFound', gearId: last },
+      { type: 'setCompleted', setId: 'thienLoi', characterId: 'truongCo' },
+    ])
+  })
+
+  test('thay một món của bộ trọn thì không ghi trọn bộ', () => {
+    const before = shop(thienLoi.pieceIds, 'canGoTao')
+
+    expect(gearEvents(before, buy(before, 0))).toEqual([{ type: 'gearFound', gearId: 'canGoTao' }])
   })
 })

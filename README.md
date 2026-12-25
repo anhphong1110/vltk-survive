@@ -126,9 +126,11 @@ Chỉ bán trang bị, trả bằng vàng. Mỗi lần nghỉ bày 4 món trong 
 | Thiên Lôi | Chuông Gió Đồng, Áo Bông Dày, Khăn Mắt Mèo, Xà Cạp Vải, Đồng Xu Chỉ Đỏ | Chiêu Huyền Lôi và sét bộ +10% | Chiêu nảy (như Liên Lôi) thêm 1 lần | Chí mạng gọi thêm sét (1,5 giây/lần) | Cứ 8 giây sét đánh 4 địch |
 | Huyền Vũ | Cán Gỗ Táo, Giáp Da Trâu, Nón Lá Rộng, Giày Cỏ, Ngọc Huyết Dụ | Giáp +3 | Trả đòn cho kẻ đánh | Cứ 8 giây được khiên 15% máu | Bị đánh thì nổ chấn làm chậm (3 giây/lần) |
 
+Trang **Bộ Sưu Tập** ở menu chính (thẻ Bộ trang bị) ghi ngay món bộ bạn mua được, dùng chung cho mọi nhân vật. Nó tách **đã sưu tầm đủ** (từng mua đủ 5 món qua nhiều lượt) với **đã kích hoạt trọn bộ** (mặc cả 5 cùng lúc, kèm nhân vật đầu tiên). Bán lại, gục ngã hay bỏ cuộc không xóa. Trang này chỉ để xem, không cấp đồ hay chỉ số; đồ mặc thử ở Sân tập không được tính.
+
 ## Bảo vật
 
-Hạ Trại Chủ Hắc Lâm được **Hổ Phù Hắc Lâm** (cứ 12 giây gọi hai lâu la đánh giúp). Bảo vật chỉ có sức mạnh trong lượt nhặt được nó; chơi lại là bắt đầu tay trắng. Trang **Cột Mốc** vẫn ghi những món bạn từng nhặt. Vì trùm này ở màn cuối của bản chơi thử, Hổ Phù chưa có màn sau để dùng.
+Hạ Trại Chủ Hắc Lâm được **Hổ Phù Hắc Lâm** (cứ 12 giây gọi hai lâu la đánh giúp). Bảo vật chỉ có sức mạnh trong lượt nhặt được nó; chơi lại là bắt đầu tay trắng. Trang **Bộ Sưu Tập** (thẻ Bảo vật) vẫn ghi những món bạn từng nhặt. Vì trùm này ở màn cuối của bản chơi thử, Hổ Phù chưa có màn sau để dùng.
 
 ## Sân tập
 
@@ -145,7 +147,7 @@ Bấm đúp vào `dist/index.html` sẽ không chạy được, game cần đư�
 
 ## Tiến trình được lưu ở đâu
 
-Nhân vật đã mở, cột mốc, kỷ lục, bảo vật đã sưu tập và tùy chọn được lưu ngay trong trình duyệt (localStorage, mục `docBoGiangHo`), không gửi đi đâu. Mỗi trình duyệt và mỗi địa chỉ web có bản lưu riêng; xóa dữ liệu trang web là mất. Lượt chơi đang dở (cả cây võ công, vàng và trang bị) không được lưu: đóng hoặc tải lại trang là phải bắt đầu lượt mới. Đừng chơi ở hai thẻ cùng lúc: thẻ này có thể ghi đè tiến trình thẻ kia vừa lưu.
+Nhân vật đã mở, cột mốc, kỷ lục, bộ sưu tập (món đã mua, bộ đã mặc trọn, bảo vật) và tùy chọn được lưu ngay trong trình duyệt (localStorage, mục `docBoGiangHo`), không gửi đi đâu. Mỗi trình duyệt và mỗi địa chỉ web có bản lưu riêng; xóa dữ liệu trang web là mất. Lượt chơi đang dở (cả cây võ công, vàng và trang bị) không được lưu: đóng hoặc tải lại trang là phải bắt đầu lượt mới. Đừng chơi ở hai thẻ cùng lúc: thẻ này có thể ghi đè tiến trình thẻ kia vừa lưu.
 
 Tiến trình của bản cũ được giữ khi mở bằng bản này ở cùng địa chỉ. Chiều ngược lại thì không: bản cũ không đọc được bản lưu mới và sẽ ghi đè bằng tiến trình trống.
 
