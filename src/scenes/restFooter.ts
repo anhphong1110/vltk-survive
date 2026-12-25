@@ -22,12 +22,16 @@ export function restFooter(scene: Scene, run: Run): ButtonSpec[] {
   return [
     ...tabs,
     { id: 'info', box: { x: 218, y: 328, w: 98, h: 26 }, label: 'Thông tin', size: 11, onPress: () => openOverlay(scene, 'ShopInfo', { run }) },
-    { id: 'menu', box: { x: 320, y: 328, w: 98, h: 26 }, label: 'Menu (Esc)', size: 11, onPress: () => openOverlay(scene, 'RunMenu') },
+    { id: 'menu', box: { x: 320, y: 328, w: 98, h: 26 }, label: 'Menu (Esc)', size: 11, onPress: () => openOverlay(scene, 'RunMenu', { run }) },
     { id: 'next', box: { x: 422, y: 328, w: 208, h: 26 }, label: `Vào màn ${run.wave + 1}`, onPress: () => startNextWave(scene, run) },
   ]
 }
 
-function startNextWave(scene: Scene, run: Run): void {
+export function recordRest(scene: Scene, run: Run): void {
   for (const event of restEvents(run)) sessionOf(scene).record(event)
+}
+
+function startNextWave(scene: Scene, run: Run): void {
+  recordRest(scene, run)
   scene.scene.start('Battle', { run: nextWave(run) })
 }

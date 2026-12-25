@@ -2,26 +2,29 @@ import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
 import { characterById } from '../data/characters'
 import { MODES } from '../data/modes'
+import { STAGE } from '../data/stage'
 import { FINAL_WAVE, type Run } from '../sim/run'
 import { VIEW } from '../sim/world'
 import { createMenu } from '../view/menu'
 import { INK, THEME, write } from '../view/theme'
 import { freshRun } from './freshRun'
 
-const TITLES: Record<'won' | 'lost' | 'stageEnd', string> = {
+type FinishedRun = Run & { phase: 'won' | 'lost' | 'stageEnd' }
+
+const TITLES: Record<FinishedRun['phase'], string> = {
   won: 'Võ nhân bất bại!',
   lost: 'Bại trận',
   stageEnd: 'Hết bản chơi thử',
 }
 
 export class Result extends Scene {
-  private run!: Run
+  private run!: FinishedRun
 
   constructor() {
     super('Result')
   }
 
-  init({ run }: { run: Run }): void {
+  init({ run }: { run: FinishedRun }): void {
     this.run = run
   }
 
@@ -30,15 +33,14 @@ export class Result extends Scene {
     const center = { originX: 0.5, originY: 0.5 }
     const summary = {
       won: `Đã phá đảo cả ${FINAL_WAVE} màn`,
-      lost: `Gục ngã ở màn ${wave}/${FINAL_WAVE}`,
+      lost: `Gục ngã ở màn ${wave}/${STAGE.lastWave}`,
       stageEnd: `Đã qua ${wave} màn đầu`,
     }
-    const outcome = phase as keyof typeof TITLES
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
-    write(this, VIEW.w / 2, 80, TITLES[outcome], { ...center, size: 32, color: INK.gold })
+    write(this, VIEW.w / 2, 80, TITLES[phase], { ...center, size: 32, color: INK.gold })
     write(this, VIEW.w / 2, 130, `${characterById(characterId).name} · ${MODES[mode].name}`, { ...center, size: 15 })
-    write(this, VIEW.w / 2, 160, summary[outcome], { ...center, size: 13 })
+    write(this, VIEW.w / 2, 160, summary[phase], { ...center, size: 13 })
     write(this, VIEW.w / 2, 184, `Vàng còn lại: ${gold}`, { ...center, size: 13, color: INK.muted })
     const menu = () => this.scene.start('Menu')
     createMenu(this, menu).show([

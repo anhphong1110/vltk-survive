@@ -1,6 +1,7 @@
 import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
-import { buy, reroll, toggleLock, FINAL_WAVE, type Run } from '../sim/run'
+import { STAGE } from '../data/stage'
+import { buy, reroll, toggleLock, type Run } from '../sim/run'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
 import { shopView, type OfferView, type ShopView, type WornView } from '../view/shopView'
 import { INK, THEME, panel, write } from '../view/theme'
@@ -25,7 +26,7 @@ export class Shop extends Scene {
   create(): void {
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
-    this.menu = createMenu(this, () => openOverlay(this, 'RunMenu'))
+    this.menu = createMenu(this, () => openOverlay(this, 'RunMenu', { run: this.run }))
     this.render()
   }
 
@@ -48,7 +49,7 @@ export class Shop extends Scene {
   }
 
   private drawHeader({ wave, gold }: ShopView): void {
-    write(this, 10, 6, `Cửa Hàng · sau màn ${wave}/${FINAL_WAVE}`, { size: 14, color: INK.gold })
+    write(this, 10, 6, `Cửa Hàng · sau màn ${wave}/${STAGE.lastWave}`, { size: 14, color: INK.gold })
     write(this, 630, 6, `Vàng: ${gold}`, { size: 14, color: INK.gold, originX: 1 })
   }
 

@@ -33,6 +33,21 @@ describe('bạc trên màn boss', () => {
     expect(world.coins).toHaveLength(0)
   })
 
+  test('quái do boss gọi ra không cho kinh nghiệm', () => {
+    const world = immortal(5)
+    bossOf(world).attackIn = 0
+    stepWorld(world, IDLE)
+    run(world, TRAI_CHU.birthWarning)
+    const brood = world.enemies.filter((enemy) => enemy.kind === 'thoPhi')
+    expect(brood.length).toBeGreaterThan(0)
+    const before = world.expGained
+
+    killAll(world, brood)
+
+    expect(brood.map((enemy) => enemy.exp)).toEqual(brood.map(() => 0))
+    expect(world.expGained).toBe(before)
+  })
+
   test.each([
     [59, true],
     [61, false],

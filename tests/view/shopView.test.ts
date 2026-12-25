@@ -103,11 +103,13 @@ describe('nút ở trang Cửa Hàng', () => {
   })
 
   test('Esc và nút Menu mở menu tạm dừng', async () => {
-    const { shop, press, button } = await openShop()
+    const { shop, run, press, button } = await openShop()
     press('Escape')
     button('Menu (Esc)').handlers.pointerdown()
-    expect(shop.scene.launch).toHaveBeenCalledTimes(2)
-    expect(shop.scene.launch).toHaveBeenLastCalledWith('RunMenu', { from: 'Shop' })
+    expect(shop.scene.launch.mock.calls).toEqual([
+      ['RunMenu', { from: 'Shop', run }],
+      ['RunMenu', { from: 'Shop', run }],
+    ])
   })
 
   test('nút Thông tin mở bảng thông tin, sang Võ Công giữ nguyên ván', async () => {

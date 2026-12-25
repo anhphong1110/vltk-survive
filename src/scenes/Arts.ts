@@ -3,7 +3,8 @@ import { audio } from '../audio/engine'
 import type { SlotId } from '../data/trees/types'
 import type { Side } from '../rules/buffs'
 import { bindBuff, learn, undoLearn } from '../sim/arts'
-import { FINAL_WAVE, type Run } from '../sim/run'
+import { STAGE } from '../data/stage'
+import type { Run } from '../sim/run'
 import { artsView, type ArtsSlotView, type ArtsView } from '../view/artsView'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
 import { INK, THEME, panel, write } from '../view/theme'
@@ -33,7 +34,7 @@ export class Arts extends Scene {
   create(): void {
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
-    this.menu = createMenu(this, () => openOverlay(this, 'RunMenu'))
+    this.menu = createMenu(this, () => openOverlay(this, 'RunMenu', { run: this.run }))
     this.render()
   }
 
@@ -66,7 +67,7 @@ export class Arts extends Scene {
   }
 
   private drawHeader({ wave, exp, gold }: ArtsView): void {
-    write(this, 10, 6, `Võ Công · sau màn ${wave}/${FINAL_WAVE}`, { size: 14, color: INK.gold })
+    write(this, 10, 6, `Võ Công · sau màn ${wave}/${STAGE.lastWave}`, { size: 14, color: INK.gold })
     write(this, 630, 6, `Kinh nghiệm: ${exp} · Vàng: ${gold}`, { size: 14, color: INK.gold, originX: 1 })
   }
 

@@ -1,4 +1,5 @@
 import { Scene, type Input } from 'phaser'
+import type { Run } from '../sim/run'
 import { VIEW } from '../sim/world'
 import type { Box } from '../view/focus'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
@@ -12,6 +13,7 @@ import {
 } from '../view/runMenuView'
 import { INK, THEME, panel, write } from '../view/theme'
 import { closeOverlay } from './overlay'
+import { recordRest } from './restFooter'
 import { settingButtons } from './settingButtons'
 
 const PANEL: Box = { x: 100, y: 18, w: 440, h: 320 }
@@ -20,6 +22,7 @@ const SETTINGS_BACK: Box = { x: 220, y: 290, w: 200, h: 30 }
 
 export class RunMenu extends Scene {
   private from!: string
+  private run?: Run
   private shown!: RunMenuScreen
   private menu!: Menu
 
@@ -27,8 +30,9 @@ export class RunMenu extends Scene {
     super('RunMenu')
   }
 
-  init({ from }: { from: string }): void {
+  init({ from, run }: { from: string; run?: Run }): void {
     this.from = from
+    this.run = run
     this.shown = 'root'
   }
 
@@ -56,6 +60,7 @@ export class RunMenu extends Scene {
   }
 
   private leave(): void {
+    if (this.run) recordRest(this, this.run)
     this.scene.stop(this.from)
     this.scene.start('Menu')
   }
