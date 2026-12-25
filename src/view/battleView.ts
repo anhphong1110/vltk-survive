@@ -1,6 +1,6 @@
 import type { Scene } from 'phaser'
 import { drawBuffAuras } from '../art/effects/buffAura'
-import { densityOf, dimmed } from '../art/effects/density'
+import { densityOf, dimmed, easedDensity } from '../art/effects/density'
 import type { CharacterDef } from '../data/types'
 import type { Worn } from '../rules/gear'
 import type { Settings } from '../rules/milestones'
@@ -68,6 +68,7 @@ export function createBattleView(
   let moving = false
   let castAt = -Infinity
   let turn = FRONT_TURN
+  const densityAt = easedDensity()
 
   return {
     step(world) {
@@ -99,9 +100,9 @@ export function createBattleView(
       turn = heroTurn(world.hero.aim.dir, turn)
       const feet = { x: world.hero.x, y: world.hero.y + world.hero.radius - 1 }
       const buffs = world.buffs.flatMap((slot) => (slot && slot.remaining > 0 ? [slot.id] : []))
-      drawBuffAuras(auras, feet, world.hero.radius, buffs, world.time, reduceFlash)
+      const density = densityAt(densityOf(world.enemies.length, lean), world.time)
+      drawBuffAuras(dimmed(auras, density.alpha), feet, world.hero.radius, buffs, world.time, reduceFlash, density.particles)
       drawHero(hero, world, character, { moving, castAt, turn })
-      const density = densityOf(world.enemies.length, lean)
       const faded = dimmed(skills, density.alpha)
       drawSkills(faded, world, reduceFlash)
       effects.draw(faded, view, reduceFlash, lean, density.particles)

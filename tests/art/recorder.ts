@@ -60,6 +60,7 @@ export function frameOf(skill: SkillDef, form: Form, overrides: Partial<EffectFr
     lean: false,
     particles: 1,
     missed: false,
+    lit: [],
     ...overrides,
   }
 }

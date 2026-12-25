@@ -39,7 +39,7 @@ export function drawTrait(painter: EffectPainter, frame: EffectFrame, reduceFlas
   }
 }
 
-const PULSE = 0.4
+const PULSE = 0.45
 
 export function drawBurstLayer(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {
   if (frame.form < 4) return

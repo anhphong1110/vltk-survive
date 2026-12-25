@@ -5,6 +5,9 @@ import { TRUONG_CO } from '../../src/art/figures/heroes/truongCo'
 import { BOLT } from '../../src/art/palette'
 import { CHARACTERS } from '../../src/data/characters'
 import { gearById } from '../../src/data/gear'
+import { skillById } from '../../src/data/skills'
+import { chestLift } from '../../src/view/anchors'
+import { foeFigure } from '../../src/view/sprites'
 import type { SkillRank } from '../../src/rules/form'
 import type { Point } from '../../src/sim/arena'
 import { spawnShot } from '../../src/sim/shots'
@@ -37,7 +40,8 @@ function castOnce(world: World, aim: Point | null = null): SimEvent[] {
 
 function play(events: SimEvent[], hero: Point, after: (drawn: Drawn[], age: number) => void): void {
   const effects = createEffects(TRUONG_CO)
-  for (const event of events) if (event.type === 'cast' || event.type === 'explosion') effects.add(event, hero)
+  const shown = ['cast', 'explosion', 'skyBolt']
+  for (const event of events) if (shown.includes(event.type)) effects.add(event, hero)
   for (let step = 0; step < 27; step++) {
     after(recordDraws((painter) => effects.draw(painter, VIEW, false)), step / 60)
     effects.tick()
@@ -49,7 +53,21 @@ interface Circle extends Point {
 }
 
 const SLACK = 1.05
-const AIRBORNE = 0.25
+const FALL = 0.05
+const AREA_SHAPES = ['ring', 'halo', 'disc']
+
+interface Airborne {
+  until: number
+  shapes: (one: Drawn) => boolean
+}
+
+const AIRBORNE: Partial<Record<string, Airborne>> = {
+  tranPhu: { until: FALL, shapes: ({ shape, color }) => shape === 'talisman' || (shape === 'diamond' && color === BOLT.core) },
+  thienKiep: { until: 0.16, shapes: ({ shape }) => shape === 'line' || shape === 'soft' },
+}
+
+const centred = (one: Drawn, { x, y, radius }: Circle) =>
+  Math.hypot(one.x - x, one.y - y) < 1 && Math.max(one.width, one.height) / 2 <= radius * SLACK
 
 function halfExtents({ width, height, angle = 0 }: Drawn): Point {
   const cos = Math.abs(Math.cos(angle))
@@ -87,7 +105,11 @@ describe.each([
     let widest = 0
     play(events, world.hero, (drawn, age) => {
       for (const one of drawn) {
-        const fits = circles.some((circle) => onGround(one, circle) || (age < AIRBORNE && inAir(one, circle)))
+        const air = AIRBORNE[skillId]
+        const flying = air !== undefined && age < air.until && air.shapes(one)
+        const fits = circles.some((circle) =>
+          AREA_SHAPES.includes(one.shape) ? centred(one, circle) : onGround(one, circle) || (flying && inAir(one, circle)),
+        )
         expect(fits, `${one.shape} ${Math.round(one.x)},${Math.round(one.y)} ${Math.round(one.width)} tuổi ${age.toFixed(2)}`).toBe(true)
         if (one.shape === 'ring' || one.shape === 'halo') widest = Math.max(widest, one.width / 2)
       }
@@ -126,6 +148,70 @@ describe.each([1, 10] as SkillRank[])('Liên Lôi cấp %i', (level) => {
   })
 })
 
+test('Trấn Phù cấp 10: bùa rơi xong rồi mọi hình nổ mới hiện', () => {
+  const world = armedWorld({ character: 'truongCo', skills: [['tranPhu', 10]] })
+  world.build.perks = { danLoi: 5 }
+  surround(world, 6)
+  const events = castOnce(world)
+  for (const type of ['cast', 'explosion', 'skyBolt']) expect(events.map((event) => event.type)).toContain(type)
+  const points = events.find((event): event is CastEvent => event.type === 'cast')!.points.length
+  let landed = Infinity
+  play(events, world.hero, (drawn, age) => {
+    if (drawn.some(({ shape }) => ['glow', 'disc', 'line', 'soft'].includes(shape))) landed = Math.min(landed, age)
+    if (age === 0) expect(drawn.map(({ shape }) => shape)).toContain('talisman')
+    if (age < landed) expect(drawn.filter(({ shape }) => shape === 'ring')).toHaveLength(2 * points)
+  })
+  expect(landed).toBeGreaterThan(0.02)
+  expect(landed).toBeLessThanOrEqual(FALL + 1e-9)
+})
+
+describe.each([1, 10] as SkillRank[])('Liên Lôi cấp %i trúng ở rìa tầm', (level) => {
+  test.each([
+    ['phải', 1, 0],
+    ['chéo lên', 0.6, -0.8],
+  ])('quầng, nhánh, tia lửa không quá tầm cộng vùng quanh thân trúng đòn (%s)', (_name, dx, dy) => {
+    const world = armedWorld({ character: 'truongCo', skills: [['lienLoi', level]] })
+    world.build.stats.range = GEAR_RANGE
+    const hop = (world.build.stats.range / 100) * skillById('lienLoi').levels[level - 1].radius
+    const enemy = dummy(world, dx * hop * 0.95, dy * hop * 0.95)
+    const events = castOnce(world, { x: enemy.x, y: enemy.y })
+    const cast = events.find((event): event is CastEvent => event.type === 'cast')!
+    expect(cast.points[0].kind).toBeDefined()
+    const chest = { x: enemy.x, y: enemy.y - chestLift(foeFigure(enemy.kind)) }
+    const bursts = events.filter((event) => event.type === 'explosion')
+    const body = { ...chest, radius: bursts[0]?.radius ?? enemy.radius }
+    let origin: Point | undefined
+    let lit = 0
+    play(events, world.hero, (drawn) => {
+      origin ??= drawn.find((one) => one.shape === 'glow' && one.color === BOLT.glow)
+      const circles = [{ x: origin!.x, y: origin!.y, radius: cast.radius }, body, ...bursts]
+      for (const one of drawn) {
+        if (one.shape === 'square') continue
+        const sky = level === 10 && (one.shape === 'line' || one.shape === 'soft') && inAir(one, body)
+        expect(sky || circles.some((circle) => onGround(one, circle)), `${one.shape} ${Math.round(one.x)},${Math.round(one.y)} ${Math.round(one.width)}`).toBe(true)
+        if (one.shape === 'glow' && Math.hypot(one.x - chest.x, one.y - chest.y) < 1) lit++
+      }
+    })
+    expect(lit).toBeGreaterThan(0)
+  })
+})
+
+test('hạt của một hiệu ứng giữ nguyên từ lúc bắt đầu', () => {
+  const world = armedWorld({ character: 'truongCo', skills: [['loiTrong', 10]] })
+  const events = castOnce(world)
+  const effects = createEffects(TRUONG_CO)
+  const add = () => {
+    for (const event of events) if (event.type === 'cast') effects.add(event, world.hero)
+  }
+  const draw = (particles: number) => recordDraws((painter) => effects.draw(painter, VIEW, false, false, particles))
+  add()
+  const started = draw(1)
+  expect(draw(0.5)).toEqual(started)
+  const late = createEffects(TRUONG_CO)
+  for (const event of events) if (event.type === 'cast') late.add(event, world.hero)
+  expect(recordDraws((painter) => late.draw(painter, VIEW, false, false, 0.5)).length).toBeLessThan(started.length)
+})
+
 interface Placed {
   depth: number
   texture: string
@@ -134,7 +220,7 @@ interface Placed {
   visible: boolean
 }
 
-function battle() {
+function battle(reduceFlash = false) {
   const images: Placed[] = []
   const { parts: scene } = layoutScene()
   Object.assign(scene.add, {
@@ -154,13 +240,19 @@ function battle() {
       return image
     },
   })
-  const view = createBattleView(scene as unknown as Scene, CHARACTERS.find(({ id }) => id === 'truongCo')!)
+  const view = createBattleView(scene as unknown as Scene, CHARACTERS.find(({ id }) => id === 'truongCo')!, {
+    comfort: () => ({ reduceFlash, screenShake: false }),
+  })
   return { view, shown: () => images.filter(({ visible }) => visible) }
 }
 
-function thunderFrame(crowd: number): Placed[] {
+function crowdAround(world: World, size: number): void {
+  for (let index = 0; index < size; index++) dummy(world, 300, index % 100)
+}
+
+function thunderFrame(crowd: number, { lean = false, reduceFlash = false } = {}): Placed[] {
   const world = armedWorld({ character: 'truongCo', skills: [['loiTrong', 4]] })
-  for (let index = 0; index < crowd; index++) dummy(world, 300, index % 100)
+  crowdAround(world, crowd)
   const attacker = dummy(world, 300, 0)
   spawnTelegraph(world, { shape: 'circle', x: world.hero.x, y: world.hero.y, size: 40, duration: 5, damage: 5, attacker })
   spawnShot(world, {
@@ -168,12 +260,55 @@ function thunderFrame(crowd: number): Placed[] {
     damage: 1, scale: 1, skill: null, cast: null, remaining: 5, pierce: 0,
   })
   world.buffs[0] = { id: 'trongTran', level: 1, remaining: 5, cooldown: 5 }
-  const { view, shown } = battle()
+  const { view, shown } = battle(reduceFlash)
   stepWorld(world, IDLE)
   view.step(world)
-  view.draw(world, null, false)
+  view.draw(world, null, lean)
   return shown()
 }
+
+const tinted = (images: Placed[], color: number) => images.filter(({ tint }) => tint === color)
+const brightest = (images: Placed[], color: number) => Math.max(...tinted(images, color).map(({ alpha }) => alpha))
+
+test('quái đông thì chiêu ít hạt hơn', () => {
+  expect(tinted(thunderFrame(200), BOLT.core).length).toBeLessThan(tinted(thunderFrame(0), BOLT.core).length)
+})
+
+test('máy chậm thì chiêu mờ và ít hạt', () => {
+  const full = thunderFrame(0)
+  const slow = thunderFrame(0, { lean: true })
+  expect(brightest(slow, BOLT.core)).toBeCloseTo(brightest(full, BOLT.core) * 0.6)
+  expect(tinted(slow, BOLT.core).length).toBeLessThan(tinted(full, BOLT.core).length)
+})
+
+test('giảm chớp sáng làm mờ vòng buff', () => {
+  const full = brightest(thunderFrame(0), AURA_COLORS.trongTran)
+  expect(brightest(thunderFrame(0, { reduceFlash: true }), AURA_COLORS.trongTran)).toBeLessThanOrEqual(full * 0.35 + 1e-9)
+})
+
+test('quái đông thì vòng buff cũng mờ và ít dấu', () => {
+  const full = tinted(thunderFrame(0), AURA_COLORS.trongTran)
+  const crowded = tinted(thunderFrame(200), AURA_COLORS.trongTran)
+  expect(crowded.length).toBeLessThan(full.length)
+  expect(Math.max(...crowded.map(({ alpha }) => alpha))).toBeLessThanOrEqual(0.6)
+})
+
+test('quái kéo tới thì độ sáng giảm dần, không đổi ngay trong một khung', () => {
+  const world = armedWorld({ character: 'truongCo' })
+  world.buffs[0] = { id: 'trongTran', level: 1, remaining: 60, cooldown: 60 }
+  const { view, shown } = battle()
+  const alphaAfter = (seconds: number) => {
+    world.time += seconds
+    view.draw(world, null, false)
+    return brightest(shown().filter(({ texture }) => texture === 'halo'), AURA_COLORS.trongTran)
+  }
+  const full = alphaAfter(0)
+  crowdAround(world, 200)
+  const next = alphaAfter(1 / 60)
+  expect(next).toBeLessThan(full)
+  expect(next).toBeGreaterThan(full * 0.9)
+  expect(alphaAfter(3)).toBeCloseTo(full * 0.6)
+})
 
 test('vùng báo đòn và đạn địch có độ sâu cao hơn chiêu người chơi', () => {
   const images = thunderFrame(0)
@@ -193,9 +328,7 @@ test('vòng buff đang bật nằm dưới nhân vật', () => {
 })
 
 test('quái đông thì chiêu trên sân mờ đi còn 60%', () => {
-  const brightest = (images: Placed[]) =>
-    Math.max(...images.filter(({ tint }) => tint === BOLT.core).map(({ alpha }) => alpha))
-  const full = brightest(thunderFrame(0))
+  const full = brightest(thunderFrame(0), BOLT.core)
   expect(full).toBeGreaterThan(0)
-  expect(brightest(thunderFrame(200))).toBeCloseTo(full * 0.6)
+  expect(brightest(thunderFrame(200), BOLT.core)).toBeCloseTo(full * 0.6)
 })

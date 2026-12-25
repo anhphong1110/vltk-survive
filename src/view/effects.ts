@@ -6,13 +6,14 @@ import { BLOCK_LIFE } from '../art/effects/guard'
 import type { EffectPainter } from '../art/effects/painter'
 import { drawFall, FALL_LIFE, type Fall } from '../art/effects/fall'
 import { POUNCE_LIFE } from '../art/effects/summon'
-import { drawSkyStrike, SKY_STRIKE_LIFE } from '../art/effects/talisman'
+import { drawSkyStrike, SKY_STRIKE_LIFE, TALISMAN_FALL } from '../art/effects/talisman'
 import { feetBelow, type Figure } from '../art/figures/types'
 import { BOSS_STATS, isBoss } from '../data/bosses'
 import { ENEMIES } from '../data/enemies'
 import { skillById } from '../data/skills'
 import { formOf } from '../rules/form'
 import type { Point, Rect } from '../sim/arena'
+import { BURST_FORM, BURST_RADIUS } from '../sim/blasts'
 import { LINE_WIDTH } from '../sim/telegraphs'
 import { STEP, type SimEvent, type Target } from '../sim/world'
 import { chestLift } from './anchors'
@@ -30,6 +31,7 @@ interface Playing {
   draw: EffectArt
   frame: EffectFrame
   life: number
+  particles?: number
 }
 
 export interface Effects {
@@ -64,7 +66,16 @@ function advance<T>(list: T[], alive: (item: T) => boolean): void {
 }
 
 function paint(painter: EffectPainter, list: Playing[], reduceFlash: boolean): void {
-  for (const { draw, frame } of list) draw(painter, frame, reduceFlash)
+  for (const { draw, frame } of list) {
+    if (frame.age >= 0) draw(painter, frame, reduceFlash)
+  }
+}
+
+const bodyRadius = (kind: Death['kind']) => (isBoss(kind) ? BOSS_STATS[kind] : ENEMIES[kind]).radius
+
+function litRadius({ kind }: Target, level: Cast['level']): number {
+  if (!kind) return 0
+  return formOf(level) >= BURST_FORM ? BURST_RADIUS : bodyRadius(kind)
 }
 
 export function createEffects(heroFigure: Figure): Effects {
@@ -93,6 +104,7 @@ export function createEffects(heroFigure: Figure): Effects {
     const frame = dressFrame(frameAt(origin, event.radius, 0), event.skillId, event.level)
     frame.points = strikesBodies ? event.points.map(atChest) : event.points
     frame.missed = behavior === 'chain' && event.points.length === 1 && !event.points[0].kind
+    if (strikesBodies) frame.lit = event.points.map((point) => litRadius(point, event.level))
     if (strikesBodies && frame.glyph === 'skyBolt') play(lightnings, MAX_STRIKES, draw, frame, life)
     else if (draw === drawCastMark) play(marks, MAX_MARKS, draw, frame, life)
     else play(casts, MAX_CASTS, draw, frame, life)
@@ -102,6 +114,7 @@ export function createEffects(heroFigure: Figure): Effects {
     const color = event.hostile ? COLORS.danger : ELEMENT_COLORS.hoa
     const frame = frameAt(event, event.radius, color)
     if (event.skillId) dressFrame(frame, event.skillId, event.level)
+    if (frame.glyph === 'talisman') frame.age = -TALISMAN_FALL
     if (event.hostile) play(hostile, MAX_HOSTILE, drawExplosion, frame, BLAST_LIFE)
     else play(blasts, MAX_BLASTS, drawExplosion, frame, BLAST_LIFE)
   }
@@ -119,6 +132,7 @@ export function createEffects(heroFigure: Figure): Effects {
     const { x, y } = atChest(target)
     const frame = frameAt({ x, y: y - SKY_BOLT_HEIGHT }, 0, 0)
     frame.points = [{ x, y }]
+    frame.age = -TALISMAN_FALL
     play(skyBolts, MAX_STRIKES, drawSkyStrike, frame, SKY_STRIKE_LIFE)
   }
 
@@ -130,7 +144,7 @@ export function createEffects(heroFigure: Figure): Effects {
   }
 
   const death = ({ x, y, kind, element }: Death, hero: Point) => {
-    const { radius } = isBoss(kind) ? BOSS_STATS[kind] : ENEMIES[kind]
+    const radius = bodyRadius(kind)
     const { feetY, height, tall } = foeFigure(kind)
     push(falls, MAX_CORPSES, {
       key: `${kind}-${element}`,
@@ -197,7 +211,10 @@ export function createEffects(heroFigure: Figure): Effects {
     },
     draw(painter, view, reduceFlash, lean = false, particles = 1) {
       for (const list of [casts, blasts, marks, lightnings, skyBolts]) {
-        for (const { frame } of list) Object.assign(frame, { view, lean, particles })
+        for (const playing of list) {
+          playing.particles ??= particles
+          Object.assign(playing.frame, { view, lean, particles: playing.particles })
+        }
         paint(painter, list, reduceFlash)
       }
     },

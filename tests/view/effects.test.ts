@@ -92,8 +92,13 @@ test.each<[string, SimEvent]>([
   ['bật buff', { type: 'buff', x: 0, y: 0, id: 'tuLoi' }],
   ['sét Dẫn Lôi', { type: 'skyBolt', x: 0, y: 0 }],
 ])('giảm chớp sáng làm tối %s', (_name, event) => {
+  const shown = (reduceFlash: boolean) => {
+    const effects = effectsFor(event)
+    for (let step = 0; step < 3; step++) effects.tick()
+    return drawn(effects, reduceFlash)
+  }
   const total = (list: Drawn[]) => list.reduce((sum, { alpha }) => sum + alpha, 0)
-  expect(total(drawn(effectsFor(event), true))).toBeLessThan(total(drawn(effectsFor(event))))
+  expect(total(shown(true))).toBeLessThan(total(shown(false)))
 })
 
 test.each([

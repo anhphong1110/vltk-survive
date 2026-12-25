@@ -16,7 +16,25 @@ export function densityOf(enemyCount: number, slow: boolean): Density {
   return { alpha: 1 - (1 - LEAST_ALPHA) * share, particles: 1 - (1 - LEAST_PARTICLES) * share }
 }
 
+const EASE_TIME = 0.25
+
+export function easedDensity(): (target: Density, time: number) => Density {
+  let shown: Density | undefined
+  let shownAt = 0
+  return (target, time) => {
+    const share = shown && time >= shownAt ? 1 - Math.exp(-(time - shownAt) / EASE_TIME) : 1
+    const toward = (from: number, to: number) => from + (to - from) * share
+    shown = shown
+      ? { alpha: toward(shown.alpha, target.alpha), particles: toward(shown.particles, target.particles) }
+      : target
+    shownAt = time
+    return shown
+  }
+}
+
 export const thinned = (count: number, particles: number) => Math.ceil(count * particles)
+
+export const isKept = (index: number, particles: number) => Math.ceil((index + 1) * particles) > Math.ceil(index * particles)
 
 export function dimmed(painter: EffectPainter, share: number): EffectPainter {
   if (share === 1) return painter

@@ -3,7 +3,7 @@ import type { Point, Rect } from '../../sim/arena'
 import { BOLT } from '../palette'
 import { thinned } from './density'
 import { flashAlpha, noise, type EffectPainter } from './painter'
-import { within } from './within'
+import { circles, column, within, type Circle } from './within'
 
 export type { EffectPainter }
 
@@ -16,6 +16,8 @@ export interface Strike {
   lean?: boolean
   particles?: number
   reach?: number
+  lit?: readonly number[]
+  missed?: boolean
 }
 
 export const STRIKE_LIFE = 0.45
@@ -82,20 +84,24 @@ export const flickerSeed = (seed: number, age: number, reduceFlash: boolean) =>
 
 export function drawStrike(painter: EffectPainter, strike: Strike, view: Rect, reduceFlash: boolean): void {
   const power = powerOf(strike)
-  const { reach } = strike
-  if (reach === undefined) drawScreenFlash(painter, strike.age, power, view, reduceFlash)
-  const target = reach === undefined ? painter : within(painter, strike.from, reach)
-  const skyEvery = reach === undefined ? power.skyEvery : 0
-  drawDischarge(target, strike, power, reduceFlash)
+  const { reach, missed } = strike
+  const skyEvery = missed ? 0 : power.skyEvery
+  if (!missed) drawScreenFlash(painter, strike.age, power, view, reduceFlash)
+  const around = (from: Point, ...others: Circle[]) =>
+    reach === undefined ? painter : within(painter, circles([{ ...from, radius: reach }, ...others]))
+  drawDischarge(around(strike.from), strike, power, reduceFlash)
   strike.points.forEach((point, index) => {
     const age = strike.age - index * HOP_DELAY
     if (age < 0) return
     const seed = strike.seed + index * 97
     const from = strike.points[index - 1] ?? strike.from
+    const body = { ...point, radius: strike.lit?.[index] ?? 0 }
+    const target = around(from, body)
     drawBolt(target, from, point, age, seed, power, reduceFlash)
     if (skyEvery && index % skyEvery === 0) {
       const sky = { x: point.x + (noise(seed, 3) - 0.5) * 70, y: point.y - SKY_HEIGHT }
-      drawBolt(target, sky, point, age, seed + 41, power, reduceFlash)
+      const above = reach === undefined ? painter : within(painter, column(point, body.radius))
+      drawBolt(above, sky, point, age, seed + 41, power, reduceFlash)
     }
     drawImpact(target, point, age, seed, power, reduceFlash)
   })

@@ -1,5 +1,6 @@
 import type { BuffId } from '../../data/buffs'
 import type { Point } from '../../sim/arena'
+import { isKept } from './density'
 import { TURN, phase } from './frame'
 import { flashAlpha, type EffectPainter } from './painter'
 
@@ -14,8 +15,12 @@ interface Aura {
   radius: number
   color: number
   time: number
+  particles: number
   alpha: (value: number) => number
 }
+
+const marks = (count: number, { particles }: Aura) =>
+  Array.from({ length: count }, (_, index) => index).filter((index) => isKept(index, particles))
 
 type Motif = (aura: Aura) => void
 
@@ -29,7 +34,7 @@ const ellipse = ({ painter, ground, color }: Aura, shape: 'ring' | 'halo', radiu
 
 const risingSparks: Motif = (aura) => {
   const { painter, color, time, alpha } = aura
-  for (let spark = 0; spark < 4; spark++) {
+  for (const spark of marks(4, aura)) {
     const rise = phase(time + spark * 0.17, 0.7)
     const root = onRim(aura, (spark / 4) * TURN + 0.4)
     const bend = { x: root.x + 3, y: root.y - 4 - rise * 7 }
@@ -42,7 +47,7 @@ const drumBeat: Motif = (aura) => {
   const { painter, radius, color, time, alpha } = aura
   const beat = phase(time, 0.5)
   ellipse(aura, 'ring', radius * (0.82 + 0.18 * beat), alpha(0.8 * (1 - beat)))
-  for (let tick = 0; tick < 8; tick++) {
+  for (const tick of marks(8, aura)) {
     const bearing = (tick / 8) * TURN
     painter.line(onRim(aura, bearing, 0.78), onRim(aura, bearing), 2.2, color, alpha(0.9))
   }
@@ -50,7 +55,7 @@ const drumBeat: Motif = (aura) => {
 
 const orbitingWards: Motif = (aura) => {
   const { painter, color, time, alpha } = aura
-  for (let ward = 0; ward < 4; ward++) {
+  for (const ward of marks(4, aura)) {
     const at = onRim(aura, (ward / 4) * TURN + time * 1.6)
     painter.draw('diamond', at.x, at.y - 4, 7, 12, color, alpha(1))
   }
@@ -69,6 +74,7 @@ export function drawBuffAuras(
   active: readonly BuffId[],
   time: number,
   reduceFlash: boolean,
+  particles = 1,
 ): void {
   for (const id of active) {
     const { spread, motif } = AURAS[id]
@@ -78,6 +84,7 @@ export function drawBuffAuras(
       radius: heroRadius * spread,
       color: AURA_COLORS[id],
       time,
+      particles,
       alpha: (value) => flashAlpha(value, reduceFlash),
     }
     ellipse(aura, 'halo', aura.radius * HALO_BLEED, aura.alpha(0.6))

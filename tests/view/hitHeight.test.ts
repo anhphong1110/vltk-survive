@@ -56,10 +56,10 @@ describe.each(['thoPhi', 'soi', 'traiChu'] as const)('đòn trúng %s', (kind) =
   })
 
   test('sét Dẫn Lôi giáng từ trên xuống ngực', () => {
-    const list = drawn({ type: 'skyBolt', x: 80, y: 0, kind })
+    const list = drawn({ type: 'skyBolt', x: 80, y: 0, kind }, 3)
     const impact = impactAt(list, 80)
     expectChest(impact.y, kind)
-    expect(originOf(drawn({ type: 'skyBolt', x: 0, y: 0, kind })).y).toBeCloseTo(impact.y - 200)
+    expect(originOf(drawn({ type: 'skyBolt', x: 0, y: 0, kind }, 3)).y).toBeCloseTo(impact.y - 200)
   })
 })
 

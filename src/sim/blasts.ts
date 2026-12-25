@@ -20,8 +20,8 @@ export interface Blast {
 
 export type BlastSpec = Pick<Blast, 'x' | 'y' | 'radius'> & Partial<Blast>
 
-const BURST_FORM = 4
-const BURST_RADIUS = 48
+export const BURST_FORM = 4
+export const BURST_RADIUS = 48
 export const BURST_SCALE = 0.5
 
 export function queueBlast(world: World, spec: BlastSpec): void {

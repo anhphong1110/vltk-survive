@@ -24,9 +24,8 @@ export const drawChain: EffectArt = (painter, frame, reduceFlash) => {
 }
 
 function drawLightning(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {
-  const { x, y, points, form, age, seed, view, lean, particles } = frame
-  const reach = frame.missed ? frame.radius : undefined
-  drawStrike(painter, { from: { x, y }, points: [...points], form, age, seed, lean, particles, reach }, view, reduceFlash)
+  const { x, y, points, radius: reach, lit, missed, form, age, seed, view, lean, particles } = frame
+  drawStrike(painter, { from: { x, y }, points: [...points], form, age, seed, lean, particles, reach, lit, missed }, view, reduceFlash)
 }
 
 function drawHop(painter: EffectPainter, frame: EffectFrame, from: Point, to: Point, age: number, reduceFlash: boolean): void {

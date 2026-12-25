@@ -2,7 +2,9 @@ import { describe, expect, test } from 'vitest'
 import { AURA_COLORS, drawBuffAuras } from '../../src/art/effects/buffAura'
 import { EFFECTS } from '../../src/art/effects'
 import { drawSkyStrike } from '../../src/art/effects/talisman'
-import type { EffectFrame } from '../../src/art/effects/frame'
+import { highlight, type EffectFrame } from '../../src/art/effects/frame'
+import { drawBurstLayer } from '../../src/art/effects/layers'
+import { STRIKE_ART_LIFE } from '../../src/art/effects/strike'
 import { BOLT } from '../../src/art/palette'
 import { BUFFS, type BuffId } from '../../src/data/buffs'
 import { skillById } from '../../src/data/skills'
@@ -12,7 +14,9 @@ import { castPoints, frameOf, recordDraws, type Drawn } from './recorder'
 const FORMS: readonly Form[] = [1, 2, 3, 4]
 const THUNDER = ['lienLoi', 'loiTrong', 'tranPhu', 'thienKiep']
 const AGES = [0.02, 0.05, 0.2]
-const LARGE = ['glow', 'soft', 'halo', 'disc', 'square', 'ring']
+const LIMIT_AGES = [0, ...AGES, 0.3, 0.35]
+const LARGE = ['glow', 'soft', 'halo', 'disc', 'square', 'ring', 'talisman']
+const PALETTE = [BOLT.core, BOLT.mid, BOLT.glow, highlight(BOLT.glow)]
 
 const cast = (id: string, form: Form, overrides: Partial<EffectFrame> = {}, reduceFlash = false) => {
   const skill = skillById(id)
@@ -26,7 +30,7 @@ describe.each(THUNDER)('%s', (id) => {
     for (const age of [0.05, 0.12, 0.2]) {
       const drawn = FORMS.map((form) => cast(id, form, { age, points: castPoints(skillById(id), form).slice(0, 2) }))
       expect(new Set(drawn.map(shapesOf)).size).toBe(4)
-      const strokes = drawn.map((list) => list.length / 2)
+      const strokes = drawn.map((list) => list.length)
       for (const form of [1, 2, 3]) expect(strokes[form], `tuổi ${age}`).toBeGreaterThan(strokes[form - 1])
     }
   })
@@ -49,9 +53,17 @@ describe.each(THUNDER)('%s', (id) => {
     for (const color of [BOLT.glow, BOLT.mid, BOLT.core]) expect(thin.map((one) => one.color)).toContain(color)
   })
 
+  test('chỉ dùng bảng màu sét', () => {
+    for (const form of FORMS) {
+      for (const age of LIMIT_AGES) {
+        for (const one of cast(id, form, { age })) expect(PALETTE, `${one.shape} tuổi ${age}`).toContain(one.color)
+      }
+    }
+  })
+
   test('số lệnh vẽ có giới hạn', () => {
     for (const form of FORMS) {
-      for (const age of AGES) {
+      for (const age of LIMIT_AGES) {
         expect(cast(id, form, { age }).length).toBeLessThanOrEqual(id === 'lienLoi' ? 400 : 160)
         if (id !== 'lienLoi') expect(cast(id, form, { age, points: castPoints(skillById(id), form) }).length).toBeLessThanOrEqual(320)
       }
@@ -80,7 +92,28 @@ test('giảm chớp làm yếu mọi mảng sáng lớn', () => {
   expectWeakened(auras(false), auras(true))
 })
 
+test('quầng nổ cấp 4 chỉ tắt dần trong suốt đời một đòn', () => {
+  let previous = Infinity
+  for (let age = 0; age < STRIKE_ART_LIFE; age += 1 / 60) {
+    const frame = frameOf(skillById('tranPhu'), 4, { age })
+    const { alpha } = recordDraws((painter) => drawBurstLayer(painter, frame, false)).find(({ shape }) => shape === 'glow')!
+    expect(alpha, `tuổi ${age.toFixed(2)}`).toBeLessThanOrEqual(previous)
+    previous = alpha
+  }
+})
+
 describe('vòng sáng buff', () => {
+  test('giảm hạt thì bớt dấu, dấu còn lại không đổi chỗ', () => {
+    for (const { id } of BUFFS) {
+      const draw = (particles: number) =>
+        recordDraws((painter) => drawBuffAuras(painter, { x: 0, y: 0 }, 10, [id], 1.3, false, particles))
+      const full = draw(1).map((one) => JSON.stringify(one))
+      const thin = draw(0.5).map((one) => JSON.stringify(one))
+      expect(thin.length).toBeLessThan(full.length)
+      for (const one of thin) expect(full).toContain(one)
+    }
+  })
+
   const HERO_RADIUS = 10
   const aura = (ids: BuffId[], time = 1.3) =>
     recordDraws((painter) => drawBuffAuras(painter, { x: 100, y: 200 }, HERO_RADIUS, ids, time, false))
