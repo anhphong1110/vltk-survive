@@ -53,7 +53,8 @@ export function createHud(scene: Scene, depth: number, purse: Purse): Hud {
       bossName.setText(boss?.name ?? '')
       health.setText(`${Math.ceil(hero.hp)}/${hero.maxHp}`)
       dash.setText('Khinh công')
-      timer.setText(length === null ? `Màn ${world.wave}` : `Màn ${world.wave} · ${Math.ceil(Math.max(0, length - world.time))}`)
+      const stage = length === null ? `Màn ${world.wave}` : `Màn ${world.wave} · ${Math.ceil(Math.max(0, length - world.time))}`
+      timer.setText(world.training ? 'Sân tập · K: Võ Công' : stage)
       earnings.setText(`Vàng: ${purse.gold + world.collected}\nKinh nghiệm: ${purse.exp + world.expGained}`)
       banner.setText(message ?? '').setVisible(message !== null)
     },

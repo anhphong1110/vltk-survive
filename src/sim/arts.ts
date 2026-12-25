@@ -6,7 +6,7 @@ import { loadoutOf } from './loadout'
 import type { Bindings, LearnSnapshot, Run } from './run'
 
 export function learn(run: Run, slot: SlotId): Run | null {
-  if (run.phase !== 'rest') return null
+  if (!canStudy(run)) return null
   const { tree } = loadoutOf(run)
   const result = learnSlot(tree, slot, run.learned, run.exp)
   if (!result) return null
@@ -18,19 +18,23 @@ export function learn(run: Run, slot: SlotId): Run | null {
 
 export function undoLearn(run: Run): Run | null {
   const snapshot = run.undo.at(-1)
-  if (run.phase !== 'rest' || !snapshot) return null
+  if (!canStudy(run) || !snapshot) return null
   const boundStillLearned = run.bindings.every((id) => !id || isLearned(run, snapshot.learned, id))
   const bindings = boundStillLearned ? run.bindings : snapshot.bindings
   return { ...run, learned: snapshot.learned, exp: snapshot.exp, bindings, undo: run.undo.slice(0, -1) }
 }
 
 export function bindBuff(run: Run, side: Side, id: BuffId): Run | null {
-  if (run.phase !== 'rest' || run.bindings[side] === id || !isLearned(run, run.learned, id)) return null
+  if (!canStudy(run) || run.bindings[side] === id || !isLearned(run, run.learned, id)) return null
   const bindings: Bindings = [...run.bindings]
   const other = side === 0 ? 1 : 0
   if (bindings[other] === id) bindings[other] = bindings[side]
   bindings[side] = id
   return { ...run, bindings }
+}
+
+function canStudy({ phase, training }: Run): boolean {
+  return training || phase === 'rest'
 }
 
 function isLearned(run: Run, learned: Learned, id: BuffId): boolean {

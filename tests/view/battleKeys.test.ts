@@ -31,6 +31,13 @@ describe('phím trong trận', () => {
     expect(battleKey('Space', false, over)).toBeNull()
   })
 
+  test('K mở Võ Công chỉ ở sân tập, lúc đang đánh', () => {
+    expect(battleKey('KeyK', false, { ...fighting, training: true })).toBe('arts')
+    expect(battleKey('KeyK', true, { ...fighting, training: true })).toBeNull()
+    expect(battleKey('KeyK', false, { ...paused, training: true })).toBeNull()
+    expect(battleKey('KeyK', false, fighting)).not.toBe('arts')
+  })
+
   test('bấm chuột sang cảnh khi trận xong, menu tạm dừng tự lo việc chơi tiếp', () => {
     expect(battleClick(paused)).toBeNull()
     expect(battleClick(over)).toBe('continue')

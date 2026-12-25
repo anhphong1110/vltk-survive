@@ -23,6 +23,7 @@ const SETTINGS_BACK: Box = { x: 220, y: 290, w: 200, h: 30 }
 export class RunMenu extends Scene {
   private from!: string
   private run?: Run
+  private training?: Run
   private shown!: RunMenuScreen
   private menu!: Menu
 
@@ -30,9 +31,10 @@ export class RunMenu extends Scene {
     super('RunMenu')
   }
 
-  init({ from, run }: { from: string; run?: Run }): void {
+  init({ from, run, training }: { from: string; run?: Run; training?: Run }): void {
     this.from = from
     this.run = run
+    this.training = training
     this.shown = 'root'
   }
 
@@ -46,6 +48,7 @@ export class RunMenu extends Scene {
   }
 
   private get context(): RunContext {
+    if (this.training) return 'training'
     return this.from === 'Battle' ? 'battle' : 'shop'
   }
 
@@ -53,10 +56,16 @@ export class RunMenu extends Scene {
     if (!action) return
     if (action.type === 'resume') closeOverlay(this, this.from)
     else if (action.type === 'leave') this.leave()
+    else if (action.type === 'arts') this.openArts()
     else {
       this.shown = action.screen
       this.render(action.focus ?? runMenuPage(action.screen, this.context).focus)
     }
+  }
+
+  private openArts(): void {
+    this.scene.stop()
+    this.scene.launch('Arts', { from: this.from, run: this.training })
   }
 
   private leave(): void {

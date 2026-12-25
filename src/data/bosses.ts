@@ -12,7 +12,7 @@ export interface BossStats {
 }
 
 export const BOSS_STATS: Record<BossId, BossStats> = {
-  traiChu: { name: 'Trại Chủ Hắc Lâm', hp: 1500, count: 1, speed: 45, damage: 22, radius: 30, coins: 30, exp: 60 },
+  traiChu: { name: 'Trại Chủ Hắc Lâm', hp: 1800, count: 1, speed: 45, damage: 22, radius: 30, coins: 30, exp: 60 },
   hoaDangNuong: { name: 'Hồng Đăng Nương Tử', hp: 7000, count: 1, speed: 50, damage: 24, radius: 28, coins: 50, exp: 150 },
   songSu: { name: 'Song Đao Huynh Đệ', hp: 9000, count: 2, speed: 90, damage: 30, radius: 26, coins: 40, exp: 125 },
   voDienTongSu: { name: 'Vô Diện Tông Sư', hp: 9000, count: 1, speed: 70, damage: 45, radius: 32, coins: 100, exp: 0 },

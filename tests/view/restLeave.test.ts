@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { startTraining } from '../../src/sim/run'
 import { inShop } from '../sim/runs'
 
 const record = vi.hoisted(() => vi.fn(() => []))
@@ -43,7 +44,8 @@ function fakeScene(key: string) {
       .findLast((object) => object.handlers.pointerdown)!
       .handlers.pointerdown()
   }
-  return { parts, press }
+  const labels = () => created.filter((object) => object.active).map((object) => object.text)
+  return { parts, press, labels }
 }
 
 async function openArts() {
@@ -55,7 +57,7 @@ async function openArts() {
   return { parts, press }
 }
 
-async function openRunMenu(data: { from: string; run?: ReturnType<typeof inShop> }) {
+async function openRunMenu(data: { from: string; run?: ReturnType<typeof inShop>; training?: ReturnType<typeof inShop> }) {
   const { RunMenu } = await import('../../src/scenes/RunMenu')
   const { parts, press } = fakeScene('RunMenu')
   const scene = Object.assign(new RunMenu(), parts)
@@ -98,6 +100,34 @@ describe('rời quãng nghỉ', () => {
     press('Về menu')
     press('Ở lại')
     press('Chơi tiếp')
+    expect(record).not.toHaveBeenCalled()
+  })
+
+  test('rời sân tập từ menu không ghi gì', async () => {
+    const { parts, press } = await openRunMenu({ from: 'Battle', training: startTraining('truongCo', 1) })
+    press('Về menu')
+    press('Bỏ lượt, về menu')
+    expect(record).not.toHaveBeenCalled()
+    expect(parts.scene.start).toHaveBeenCalledWith('Menu')
+  })
+
+  test('Võ Công ở sân tập: không vào màn kế, không sang cửa hàng, đóng lại về đúng trận', async () => {
+    const training = startTraining('truongCo', 1)
+    const menu = await openRunMenu({ from: 'Battle', training })
+    menu.press('Võ Công')
+    expect(menu.parts.scene.launch).toHaveBeenCalledWith('Arts', { from: 'Battle', run: training })
+
+    const { Arts } = await import('../../src/scenes/Arts')
+    const { parts, press, labels } = fakeScene('Arts')
+    const scene = Object.assign(new Arts(), parts)
+    scene.init({ run: training, from: 'Battle' })
+    scene.create()
+
+    expect(labels().filter((label) => label.startsWith('Vào màn') || label === 'Cửa Hàng')).toEqual([])
+    press('Nâng cấp')
+    press('Đóng')
+    expect(parts.scene.resume).toHaveBeenCalledWith('Battle', { run: expect.objectContaining({ learned: { root: 2 } }) })
+    expect(parts.scene.start).not.toHaveBeenCalled()
     expect(record).not.toHaveBeenCalled()
   })
 

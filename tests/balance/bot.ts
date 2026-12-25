@@ -1,12 +1,13 @@
 import { isBoss } from '../../src/data/bosses'
 import { gearById, gearPrice } from '../../src/data/gear'
-import { SLOT_IDS } from '../../src/data/trees/types'
-import { wornAt } from '../../src/rules/gear'
+import { SLOT_IDS, type SlotId } from '../../src/data/trees/types'
 import { learn } from '../../src/sim/arts'
 import { buy, type Run } from '../../src/sim/run'
 import { ARENA, circlesTouch, clamp, isInside, viewRect, type Point } from '../../src/sim/arena'
 import { lineTouches } from '../../src/sim/telegraphs'
 import type { Input, Telegraph, World } from '../../src/sim/world'
+
+export type Lane = 'a' | 'b'
 
 const AXES = [-1, 0, 1] as const
 const MOVES = AXES.flatMap((x) => AXES.map((y) => ({ x, y })))
@@ -18,6 +19,7 @@ const ENGAGE_GAP = 75
 const WALL_MARGIN = 90
 const BOSS_PULL = 60
 const PREY_PULL = 200
+const BUFF_RANGE = 150
 
 interface Sight {
   enemies: World['enemies']
@@ -33,7 +35,9 @@ export function steer(world: World): Input {
   const sight = look(world)
   const { hero, build } = world
   const aim = sight.lure && { x: sight.lure.x, y: sight.lure.y }
-  let best: Input = { x: 0, y: 0, dash: false, aim, buffs: [false, false] }
+  const pressed = world.enemies.some((enemy) => !enemy.dead && Math.hypot(enemy.x - hero.x, enemy.y - hero.y) <= BUFF_RANGE)
+  const buffs = [pressed, pressed] as const
+  let best: Input = { x: 0, y: 0, dash: false, aim, buffs }
   let bestDanger = Number.POSITIVE_INFINITY
   for (const { x, y } of MOVES) {
     const length = Math.hypot(x, y) || 1
@@ -43,7 +47,7 @@ export function steer(world: World): Input {
     }, 0)
     if (danger < bestDanger) {
       bestDanger = danger
-      best = { x, y, dash: false, aim, buffs: [false, false] }
+      best = { x, y, dash: false, aim, buffs }
     }
   }
   const moving = best.x !== 0 || best.y !== 0
@@ -139,26 +143,41 @@ function isCornered(world: World, sight: Sight): boolean {
   return incoming || striking || pressing.length >= 2
 }
 
-export function rest(run: Run): Run {
+export function rest(run: Run, lane: Lane): Run {
   for (let current = run; ; ) {
-    const next = study(current) ?? purchase(current)
+    const next = study(current, lane) ?? purchase(current)
     if (!next) return current
     current = next
   }
 }
 
-function study(run: Run): Run | null {
-  for (const slot of SLOT_IDS) {
-    const learned = learn(run, slot)
-    if (learned) return learned
-  }
-  return null
+function goalsOf(lane: Lane): [SlotId, number][] {
+  const branch = lane === 'a' ? 'A' : 'B'
+  return [
+    ['root', 4],
+    ['sharedBuff', 1],
+    [`skill${branch}`, 4],
+    [`buff${branch}`, 2],
+    [`perk${branch}`, 2],
+    ['ultimate', 1],
+  ]
+}
+
+function study(run: Run, lane: Lane): Run | null {
+  const goal = goalsOf(lane).find(([slot, level]) => (run.learned[slot] ?? 0) < level)
+  return goal ? learn(run, goal[0]) : cheapest(run)
+}
+
+function cheapest(run: Run): Run | null {
+  const options = SLOT_IDS.flatMap((slot) => learn(run, slot) ?? [])
+  return options.sort((a, b) => b.exp - a.exp)[0] ?? null
 }
 
 function purchase(run: Run): Run | null {
-  for (const [index, { gearId, price }] of (run.shop?.offers ?? []).entries()) {
-    const worn = wornAt(run.worn, gearById(gearId).slot)
-    const upgrade = !worn || price > gearPrice(worn.rarity)
+  const offers = [...(run.shop?.offers ?? []).entries()].sort(([, a], [, b]) => b.price - a.price)
+  for (const [index, { gearId, price }] of offers) {
+    const worn = run.worn[gearById(gearId).slot]
+    const upgrade = !worn || price > gearPrice(gearById(worn).rarity)
     const bought = upgrade ? buy(run, index) : null
     if (bought) return bought
   }

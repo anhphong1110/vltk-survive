@@ -1,0 +1,137 @@
+import { describe, expect, test } from 'vitest'
+import { SLOT_IDS } from '../../src/data/trees/types'
+import { learn, undoLearn } from '../../src/sim/arts'
+import { damageEnemy } from '../../src/sim/combat'
+import { createBattle, startTraining, type Run } from '../../src/sim/run'
+import { restEvents, stepBattle } from '../../src/sim/runEvents'
+import { syncLoadout } from '../../src/sim/training'
+import { STEP, type World } from '../../src/sim/world'
+import { IDLE, run as advance } from './setup'
+
+function yard(): { run: Run; world: World } {
+  const run = startTraining('truongCo', 7)
+  return { run, world: createBattle(run) }
+}
+
+function learnEverything(run: Run): Run {
+  for (let current = run; ; ) {
+    const next = SLOT_IDS.map((slot) => learn(current, slot)).find((learned) => learned !== null)
+    if (!next) return current
+    current = next
+  }
+}
+
+const still = (world: World) => world.enemies.filter((enemy) => enemy.speed === 0)
+const running = (world: World) => world.enemies.filter((enemy) => enemy.speed > 0)
+const kill = (world: World, index = 0) => damageEnemy(world, world.enemies[index], world.enemies[index].hp, false)
+
+describe('sân tập', () => {
+  test('học được trọn cây', () => {
+    const learned = learnEverything(startTraining('truongCo', 7))
+
+    expect(learned.learned).toEqual({ root: 10, sharedBuff: 5, skillA: 10, skillB: 10, buffA: 5, buffB: 5, perkA: 5, perkB: 5, ultimate: 10 })
+    expect(learned.exp).toBe(0)
+  })
+
+  test('luôn có 5 quái đứng yên và 5 quái chạy; con bị hạ trở lại sau 1.5 giây', () => {
+    const { world } = yard()
+    world.cooldowns.fill(Number.POSITIVE_INFINITY)
+
+    expect([still(world).length, running(world).length]).toEqual([5, 5])
+    for (const enemy of world.enemies) expect([enemy.hp, enemy.coins, enemy.exp]).toEqual([200, 0, 0])
+    for (const enemy of still(world)) {
+      expect(enemy.damage).toBe(0)
+      expect(Math.abs(world.hero.y - enemy.y)).toBe(120)
+    }
+    for (const enemy of running(world)) expect(enemy.damage).toBe(4)
+
+    kill(world)
+    advance(world, 1.4)
+    expect(world.enemies).toHaveLength(9)
+    advance(world, 0.2)
+    expect([still(world).length, running(world).length]).toEqual([5, 5])
+    expect([world.coins.length, world.collected, world.expGained]).toEqual([0, 0, 0])
+  })
+
+  test('đứng trong hàng quái đứng yên không mất máu', () => {
+    const { world } = yard()
+    world.cooldowns.fill(Number.POSITIVE_INFINITY)
+    for (const enemy of running(world)) enemy.speed = enemy.damage = 0
+    Object.assign(world.hero, { x: world.enemies[0].x, y: world.enemies[0].y })
+
+    advance(world, 1)
+
+    expect(world.hero.hp).toBe(world.hero.maxHp)
+  })
+
+  test('không sinh quái thường, không hết giờ, nhân vật về đầy máu khi hết máu', () => {
+    const { world } = yard()
+    world.cooldowns.fill(Number.POSITIVE_INFINITY)
+    world.time = 1000
+    world.hero.hp = 1
+    Object.assign(running(world)[0], { x: world.hero.x, y: world.hero.y })
+    advance(world, STEP)
+    expect(world.hero.hp).toBe(world.hero.maxHp)
+
+    advance(world, 5)
+
+    expect(world.status).toBe('fighting')
+    expect(world.hero.hp).toBeGreaterThan(world.hero.maxHp / 2)
+    expect(world.enemies).toHaveLength(10)
+    expect(world.births).toHaveLength(0)
+  })
+
+  test('stepBattle không phát sự kiện nào, kể cả khi có chiêu cấp 10', () => {
+    const { run, world } = yard()
+    const mastered = learnEverything(run)
+    syncLoadout(world, mastered)
+
+    const events = Array.from({ length: 600 }, () => stepBattle(mastered, world, IDLE)).flat()
+
+    expect(world.kills).toBeGreaterThan(0)
+    expect(events).toEqual([])
+    expect(restEvents(mastered)).toEqual([])
+  })
+
+  test('syncLoadout giữa trận: chiêu mới ra được, hồi chiêu cũ giữ nguyên, thú và vòng xoay lên cấp theo', () => {
+    const { run, world } = yard()
+    advance(world, 0.1)
+    const [root] = world.skills
+    const [rootCooldown] = world.cooldowns
+    expect(rootCooldown).toBeGreaterThan(0)
+    world.orbits.push({ skill: root, cast: { pushed: new Set(), burst: new Set(), bounds: null }, count: 1, radius: 1, angle: 0, remaining: 9, hitIds: new Set(), burstReady: false })
+    world.summons.push({ skill: root, cast: world.orbits[0].cast, x: 0, y: 0, remaining: 9, attackIn: 9 })
+
+    let studied = run
+    for (const slot of ['root', 'sharedBuff', 'root', 'root', 'skillB', 'skillB', 'skillB', 'skillB', 'buffB', 'buffB', 'perkB', 'skillA'] as const) {
+      studied = learn(studied, slot)!
+    }
+    syncLoadout(world, studied)
+
+    expect(world.skills.map(({ skillId, level }) => [skillId, level])).toEqual([['lienLoi', 4], ['loiTrong', 1], ['tranPhu', 4]])
+    expect(world.cooldowns).toEqual([rootCooldown, 0, 0])
+    expect(world.orbits[0].skill.level).toBe(4)
+    expect(world.summons[0].skill.level).toBe(4)
+    expect(world.build.perks).toEqual({ danLoi: 1 })
+    expect(world.buffs.map((slot) => slot && [slot.id, slot.level])).toEqual([['tuLoi', 1], ['hoThanPhu', 2]])
+
+    advance(world, 0.1, { ...IDLE, buffs: [true, false] })
+    expect(world.cooldowns[1]).toBeGreaterThan(0)
+    const active = world.buffs[0]!
+    syncLoadout(world, learn(studied, 'sharedBuff')!)
+    expect(world.buffs[0]).toEqual({ ...active, level: 2 })
+  })
+
+  test('hoàn lại ở sân tập bỏ chiêu khỏi trận cùng thú và vòng xoay của nó', () => {
+    const { run, world } = yard()
+    const studied = ['root', 'root', 'root', 'skillA'].reduce((current, slot) => learn(current, slot as 'root')!, run)
+    syncLoadout(world, studied)
+    world.summons.push({ skill: world.skills[1], cast: { pushed: new Set(), burst: new Set(), bounds: null }, x: 0, y: 0, remaining: 9, attackIn: 9 })
+
+    syncLoadout(world, undoLearn(studied)!)
+
+    expect(world.skills.map((skill) => skill.skillId)).toEqual(['lienLoi'])
+    expect(world.cooldowns).toHaveLength(1)
+    expect(world.summons).toEqual([])
+  })
+})

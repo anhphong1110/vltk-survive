@@ -2,6 +2,7 @@ import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
 import { MODES } from '../data/modes'
 import { STAGE } from '../data/stage'
+import { startTraining } from '../sim/run'
 import { createMenu } from '../view/menu'
 import { recordText } from '../view/selectView'
 import { INK, THEME, write } from '../view/theme'
@@ -35,8 +36,13 @@ export class Menu extends Scene {
         size: 15,
         onPress: () => this.scene.start('Select', { mode }),
       })),
-      { id: 'milestones', box: { x: 140, y: 294, w: 177, h: 28 }, label: 'Cột Mốc', onPress: () => this.scene.start('Milestones') },
-      { id: 'settings', box: { x: 323, y: 294, w: 177, h: 28 }, label: 'Tùy chọn', onPress: () => this.scene.start('Settings') },
+      { id: 'training', box: { x: 140, y: 294, w: 116, h: 28 }, label: 'Sân tập', onPress: () => this.train() },
+      { id: 'milestones', box: { x: 262, y: 294, w: 116, h: 28 }, label: 'Cột Mốc', onPress: () => this.scene.start('Milestones') },
+      { id: 'settings', box: { x: 384, y: 294, w: 116, h: 28 }, label: 'Tùy chọn', onPress: () => this.scene.start('Settings') },
     ])
+  }
+
+  private train(): void {
+    this.scene.start('Battle', { run: startTraining(STAGE.characters[0], Date.now() >>> 0) })
   }
 }

@@ -29,6 +29,7 @@ import { stepShots, type Shot } from './shots'
 import { OPENING_SPAWN_BUDGET, spawnBosses, spawnEnemies } from './spawner'
 import { stepStatuses } from './statuses'
 import { stepTelegraphs, type Telegraph } from './telegraphs'
+import { stepTraining, trainingPosts, type TrainingPost } from './training'
 
 export { ARENA, STEP, VIEW, viewRect } from './arena'
 export { waveDef }
@@ -91,6 +92,7 @@ export interface World {
   grid: Grid
   spawnBudget: number
   lastEnemyId: number
+  training: TrainingPost[] | null
 }
 
 export function createWorld(setup: {
@@ -101,8 +103,9 @@ export function createWorld(setup: {
   seed: number
   buffs?: BuffLoadout
   relics?: readonly RelicId[]
+  training?: boolean
 }): World {
-  const { build, skills, wave, seed, buffs: [left, right] = [null, null], relics = [] } = setup
+  const { build, skills, wave, seed, buffs: [left, right] = [null, null], relics = [], training = false } = setup
   const world: World = {
     time: 0,
     wave,
@@ -135,10 +138,12 @@ export function createWorld(setup: {
     grid: createGrid(),
     spawnBudget: OPENING_SPAWN_BUDGET,
     lastEnemyId: 0,
+    training: training ? trainingPosts() : null,
   }
   world.hero.shield = shieldCapacity(world)
   const { boss } = waveDef(wave)
   if (boss) spawnBosses(world, boss)
+  stepTraining(world)
   return world
 }
 
@@ -149,7 +154,7 @@ export function stepWorld(world: World, input: Input): void {
   stepHero(world, input)
   stepBuffs(world, input)
   stepShield(world)
-  spawnEnemies(world)
+  if (!world.training) spawnEnemies(world)
   stepStatuses(world)
   stepBirths(world)
   stepEnemies(world)
@@ -168,7 +173,8 @@ export function stepWorld(world: World, input: Input): void {
   stepTelegraphs(world)
   stepCoins(world)
   releaseWhere(world.enemies, world.pools.enemies, (enemy) => enemy.dead)
-  if (isWaveOver(world)) clearWave(world)
+  if (world.training) stepTraining(world)
+  else if (isWaveOver(world)) clearWave(world)
 }
 
 function isWaveOver(world: World): boolean {

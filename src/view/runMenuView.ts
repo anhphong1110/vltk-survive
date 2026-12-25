@@ -1,10 +1,11 @@
-export type RunContext = 'battle' | 'shop'
+export type RunContext = 'battle' | 'shop' | 'training'
 
 export type RunMenuScreen = 'root' | 'settings' | 'confirm'
 
 export type RunMenuAction =
   | { type: 'resume' }
   | { type: 'leave' }
+  | { type: 'arts' }
   | { type: 'show'; screen: RunMenuScreen; focus?: string }
 
 export interface RunMenuButton {
@@ -31,16 +32,18 @@ export function runMenuBack(screen: RunMenuScreen): RunMenuAction {
 }
 
 export function runMenuClick(screen: RunMenuScreen, context: RunContext, insidePanel: boolean): RunMenuAction | null {
-  return screen === 'root' && context === 'battle' && !insidePanel ? { type: 'resume' } : null
+  return screen === 'root' && context !== 'shop' && !insidePanel ? { type: 'resume' } : null
 }
 
 function rootPage(context: RunContext): RunMenuPage {
-  const battle = context === 'battle'
+  const fighting = context !== 'shop'
+  const arts: RunMenuButton[] = context === 'training' ? [{ id: 'arts', label: 'Võ Công', action: { type: 'arts' } }] : []
   return {
-    title: battle ? 'Tạm dừng' : 'Tạm nghỉ',
-    lines: [battle ? 'Esc hoặc bấm ra ngoài khung để chơi tiếp' : 'Esc để quay lại'],
+    title: fighting ? 'Tạm dừng' : 'Tạm nghỉ',
+    lines: [fighting ? 'Esc hoặc bấm ra ngoài khung để chơi tiếp' : 'Esc để quay lại'],
     buttons: [
       { id: 'continue', label: 'Chơi tiếp', action: { type: 'resume' } },
+      ...arts,
       { id: 'settings', label: 'Tùy chọn', action: { type: 'show', screen: 'settings' } },
       { id: 'menu', label: 'Về menu', action: { type: 'show', screen: 'confirm' } },
     ],
@@ -59,9 +62,10 @@ function settingsPage(): RunMenuPage {
 
 function confirmPage(context: RunContext): RunMenuPage {
   const unfinished = context === 'battle' ? ['Quái đã hạ trong màn đang dở không được tính.'] : []
+  const lost = ['Lượt chơi này sẽ mất.', ...unfinished, 'Nhân vật đã mở vẫn được giữ.']
   return {
     title: 'Về menu?',
-    lines: ['Lượt chơi này sẽ mất.', ...unfinished, 'Nhân vật đã mở vẫn được giữ.'],
+    lines: context === 'training' ? ['Sân tập không ghi vào tiến trình.'] : lost,
     buttons: [
       { id: 'stay', label: 'Ở lại', action: runMenuBack('confirm') },
       { id: 'leave', label: 'Bỏ lượt, về menu', action: { type: 'leave' } },

@@ -6,6 +6,8 @@ import { characterById } from '../data/characters'
 import type { Side } from '../rules/buffs'
 import { createBattle, finishWave, type Run } from '../sim/run'
 import { stepBattle } from '../sim/runEvents'
+import { syncLoadout } from '../sim/training'
+import type { Purse } from '../view/hud'
 import type { World } from '../sim/world'
 import { battleClick, battleKey, type BattleCommand, type BattleState } from '../view/battleKeys'
 import { battleMessage } from '../view/battleMessage'
@@ -24,6 +26,7 @@ export class Battle extends Scene {
   private world!: World
   private view!: BattleView
   private listeners!: AbortController
+  private purse!: Purse
   private readonly controls = createInputState()
   private readonly budget = createFrameBudget()
   private readonly loop = createLoop(() => {
@@ -42,9 +45,10 @@ export class Battle extends Scene {
 
   create(): void {
     const character = characterById(this.run.characterId)
+    this.purse = { gold: this.run.gold, exp: this.run.exp }
     this.view = createBattleView(this, character, {
       comfort: () => sessionOf(this).progress.settings,
-      purse: { gold: this.run.gold, exp: this.run.exp },
+      purse: this.purse,
     })
     this.world = createBattle(this.run)
     audio.playTrack(trackForWave(this.world.wave))
@@ -69,18 +73,23 @@ export class Battle extends Scene {
   }
 
   private get state(): BattleState {
-    return { over: this.world.status !== 'fighting', paused: this.loop.paused }
+    return { over: this.world.status !== 'fighting', paused: this.loop.paused, training: this.run.training }
   }
 
   private pause(): void {
+    this.suspend('RunMenu', this.run.training ? { training: this.run } : {})
+  }
+
+  private suspend(overlay: 'RunMenu' | 'Arts', data: object): void {
     this.controls.clear()
     if (this.state.over || this.state.paused) return
     this.loop.pause()
     audio.hold(true)
-    openOverlay(this, 'RunMenu')
+    openOverlay(this, overlay, data)
   }
 
-  private resume(): void {
+  private resume(_systems: unknown, data?: { run?: Run }): void {
+    if (data?.run) this.adopt(data.run)
     this.loop.resume()
     this.budget.interrupt()
     audio.hold(false)
@@ -88,7 +97,14 @@ export class Battle extends Scene {
 
   private perform(command: BattleCommand | null): void {
     if (command === 'pause') this.pause()
+    else if (command === 'arts') this.suspend('Arts', { run: this.run })
     else if (command === 'continue') this.leave()
+  }
+
+  private adopt(run: Run): void {
+    this.run = run
+    this.purse.exp = run.exp
+    syncLoadout(this.world, run)
   }
 
   private keyDown(event: KeyboardEvent): void {

@@ -6,9 +6,8 @@ import { FINAL_WAVE } from '../data/waves'
 import { refundFor, type Worn } from '../rules/gear'
 import { createRng } from '../rules/rng'
 import { openShop, rerollPrice, type Offer, type ShopState } from '../rules/shop'
-import { buffsOf, type Learned } from '../rules/tree'
-import type { BuffChoice, BuffLoadout } from '../rules/buffs'
-import { loadoutOf } from './loadout'
+import { treeCost, type Learned } from '../rules/tree'
+import { boundBuffs, loadoutOf } from './loadout'
 import { bossRelic, createWorld, type World } from './world'
 
 export type Bindings = [BuffId | null, BuffId | null]
@@ -59,14 +58,16 @@ export function startRun(characterId: string, mode: ModeId, seed: number, relic:
   }
 }
 
+export function startTraining(characterId: string, seed: number): Run {
+  const run = startRun(characterId, 'chinhTong', seed)
+  return { ...run, exp: treeCost(loadoutOf(run).tree), training: true }
+}
+
 export function createBattle(run: Run): World {
   const { character, tree, skills, build } = loadoutOf(run)
-  const buffs = buffsOf(tree, run.learned)
-  const bound = (id: BuffId | null): BuffChoice | null => buffs.find((buff) => buff.id === id) ?? null
-  const [left, right] = run.bindings
-  const loadout: BuffLoadout = [bound(left), bound(right)]
-  const seed = deriveSeed(run.seed, run.wave, 0)
-  return createWorld({ character, build, skills, wave: run.wave, seed, buffs: loadout, relics: run.relics })
+  const { wave, relics, training } = run
+  const seed = deriveSeed(run.seed, wave, 0)
+  return createWorld({ character, build, skills, wave, seed, buffs: boundBuffs(run, tree), relics, training })
 }
 
 export function finishWave(run: Run, world: World): Run {

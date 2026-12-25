@@ -10,7 +10,7 @@ import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
 import { INK, THEME, panel, write } from '../view/theme'
 import type { BuffId } from '../data/buffs'
 import { loadoutOf } from '../sim/loadout'
-import { openOverlay } from './overlay'
+import { closeOverlay, openOverlay } from './overlay'
 import { restFooter } from './restFooter'
 
 const CARD = { left: 10, top: 28, w: 130, h: 92, pitchX: 134, pitchY: 98 }
@@ -21,21 +21,28 @@ export class Arts extends Scene {
   private run!: Run
   private menu!: Menu
   private selected!: SlotId
+  private battle?: string
 
   constructor() {
     super('Arts')
   }
 
-  init({ run }: { run: Run }): void {
+  init({ run, from }: { run: Run; from?: string }): void {
     this.run = run
+    this.battle = from
     this.selected = 'root'
   }
 
   create(): void {
-    audio.playTrack('menu')
+    if (!this.battle) audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
-    this.menu = createMenu(this, () => openOverlay(this, 'RunMenu', { run: this.run }))
+    this.menu = createMenu(this, () => this.back())
     this.render()
+  }
+
+  private back(): void {
+    if (this.battle) closeOverlay(this, this.battle, { run: this.run })
+    else openOverlay(this, 'RunMenu', { run: this.run })
   }
 
   private apply(run: Run | null): void {
@@ -62,13 +69,19 @@ export class Arts extends Scene {
     this.menu.show([
       ...view.slots.map((slot, index) => this.card(slot, index)),
       ...this.actions(view, selected),
-      ...restFooter(this, this.run),
+      ...(this.battle ? [this.closeButton()] : restFooter(this, this.run)),
     ])
   }
 
+  private closeButton(): ButtonSpec {
+    return { id: 'close', box: { x: 422, y: 328, w: 208, h: 26 }, label: 'Đóng', onPress: () => this.back() }
+  }
+
   private drawHeader({ wave, exp, gold }: ArtsView): void {
-    write(this, 10, 6, `Võ Công · sau màn ${wave}/${STAGE.lastWave}`, { size: 14, color: INK.gold })
-    write(this, 630, 6, `Kinh nghiệm: ${exp} · Vàng: ${gold}`, { size: 14, color: INK.gold, originX: 1 })
+    const place = this.battle ? 'sân tập' : `sau màn ${wave}/${STAGE.lastWave}`
+    const purse = this.battle ? `Kinh nghiệm: ${exp}` : `Kinh nghiệm: ${exp} · Vàng: ${gold}`
+    write(this, 10, 6, `Võ Công · ${place}`, { size: 14, color: INK.gold })
+    write(this, 630, 6, purse, { size: 14, color: INK.gold, originX: 1 })
   }
 
   private card(slot: ArtsSlotView, index: number): ButtonSpec {
