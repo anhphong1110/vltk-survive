@@ -1,0 +1,22 @@
+{
+  "bản": "Trúc Lâm · mẫu chuyển động 02, chưa duyệt để đưa vào game",
+  "nguồn": "Astra dựng hình mới cho Võ Nhân bằng công cụ tạo ảnh và xử lý từng lớp tại máy. Dựa trên bảng ý tưởng nguyên bản 01 (truc-lam.png, vo-cong.png, chieu-thuc.png). Không lấy hình, khung chuyển động hay giao diện của trò chơi khác.",
+  "hình": {
+    "hero/upper.png": "Hai bảng vẽ mới Trương Cổ tám hướng: giữ trượng và vươn tay. Tách nét áo, chỉnh tay chéo, chuyển trọng tâm, đà vai và tay áo để dựng 192 khung thân trên.",
+    "hero/lower.png": "Tách vạt áo, đai và ủng từ tranh nhân vật mới; dựng lại từng bước theo hông, gối, gót, độ sâu và độ bay của vải. 576 khung, gồm 512 bước chạy dùng chung khi ra chiêu.",
+    "hero/staff.png": "Trượng vẽ mới với thân gỗ, khoen đồng, vòng treo, ngọc và dây son. 768 khung bám điểm nắm, bốn cấp từ chưa trang bị đến phẩm cao.",
+    "hero/frames.json": "Tọa độ ô, hông và tâm ngọc đầu trượng tính khi xuất ba bảng. Ảnh gấp đôi kích thước chơi.",
+    "stage/day.webp": "Tranh mới sân đá phủ rêu giữa rừng trúc. Góc nhìn cao hơn và sân rộng hơn bản 01; không có người hoặc chiêu vẽ sẵn.",
+    "stage/night.webp": "Cùng tranh và tọa độ với ban ngày. Phối lại sắc xanh, độ bóng đá ướt và phản chiếu hai đèn rìa sân. Mưa được vẽ riêng.",
+    "stage/foes.png": "Bốn dáng chạy vẽ mới cho mỗi loại: thổ phỉ, sói xám, cung thủ, Trại Chủ Hắc Lâm. Cắt theo đường bao, bổ sung cung, chỉnh nhịp chân và thân thành sáu khung mỗi hàng.",
+    "stage/accents.png": "Mặt nạ lấy từ vải đỏ trên từng dáng địch, lọc theo vùng khăn, vòng cổ và đai, giữ độ đậm nhạt. Đồng minh dùng lại dáng thổ phỉ.",
+    "pilot/baseline.png": "Hai ô nguyên bản Liên Lôi và Thiên Kiếp ở hàng trên cùng, cột 1 và 3 của vo-cong.png bản 01, cắt riêng và thu về 256 px.",
+    "pilot/nostalgia.png": "Vẽ mới nét sét gãy nối điểm và mây nén trên ba cột sét. Giảm số mảng sáng, giữ khoảng chàm để đọc ở 22 px.",
+    "pilot/casts.png": "Nét điện phân nhánh và quầng sáng tự vẽ trên nền trong. Mỗi hàng tách điểm phát, đường sét và dấu trúng; không cắt cảnh từ chieu-thuc.png."
+  },
+  "đốiChiếu": "Chưa đối chiếu chuyển động trực tiếp với trang tham khảo trong đợt dựng này.",
+  "lựaChọn": {
+    "lienLoi": "Chờ người chơi duyệt biểu tượng và nhịp nối tia.",
+    "thienKiep": "Chờ người chơi duyệt biểu tượng và nhịp sét giáng."
+  }
+}

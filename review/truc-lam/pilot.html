@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Võ Nhân · Trúc Lâm — bản thử chuyển động</title>
+    <link rel="stylesheet" href="pilot.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Trúc Lâm · Trương Cổ &amp; hai chiêu mẫu</h1>
+      <p>Bản duyệt riêng, chạy ngoại tuyến, không đọc bản lưu và chưa đổi gì trong game.</p>
+      <p id="status">Đang nạp hình…</p>
+      <p id="boot">Nếu trang không chạy: <code>node review/truc-lam/build.mjs</code> rồi mở <code>.superpowers/truc-lam-02/pilot.html</code>.</p>
+    </header>
+
+    <main>
+      <section class="stage-row">
+        <figure>
+          <canvas id="view"></canvas>
+          <figcaption>Cỡ chơi 640 × 360. Rê chuột để ngắm, bấm để thi triển. WASD đi, Space phát/dừng, dấu chấm tiến từng khung.</figcaption>
+        </figure>
+        <figure>
+          <canvas id="zoomed"></canvas>
+          <figcaption>
+            Phóng lớn cùng thời điểm
+            <input id="zoom" type="range" min="1.5" max="6" step="0.5" aria-label="Độ phóng" />
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="panel">
+        <div class="bar">
+          <button id="play" type="button">❚❚ Tạm dừng</button>
+          <button id="step" type="button">▮▶ Tiến một khung</button>
+          <button id="reset" type="button">↺ Đặt lại</button>
+          <button id="cast" type="button">⚡ Thi triển</button>
+          <output id="meter"></output>
+        </div>
+        <div class="controls">
+          <fieldset><legend>Hướng ngắm</legend><div id="aim" class="compass"></div></fieldset>
+          <fieldset><legend>Hướng đi (độc lập)</legend><div id="travel" class="compass"></div></fieldset>
+          <fieldset><legend>Động tác</legend><div id="motion" class="choice"></div></fieldset>
+          <fieldset><legend>Phẩm chất trượng</legend><div id="tier" class="choice"></div></fieldset>
+          <fieldset><legend>Cảnh</legend><div id="stage" class="choice"></div></fieldset>
+          <fieldset><legend>Chiêu</legend><div id="spell" class="choice"></div></fieldset>
+          <fieldset><legend>Số quái</legend><div id="count" class="choice"></div></fieldset>
+          <fieldset class="checks">
+            <legend>Hiển thị</legend>
+            <label><input id="loop" type="checkbox" /> Lặp chiêu</label>
+            <label><input id="labels" type="checkbox" /> Hiện tên</label>
+            <label><input id="threats" type="checkbox" /> Tên bay và vùng báo đòn</label>
+            <label><input id="lean" type="checkbox" /> Giảm tải</label>
+            <label><input id="recenter" type="checkbox" /> Tới mép sân thì về giữa</label>
+          </fieldset>
+        </div>
+      </section>
+
+      <section>
+        <h2>So hai chiêu cạnh nhau, không tên</h2>
+        <div class="compare">
+          <figure>
+            <canvas id="compare-lienLoi"></canvas>
+            <figcaption>Liên Lôi · tia nối lần lượt từ đầu trượng</figcaption>
+          </figure>
+          <figure>
+            <canvas id="compare-thienKiep"></canvas>
+            <figcaption>Thiên Kiếp · từng cột sét giáng từ trời</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2>Biểu tượng 22 px và 88 px</h2>
+        <div id="icons"></div>
+        <p>Xin ý kiến: biểu tượng và nhịp ra đòn nào gợi nhớ Côn Lôn (Võ Lâm 1)? Phần nào còn lạ? Trả lời riêng cho từng chiêu.</p>
+      </section>
+
+      <section>
+        <details>
+          <summary>Nguồn từng hình</summary>
+          <pre id="sources"></pre>
+        </details>
+      </section>
+    </main>
+    <script src="pilot.js"></script>
+  </body>
+</html>
