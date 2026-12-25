@@ -17,6 +17,7 @@ export function armedWorld({ character = 'lucTranNhac', skills = [], neigong, se
   const owned = skills.map(([skillId, level = 1]) => ({ skillId, level: level as OwnedSkill['level'] }))
   const build = computeBuild(hero, 'chinhTong', owned, [])
   build.stats.crit = 0
+  build.resonance = {}
   if (neigong !== undefined) build.neigong = neigong
   const world = createWorld({ character: hero, build, skills: owned, wave: 1, seed })
   world.spawnBudget = Number.NEGATIVE_INFINITY

@@ -20,9 +20,9 @@ export interface Build {
 }
 
 export const RESONANCE_TIERS = [
-  { count: 2, bonus: 0.1 },
-  { count: 4, bonus: 0.25 },
-  { count: 6, bonus: 0.5 },
+  { ranks: 10, bonus: 0.1 },
+  { ranks: 20, bonus: 0.25 },
+  { ranks: 30, bonus: 0.5 },
 ] as const
 
 const MIN_DASH_COOLDOWN = 1
@@ -38,7 +38,7 @@ export function computeBuild(
   const sects = skills.map((skill) => skillById(skill.skillId).sect)
   return {
     stats: computeStats(character.base, itemIds),
-    resonance: mode === 'loanVo' ? {} : computeResonance(sects),
+    resonance: mode === 'loanVo' ? {} : computeResonance(skills),
     generation: mode === 'chinhTong' ? 0 : computeGeneration(sects),
     neigong: mode === 'loanVo' ? null : character.neigong,
     perks,
@@ -56,17 +56,26 @@ function computeStats(base: BaseStats, itemIds: string[]): Stats {
   return stats
 }
 
-function computeResonance(sects: SectId[]): Build['resonance'] {
+export function sectRanks(skills: OwnedSkill[]): Map<SectId, number> {
+  const ranks = new Map<SectId, number>()
+  for (const { skillId, level } of skills) {
+    const { sect } = skillById(skillId)
+    ranks.set(sect, (ranks.get(sect) ?? 0) + level)
+  }
+  return ranks
+}
+
+function computeResonance(skills: OwnedSkill[]): Build['resonance'] {
   const resonance: Build['resonance'] = {}
-  for (const sect of new Set(sects)) {
-    const bonus = resonanceBonus(sects.filter((other) => other === sect).length)
+  for (const [sect, ranks] of sectRanks(skills)) {
+    const bonus = resonanceBonus(ranks)
     if (bonus > 0) resonance[sect] = bonus
   }
   return resonance
 }
 
-function resonanceBonus(count: number): number {
-  return RESONANCE_TIERS.findLast((tier) => count >= tier.count)?.bonus ?? 0
+function resonanceBonus(ranks: number): number {
+  return RESONANCE_TIERS.findLast((tier) => ranks >= tier.ranks)?.bonus ?? 0
 }
 
 function computeGeneration(sects: SectId[]): number {

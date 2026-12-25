@@ -48,14 +48,14 @@ describe('cộng hưởng và tương sinh', () => {
   const skills = [skill('lienLoi'), skill('tranPhu'), skill('vanDinh'), skill('nguyetNha')]
 
   test('mốc theo từng phái và các cặp hành đang sinh nhau', () => {
-    const view = shopView(inShop({ skills }))
-    expect(view.resonance).toEqual(['Huyền Lôi Quán 2/4 · +10%', 'Thiết Sơn Môn 1/2 · chưa có', 'Hàn Nguyệt Các 1/2 · chưa có'])
+    const view = shopView(inShop({ skills: [skill('lienLoi', 4), skill('tranPhu', 4), skill('vanDinh', 4), skill('nguyetNha', 2), skill('lienLoi', 2)] }))
+    expect(view.resonance).toEqual(['Huyền Lôi Quán 10/20 · +10%', 'Thiết Sơn Môn 4/10 · chưa có', 'Hàn Nguyệt Các 2/10 · chưa có'])
     expect(view.generation).toEqual(['Thổ sinh Kim', 'Kim sinh Thủy', 'Tổng +16% sát thương'])
   })
 
   test('mốc cuối là tối đa', () => {
-    const six = Array.from({ length: 6 }, () => skill('lienLoi'))
-    expect(shopView(inShop({ skills: six })).resonance).toEqual(['Huyền Lôi Quán 6/6 · +50%'])
+    const eight = Array.from({ length: 8 }, () => skill('lienLoi', 4))
+    expect(shopView(inShop({ skills: eight })).resonance).toEqual(['Huyền Lôi Quán 32/30 · +50%'])
   })
 
   test('chế độ không dùng thì nói rõ', () => {

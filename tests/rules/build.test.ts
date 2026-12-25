@@ -8,15 +8,16 @@ const own = (...ids: string[]): OwnedSkill[] => ids.map((skillId) => ({ skillId,
 const character = CHARACTERS[0]
 
 describe('cộng hưởng', () => {
-  test.each([
-    [['lienLoi', 'lienLoi'], 0.1],
-    [['lienLoi', 'lienLoi', 'tranPhu', 'loiTrong'], 0.25],
-    [['lienLoi', 'lienLoi', 'tranPhu', 'loiTrong', 'thienKiep', 'thienKiep'], 0.5],
-  ])('cộng hưởng Dung Hợp %j', (ids, bonus) => {
-    expect(computeBuild(character, 'dungHop', own(...ids), []).resonance).toEqual({ huyenLoi: bonus })
+  test('tính theo tổng cấp chiêu cùng phái', () => {
+    const skills: OwnedSkill[] = [
+      { skillId: 'lienLoi', level: 7 },
+      { skillId: 'tranPhu', level: 3 },
+      { skillId: 'nguyetNha', level: 9 },
+    ]
+    expect(computeBuild(character, 'dungHop', skills, []).resonance).toEqual({ huyenLoi: 0.1 })
   })
 
-  test('một chiêu không có cộng hưởng, phái nhân vật không tính', () => {
+  test('một chiêu cấp 1 không có cộng hưởng, phái nhân vật không tính', () => {
     expect(computeBuild(character, 'dungHop', own('lienLoi'), []).resonance).toEqual({})
   })
 })

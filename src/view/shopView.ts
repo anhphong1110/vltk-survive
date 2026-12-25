@@ -3,7 +3,7 @@ import { itemById } from '../data/items'
 import { ELEMENT_NAMES, elementOfSect, sectById } from '../data/sects'
 import { skillById } from '../data/skills'
 import type { Element, SectId } from '../data/types'
-import { RESONANCE_TIERS, computeBuild, type Build, type OwnedSkill } from '../rules/build'
+import { RESONANCE_TIERS, computeBuild, sectRanks, type Build, type OwnedSkill } from '../rules/build'
 import { generates } from '../rules/elements'
 import { rerollPrice, sellPrice, type Offer } from '../rules/shop'
 import { buy, merge, reroll, sell, toggleLock, type Run } from '../sim/run'
@@ -102,12 +102,10 @@ function shortSectName(sect: SectId): string {
 
 function resonanceLines(run: Run, build: Build): string[] {
   if (run.mode === 'loanVo') return ['Loạn Võ không có cộng hưởng']
-  const sects = run.skills.map((skill) => skillById(skill.skillId).sect)
-  return [...new Set(sects)].map((sect) => {
-    const count = sects.filter((other) => other === sect).length
-    const goal = RESONANCE_TIERS.find((tier) => count < tier.count) ?? RESONANCE_TIERS.at(-1)!
+  return [...sectRanks(run.skills)].map(([sect, ranks]) => {
+    const goal = RESONANCE_TIERS.find((tier) => ranks < tier.ranks) ?? RESONANCE_TIERS.at(-1)!
     const bonus = build.resonance[sect]
-    return `${sectById(sect).name} ${count}/${goal.count} · ${bonus ? percent(bonus) : 'chưa có'}`
+    return `${sectById(sect).name} ${ranks}/${goal.ranks} · ${bonus ? percent(bonus) : 'chưa có'}`
   })
 }
 

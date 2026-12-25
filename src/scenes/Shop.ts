@@ -136,7 +136,7 @@ export class Shop extends Scene {
   }
 
   private drawBuild({ resonance, generation }: ShopView): void {
-    this.drawList(10, 'Cộng hưởng phái · 2/4/6 ô: +10/25/50%', resonance)
+    this.drawList(10, 'Cộng hưởng phái · cấp 10/20/30: +10/25/50%', resonance)
     this.drawList(322, 'Tương sinh · mỗi cặp +8% sát thương', generation)
   }
 
