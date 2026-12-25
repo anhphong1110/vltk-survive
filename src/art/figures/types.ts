@@ -1,0 +1,28 @@
+import type { Pen } from '../pen'
+
+export type Motion = 'idle' | 'run' | 'dash' | 'cast'
+export type Facing = 'front' | 'back'
+export type FrameKey = `${Motion}-${Facing}/${number}`
+
+export const MOTION_FRAMES: Record<Motion, number> = { idle: 4, run: 8, dash: 1, cast: 3 }
+
+export interface Look {
+  accent: string
+  tier: 0 | 1 | 2 | 3
+}
+
+export interface Figure {
+  width: number
+  height: number
+  originY: number
+  facings: Facing[]
+  motions: Motion[]
+  paint(pen: Pen, frame: FrameKey, look: Look): void
+}
+
+export const frameKey = (motion: Motion, facing: Facing, index: number): FrameKey => `${motion}-${facing}/${index}`
+
+export function parseFrame(frame: FrameKey): { motion: Motion; facing: Facing; index: number } {
+  const [motion, facing, index] = frame.split(/[-/]/)
+  return { motion: motion as Motion, facing: facing as Facing, index: Number(index) }
+}

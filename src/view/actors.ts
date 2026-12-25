@@ -1,4 +1,5 @@
 import { ENEMY_ART } from '../art/enemies'
+import { BAKE_SCALE } from '../art/figures/bake'
 import { elementOfSect } from '../data/sects'
 import type { CharacterDef } from '../data/types'
 import type { Ally } from '../sim/allies'
@@ -6,7 +7,7 @@ import { isDashing } from '../sim/hero'
 import type { Coin, Enemy, World } from '../sim/world'
 import { COLORS, ELEMENT_COLORS } from './colors'
 import type { Painter } from './painter'
-import { HERO_ORIGIN_Y, enemyFrame, heroFrame } from './sprites'
+import { enemyFrame, heroFigure, heroFrame, heroMotion } from './sprites'
 
 export function drawCoins(painter: Painter, coins: readonly Coin[]): void {
   for (const { x, y } of coins) painter.draw('diamond', x, y, 6, 8, COLORS.silver)
@@ -42,18 +43,27 @@ export function drawAllies(painter: Painter, allies: readonly Ally[]): void {
   }
 }
 
-export function drawHero(painter: Painter, world: World, character: CharacterDef, moving: boolean): void {
+export function drawHero(
+  painter: Painter,
+  world: World,
+  character: CharacterDef,
+  { moving, castAt }: { moving: boolean; castAt: number },
+): void {
   const { x, y, radius, heading, aim, shield } = world.hero
   const color = ELEMENT_COLORS[elementOfSect(character.sect)]
   const dashing = isDashing(world.hero)
-  const frame = heroFrame(aim.dir, dashing, moving, world.time)
+  const sinceCast = world.time - castAt
+  const motion = heroMotion({ dashing, moving, sinceCast })
+  const { frame, flip } = heroFrame(aim.dir, motion, motion === 'cast' ? sinceCast : world.time)
+  const look = { originY: heroFigure(character.id).originY, scale: 1 / BAKE_SCALE, flip }
+  painter.draw('glow', x, y + radius - 1, 52, 24, color, 0.4)
   painter.draw('disc', x, y + radius - 1, 24, 9, COLORS.black, 0.5)
   painter.draw('ring', x, y + radius - 1, 30, 13, color, 0.7)
   if (dashing) {
     for (const trail of [3, 2, 1]) {
-      painter.sprite(character.id, frame, x - heading.x * trail * 14, y - heading.y * trail * 14, { originY: HERO_ORIGIN_Y, alpha: 0.45 / trail, tint: color })
+      painter.sprite(character.id, frame, x - heading.x * trail * 14, y - heading.y * trail * 14, { ...look, alpha: 0.45 / trail, tint: color })
     }
   }
-  painter.sprite(character.id, frame, x, y, { originY: HERO_ORIGIN_Y })
-  if (shield > 0) painter.ring(x, y - 6, radius + 12, ELEMENT_COLORS.tho, 0.9)
+  painter.sprite(character.id, frame, x, y, look)
+  if (shield > 0) painter.ring(x, y - 14, radius + 18, ELEMENT_COLORS.tho, 0.9)
 }

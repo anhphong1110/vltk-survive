@@ -29,6 +29,10 @@ export interface Bounds {
   bottom: number
 }
 
+function blankContext(): object {
+  return new Proxy({}, { get: () => () => ({ addColorStop: () => {} }) })
+}
+
 export function layoutScene(session: object = {}) {
   const shapes: Shape[] = []
   const make = (kind: Shape['kind'], x: number, y: number, extra: Partial<Shape> = {}) => {
@@ -64,7 +68,12 @@ export function layoutScene(session: object = {}) {
     registry: { get: () => session },
     scale: { width: 640, on: () => {}, off: () => {} },
     sys: { isActive: () => true },
-    textures: { exists: () => true },
+    textures: {
+      exists: () => true,
+      get: () => ({ customData: {} }),
+      remove: () => {},
+      createCanvas: () => ({ context: blankContext(), add: () => {}, refresh: () => {}, customData: {} }),
+    },
     scene: { key: 'Scene', pause: () => {}, launch: () => {}, start: () => {}, stop: () => {}, resume: () => {} },
   }
 

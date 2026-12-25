@@ -1,5 +1,6 @@
 import type { Scene } from 'phaser'
 import type { CharacterDef } from '../data/types'
+import type { Worn } from '../rules/gear'
 import type { Settings } from '../rules/milestones'
 import { viewRect, waveDef, type World } from '../sim/world'
 import { drawAllies, drawCoins, drawEnemies, drawHero, drawShadows } from './actors'
@@ -12,7 +13,7 @@ import { createScenery } from './scenery'
 import { shakeFor } from './shake'
 import { bakeShapes } from './shapes'
 import { drawEnemyAttacks, drawSkills } from './skills'
-import { bakeActors } from './sprites'
+import { bakeEnemies, bakeHero } from './sprites'
 import { drawTelegraphs } from './telegraphs'
 
 export interface BattleView {
@@ -25,6 +26,7 @@ type Comfort = Pick<Settings, 'reduceFlash' | 'screenShake'>
 export interface BattleViewOptions {
   comfort: () => Comfort
   purse: Purse
+  worn: Worn
 }
 
 const DEPTH = {
@@ -42,10 +44,11 @@ const DEPTH = {
 export function createBattleView(
   scene: Scene,
   character: CharacterDef,
-  { comfort = () => ({ reduceFlash: false, screenShake: true }), purse = { gold: 0, exp: 0 } }: Partial<BattleViewOptions> = {},
+  { comfort = () => ({ reduceFlash: false, screenShake: true }), purse = { gold: 0, exp: 0 }, worn = {} }: Partial<BattleViewOptions> = {},
 ): BattleView {
   bakeShapes(scene)
-  bakeActors(scene, character.id)
+  bakeHero(scene, character, worn)
+  bakeEnemies(scene)
   const scenery = createScenery(scene, DEPTH.floor)
   const corpses = createPainter(scene, DEPTH.corpses)
   const enemies = createPainter(scene, DEPTH.enemies)
@@ -59,6 +62,7 @@ export function createBattleView(
   const hud = createHud(scene, DEPTH.hud, purse)
   let previous = { x: 0, y: 0 }
   let moving = false
+  let castAt = -Infinity
 
   return {
     step(world) {
@@ -69,6 +73,7 @@ export function createBattleView(
       numbers.tick()
       const { screenShake } = comfort()
       for (const event of world.events) {
+        if (event.type === 'cast') castAt = world.time
         effects.add(event, world.hero)
         numbers.add(event)
         if (screenShake) shakeFor(scene, event)
@@ -85,7 +90,7 @@ export function createBattleView(
       drawShadows(corpses, world.enemies)
       drawEnemies(enemies, world)
       drawAllies(hero, world.allies)
-      drawHero(hero, world, character, moving)
+      drawHero(hero, world, character, { moving, castAt })
       drawSkills(skills, world, reduceFlash)
       effects.draw(skills, view, reduceFlash, lean)
       effects.drawHostile(enemyAttacks, reduceFlash)

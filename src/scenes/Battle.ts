@@ -54,6 +54,7 @@ export class Battle extends Scene {
     this.view = createBattleView(this, character, {
       comfort: () => sessionOf(this).progress.settings,
       purse: this.purse,
+      worn: this.run.worn,
     })
     this.world = createBattle(this.run)
     this.sinceOver = 0

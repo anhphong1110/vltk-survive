@@ -9,6 +9,7 @@ export interface SpriteOptions {
   scale?: number
   originY?: number
   tint?: number
+  flip?: boolean
 }
 
 export interface EffectPainter {

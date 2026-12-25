@@ -1,24 +1,40 @@
 import type { Scene } from 'phaser'
 import { bakePixels, bakeSprite, frameName } from '../art/bake'
-import { CHARACTER_ART } from '../art/characters'
 import { shardKey } from '../art/effects/shatter'
 import { ENEMY_ART } from '../art/enemies'
-import { ELEMENT_EYES } from '../art/palette'
+import { HERO_FIGURES } from '../art/figures'
+import { bakeFigure } from '../art/figures/bake'
+import { frameKey, MOTION_FRAMES, type Figure, type FrameKey, type Look, type Motion } from '../art/figures/types'
+import { ELEMENT_COLORS, ELEMENT_EYES } from '../art/palette'
 import type { AnimKey, Side } from '../art/pixels'
-import { ELEMENTS, type CharacterId } from '../data/types'
+import { gearById } from '../data/gear'
+import { elementOfSect } from '../data/sects'
+import { ELEMENTS, type CharacterDef, type CharacterId, type Rarity } from '../data/types'
+import type { Worn } from '../rules/gear'
 import type { Point } from '../sim/arena'
 import type { Enemy } from '../sim/enemies'
 
-export const HERO_ORIGIN_Y = 0.7
-
 const ENEMY_FPS = 8
-const RUN_FPS = 11
-const IDLE_FPS = 2.5
+const FPS: Record<Motion, number> = { idle: 5, run: 14, dash: 1, cast: 15 }
+export const CAST_SECONDS = MOTION_FRAMES.cast / FPS.cast
+const TIERS: Record<Rarity, Look['tier']> = { thuong: 1, quy: 2, hiem: 3 }
 
-export const bakeCharacter = (scene: Scene, id: CharacterId) => bakeSprite(scene, id, CHARACTER_ART[id])
+export function heroFigure(id: CharacterId): Figure {
+  const figure = HERO_FIGURES[id]
+  if (!figure) throw new Error(`No figure for: ${id}`)
+  return figure
+}
 
-export function bakeActors(scene: Scene, characterId: CharacterId): void {
-  bakeCharacter(scene, characterId)
+export function heroLook({ sect }: CharacterDef, { weapon }: Worn = {}): Look {
+  const accent = `#${ELEMENT_COLORS[elementOfSect(sect)].toString(16).padStart(6, '0')}`
+  return { accent, tier: weapon ? TIERS[gearById(weapon).rarity] : 0 }
+}
+
+export function bakeHero(scene: Scene, character: CharacterDef, worn?: Worn): void {
+  bakeFigure(scene, character.id, heroFigure(character.id), heroLook(character, worn))
+}
+
+export function bakeEnemies(scene: Scene): void {
   for (const [kind, art] of Object.entries(ENEMY_ART)) {
     for (const element of ELEMENTS) {
       const { bright, dim } = ELEMENT_EYES[element]
@@ -34,11 +50,17 @@ export function sideOf({ x, y }: Point): Side {
   return y < 0 ? 'up' : 'down'
 }
 
-export function heroFrame(facing: Point, dashing: boolean, moving: boolean, time: number): string {
-  const side = sideOf(facing)
-  if (dashing) return frameName(`dash-${side}`, 0)
-  if (moving) return frameName(`run-${side}`, Math.floor(time * RUN_FPS) % 4)
-  return frameName(`idle-${side}`, Math.floor(time * IDLE_FPS) % 2)
+export function heroMotion({ dashing, moving, sinceCast }: { dashing: boolean; moving: boolean; sinceCast: number }): Motion {
+  if (dashing) return 'dash'
+  if (sinceCast < CAST_SECONDS) return 'cast'
+  return moving ? 'run' : 'idle'
+}
+
+export function heroFrame(aim: Point, motion: Motion, time: number): { frame: FrameKey; flip: boolean } {
+  const facing = sideOf(aim) === 'up' ? 'back' : 'front'
+  const elapsed = Math.floor(time * FPS[motion])
+  const index = motion === 'cast' ? Math.min(elapsed, MOTION_FRAMES.cast - 1) : elapsed % MOTION_FRAMES[motion]
+  return { frame: frameKey(motion, facing, index), flip: aim.x < 0 }
 }
 
 export function enemyFrame(enemy: Enemy, target: Point, time: number): string {

@@ -1,4 +1,3 @@
-import { line as thinLine } from '../characters/body'
 import { mirrored, put, stamp, type PixelGrid } from '../pixels'
 
 export type Shade = (offset: number, depth: number) => string
@@ -31,6 +30,13 @@ export function oval(grid: PixelGrid, cx: number, cy: number, rx: number, ry: nu
   for (let y = -ry; y < ry; y++) {
     const half = Math.round(rx * Math.sqrt(1 - ((y + 0.5) / ry) ** 2))
     span(grid, cx, cy + y, half, shade, (y + ry) / (2 * ry - 1))
+  }
+}
+
+function thinLine(grid: PixelGrid, fromX: number, fromY: number, toX: number, toY: number, pixel: string): void {
+  const steps = Math.max(Math.abs(toX - fromX), Math.abs(toY - fromY), 1)
+  for (let step = 0; step <= steps; step++) {
+    put(grid, Math.round(fromX + ((toX - fromX) * step) / steps), Math.round(fromY + ((toY - fromY) * step) / steps), pixel)
   }
 }
 

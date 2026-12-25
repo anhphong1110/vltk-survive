@@ -1,18 +1,20 @@
 import { Scene, type GameObjects } from 'phaser'
 import { audio } from '../audio/engine'
-import { frameName } from '../art/bake'
+import { BAKE_SCALE } from '../art/figures/bake'
+import { frameKey } from '../art/figures/types'
+import { characterById } from '../data/characters'
 import { MODES } from '../data/modes'
 import type { ModeId, RelicId } from '../data/types'
 import { createMenu, type ButtonSpec } from '../view/menu'
 import { applyDisplay } from '../view/display'
 import { playableCards, recordText, relicChoices, type CharacterCard } from '../view/selectView'
-import { bakeCharacter } from '../view/sprites'
+import { bakeHero } from '../view/sprites'
 import { INK, TEXT, THEME, elementTextColor, panel, write } from '../view/theme'
 import { freshRun } from './freshRun'
 import { sessionOf } from './sessionOf'
 
 const DETAILS = { x: 378, y: 34, w: 252, h: 318 }
-const PORTRAIT = { x: 590, y: 38, scale: 2, lockedTint: 0x6a6470, lockedAlpha: 0.6 }
+const PORTRAIT = { x: 590, y: 34, scale: 1.25, lockedTint: 0x6a6470, lockedAlpha: 0.6 }
 const BESIDE_PORTRAIT = 165
 const CARD_PITCH = 49
 const RELICS_PER_ROW = 3
@@ -44,7 +46,7 @@ export class Select extends Scene {
     const { unlocked, bestWave } = sessionOf(this).progress
     write(this, 630, 12, recordText(bestWave[this.mode]), { color: INK.gold, originX: 1 })
     const roster = playableCards(this.mode, unlocked)
-    for (const card of roster) bakeCharacter(this, card.id)
+    for (const card of roster) bakeHero(this, characterById(card.id))
     const cards = roster.map((card, index) => this.cardButton(card, index))
     if (roster.length > 0) this.showDetails(roster[0])
     createMenu(this, back).show(
@@ -82,7 +84,7 @@ export class Select extends Scene {
 
   private portrait({ id, unlocked }: CharacterCard): GameObjects.Image {
     const { x, y, scale, lockedTint, lockedAlpha } = PORTRAIT
-    const image = this.add.image(x, y, id, frameName('idle-down', 0)).setOrigin(0.5, 0).setScale(scale)
+    const image = this.add.image(x, y, id, frameKey('idle', 'front', 0)).setOrigin(0.5, 0).setScale(scale / BAKE_SCALE)
     return unlocked ? image : image.setTint(lockedTint).setAlpha(lockedAlpha)
   }
 
