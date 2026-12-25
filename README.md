@@ -1,10 +1,21 @@
 # Võ Nhân
 
-Game võ hiệp chơi trên trình duyệt. Bạn chọn một trong 10 nhân vật, một mình chống lại bầy quái qua 20 màn (trùm ở màn 5, 10, 15 và 20). Chiêu thức tự ra đòn, việc của bạn là di chuyển, né, ngắm bằng con trỏ chuột (chiêu sét nảy và chiêu giáng xuống đất đi theo hướng ngắm), và giữa các màn thì vào tiệm mua chiêu và vật phẩm, bán hoặc ghép chiêu. Lúc đầu có 3 nhân vật, những người còn lại mở dần khi bạn đạt các cột mốc.
+Game võ hiệp chơi trên trình duyệt. Một mình chống lại bầy quái: chiêu thức tự ra đòn về phía con trỏ chuột, việc của bạn là di chuyển, né, ngắm, bật buff đúng lúc, và giữa các màn thì luyện võ công và sắm trang bị.
+
+## Bản chơi thử chặng 1
+
+Bản này có:
+
+- Một nhân vật: **Trương Cổ**, đạo sĩ phái Huyền Lôi.
+- Một chế độ: **Chính Tông** (chỉ dùng chiêu của phái mình, có nội công và cộng hưởng).
+- **Màn 1 đến 5** ở rừng trúc, gặp thổ phỉ, sói, cung thủ (từ màn 3) và trùm Trại Chủ Hắc Lâm ở màn 5. Qua màn 5 là hết bản chơi thử.
+- **Sân tập** để thử cả cây võ công.
+
+Chưa có trong bản này: 9 nhân vật còn lại, chế độ Dung Hợp và Loạn Võ (nút hiện "Có ở chặng sau"), màn 6 đến 20, ba trùm sau và bảo vật của họ. Cột mốc vẫn được ghi (ví dụ qua màn 5 mở Tô Yến) nhưng nhân vật mở được chưa chọn để chơi được.
 
 ## Cài đặt và chạy
 
-Cần máy tính có bàn phím.
+Cần máy tính có bàn phím và chuột hoặc bàn di chuột.
 
 1. Cài [Node.js](https://nodejs.org) phiên bản 22.14 trở lên.
 2. Mở cửa sổ dòng lệnh (Terminal trên macOS, PowerShell trên Windows) và chuyển vào thư mục của game.
@@ -20,25 +31,74 @@ Trong trận:
 | Phím | Tác dụng |
 | --- | --- |
 | `W` `A` `S` `D` hoặc phím mũi tên | Di chuyển |
-| `Space` | Lướt né (không trúng đòn trong chốc lát, sau đó phải chờ hồi) |
+| Rê chuột | Ngắm; nhân vật quay mặt về phía con trỏ, kể cả khi chạy lùi |
+| Chuột trái hoặc `Q` | Bật buff thứ nhất |
+| Chuột phải hoặc `E` | Bật buff thứ hai (trên máy Mac, `Ctrl` + bấm chuột cũng được) |
+| `Space` | Lướt né theo hướng đang chạy (không trúng đòn trong chốc lát, sau đó phải chờ hồi) |
 | `Esc` | Tạm dừng và mở menu; bấm lần nữa để chơi tiếp |
+| `K` | Chỉ ở sân tập: mở trang Võ Công |
 | `Enter` hoặc bấm chuột | Đi tiếp khi qua màn hoặc khi gục ngã |
 
-Game tự tạm dừng khi bạn chuyển sang cửa sổ hoặc thẻ khác.
+Con trỏ ra ngoài khung game thì hướng ngắm giữ nguyên. Game tự tạm dừng khi bạn chuyển sang cửa sổ hoặc thẻ khác.
 
-Khi tạm dừng, menu có **Chơi tiếp**, **Tùy chọn** và **Về menu** (bấm ra ngoài khung cũng là chơi tiếp). Về menu phải xác nhận: lượt chơi sẽ mất, quái đã hạ trong màn đang dở không được tính, nhân vật đã mở vẫn giữ.
+Khi tạm dừng, menu có **Chơi tiếp**, **Tùy chọn** và **Về menu** (ở sân tập có thêm **Võ Công**); bấm ra ngoài khung cũng là chơi tiếp. Về menu phải xác nhận: lượt chơi sẽ mất, quái đã hạ trong màn đang dở không được tính, nhân vật đã mở vẫn giữ.
 
-Trong menu và tiệm: chọn bằng phím mũi tên, `W` `A` `S` `D` hoặc `Tab`; xác nhận bằng `Enter`, `Space` hoặc bấm chuột. `Esc` để quay lại ở các màn chọn nhân vật, cột mốc, tùy chọn và kết quả; trong tiệm, `Esc` mở menu đó và bấm lần nữa để đóng. Nút **Thông tin** trong tiệm cho xem chỉ số, trang bị đang có, sức mạnh từng cấp chiêu và tương khắc.
+Ngoài trận: chọn bằng phím mũi tên, `W` `A` `S` `D` hoặc `Tab`; xác nhận bằng `Enter`, `Space` hoặc bấm chuột. `Esc` để quay lại ở các trang chọn nhân vật, cột mốc, tùy chọn và kết quả; ở trang Võ Công và Cửa Hàng giữa hai màn, `Esc` mở menu tạm nghỉ.
 
 Mục **Tùy chọn** cho phép giảm chớp sáng, tắt rung màn hình, chỉnh âm lượng nhạc và tiếng động.
 
-## Ba chế độ
+## Đánh như thế nào
 
-- **Chính Tông:** chỉ dùng chiêu của phái mình, có nội công và cộng hưởng.
-- **Dung Hợp:** nửa chiêu phái mình, nửa chiêu phái khác, có đủ mọi cơ chế.
-- **Loạn Võ:** chiêu phái nào cũng như nhau, chỉ còn tương sinh.
+Mọi chiêu đã học tự ra liên tục, kể cả khi chưa có quái.
 
-Tương khắc (cả ba chế độ): chiêu đánh quái thuộc hành bị khắc gây thêm 25% sát thương, theo vòng Kim → Mộc → Thổ → Thủy → Hỏa → Kim.
+| Chiêu | Cách ngắm |
+| --- | --- |
+| Liên Lôi (chiêu gốc) | Trúng quái gần nhất trong góc hẹp quanh hướng ngắm (20 độ mỗi bên) rồi nảy sang quái khác |
+| Trấn Phù | Giáng xuống chỗ con trỏ, xa nhất đến hết tầm |
+| Lôi Trống | Sóng trống quanh người, không cần ngắm |
+| Thiên Kiếp | Sét đánh khắp màn hình, không cần ngắm |
+
+Buff bật lên kéo dài 6 giây, sau 15 giây kể từ lúc bật thì dùng lại được; đầu mỗi màn luôn sẵn sàng. Buff học được đầu tiên tự vào chuột trái, buff thứ hai vào chuột phải; buff thứ ba phải tự gắn ở trang Võ Công.
+
+Hạ quái được kinh nghiệm ngay, còn vàng rơi trên sân, lại gần là tự hút (hết màn thì thu hết). Hết màn máu đầy lại.
+
+**Tương khắc:** chiêu đánh quái thuộc hành bị khắc gây thêm 25% sát thương, theo vòng Kim → Mộc → Thổ → Thủy → Hỏa → Kim. Trương Cổ hành Thổ nên đánh đau hơn lên quái hành Thủy (dây, khăn màu xanh dương).
+
+**Nội công** của Trương Cổ: Liên Lôi nảy thêm 3 mục tiêu. **Cộng hưởng:** tổng cấp các chiêu đánh đạt 10, 20, 30 thì sát thương tăng 10%, 25%, 50%.
+
+## Giữa hai màn
+
+Có hai trang, qua lại tùy ý, và nút **Vào màn** kế tiếp ở cả hai. Nút **Thông tin** cho xem chỉ số, bảo vật đang có, cộng hưởng và tương khắc.
+
+### Võ Công: cây kỹ năng
+
+Dùng kinh nghiệm để học và nâng cấp. Cây làm lại từ đầu mỗi lượt chơi, kinh nghiệm chưa dùng được giữ sang màn sau.
+
+| Ô | Cấp tối đa | Mở khi |
+| --- | --- | --- |
+| Liên Lôi | 10 | Có sẵn cấp 1 |
+| Tụ Lôi (buff: tăng sát thương) | 5 | Liên Lôi cấp 2 |
+| **Lối Trống:** Lôi Trống | 10 | Liên Lôi cấp 4 |
+| Trống Trận (buff: ra chiêu nhanh hơn) | 5 | Lôi Trống cấp 4 |
+| Dư Âm (cường hóa: sóng trống dội lại) | 5 | Trống Trận cấp 2 |
+| **Lối Phù:** Trấn Phù | 10 | Liên Lôi cấp 4 |
+| Hộ Thân Phù (buff: giảm sát thương nhận vào) | 5 | Trấn Phù cấp 4 |
+| Dẫn Lôi (cường hóa: bùa nổ gọi thêm sét) | 5 | Hộ Thân Phù cấp 2 |
+| Thiên Kiếp (tuyệt chiêu) | 10 | Dư Âm hoặc Dẫn Lôi cấp 2 |
+
+Chiêu đánh đổi hình ở cấp 4, thêm hiệu ứng ở cấp 7 và nổ thêm ở cấp 10. Cường hóa luôn có tác dụng, không cần bấm. Nút **Hoàn lại** gỡ lần lượt từng lần nâng trong cùng lần nghỉ; đã vào màn kế thì không gỡ được nữa.
+
+### Cửa Hàng: trang bị
+
+Chỉ bán trang bị, trả bằng vàng. Mỗi lần nghỉ bày 4 món trong số 25 món, mặc ở 5 chỗ: vũ khí, áo, mũ, giày, trang sức. Mỗi món ghi so sánh với món đang mặc. Mua món mới cho chỗ đã mặc thì món cũ tự bán lại nửa giá. Có thể **Khóa** món để giữ lại cho lần sau, hoặc trả vàng để **Đổi hàng**.
+
+## Bảo vật
+
+Hạ Trại Chủ Hắc Lâm được **Hổ Phù Hắc Lâm** (cứ 12 giây gọi hai lâu la đánh giúp). Món này được giữ mãi trong bộ sưu tập, xem ở trang **Cột Mốc**. Vì trùm này ở màn cuối của bản chơi thử, bạn dùng nó từ lượt sau: ở trang chọn nhân vật, chọn mang theo ở hàng **Bảo vật**. Đang mang mà hạ trùm thì nhận 100 vàng.
+
+## Sân tập
+
+Bấm **Sân tập** ở menu chính. Bạn được cho sẵn đủ kinh nghiệm để học cả cây, nâng hoặc hoàn lại lúc nào cũng được (`K`). Có 5 hình nộm đứng yên và 5 hình nộm đuổi theo; hết máu thì tự đầy lại. Sân tập không có cửa hàng, không cho vàng và không ghi kỷ lục hay cột mốc.
 
 ## Đưa game lên mạng
 
@@ -51,12 +111,14 @@ Bấm đúp vào `dist/index.html` sẽ không chạy được, game cần đư�
 
 ## Tiến trình được lưu ở đâu
 
-Nhân vật đã mở, cột mốc, bảo vật và tùy chọn được lưu ngay trong trình duyệt (localStorage, mục `docBoGiangHo`), không gửi đi đâu. Mỗi trình duyệt và mỗi địa chỉ web có bản lưu riêng; xóa dữ liệu trang web là mất. Lượt chơi đang dở không được lưu: đóng hoặc tải lại trang là phải bắt đầu lượt mới. Đừng chơi ở hai thẻ cùng lúc: thẻ này có thể ghi đè tiến trình thẻ kia vừa lưu.
+Nhân vật đã mở, cột mốc, kỷ lục, bảo vật đã sưu tập và tùy chọn được lưu ngay trong trình duyệt (localStorage, mục `docBoGiangHo`), không gửi đi đâu. Mỗi trình duyệt và mỗi địa chỉ web có bản lưu riêng; xóa dữ liệu trang web là mất. Lượt chơi đang dở (cả cây võ công, vàng và trang bị) không được lưu: đóng hoặc tải lại trang là phải bắt đầu lượt mới. Đừng chơi ở hai thẻ cùng lúc: thẻ này có thể ghi đè tiến trình thẻ kia vừa lưu.
+
+Tiến trình của bản cũ được giữ khi mở bằng bản này ở cùng địa chỉ. Chiều ngược lại thì không: bản cũ không đọc được bản lưu mới và sẽ ghi đè bằng tiến trình trống.
 
 ## Kiểm tra (dành cho người sửa game)
 
 - `npm test`: bộ kiểm tra thông thường.
-- `npm run test:balance`: cho máy tự chơi để kiểm tra độ cân bằng, chạy khoảng 10 phút.
+- `npm run test:balance`: cho máy tự chơi màn 1–5 bằng Trương Cổ, mỗi lối đánh 8 lần, để kiểm tra độ cân bằng; chạy chưa đến một phút.
 
 ## Bản quyền
 
