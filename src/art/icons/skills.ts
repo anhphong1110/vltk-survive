@@ -38,8 +38,8 @@ const warBanner: Draw = (pen) => {
 }
 
 const wardShield: Draw = (pen) => {
-  path(pen, 'M2 2L7 5L12 1L17 5L22 2L21 12Q19 19 12 23Q5 19 3 12Z', BLUE)
-  polygon(pen, [10, 6, 14, 6, 14, 10, 17, 10, 17, 13, 14, 13, 14, 18, 10, 18, 10, 13, 7, 13, 7, 10, 10, 10], GOLD)
+  ring(pen, 12, 12, 11.5, 8.5, BLUE)
+  path(pen, 'M7.5 7.5L12 9L16.5 7.5L16 13Q15 16 12 17.5Q9 16 8 13Z', GOLD)
 }
 
 const echoWaves: Draw = (pen) => {

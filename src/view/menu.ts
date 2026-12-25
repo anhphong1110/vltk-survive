@@ -4,6 +4,7 @@ import { menuKey, moveFocus, stepFocus, type Box, type MenuCommand } from './foc
 import { INK, THEME, write } from './theme'
 
 const SELECTED_OUTSET = 2.5
+export const SELECTED_REACH = SELECTED_OUTSET + 1
 
 export interface ButtonSpec {
   id: string

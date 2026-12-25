@@ -2,53 +2,55 @@ import type { Rect } from '../../sim/arena'
 import { LINE_WIDTH } from '../../sim/telegraphs'
 import { viewRect, type Telegraph, type World } from '../../sim/world'
 import type { Arrow } from '../bossMarkers'
+import { reachesCircle, reachesRect, reachesSegment, type Reach } from './reach'
 
-export type Zone = 'topLeft' | 'topCenter' | 'topRight' | 'bottom'
+export type Zone = 'topLeft' | 'topCenter' | 'bottom'
 
-export type ZoneAlphas = Record<Zone, number>
+export type BackingAlphas = Record<Zone, number>
 
 const ZONES: Record<Zone, Rect> = {
   topLeft: { x: 0, y: 0, w: 230, h: 40 },
   topCenter: { x: 200, y: 0, w: 240, h: 50 },
-  topRight: { x: 470, y: 0, w: 170, h: 40 },
   bottom: { x: 178, y: 314, w: 284, h: 46 },
 }
-const HIDDEN_ALPHA = 0.3
+const SEE_THROUGH_ALPHA = 0.25
+const EXIT_MARGIN = 12
 const HERO_FIGURE = { halfWidth: 16, above: 50, below: 10 }
 const ARROW_REACH = 13
 
-export function zoneAlphas(world: World, arrows: readonly Arrow[]): ZoneAlphas {
+export function createBackingFade(): (world: World, arrows: readonly Arrow[]) => BackingAlphas {
+  const faded = new Set<Zone>()
+  return (world, arrows) => {
+    const reaches = importantThings(world, arrows)
+    const alphaOf = (zone: Zone) => {
+      const area = faded.has(zone) ? widened(ZONES[zone], EXIT_MARGIN) : ZONES[zone]
+      const covered = reaches.some((reaching) => reaching(area))
+      if (covered) faded.add(zone)
+      else faded.delete(zone)
+      return covered ? SEE_THROUGH_ALPHA : 1
+    }
+    return { topLeft: alphaOf('topLeft'), topCenter: alphaOf('topCenter'), bottom: alphaOf('bottom') }
+  }
+}
+
+function importantThings(world: World, arrows: readonly Arrow[]): Reach[] {
   const view = viewRect(world.hero)
-  const onScreen = ({ x, y, w, h }: Rect) => ({ x: x - view.x, y: y - view.y, w, h })
   const { halfWidth, above, below } = HERO_FIGURE
-  const hero = { x: world.hero.x - halfWidth, y: world.hero.y - above, w: halfWidth * 2, h: above + below }
-  const important = [
-    onScreen(hero),
-    ...world.telegraphs.map((telegraph) => onScreen(bounds(telegraph))),
-    ...arrows.map(({ x, y }) => ({ x: x - ARROW_REACH, y: y - ARROW_REACH, w: ARROW_REACH * 2, h: ARROW_REACH * 2 })),
+  const hero = { x: world.hero.x - view.x - halfWidth, y: world.hero.y - view.y - above, w: halfWidth * 2, h: above + below }
+  return [
+    reachesRect(hero),
+    ...world.telegraphs.map((telegraph) => reachOf(telegraph, view)),
+    ...arrows.map(({ x, y }) => reachesRect({ x: x - ARROW_REACH, y: y - ARROW_REACH, w: ARROW_REACH * 2, h: ARROW_REACH * 2 })),
   ]
-  const alphaOf = (zone: Rect) => (important.some((rect) => intersects(zone, rect)) ? HIDDEN_ALPHA : 1)
-  return {
-    topLeft: alphaOf(ZONES.topLeft),
-    topCenter: alphaOf(ZONES.topCenter),
-    topRight: alphaOf(ZONES.topRight),
-    bottom: alphaOf(ZONES.bottom),
-  }
 }
 
-function bounds({ shape, x, y, size, angle }: Telegraph): Rect {
-  if (shape === 'circle') return { x: x - size, y: y - size, w: size * 2, h: size * 2 }
-  const endX = x + Math.cos(angle) * size
-  const endY = y + Math.sin(angle) * size
-  const half = LINE_WIDTH / 2
-  return {
-    x: Math.min(x, endX) - half,
-    y: Math.min(y, endY) - half,
-    w: Math.abs(endX - x) + LINE_WIDTH,
-    h: Math.abs(endY - y) + LINE_WIDTH,
-  }
+function reachOf({ shape, x, y, size, angle }: Telegraph, view: Rect): Reach {
+  const from = { x: x - view.x, y: y - view.y }
+  if (shape === 'circle') return reachesCircle(from, size)
+  const to = { x: from.x + Math.cos(angle) * size, y: from.y + Math.sin(angle) * size }
+  return reachesSegment(from, to, LINE_WIDTH)
 }
 
-function intersects(a: Rect, b: Rect): boolean {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+function widened({ x, y, w, h }: Rect, margin: number): Rect {
+  return { x: x - margin, y: y - margin, w: w + margin * 2, h: h + margin * 2 }
 }

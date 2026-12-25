@@ -1,4 +1,5 @@
 import type { Scene } from 'phaser'
+import type { SlotId } from '../data/trees/types'
 import { nextWave, type Run } from '../sim/run'
 import { restEvents } from '../sim/runEvents'
 import type { ButtonSpec } from '../view/menu'
@@ -11,7 +12,7 @@ const TABS = [
   { id: 'shop', key: 'Shop', label: 'Cửa Hàng', x: 114 },
 ]
 
-export function restFooter(scene: Scene, run: Run): ButtonSpec[] {
+export function restFooter(scene: Scene, run: Run, slot?: SlotId): ButtonSpec[] {
   const tabs = TABS.map(({ id, key, label, x }) => ({
     id,
     box: { x, y: 328, w: 100, h: 26 },
@@ -19,7 +20,7 @@ export function restFooter(scene: Scene, run: Run): ButtonSpec[] {
     size: TEXT.body,
     enabled: scene.scene.key !== key,
     selected: scene.scene.key === key,
-    onPress: () => scene.scene.start(key, { run }),
+    onPress: () => scene.scene.start(key, { run, slot, focusId: id }),
   }))
   return [
     ...tabs,

@@ -5,7 +5,7 @@ import { COLORS } from '../colors'
 import type { Painter } from '../painter'
 import { TEXT } from '../theme'
 import { hudLabel } from './label'
-import type { ZoneAlphas } from './zones'
+import type { BackingAlphas } from './zones'
 
 export interface Purse {
   gold: number
@@ -27,7 +27,7 @@ export function createVitals(scene: Scene, depth: number, purse: Purse) {
   const bossName = label(VIEW.w / 2, BOSS_BAR_TOP + BOSS_BAR_HEIGHT + 1, 0.5)
 
   return {
-    draw(painter: Painter, world: World, boss: ReturnType<typeof bossHealth>, alphas: ZoneAlphas): void {
+    draw(painter: Painter, world: World, boss: ReturnType<typeof bossHealth>, alphas: BackingAlphas): void {
       const { hero, build } = world
       const length = waveDef(world.wave).duration
       bar(painter, MARGIN, 10, hero.hp / hero.maxHp, COLORS.health, alphas.topLeft)
@@ -36,12 +36,12 @@ export function createVitals(scene: Scene, depth: number, purse: Purse) {
         const left = (VIEW.w - BOSS_BAR_WIDTH) / 2
         bar(painter, BOSS_BAR_TOP, BOSS_BAR_HEIGHT, boss.ratio, COLORS.danger, alphas.topCenter, left, BOSS_BAR_WIDTH)
       }
-      bossName.setText(boss?.name ?? '').setAlpha(alphas.topCenter)
-      health.setText(`${Math.ceil(hero.hp)}/${hero.maxHp}`).setAlpha(alphas.topLeft)
-      dash.setText('Khinh công').setAlpha(alphas.topLeft)
+      health.setText(`${Math.ceil(hero.hp)}/${hero.maxHp}`)
+      dash.setText('Khinh công')
       const stage = length === null ? `Màn ${world.wave}` : `Màn ${world.wave} · ${Math.ceil(Math.max(0, length - world.time))}`
-      timer.setText(world.training ? 'Sân tập · K: Võ Công' : stage).setAlpha(alphas.topCenter)
-      earnings.setText(`Vàng: ${purse.gold + world.collected}\nKinh nghiệm: ${purse.exp + world.expGained}`).setAlpha(alphas.topRight)
+      timer.setText(world.training ? 'Sân tập · K: Võ Công' : stage)
+      earnings.setText(`Vàng: ${purse.gold + world.collected}\nKinh nghiệm: ${purse.exp + world.expGained}`)
+      bossName.setText(boss?.name ?? '')
     },
   }
 }
@@ -52,11 +52,14 @@ function bar(
   height: number,
   ratio: number,
   color: number,
-  alpha: number,
+  trackAlpha: number,
   left = MARGIN,
   width = BAR_WIDTH,
 ): void {
   const filled = width * Math.min(Math.max(ratio, 0), 1)
-  painter.draw('square', left + width / 2, top + height / 2, width + 2, height + 2, COLORS.black, alpha * 0.8)
-  painter.draw('square', left + filled / 2, top + height / 2, filled, height, color, alpha)
+  const middle = top + height / 2
+  const outline = filled > 0 ? filled + 2 : 0
+  painter.draw('square', left + width / 2, middle, width + 2, height + 2, COLORS.black, trackAlpha * 0.8)
+  painter.draw('square', left + filled / 2, middle, outline, height + 2, COLORS.black)
+  painter.draw('square', left + filled / 2, middle, filled, height, color)
 }

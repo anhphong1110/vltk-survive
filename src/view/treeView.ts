@@ -1,12 +1,14 @@
 import type { Scene } from 'phaser'
 import { SLOT_KIND } from '../data/trees/types'
 import type { ArtsSlotView, ArtsView } from './artsView'
+import type { Box } from './focus'
 import type { ButtonSpec } from './menu'
 import { drawIcon, INK, TEXT, THEME, write } from './theme'
 import { connector, laneLabelPoints, treeLayout } from './treeLayout'
 
 export const SIDE_NAMES = ['chuột trái', 'chuột phải'] as const
 const BOUND_LABELS = ['Chuột trái', 'Chuột phải'] as const
+const LOCKED_BORDER_INSET = 3
 
 export function drawTree(scene: Scene, { lanes, links }: ArtsView): void {
   const layout = treeLayout()
@@ -28,7 +30,7 @@ export function treeNode(slot: ArtsSlotView, selected: boolean, onPress: () => v
     label: slot.name,
     selected,
     onPress,
-    face: (scene, { x, y, w }) => {
+    face: (scene, { x, y, w, h }) => {
       const center = x + w / 2
       drawNodeIcon(scene, slot, center, y + 19)
       write(scene, center, y + 37, slot.name, { originX: 0.5 })
@@ -37,14 +39,23 @@ export function treeNode(slot: ArtsSlotView, selected: boolean, onPress: () => v
         write(scene, center, y + 61, BOUND_LABELS[slot.bound], { size: TEXT.small, color: INK.gold, originX: 0.5 })
       }
       if (slot.canLearn) write(scene, x + 6, y + 3, '+', { size: TEXT.heading, color: INK.gold })
+      if (slot.state === 'locked') markLocked(scene, { x, y, w, h })
     },
   }
 }
 
 function drawNodeIcon(scene: Scene, { slot, id, state }: ArtsSlotView, x: number, y: number): void {
   drawIcon(scene, SLOT_KIND[slot] === 'buff' ? 'squareBadge' : 'roundBadge', x, y, 32)
-  drawIcon(scene, id, x, y, 24).setAlpha(state === 'locked' ? 0.35 : 1)
+  drawIcon(scene, id, x, y, 24)
   if (state === 'locked') drawIcon(scene, 'lock', x + 12, y + 8, 14)
+}
+
+function markLocked(scene: Scene, { x, y, w, h }: Box): void {
+  const inset = LOCKED_BORDER_INSET
+  scene.add
+    .rectangle(x + inset, y + inset, w - inset * 2, h - inset * 2)
+    .setOrigin(0)
+    .setStrokeStyle(1, THEME.locked)
 }
 
 function stateText({ state, rank }: ArtsSlotView): string {

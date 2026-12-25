@@ -33,8 +33,8 @@ describe('đồ đang mặc, đổi hàng', () => {
   test('luôn đủ 5 chỗ mặc', () => {
     const { worn } = shopView(inShop({ worn: { boots: 'giayCo' } }))
     expect(worn.map((each) => each.slot)).toEqual(['Vũ khí', 'Áo', 'Mũ', 'Giày', 'Trang sức'])
-    expect(worn[3]).toEqual({ slot: 'Giày', name: 'Giày Cỏ', description: 'Tốc chạy +10' })
-    expect(worn[0]).toEqual({ slot: 'Vũ khí', name: null, description: '' })
+    expect(worn[3]).toEqual({ slot: 'Giày', gearId: 'giayCo', name: 'Giày Cỏ', description: 'Tốc chạy +10' })
+    expect(worn[0]).toEqual({ slot: 'Vũ khí', gearId: null, name: null, description: '' })
   })
 
   test('giá đổi hàng và khi nào đổi được', () => {
@@ -120,7 +120,7 @@ describe('nút ở trang Cửa Hàng', () => {
     button('Thông tin').handlers.pointerdown()
     expect(shop.scene.launch).toHaveBeenCalledWith('ShopInfo', { from: 'Shop', run })
     button('Võ Công').handlers.pointerdown()
-    expect(shop.scene.start).toHaveBeenCalledWith('Arts', { run })
+    expect(shop.scene.start).toHaveBeenCalledWith('Arts', { run, focusId: 'arts' })
   })
 
   test('cảnh đang tạm dừng thì bỏ qua phím', async () => {

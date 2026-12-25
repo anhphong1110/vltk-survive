@@ -4,6 +4,8 @@ interface Style {
   fontSize: string
   fontStyle?: string
   strokeThickness?: number
+  stroke?: string
+  color?: string
   wordWrap?: { width: number }
 }
 
@@ -11,6 +13,9 @@ interface Shape {
   kind: 'text' | 'rectangle' | 'image' | 'other'
   texture: string
   alpha: number
+  tint: number
+  color: string
+  outline: number | null
   x: number
   y: number
   w: number
@@ -38,7 +43,8 @@ function blankContext(): object {
 export function layoutScene(session: object = {}) {
   const shapes: Shape[] = []
   const make = (kind: Shape['kind'], x: number, y: number, extra: Partial<Shape> = {}) => {
-    const shape: Shape = { kind, x, y, w: 0, h: 0, originX: 0, originY: 0, content: '', texture: '', alpha: 1, active: true, visible: true, ...extra }
+    const unstyled = { content: '', texture: '', alpha: 1, tint: 0xffffff, color: '', outline: null }
+    const shape: Shape = { kind, x, y, w: 0, h: 0, originX: 0, originY: 0, active: true, visible: true, ...unstyled, ...extra }
     shapes.push(shape)
     const chain: unknown = new Proxy(shape, {
       get: (target, property) => {
@@ -49,6 +55,9 @@ export function layoutScene(session: object = {}) {
         if (property === 'setPosition') return (x: number, y: number) => (Object.assign(target, { x, y }), chain)
         if (property === 'setDisplaySize') return (w: number, h: number) => (Object.assign(target, { w, h }), chain)
         if (property === 'setTexture') return (texture: string) => (Object.assign(target, { texture }), chain)
+        if (property === 'setTint') return (tint: number) => (Object.assign(target, { tint }), chain)
+        if (property === 'setColor') return (color: string) => (Object.assign(target, { color }), chain)
+        if (property === 'setStrokeStyle') return (_width: number, outline: number) => (Object.assign(target, { outline }), chain)
         if (property === 'destroy') return () => (target.active = false)
         return property in target ? target[property as keyof Shape] : () => chain
       },
@@ -59,7 +68,7 @@ export function layoutScene(session: object = {}) {
   const parts = {
     add: {
       rectangle: (x: number, y: number, w: number, h: number) => make('rectangle', x, y, { w, h, originX: 0.5, originY: 0.5 }),
-      text: (x: number, y: number, content: string, style: Style) => make('text', x, y, { content, style }),
+      text: (x: number, y: number, content: string, style: Style) => make('text', x, y, { content, style, color: style.color ?? '#ffffff' }),
       image: (x: number, y: number, texture: string) => make('image', x, y, { texture, originX: 0.5, originY: 0.5 }),
     },
     cameras: { main: camera },

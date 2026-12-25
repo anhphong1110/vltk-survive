@@ -1,6 +1,7 @@
 import { bar, CLOTH, disc, GOLD, IRON, path, polygon, ring, type Draw, type Ramp } from './marks'
 
 const PLAIN: Ramp = ['#54464a', '#44383c', '#362c30']
+const BACKING: Ramp = ['#181012', '#140d0f', '#100a0c']
 
 const MOUSE_BODY = 'M5 9Q5 2 12 2Q19 2 19 9L19 16Q19 22 12 22Q5 22 5 16Z'
 
@@ -21,12 +22,12 @@ const lock: Draw = (pen) => {
 }
 
 const roundBadge: Draw = (pen) => {
-  disc(pen, 12, 12, 11.5, PLAIN)
+  disc(pen, 12, 12, 11.5, BACKING)
   ring(pen, 12, 12, 11.5, 10.3, IRON)
 }
 
 const squareBadge: Draw = (pen) => {
-  polygon(pen, [3, 0.5, 21, 0.5, 23.5, 3, 23.5, 21, 21, 23.5, 3, 23.5, 0.5, 21, 0.5, 3], PLAIN)
+  polygon(pen, [3, 0.5, 21, 0.5, 23.5, 3, 23.5, 21, 21, 23.5, 3, 23.5, 0.5, 21, 0.5, 3], BACKING)
   polygon(pen, [3, 0.5, 21, 0.5, 23.5, 3, 23.5, 21, 21, 23.5, 3, 23.5, 0.5, 21, 0.5, 3, 3, 0.5, 3.6, 1.8, 1.8, 3.6, 1.8, 20.4, 3.6, 22.2, 20.4, 22.2, 22.2, 20.4, 22.2, 3.6, 20.4, 1.8, 3.6, 1.8, 3, 0.5], IRON)
 }
 

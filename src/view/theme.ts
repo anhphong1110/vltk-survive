@@ -16,6 +16,7 @@ export const THEME = {
   gold: 0xe6c065,
   goldDim: 0x6f5a30,
   selected: 0xf3e6c4,
+  locked: 0xc2b4a0,
 } as const
 
 export const INK = {

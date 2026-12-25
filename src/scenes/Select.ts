@@ -50,7 +50,7 @@ export class Select extends Scene {
     const cards = roster.map((card, index) => this.cardButton(card, index))
     if (roster.length > 0) this.showDetails(roster[0])
     createMenu(this, back).show(
-      [...cards, ...this.relicButtons(), { id: 'back', box: { x: 10, y: 326, w: 100, h: 26 }, label: 'Quay lại', onPress: back }],
+      [...cards, ...this.relicButtons(), { id: 'back', box: { x: 10, y: 330, w: 100, h: 26 }, label: 'Quay lại', onPress: back }],
       this.focusId,
     )
   }
@@ -61,7 +61,7 @@ export class Select extends Scene {
       const id = `relic-${relic}`
       return {
         id,
-        box: { x: 56 + (index % RELICS_PER_ROW) * 106, y: 280 + Math.floor(index / RELICS_PER_ROW) * 23, w: 104, h: 21 },
+        box: { x: 52 + (index % RELICS_PER_ROW) * 108, y: 280 + Math.floor(index / RELICS_PER_ROW) * 25, w: 104, h: 21 },
         label: relic === this.relic ? `✓ ${label}` : label,
         size: TEXT.body,
         selected: relic === this.relic,

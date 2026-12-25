@@ -16,6 +16,7 @@ export const SLOT_NAMES: Record<GearSlot, string> = {
 export const RARITY_NAMES: Record<Rarity, string> = { thuong: 'Thường', quy: 'Quý', hiem: 'Hiếm' }
 
 export interface OfferView {
+  gearId: string
   name: string
   kind: string
   rarity: Rarity
@@ -30,6 +31,7 @@ export interface OfferView {
 
 export interface WornView {
   slot: string
+  gearId: string | null
   name: string | null
   description: string
 }
@@ -59,6 +61,7 @@ function offerView(run: Run, offer: Offer, index: number): OfferView {
   const gear = gearById(offer.gearId)
   const canBuy = buy(run, index) !== null
   return {
+    gearId: gear.id,
     name: gear.name,
     kind: `${SLOT_NAMES[gear.slot]} · ${RARITY_NAMES[gear.rarity]}`,
     rarity: gear.rarity,
@@ -74,5 +77,5 @@ function offerView(run: Run, offer: Offer, index: number): OfferView {
 
 function wornView(run: Run, slot: GearSlot): WornView {
   const gear = wornAt(run.worn, slot)
-  return { slot: SLOT_NAMES[slot], name: gear?.name ?? null, description: gear ? modifierText(gear.modifiers) : '' }
+  return { slot: SLOT_NAMES[slot], gearId: gear?.id ?? null, name: gear?.name ?? null, description: gear ? modifierText(gear.modifiers) : '' }
 }

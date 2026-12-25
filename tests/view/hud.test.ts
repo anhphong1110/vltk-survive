@@ -3,19 +3,22 @@ import { describe, expect, test, vi } from 'vitest'
 import { iconKey } from '../../src/art/icons'
 import { BUFF_COOLDOWN, BUFF_DURATION } from '../../src/data/buffs'
 import { activate, readySlot } from '../../src/rules/buffs'
-import { countdown, STEP } from '../../src/sim/arena'
+import { countdown, STEP, viewRect } from '../../src/sim/arena'
 import { createBattle, startRun } from '../../src/sim/run'
 import type { World } from '../../src/sim/world'
+import { COLORS } from '../../src/view/colors'
 import { createHud } from '../../src/view/hud'
 import { buffSlotView } from '../../src/view/hud/buffSlots'
+import { THEME } from '../../src/view/theme'
+import { blend, contrast, rgb } from './contrast'
 import { layoutScene } from './layoutScene'
 
 vi.mock('phaser', () => ({ Scene: class {}, BlendModes: {} }))
 
 const learned = { root: 3, sharedBuff: 2, skillA: 4, buffA: 1 }
 
-function battle(): World {
-  return createBattle({ ...startRun('truongCo', 'chinhTong', 1), learned, bindings: ['tuLoi', 'trongTran'] })
+function battle(wave = 1): World {
+  return createBattle({ ...startRun('truongCo', 'chinhTong', 1), wave, learned, bindings: ['tuLoi', 'trongTran'] })
 }
 
 function hudOn(world: World) {
@@ -88,32 +91,108 @@ describe('màn hình trong trận', () => {
     expect(layout.shapes.length).toBe(count)
   })
 
-  test('mờ đi khi nhân vật đứng dưới, rõ lại khi rời đi', () => {
-    const world = battle()
-    const { hud, shapeOf } = hudOn(world)
-    expect(shapeOf('Q').alpha).toBe(1)
-    world.hero.y = 535
-    hud.draw(world, null)
-    expect(shapeOf('Q').alpha).toBeLessThan(0.5)
-    expect(shapeOf('Khinh công').alpha).toBe(1)
-    world.hero.x = 8
-    world.hero.y = 12
-    hud.draw(world, null)
-    expect(shapeOf('Q').alpha).toBe(1)
-    expect(shapeOf('Khinh công').alpha).toBeLessThan(0.5)
+  test('nhân vật, cảnh báo hay mũi tên nằm dưới: chữ, máu và thanh máu trùm vẫn đạt 4,5:1', () => {
+    for (const wave of [1, 5]) {
+      const world = battle(wave)
+      if (wave === 5) world.enemies = [bossAt(world, 0, -900)]
+      const { hud, layout } = hudOn(world)
+      activate(world.buffs[0]!)
+      for (const [x, y] of [[100, 20], [320, 20], [560, 20], [320, 335]]) {
+        world.telegraphs = [warningAt(world, x, y)]
+        hud.draw(world, null)
+        expect(faintTexts(layout)).toEqual([])
+        expect(barContrast(layout, COLORS.health)).toBeGreaterThanOrEqual(4.5)
+        if (wave === 5) expect(barContrast(layout, COLORS.danger)).toBeGreaterThanOrEqual(4.5)
+      }
+    }
   })
 
-  test('mờ đi khi vùng đỏ cảnh báo nằm dưới', () => {
+  test('nền ô mờ đi để thấy cảnh báo bên dưới, biểu tượng giữ nguyên', () => {
     const world = battle()
-    const { hud, shapeOf } = hudOn(world)
-    world.telegraphs.push({ shape: 'circle', x: world.hero.x, y: world.hero.y + 150, size: 30, angle: 0, remaining: 1, total: 1 })
+    const { hud, layout, shapeOf } = hudOn(world)
+    expect(panelAlpha(layout)).toBeGreaterThan(0.8)
+    world.telegraphs = [warningAt(world, 320, 335)]
     hud.draw(world, null)
-    expect(shapeOf('Q').alpha).toBeLessThan(0.5)
-    world.telegraphs = [{ shape: 'line', x: world.hero.x, y: world.hero.y, size: 200, angle: Math.PI / 2, remaining: 1, total: 1 }]
-    hud.draw(world, null)
-    expect(shapeOf('Q').alpha).toBeLessThan(0.5)
-    world.telegraphs = []
-    hud.draw(world, null)
+    expect(panelAlpha(layout)).toBeLessThanOrEqual(0.3)
     expect(shapeOf('Q').alpha).toBe(1)
+    const icons = layout.shapes.filter((shape) => shape.visible && shape.texture.startsWith('icon:'))
+    expect(icons.map((icon) => icon.alpha)).toEqual(icons.map(() => 1))
+  })
+
+  test('đường cảnh báo chéo chỉ làm mờ vùng nó thật sự đi qua', () => {
+    const world = battle()
+    const { hud, layout } = hudOn(world)
+    const view = viewRect(world.hero)
+    const line = (x: number, y: number, toX: number, toY: number) => ({
+      shape: 'line' as const,
+      x: view.x + x,
+      y: view.y + y,
+      size: Math.hypot(toX - x, toY - y),
+      angle: Math.atan2(toY - y, toX - x),
+      remaining: 1,
+      total: 1,
+    })
+    world.telegraphs = [line(200, 100, 600, 360)]
+    hud.draw(world, null)
+    expect(panelAlpha(layout)).toBeGreaterThan(0.8)
+    world.telegraphs = [line(200, 200, 320, 350)]
+    hud.draw(world, null)
+    expect(panelAlpha(layout)).toBeLessThanOrEqual(0.3)
+  })
+
+  test('không nhấp nháy ở mép vùng: phải ra xa hơn mới rõ lại', () => {
+    const world = battle()
+    const { hud, layout } = hudOn(world)
+    const circleAbove = (gap: number) => {
+      world.telegraphs = [warningAt(world, 320, 314 - 30 - gap)]
+      hud.draw(world, null)
+      return panelAlpha(layout)
+    }
+    expect(circleAbove(4)).toBeGreaterThan(0.8)
+    expect(circleAbove(-2)).toBeLessThanOrEqual(0.3)
+    expect(circleAbove(4)).toBeLessThanOrEqual(0.3)
+    expect(circleAbove(20)).toBeGreaterThan(0.8)
   })
 })
+
+type Layout = ReturnType<typeof layoutScene>
+
+function warningAt(world: World, x: number, y: number) {
+  const view = viewRect(world.hero)
+  return { shape: 'circle' as const, x: view.x + x, y: view.y + y, size: 30, angle: 0, remaining: 1, total: 1 }
+}
+
+function bossAt(world: World, dx: number, dy: number): World['enemies'][number] {
+  return { kind: 'traiChu', x: world.hero.x + dx, y: world.hero.y + dy, radius: 30, hp: 100, maxHp: 100 } as World['enemies'][number]
+}
+
+const BACKDROPS = [rgb(0xffffff), rgb(0x000000), rgb(COLORS.danger)]
+
+function faintTexts(layout: Layout): string[] {
+  return layout.shapes
+    .filter((shape) => shape.kind === 'text' && shape.visible && shape.content !== '')
+    .flatMap(({ content, color, alpha, style }) =>
+      BACKDROPS.filter((under) => contrast(blend(rgb(color), under, alpha), blend(rgb(style!.stroke!), under, alpha)) < 4.5).map(
+        () => `${content} ${alpha}`,
+      ),
+    )
+}
+
+function barContrast(layout: Layout, fill: number): number {
+  const squares = layout.shapes.filter((shape) => shape.visible && shape.texture === 'square')
+  const bar = squares.find((shape) => shape.tint === fill && shape.h <= 10)!
+  const backings = squares.filter(
+    (shape) => shape.tint === COLORS.black && shape.w > bar.w && shape.h > bar.h && Math.abs(shape.y - bar.y) < 1 && Math.abs(shape.x - bar.x) <= (shape.w - bar.w) / 2,
+  )
+  return Math.min(
+    ...BACKDROPS.map((under) => {
+      const backed = backings.reduce((color, backing) => blend(rgb(COLORS.black), color, backing.alpha), under)
+      return contrast(blend(rgb(fill), backed, bar.alpha), backed)
+    }),
+  )
+}
+
+function panelAlpha(layout: Layout): number {
+  const panels = layout.shapes.filter((shape) => shape.visible && shape.tint === THEME.panel && shape.y > 300)
+  return Math.max(...panels.map((panel) => panel.alpha))
+}

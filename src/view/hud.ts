@@ -7,7 +7,7 @@ import { createBuffSlot } from './hud/buffSlots'
 import { hudLabel } from './hud/label'
 import { createSkillRow } from './hud/skillRow'
 import { createVitals, type Purse } from './hud/vitals'
-import { zoneAlphas } from './hud/zones'
+import { createBackingFade } from './hud/zones'
 import { createPainter, type Painter } from './painter'
 import { TEXT } from './theme'
 
@@ -24,11 +24,12 @@ export function createHud(scene: Scene, depth: number, purse: Purse): Hud {
   const skills = createSkillRow(scene, depth)
   const buffs = ([0, 1] as const).map((side) => createBuffSlot(scene, depth, side))
   const banner = hudLabel(scene, depth + 1, VIEW.w / 2, VIEW.h / 2, 0.5, TEXT.heading).setOrigin(0.5)
+  const backingAlphas = createBackingFade()
 
   return {
     draw(world, message) {
       const arrows = bossArrows(world)
-      const alphas = zoneAlphas(world, arrows)
+      const alphas = backingAlphas(world, arrows)
       back.begin()
       overlay.begin()
       if (message) back.draw('square', VIEW.w / 2, VIEW.h / 2, VIEW.w, 80, COLORS.black, 0.7)

@@ -25,6 +25,7 @@ new Game({
   width: VIEW.w,
   height: VIEW.h,
   scale: { mode: Scale.NONE },
+  render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
   callbacks: { postBoot: fitDisplay },
   scene: [Boot, Menu, Select, Battle, Arts, Shop, Result, Milestones, Settings, RunMenu, ShopInfo, Notices],
 })

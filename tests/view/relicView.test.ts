@@ -26,10 +26,10 @@ describe('bảo vật trên giao diện', () => {
     const slots = relicSlots({ ...createProgress(), relics: ['hoPhuHacLam'] })
 
     expect(slots).toEqual([
-      { owned: true, title: 'Hổ Phù Hắc Lâm', detail: 'Cứ 12 giây gọi hai lâu la đánh giúp' },
-      { owned: false, title: '???', detail: 'Hồng Đăng Nương Tử giữ món này' },
-      { owned: false, title: '???', detail: 'Song Đao Huynh Đệ giữ món này' },
-      { owned: false, title: '???', detail: 'Vô Diện Tông Sư giữ món này' },
+      { id: 'hoPhuHacLam', owned: true, title: 'Hổ Phù Hắc Lâm', detail: 'Cứ 12 giây gọi hai lâu la đánh giúp' },
+      { id: 'denHongCham', owned: false, title: '???', detail: 'Hồng Đăng Nương Tử giữ món này' },
+      { id: 'songDaoKhuyet', owned: false, title: '???', detail: 'Song Đao Huynh Đệ giữ món này' },
+      { id: 'matNaVoDien', owned: false, title: '???', detail: 'Vô Diện Tông Sư giữ món này' },
     ])
   })
 

@@ -5,7 +5,7 @@ import type { Level3Effect } from '../data/types'
 import { SLOT_IDS, SLOT_KIND, type SlotId, type TreeDef } from '../data/trees/types'
 import type { Side } from '../rules/buffs'
 import { FORM_RANKS } from '../rules/form'
-import { slotStatus, type Requirement } from '../rules/tree'
+import { slotStatus, requirementsOf, type Requirement } from '../rules/tree'
 import { bindBuff, learn, undoLearn } from '../sim/arts'
 import { BURST_SCALE } from '../sim/blasts'
 import { loadoutOf } from '../sim/loadout'
@@ -45,22 +45,8 @@ export interface ArtsView {
   lanes: TreeDef['lanes']
   slots: ArtsSlotView[]
   links: ArtsLink[]
-  canUndo: boolean
+  undo: { slot: SlotId; label: string } | null
 }
-
-const LINKS: [SlotId, SlotId][] = [
-  ['root', 'sharedBuff'],
-  ['root', 'skillA'],
-  ['root', 'skillB'],
-  ['skillA', 'buffA'],
-  ['skillB', 'buffB'],
-  ['buffA', 'perkA'],
-  ['buffB', 'perkB'],
-  ['perkA', 'ultimate'],
-  ['perkB', 'ultimate'],
-]
-
-const ULTIMATE_PERK_LEVEL = 2
 
 const EFFECT_NAMES: Record<Level3Effect, string> = {
   burn: 'đốt cháy',
@@ -86,15 +72,23 @@ export function artsView(run: Run): ArtsView {
     gold: run.gold,
     lanes: tree.lanes,
     slots,
-    links: LINKS.map(([from, to]) => ({ from, to, open: linkOpen(slots, from, to) })),
-    canUndo: undoLearn(run) !== null,
+    links: links(slots),
+    undo: undoStep(run, tree),
   }
 }
 
-function linkOpen(slots: ArtsSlotView[], from: SlotId, to: SlotId): boolean {
-  const view = (slot: SlotId) => slots.find((each) => each.slot === slot)!
-  const reached = view(to).missing === null
-  return to === 'ultimate' ? reached && view(from).level >= ULTIMATE_PERK_LEVEL : reached
+function links(slots: ArtsSlotView[]): ArtsLink[] {
+  const levelOf = (slot: SlotId) => slots.find((each) => each.slot === slot)!.level
+  return SLOT_IDS.flatMap((to) =>
+    requirementsOf(to).flatMap((need) => need.slots.map((from) => ({ from, to, open: levelOf(from) >= need.level }))),
+  )
+}
+
+function undoStep(run: Run, tree: TreeDef): ArtsView['undo'] {
+  const before = undoLearn(run)
+  if (!before) return null
+  const slot = SLOT_IDS.find((each) => before.learned[each] !== run.learned[each])!
+  return { slot, label: `Hoàn lại ${identity(slot, tree.nodes[slot]).name} cấp ${run.learned[slot]}` }
 }
 
 function stateOf(level: number, max: number, locked: boolean): SlotState {

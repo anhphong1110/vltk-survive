@@ -31,6 +31,10 @@ const REQUIREMENTS: Record<SlotId, Requirement[]> = {
   ultimate: [{ slots: ['perkA', 'perkB'], level: 2 }],
 }
 
+export function requirementsOf(slot: SlotId): Requirement[] {
+  return REQUIREMENTS[slot].map(({ slots, level }) => ({ slots: [...slots], level }))
+}
+
 const PRICE_STEP = 5
 
 export function upgradeCost(slot: SlotId, level: number): number {
@@ -50,9 +54,7 @@ export function slotStatus(tree: TreeDef, slot: SlotId, learned: Learned, exp: n
   const level = levelOf(learned, slot)
   const max = maxLevel(tree, slot)
   const cost = level < max ? upgradeCost(slot, level) : null
-  const missing = REQUIREMENTS[slot]
-    .filter((need) => !need.slots.some((other) => levelOf(learned, other) >= need.level))
-    .map((need) => ({ slots: [...need.slots], level: need.level }))
+  const missing = requirementsOf(slot).filter((need) => !need.slots.some((other) => levelOf(learned, other) >= need.level))
   return { level, max, cost, missing, canLearn: cost !== null && missing.length === 0 && exp >= cost }
 }
 

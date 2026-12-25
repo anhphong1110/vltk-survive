@@ -2,7 +2,7 @@ import { BOSS_STATS } from '../data/bosses'
 import { CHARACTERS, characterById } from '../data/characters'
 import { MILESTONES, type MilestoneDef, type UnlockCondition } from '../data/milestones'
 import { RELICS } from '../data/relics'
-import { MODE_IDS } from '../data/types'
+import { MODE_IDS, type RelicId } from '../data/types'
 import type { Progress } from '../rules/milestones'
 
 export interface MilestoneRow {
@@ -19,6 +19,7 @@ export interface WinRow {
 }
 
 export interface RelicSlot {
+  id: RelicId
   owned: boolean
   title: string
   detail: string
@@ -27,8 +28,8 @@ export interface RelicSlot {
 export function relicSlots({ relics }: Progress): RelicSlot[] {
   return RELICS.map(({ id, name, description, boss }) =>
     relics.includes(id)
-      ? { owned: true, title: name, detail: description }
-      : { owned: false, title: '???', detail: `${BOSS_STATS[boss].name} giữ món này` },
+      ? { id, owned: true, title: name, detail: description }
+      : { id, owned: false, title: '???', detail: `${BOSS_STATS[boss].name} giữ món này` },
   )
 }
 

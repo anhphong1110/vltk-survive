@@ -21,16 +21,18 @@ export class Arts extends Scene {
   private run!: Run
   private menu!: Menu
   private selected!: SlotId
+  private focusId?: string
   private battle?: string
 
   constructor() {
     super('Arts')
   }
 
-  init({ run, from }: { run: Run; from?: string }): void {
+  init({ run, from, slot = 'root', focusId }: { run: Run; from?: string; slot?: SlotId; focusId?: string }): void {
     this.run = run
     this.battle = from
-    this.selected = 'root'
+    this.selected = slot
+    this.focusId = focusId
   }
 
   create(): void {
@@ -38,7 +40,7 @@ export class Arts extends Scene {
     if (!this.battle) audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     this.menu = createMenu(this, () => this.back())
-    this.render()
+    this.render(this.focusId)
   }
 
   private back(): void {
@@ -61,18 +63,26 @@ export class Arts extends Scene {
     this.apply(bindBuff(this.run, side, loadoutOf(this.run).tree.nodes[this.selected] as BuffId))
   }
 
-  private render(): void {
+  private undo(slot: SlotId): void {
+    this.selected = slot
+    this.apply(undoLearn(this.run))
+  }
+
+  private render(focusId?: string): void {
     for (const child of [...this.children.list]) child.destroy()
     const view = artsView(this.run)
     this.drawHeader(view)
     drawTree(this, view)
     const selected = view.slots.find((slot) => slot.slot === this.selected)!
     this.drawDetail(selected)
-    this.menu.show([
-      ...view.slots.map((slot) => treeNode(slot, slot.slot === this.selected, () => this.select(slot.slot))),
-      ...this.actions(view, selected),
-      ...(this.battle ? [this.closeButton()] : restFooter(this, this.run)),
-    ])
+    this.menu.show(
+      [
+        ...view.slots.map((slot) => treeNode(slot, slot.slot === this.selected, () => this.select(slot.slot))),
+        ...this.actions(view, selected),
+        ...(this.battle ? [this.closeButton()] : restFooter(this, this.run, this.selected)),
+      ],
+      focusId,
+    )
   }
 
   private closeButton(): ButtonSpec {
@@ -124,10 +134,10 @@ export class Arts extends Scene {
       {
         id: 'undo',
         box: { x: 428, y: 294, w: 196, h: 22 },
-        label: view.canUndo ? 'Hoàn lại' : 'Chưa có gì để hoàn lại',
+        label: view.undo?.label ?? 'Chưa có gì để hoàn lại',
         size: TEXT.body,
-        enabled: view.canUndo,
-        onPress: () => this.apply(undoLearn(this.run)),
+        enabled: view.undo !== null,
+        onPress: () => view.undo && this.undo(view.undo.slot),
       },
     ]
   }

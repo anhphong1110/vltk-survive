@@ -49,6 +49,12 @@ describe('trang Võ Công', () => {
     const view = artsView(run)
     expect(slot(view, 'sharedBuff')).toMatchObject({ bound: 0, canBind: [false, true] })
     expect(slot(view, 'buffA')).toMatchObject({ bound: null, canBind: [false, false] })
-    expect(view.canUndo).toBe(true)
+    expect(view.undo).toEqual({ slot: 'sharedBuff', label: 'Hoàn lại Tụ Lôi cấp 1' })
+  })
+
+  test('nút hoàn lại nêu đúng ô và cấp sẽ bị bỏ', () => {
+    const run = learn(learn(inShop({ exp: 1000 }), 'root')!, 'root')!
+    expect(artsView(run).undo).toEqual({ slot: 'root', label: 'Hoàn lại Liên Lôi cấp 3' })
+    expect(artsView(inShop()).undo).toBeNull()
   })
 })

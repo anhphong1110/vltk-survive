@@ -1,7 +1,8 @@
 import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
 import { STAGE } from '../data/stage'
-import { GEAR_SLOTS, type Rarity } from '../data/types'
+import type { Rarity } from '../data/types'
+import type { SlotId } from '../data/trees/types'
 import { buy, reroll, toggleLock, type Run } from '../sim/run'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
 import { applyDisplay } from '../view/display'
@@ -18,13 +19,17 @@ const RARITY_BORDERS: Record<Rarity, number> = { thuong: THEME.goldDim, quy: 0x8
 export class Shop extends Scene {
   private run!: Run
   private menu!: Menu
+  private slot?: SlotId
+  private focusId?: string
 
   constructor() {
     super('Shop')
   }
 
-  init({ run }: { run: Run }): void {
+  init({ run, slot, focusId }: { run: Run; slot?: SlotId; focusId?: string }): void {
     this.run = run
+    this.slot = slot
+    this.focusId = focusId
   }
 
   create(): void {
@@ -32,7 +37,7 @@ export class Shop extends Scene {
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     this.menu = createMenu(this, () => openOverlay(this, 'RunMenu', { run: this.run }))
-    this.render()
+    this.render(this.focusId)
   }
 
   private apply(run: Run | null): void {
@@ -41,16 +46,19 @@ export class Shop extends Scene {
     this.render()
   }
 
-  private render(): void {
+  private render(focusId?: string): void {
     for (const child of [...this.children.list]) child.destroy()
     const view = shopView(this.run)
     this.drawHeader(view)
     view.worn.forEach((worn, index) => this.drawWorn(worn, index))
-    this.menu.show([
-      ...view.offers.flatMap((offer, index) => this.drawOffer(offer, index)),
-      this.rerollButton(view),
-      ...restFooter(this, this.run),
-    ])
+    this.menu.show(
+      [
+        ...view.offers.flatMap((offer, index) => this.drawOffer(offer, index)),
+        this.rerollButton(view),
+        ...restFooter(this, this.run, this.slot),
+      ],
+      focusId,
+    )
   }
 
   private drawHeader({ wave, gold }: ShopView): void {
@@ -62,7 +70,7 @@ export class Shop extends Scene {
     const x = OFFER.left + index * OFFER.pitch
     const card = panel(this, { x, y: OFFER.top, w: OFFER.w, h: OFFER.h }, RARITY_BORDERS[offer.rarity])
     if (offer.locked) card.setStrokeStyle(3, RARITY_BORDERS[offer.rarity])
-    drawIcon(this, this.run.shop!.offers[index].gearId, x + 21, OFFER.top + 20, 30)
+    drawIcon(this, offer.gearId, x + 21, OFFER.top + 20, 30)
     write(this, x + 40, OFFER.top + 5, offer.name, { size: 12, color: RARITY_INKS[offer.rarity], width: OFFER.w - 46 })
     const kind = offer.locked ? `${offer.kind} · đã khóa` : offer.kind
     const width = OFFER.w - 12
@@ -89,10 +97,9 @@ export class Shop extends Scene {
     ]
   }
 
-  private drawWorn({ slot, name, description }: WornView, index: number): void {
+  private drawWorn({ slot, gearId, name, description }: WornView, index: number): void {
     const x = WORN.left + index * WORN.pitch
     const width = WORN.w - 12
-    const gearId = this.run.worn[GEAR_SLOTS[index]]
     panel(this, { x, y: WORN.top, w: WORN.w, h: WORN.h })
     write(this, x + 6, WORN.top + 6, slot, { color: INK.muted })
     if (gearId) drawIcon(this, gearId, x + WORN.w - 16, WORN.top + 15, 24)

@@ -1,7 +1,6 @@
 import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
 import { MODES } from '../data/modes'
-import { RELICS } from '../data/relics'
 import { MODE_IDS } from '../data/types'
 import { createMenu } from '../view/menu'
 import { applyDisplay } from '../view/display'
@@ -54,7 +53,7 @@ export class Milestones extends Scene {
       const left = x + index * pitch
       panel(this, { x: left, y, w, h }, slot.owned ? THEME.gold : THEME.goldDim)
       const center = left + w / 2
-      drawIcon(this, slot.owned ? RELICS[index].id : 'lock', left + 13, y + 11, 17)
+      drawIcon(this, slot.owned ? slot.id : 'lock', left + 13, y + 11, 17)
       write(this, center, y + 4, slot.title, { color: slot.owned ? INK.gold : INK.muted, originX: 0.5 })
       write(this, center, y + 21, slot.detail, {
         color: slot.owned ? INK.paper : INK.muted,
