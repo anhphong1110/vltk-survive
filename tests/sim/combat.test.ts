@@ -120,7 +120,7 @@ describe('đạn', () => {
 
     const hp = world.hero.hp
     spawnShot(world, { ...incoming, x: world.hero.x, y: world.hero.y, vx: 0, remaining: 0.1 })
-    stepWorld(world, { x: 0, y: 0, dash: true })
+    stepWorld(world, { ...IDLE, dash: true })
     run(world, 0.08)
     expect(world.hero.hp).toBe(hp)
   })

@@ -2,7 +2,7 @@ import { CHARACTERS } from '../../src/data/characters'
 import { computeBuild, type OwnedSkill } from '../../src/rules/build'
 import { createWorld, stepWorld, STEP, type Input, type World } from '../../src/sim/world'
 
-export const IDLE: Input = { x: 0, y: 0, dash: false }
+export const IDLE: Input = { x: 0, y: 0, dash: false, aim: null }
 
 export function newWorld(wave = 1, seed = 1): World {
   const character = CHARACTERS[0]

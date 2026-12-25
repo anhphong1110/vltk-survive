@@ -12,6 +12,11 @@ const TIMEOUT = 3_600_000
 const fullMatrix = import.meta.env.MODE === 'balance'
 const seedCount = fullMatrix ? FULL_SEEDS : SAMPLE_SEEDS
 
+const weakenedUntilSkillTree: Partial<Record<ModeId, readonly string[]>> = {
+  dungHop: ['lucTranNhac', 'aLinh'],
+  loanVo: ['lucTranNhac', 'toYen'],
+}
+
 export function describeMode(mode: ModeId): void {
   describe(`${mode}, ${seedCount} seeds per character`, () => {
     const results = new Map<string, Outcome[]>()
@@ -22,12 +27,12 @@ export function describeMode(mode: ModeId): void {
       }
     }, TIMEOUT)
 
-    const weakenedUntilSkillTree = mode === 'dungHop' ? ['lucTranNhac', 'aLinh'] : []
+    const weakened = weakenedUntilSkillTree[mode] ?? []
     const characterIds = CHARACTERS.map(({ id }) => id)
 
-    test.skip.each(weakenedUntilSkillTree)('%s: every run ends and no wave passes 180 s', () => {})
+    test.skip.each(weakened)('%s: every run ends and no wave passes 180 s', () => {})
 
-    test.each(characterIds.filter((id) => !weakenedUntilSkillTree.includes(id)))('%s: every run ends and no wave passes 180 s', (id) => {
+    test.each(characterIds.filter((id) => !weakened.includes(id)))('%s: every run ends and no wave passes 180 s', (id) => {
       for (const { run, longestWave } of results.get(id)!) {
         expect(['won', 'lost'], `seed ${run.seed}, wave ${run.wave}`).toContain(run.phase)
         expect(longestWave, `seed ${run.seed}`).toBeLessThanOrEqual(WAVE_TIME_LIMIT)

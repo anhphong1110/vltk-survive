@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import type { SkillRank } from '../../src/rules/form'
 import { damageEnemy } from '../../src/sim/combat'
 import { spawnEnemy } from '../../src/sim/enemies'
 import { buy, createBattle, merge, startRun, type Run } from '../../src/sim/run'
@@ -7,7 +8,7 @@ import { STEP, type World } from '../../src/sim/world'
 import { inShop, offer } from './runs'
 import { IDLE } from './setup'
 
-const skill = (skillId: string, level: 1 | 2 | 3 | 4 = 1) => ({ skillId, level })
+const skill = (skillId: string, level: SkillRank = 1) => ({ skillId, level })
 
 function battle(wave: number): { run: Run; world: World } {
   const run: Run = { ...startRun('truongCo', 'dungHop', 7), wave }

@@ -1,3 +1,4 @@
+import { aimHero } from './aim'
 import { ARENA, STEP, clamp, countdown, type Point } from './arena'
 import type { Input, World } from './world'
 
@@ -5,7 +6,8 @@ export interface Hero extends Point {
   radius: number
   hp: number
   maxHp: number
-  facing: Point
+  heading: Point
+  aim: { dir: Point; target: Point }
   dashTime: number
   dashCooldown: number
   shield: number
@@ -23,7 +25,8 @@ export function createHero(maxHp: number): Hero {
     radius: HERO_RADIUS,
     hp: maxHp,
     maxHp,
-    facing: { x: 0, y: 1 },
+    heading: { x: 0, y: 1 },
+    aim: { dir: { x: 0, y: 1 }, target: { x: ARENA.w / 2, y: ARENA.h / 2 } },
     dashTime: 0,
     dashCooldown: 0,
     shield: 0,
@@ -42,7 +45,7 @@ export function stepHero(world: World, input: Input): void {
   const moving = input.x !== 0 || input.y !== 0
   if (moving && !isDashing(hero)) {
     const length = Math.hypot(input.x, input.y)
-    hero.facing = { x: input.x / length, y: input.y / length }
+    hero.heading = { x: input.x / length, y: input.y / length }
   }
   if (input.dash && hero.dashCooldown === 0) {
     hero.dashTime = DASH_DURATION
@@ -50,9 +53,12 @@ export function stepHero(world: World, input: Input): void {
   }
   if (isDashing(hero)) move(hero, DASH_SPEED)
   else if (moving) move(hero, build.stats.speed)
+  aimHero(hero, input.aim)
 }
 
 function move(hero: Hero, speed: number): void {
-  hero.x = clamp(hero.x + hero.facing.x * speed * STEP, hero.radius, ARENA.w - hero.radius)
-  hero.y = clamp(hero.y + hero.facing.y * speed * STEP, hero.radius, ARENA.h - hero.radius)
+  const { x, y } = hero
+  hero.x = clamp(x + hero.heading.x * speed * STEP, hero.radius, ARENA.w - hero.radius)
+  hero.y = clamp(y + hero.heading.y * speed * STEP, hero.radius, ARENA.h - hero.radius)
+  hero.aim.target = { x: hero.aim.target.x + hero.x - x, y: hero.aim.target.y + hero.y - y }
 }

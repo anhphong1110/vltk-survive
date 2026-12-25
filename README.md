@@ -1,6 +1,6 @@
 # Võ Nhân
 
-Game võ hiệp chơi trên trình duyệt. Bạn chọn một trong 10 nhân vật, một mình chống lại bầy quái qua 20 màn (trùm ở màn 5, 10, 15 và 20). Chiêu thức tự ra đòn, việc của bạn là di chuyển, né, và giữa các màn thì vào tiệm mua chiêu và vật phẩm, bán hoặc ghép chiêu. Lúc đầu có 3 nhân vật, những người còn lại mở dần khi bạn đạt các cột mốc.
+Game võ hiệp chơi trên trình duyệt. Bạn chọn một trong 10 nhân vật, một mình chống lại bầy quái qua 20 màn (trùm ở màn 5, 10, 15 và 20). Chiêu thức tự ra đòn, việc của bạn là di chuyển, né, ngắm bằng con trỏ chuột (chiêu sét nảy và chiêu giáng xuống đất đi theo hướng ngắm), và giữa các màn thì vào tiệm mua chiêu và vật phẩm, bán hoặc ghép chiêu. Lúc đầu có 3 nhân vật, những người còn lại mở dần khi bạn đạt các cột mốc.
 
 ## Cài đặt và chạy
 

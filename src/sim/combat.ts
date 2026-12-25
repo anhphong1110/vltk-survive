@@ -71,7 +71,7 @@ export function knockback(world: World, enemy: Enemy, cast?: Cast | null): void 
   const dx = enemy.x - world.hero.x
   const dy = enemy.y - world.hero.y
   const distance = Math.hypot(dx, dy)
-  const [ux, uy] = distance === 0 ? [world.hero.facing.x, world.hero.facing.y] : [dx / distance, dy / distance]
+  const [ux, uy] = distance === 0 ? [world.hero.heading.x, world.hero.heading.y] : [dx / distance, dy / distance]
   enemy.x = clamp(enemy.x + ux * KNOCKBACK_DISTANCE, 0, ARENA.w)
   enemy.y = clamp(enemy.y + uy * KNOCKBACK_DISTANCE, 0, ARENA.h)
 }

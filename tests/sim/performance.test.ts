@@ -22,7 +22,7 @@ function refill(world: World): void {
 
 function circling(step: number): Input {
   const legs: Pick<Input, 'x' | 'y'>[] = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }]
-  return { ...legs[Math.floor(step / 90) % legs.length], dash: false }
+  return { ...legs[Math.floor(step / 90) % legs.length], dash: false, aim: null }
 }
 
 function median(values: number[]): number {

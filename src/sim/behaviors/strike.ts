@@ -1,3 +1,4 @@
+import { aimPoint } from '../aim'
 import { isInside, viewRect, type Point, type Rect } from '../arena'
 import { queueBurst } from '../blasts'
 import { newCast } from '../cast'
@@ -12,8 +13,7 @@ export const castStrike: CastFn = (world, owned, def, level) => {
   const view = SCREEN_WIDE.includes(def.id) ? viewRect(world.hero) : null
   const points = view
     ? screenPoints(world, view, level.count)
-    : spreadCentres(nearest(world, world.hero, reach(world, TARGET_REACH)), level.count, level.radius)
-  if (points.length === 0) return false
+    : spreadCentres([aimPoint(world, reach(world, TARGET_REACH))], level.count, level.radius)
   announce(world, owned, level.radius, points)
   const cast = newCast(view)
   for (const { x, y } of points) {
@@ -28,7 +28,6 @@ export const castStrike: CastFn = (world, owned, def, level) => {
 function screenPoints(world: World, view: Rect, count: number): Point[] {
   const centre = { x: view.x + view.w / 2, y: view.y + view.h / 2 }
   const seen = nearest(world, centre, Math.hypot(view.w, view.h) / 2).filter((enemy) => isInside(view, enemy))
-  if (seen.length === 0) return []
   const points: Point[] = []
   while (points.length < count) {
     const target = seen.length > 0 ? seen.splice(world.rng.int(seen.length), 1)[0] : randomPoint(world, view)

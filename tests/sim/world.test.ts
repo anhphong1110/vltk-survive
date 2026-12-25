@@ -4,12 +4,12 @@ import { spawnEnemy } from '../../src/sim/enemies'
 import { ARENA, STEP, stepWorld, viewRect, waveDef, type Input, type World } from '../../src/sim/world'
 import { IDLE, newWorld, quietWorld, run } from './setup'
 
-const RIGHT: Input = { x: 1, y: 0, dash: false }
-const DASH: Input = { x: 0, y: 0, dash: true }
+const RIGHT: Input = { ...IDLE, x: 1 }
+const DASH: Input = { ...IDLE, dash: true }
 
 function wanderingInput(step: number): Input {
   const phase = Math.floor(step / 90) % 4
-  return { x: ([1, 0, -1, 0] as const)[phase], y: ([0, 1, 0, -1] as const)[phase], dash: step % 200 === 0 }
+  return { x: ([1, 0, -1, 0] as const)[phase], y: ([0, 1, 0, -1] as const)[phase], dash: step % 200 === 0, aim: null }
 }
 
 function snapshot(world: World): string {
@@ -23,15 +23,15 @@ describe('di chuyển', () => {
     const diagonal = quietWorld()
     const { x, y } = straight.hero
     run(straight, 0.5, RIGHT)
-    run(diagonal, 0.5, { x: 1, y: 1, dash: false })
+    run(diagonal, 0.5, { ...IDLE, x: 1, y: 1 })
     const straightDistance = Math.hypot(straight.hero.x - x, straight.hero.y - y)
     expect(straightDistance).toBeCloseTo(straight.build.stats.speed * 0.5)
     expect(Math.hypot(diagonal.hero.x - x, diagonal.hero.y - y)).toBeCloseTo(straightDistance)
   })
 
   test.each([
-    [{ x: -1, y: -1, dash: false }],
-    [{ x: 1, y: 1, dash: false }],
+    [{ ...IDLE, x: -1, y: -1 }],
+    [{ ...IDLE, x: 1, y: 1 }],
   ] as const)('nhân vật không ra khỏi sân %j', (input) => {
     const world = quietWorld()
     run(world, 10, input)
@@ -46,7 +46,7 @@ describe('khinh công', () => {
   test('lướt kéo dài 0,2 giây rồi trở lại tốc độ thường', () => {
     const world = quietWorld()
     const start = world.hero.x
-    stepWorld(world, { x: 1, y: 0, dash: true })
+    stepWorld(world, { ...IDLE, x: 1, dash: true })
     run(world, 0.2 - STEP, IDLE)
     const dashed = world.hero.x - start
     expect(dashed).toBeGreaterThan(world.build.stats.speed * 0.2 * 2)
@@ -78,7 +78,7 @@ describe('khinh công', () => {
 
   test('lướt không kèm hướng thì theo hướng đi cuối', () => {
     const world = quietWorld()
-    run(world, 0.1, { x: -1, y: 0, dash: false })
+    run(world, 0.1, { ...IDLE, x: -1 })
     const { x, y } = world.hero
     stepWorld(world, DASH)
     expect(world.hero.x).toBeLessThan(x)

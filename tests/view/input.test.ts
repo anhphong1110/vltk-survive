@@ -14,9 +14,18 @@ describe('điều khiển', () => {
     ['KeyA', 'ArrowLeft', -1, 0],
     ['KeyD', 'ArrowRight', 1, 0],
   ])('%s và %s cho cùng kết quả', (letter, arrow, x, y) => {
-    expect(holding(letter).read()).toEqual({ x, y, dash: false })
-    expect(holding(arrow).read()).toEqual({ x, y, dash: false })
-    expect(holding(letter, arrow).read()).toEqual({ x, y, dash: false })
+    expect(holding(letter).read()).toEqual({ x, y, dash: false, aim: null })
+    expect(holding(arrow).read()).toEqual({ x, y, dash: false, aim: null })
+    expect(holding(letter, arrow).read()).toEqual({ x, y, dash: false, aim: null })
+  })
+
+  test('đọc ra vị trí con trỏ mới nhất, null khi không có', () => {
+    const input = createInputState()
+    input.point({ x: 12, y: 34 })
+    expect(input.read().aim).toEqual({ x: 12, y: 34 })
+    expect(input.read().aim).toEqual({ x: 12, y: 34 })
+    input.point(null)
+    expect(input.read().aim).toBeNull()
   })
 
   test('hai phím ngược nhau triệt tiêu, thả một phím thì đi theo phím còn lại', () => {
@@ -29,7 +38,7 @@ describe('điều khiển', () => {
   test('clear dừng nhân vật và bỏ lệnh lướt đang chờ', () => {
     const input = holding('KeyD', 'Space')
     input.clear()
-    expect(input.read()).toEqual({ x: 0, y: 0, dash: false })
+    expect(input.read()).toEqual({ x: 0, y: 0, dash: false, aim: null })
   })
 
   test('phím bấm khi đang giữ Cmd không được tính', () => {
@@ -37,13 +46,13 @@ describe('điều khiển', () => {
     input.press('KeyA', true)
     input.press('KeyD', true)
     input.press('Space', true)
-    expect(input.read()).toEqual({ x: 0, y: 0, dash: false })
+    expect(input.read()).toEqual({ x: 0, y: 0, dash: false, aim: null })
   })
 
   test.each(['MetaLeft', 'MetaRight'])('bấm hoặc nhả %s thì bỏ mọi phím đang giữ', (meta) => {
     const input = holding('KeyD', 'Space')
     input.press(meta, true)
-    expect(input.read()).toEqual({ x: 0, y: 0, dash: false })
+    expect(input.read()).toEqual({ x: 0, y: 0, dash: false, aim: null })
     input.press('KeyW')
     input.release(meta)
     expect(input.read().y).toBe(0)

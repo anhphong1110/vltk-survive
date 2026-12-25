@@ -28,7 +28,8 @@ interface Sight {
 export function steer(world: World): Input {
   const sight = look(world)
   const { hero, build } = world
-  let best: Input = { x: 0, y: 0, dash: false }
+  const aim = sight.lure && { x: sight.lure.x, y: sight.lure.y }
+  let best: Input = { x: 0, y: 0, dash: false, aim }
   let bestDanger = Number.POSITIVE_INFINITY
   for (const { x, y } of MOVES) {
     const length = Math.hypot(x, y) || 1
@@ -38,7 +39,7 @@ export function steer(world: World): Input {
     }, 0)
     if (danger < bestDanger) {
       bestDanger = danger
-      best = { x, y, dash: false }
+      best = { x, y, dash: false, aim }
     }
   }
   const moving = best.x !== 0 || best.y !== 0

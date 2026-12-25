@@ -1,9 +1,11 @@
+import { inCone } from '../aim'
 import type { Point } from '../arena'
 import { queueBurst } from '../blasts'
 import { newCast } from '../cast'
 import { strikeEnemy } from '../combat'
 import type { Enemy } from '../enemies'
 import { neigongOf } from '../neigong'
+import type { World } from '../world'
 import { announce, nearest, reach, type CastFn } from './shared'
 
 export const castChain: CastFn = (world, owned, def, level) => {
@@ -12,17 +14,22 @@ export const castChain: CastFn = (world, owned, def, level) => {
   const visited = new Set<Enemy>()
   const points: Point[] = []
   let from: Point = world.hero
-  while (visited.size < level.count + bounces) {
-    const next = nearest(world, from, hop).find((enemy) => !visited.has(enemy))
-    if (!next) break
+  let next: Enemy | undefined = inCone(world, hop)[0]
+  while (next && visited.size < level.count + bounces) {
     visited.add(next)
     from = { x: next.x, y: next.y }
     points.push(from)
+    next = nearest(world, from, hop).find((enemy) => !visited.has(enemy))
   }
-  if (visited.size === 0) return false
-  announce(world, owned, hop, points)
+  const missed = visited.size === 0
+  announce(world, owned, hop, missed ? [ahead(world, hop)] : points)
+  if (missed) return true
   const cast = newCast()
   for (const enemy of visited) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
   queueBurst(world, owned, cast, from.x, from.y)
   return true
+}
+
+function ahead({ hero }: World, distance: number): Point {
+  return { x: hero.x + hero.aim.dir.x * distance, y: hero.y + hero.aim.dir.y * distance }
 }

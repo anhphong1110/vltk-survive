@@ -50,8 +50,16 @@ export class Battle extends Scene {
 
   update(_time: number, delta: number): void {
     if (!this.loop.paused) this.budget.record(this.game.loop.rawDelta)
+    this.trackPointer()
     this.loop.advance(delta)
     this.view.draw(this.world, this.message(), this.budget.lean)
+  }
+
+  private trackPointer(): void {
+    const pointer = this.input.activePointer
+    if (!pointer.moveTime && !pointer.downTime) return this.controls.point(null)
+    pointer.updateWorldPoint(this.cameras.main)
+    this.controls.point({ x: pointer.worldX, y: pointer.worldY })
   }
 
   private get state(): BattleState {

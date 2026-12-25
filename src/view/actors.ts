@@ -33,15 +33,15 @@ function drawStatuses(painter: Painter, enemy: Enemy): void {
 }
 
 export function drawHero(painter: Painter, world: World, character: CharacterDef, moving: boolean): void {
-  const { x, y, radius, facing, shield } = world.hero
+  const { x, y, radius, heading, aim, shield } = world.hero
   const color = ELEMENT_COLORS[elementOfSect(character.sect)]
   const dashing = isDashing(world.hero)
-  const frame = heroFrame(facing, dashing, moving, world.time)
+  const frame = heroFrame(aim.dir, dashing, moving, world.time)
   painter.draw('disc', x, y + radius - 1, 24, 9, COLORS.black, 0.5)
   painter.draw('ring', x, y + radius - 1, 30, 13, color, 0.7)
   if (dashing) {
     for (const trail of [3, 2, 1]) {
-      painter.sprite(character.id, frame, x - facing.x * trail * 14, y - facing.y * trail * 14, { originY: HERO_ORIGIN_Y, alpha: 0.45 / trail, tint: color })
+      painter.sprite(character.id, frame, x - heading.x * trail * 14, y - heading.y * trail * 14, { originY: HERO_ORIGIN_Y, alpha: 0.45 / trail, tint: color })
     }
   }
   painter.sprite(character.id, frame, x, y, { originY: HERO_ORIGIN_Y })

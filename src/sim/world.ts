@@ -2,6 +2,7 @@ import { isBoss } from '../data/bosses'
 import type { CharacterDef, Element } from '../data/types'
 import { waveDef } from '../data/waves'
 import type { Build, OwnedSkill } from '../rules/build'
+import type { SkillRank } from '../rules/form'
 import { createRng, type Rng } from '../rules/rng'
 import { STEP, type Point } from './arena'
 import { stepAreas, type Area } from './areas'
@@ -23,8 +24,6 @@ import { OPENING_SPAWN_BUDGET, spawnBosses, spawnEnemies } from './spawner'
 import { stepStatuses } from './statuses'
 import { stepTelegraphs, type Telegraph } from './telegraphs'
 
-type SkillRank = OwnedSkill['level']
-
 export { ARENA, STEP, VIEW, viewRect } from './arena'
 export { waveDef }
 export type { Area, Coin, Enemy, Hero, Shot, Telegraph }
@@ -33,6 +32,7 @@ export interface Input {
   x: -1 | 0 | 1
   y: -1 | 0 | 1
   dash: boolean
+  aim: Point | null
 }
 
 export type SimEvent =

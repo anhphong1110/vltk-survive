@@ -57,7 +57,7 @@ describe('hồi chiêu', () => {
   })
 
   test('chiêu nhắm mục tiêu chờ đến khi có quái trong tầm', () => {
-    const world = armedWorld({ skills: [['lienLoi']] })
+    const world = armedWorld({ skills: [['nguyetNha']] })
     expect(record(world, 2).filter((event) => event.type === 'cast')).toHaveLength(0)
     const enemy = dummy(world, 50, 0)
     expect(record(world, 0.1).filter((event) => event.type === 'cast')).toHaveLength(1)

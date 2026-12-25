@@ -15,9 +15,10 @@ const WAVE_DURATION = 0.6
 export const castNova: CastFn = (world, owned, def, level) => {
   const radius = reach(world, level.radius)
   const targets = nearest(world, world.hero, radius)
-  if (targets.length === 0) return false
+  const costsBlood = def.id === 'nhienHuyet'
+  if (costsBlood && targets.length === 0) return false
   announce(world, owned, radius, [world.hero])
-  if (def.id === 'nhienHuyet') spendHealth(world, BLOOD_PRICE)
+  if (costsBlood) spendHealth(world, BLOOD_PRICE)
   const cast = newCast()
   for (const enemy of targets.slice(0, MAX_BURSTS)) queueBurst(world, owned, cast, enemy.x, enemy.y)
   for (const enemy of targets) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
