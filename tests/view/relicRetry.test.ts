@@ -1,8 +1,7 @@
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { HO_PHU } from '../../src/data/relics'
 import { STAGE } from '../../src/data/stage'
 import { applyEvent, createProgress, type Progress } from '../../src/rules/milestones'
-import { freshRun } from '../../src/scenes/freshRun'
 import { damageEnemy } from '../../src/sim/combat'
 import { createBattle, finishWave, type Run } from '../../src/sim/run'
 import { stepBattle } from '../../src/sim/runEvents'
@@ -11,11 +10,6 @@ import { IDLE, run as advance } from '../sim/setup'
 import { layoutScene } from './layoutScene'
 
 const shown = vi.hoisted(() => ({ buttons: [] as ButtonSpec[] }))
-
-vi.mock('../../src/scenes/freshRun', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/scenes/freshRun')>()
-  return { freshRun: vi.fn(actual.freshRun) }
-})
 
 vi.mock('phaser', () => ({ Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } } }))
 vi.mock('../../src/audio/engine', () => ({ audio: { playTrack: () => {}, play: () => {} } }))
@@ -55,6 +49,9 @@ function alliesAfterOpening(run: Run): number {
 }
 
 describe('bảo vật chỉ có trong ván nhặt được', () => {
+  beforeEach(() => void vi.spyOn(Date, 'now').mockReturnValue(7))
+  afterEach(() => void vi.restoreAllMocks())
+
   test('nhặt ở trùm rồi Chơi lại: lịch sử còn, sức mạnh mất, nhặt lại được', async () => {
     const { Select } = await import('../../src/scenes/Select')
     const { Result } = await import('../../src/scenes/Result')
@@ -68,7 +65,6 @@ describe('bảo vật chỉ có trong ván nhặt được', () => {
     const result = open(new Result(), { run: first.end }, first.progress)
     result.press('again')
 
-    expect(freshRun).toHaveBeenLastCalledWith('truongCo', 'chinhTong')
     const again = startedRun(result.scene)
     expect(first.progress.relics).toEqual(['hoPhuHacLam'])
     expect(again).toMatchObject({ wave: 1, gold: 0, relics: [] })
@@ -86,7 +82,6 @@ describe('bảo vật chỉ có trong ván nhặt được', () => {
 
     expect(shown.buttons.map((button) => button.id)).toEqual(['truongCo', 'back'])
     select.press('truongCo')
-    expect(freshRun).toHaveBeenLastCalledWith('truongCo', 'chinhTong')
     expect(startedRun(select.scene).relics).toEqual([])
   })
 })

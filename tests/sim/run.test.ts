@@ -3,7 +3,7 @@ import { rerollPrice, type Offer } from '../../src/rules/shop'
 import { learn } from '../../src/sim/arts'
 import { damageEnemy, damageHero } from '../../src/sim/combat'
 import { spawnEnemy } from '../../src/sim/enemies'
-import { buy, createBattle, finishWave, nextWave, reroll, startRun, toggleLock, type Run } from '../../src/sim/run'
+import { buy, chooseManual, createBattle, finishWave, nextWave, reroll, startRun, toggleLock, type Run } from '../../src/sim/run'
 import { stepBattle } from '../../src/sim/runEvents'
 import { spawnEnemies } from '../../src/sim/spawner'
 import { clearedWorld, inShop, offer } from './runs'
@@ -42,6 +42,43 @@ describe('ván mới', () => {
     expect(end.relics).toEqual(['hoPhuHacLam'])
     expect(startRun('truongCo', 'chinhTong', 8)).not.toHaveProperty('carriedRelic')
     expect(startRun('truongCo', 'chinhTong', 8)).toMatchObject({ wave: 1, gold: 0, exp: 0, worn: {}, learned: {}, relics: [] })
+  })
+})
+
+describe('các luật mới trong cùng một ván', () => {
+  const equipped = () => {
+    let run = inShop({ exp: 10_000, gold: 500, relics: ['hoPhuHacLam'], manualOffer: ['nguLoi'] }, [
+      offer({ gearId: 'chuongGioDong' }),
+      offer({ gearId: 'aoBongDay' }),
+    ])
+    for (const [slot, variant] of [['root', 'lienHoan'], ['skillA', 'hutVao']] as const) {
+      while ((run.learned[slot] ?? 1) < 4) run = learn(run, slot) ?? learn(run, slot, variant)!
+    }
+    return buy(buy(chooseManual(run, 'nguLoi')!, 0)!, 1)!
+  }
+
+  test('nextWave giữ đồ, bí kíp, biến thể, bảo vật và trận sau vẫn dùng chúng', () => {
+    const before = equipped()
+    const after = nextWave(before)
+    expect(after).toMatchObject({
+      wave: 2,
+      variants: { root: 'lienHoan', skillA: 'hutVao' },
+      manuals: ['nguLoi'],
+      relics: ['hoPhuHacLam'],
+      worn: { weapon: 'chuongGioDong', robe: 'aoBongDay' },
+    })
+    const world = createBattle(after)
+    expect(world.skills.map((skill) => skill.variant)).toEqual(['lienHoan', 'hutVao'])
+    expect(world.relics).toEqual(['hoPhuHacLam'])
+    expect(world.build.manuals).toEqual(['nguLoi'])
+    expect(world.build.gear.counts).toEqual({ thienLoi: 2 })
+  })
+
+  test('ván bắt đầu lại sau đó không mang theo gì', () => {
+    nextWave(equipped())
+    const fresh = startRun('truongCo', 'chinhTong', 9)
+    expect(fresh).toMatchObject({ variants: {}, manuals: [], manualOffer: [], relics: [], worn: {}, learned: {}, gold: 0, exp: 0 })
+    expect(createBattle(fresh).build.gear.counts).toEqual({})
   })
 })
 

@@ -9,9 +9,17 @@ Bản này có:
 - Một nhân vật: **Trương Cổ**, đạo sĩ phái Huyền Lôi.
 - Một chế độ: **Chính Tông** (chỉ dùng chiêu của phái mình, có nội công và cộng hưởng).
 - **Màn 1 đến 5** ở rừng trúc, gặp thổ phỉ, sói, cung thủ (từ màn 3) và trùm Trại Chủ Hắc Lâm ở màn 5. Qua màn 5 là hết bản chơi thử.
-- **Sân tập** để thử cả cây võ công.
+- **Sân tập** để thử cả cây võ công và hai bộ trang bị.
+- Mỗi lượt một cách đánh: chọn hướng cho chiêu đánh ở cấp 4, nhận bí kíp sau màn 2 và 4, ghép đồ theo bộ và ngũ hành.
 
 Chưa có trong bản này: 9 nhân vật còn lại, chế độ Dung Hợp và Loạn Võ (nút hiện "Có ở chặng sau"), màn 6 đến 20, ba trùm sau và bảo vật của họ. Cột mốc vẫn được ghi (ví dụ qua màn 5 mở Tô Yến) nhưng nhân vật mở được chưa chọn để chơi được.
+
+**Mỗi lượt bắt đầu tay trắng.** Cấp võ công, hướng chiêu, bí kíp, kinh nghiệm, vàng, trang bị và bảo vật chỉ thuộc lượt đang chơi; chơi lại (kể cả từ trang kết quả) là làm lại từ đầu. Thứ được giữ chỉ là lịch sử (nhân vật đã mở, cột mốc, kỷ lục, bộ sưu tập) và tùy chọn; lịch sử không cấp đồ hay sức mạnh.
+
+Giới hạn khi chơi thử:
+
+- Không đủ kinh nghiệm để học hết cây trong 5 màn. Muốn chọn hướng Lôi Trống trước màn 5, hãy dồn vào Liên Lôi cấp 4 rồi Lôi Trống cấp 4: máy tự chơi theo cách này chọn hướng Liên Lôi sau màn 3 và hướng Lôi Trống sau màn 4. Nâng dàn trải thì thường không kịp; Sân tập thử được mọi hướng.
+- Gần như không gom nổi trọn bộ 5 món qua 4 lần ghé cửa hàng (0 trên 80 lượt máy thử). Muốn thử mốc 5 món, mặc ở Sân tập (`B`).
 
 ## Cài đặt và chạy
 
@@ -102,7 +110,7 @@ Cường hóa luôn có tác dụng, không cần bấm. Nút **Hoàn lại** g�
 
 ### Bí kíp
 
-Qua màn 2 và màn 4, game mời tối đa 3 bí kíp hợp với bộ chiêu đang có; chọn đúng 1 trước khi vào màn kế. Lời mời không đổi khi đổi hàng hay đổi trang. Bí kíp đã nhận giữ đến hết lượt và xem lại ở **Thông tin**. Đòn do bí kíp gây ra không kích hoạt bí kíp khác.
+Qua màn 2 và màn 4, game mời tối đa 3 bí kíp hợp với bộ chiêu đang có lúc vừa qua màn (chiêu học thêm trong lần nghỉ đó chưa được tính); chọn đúng 1 trước khi vào màn kế. Lời mời không đổi khi đổi hàng hay đổi trang. Bí kíp đã nhận giữ đến hết lượt và xem lại ở **Thông tin**. Đòn do bí kíp gây ra không kích hoạt bí kíp khác.
 
 | Bí kíp | Tác dụng | Cần |
 | --- | --- | --- |
