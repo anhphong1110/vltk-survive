@@ -5,27 +5,39 @@ import { build } from 'vite'
 const root = fileURLToPath(new URL('.', import.meta.url))
 const out = new URL('../../.superpowers/truc-lam-02/', import.meta.url)
 
-const [result] = [
-  await build({
-    configFile: false,
-    root,
-    publicDir: false,
-    logLevel: 'warn',
-    build: {
-      write: false,
-      lib: { entry: 'main.ts', name: 'TrucLamPilot', formats: ['iife'], fileName: () => 'pilot.js' },
-    },
-  }),
-].flat()
+const PAGES = [
+  { entry: 'pilot.ts', name: 'TrucLamPilot', script: 'pilot.js', style: 'pilot.css', page: 'pilot.html' },
+  { entry: 'main.ts', name: 'TrucLamReview', script: 'review.js', style: 'static/review.css', page: 'static/vo-nhan-02.html' },
+]
 
-const script = result.output.find(file => file.type === 'chunk').code.replaceAll('</script', '<\\/script')
-const style = await readFile(new URL('pilot.css', import.meta.url), 'utf8')
-const page = await readFile(new URL('pilot.html', import.meta.url), 'utf8')
+const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
-const html = page
-  .replace('<link rel="stylesheet" href="pilot.css" />', () => `<style>\n${style}</style>`)
-  .replace('<script src="pilot.js"></script>', () => `<script>\n${script}</script>`)
+async function bundle({ entry, name, script }) {
+  const [result] = [
+    await build({
+      configFile: false,
+      root,
+      publicDir: false,
+      logLevel: 'warn',
+      build: {
+        write: false,
+        chunkSizeWarningLimit: 30000,
+        lib: { entry, name, formats: ['iife'], fileName: () => script },
+      },
+    }),
+  ].flat()
+  return result.output.find(file => file.type === 'chunk').code.replaceAll('</script', '<\\/script')
+}
 
 await mkdir(out, { recursive: true })
-await writeFile(new URL('pilot.html', out), html)
-console.log(`${fileURLToPath(new URL('pilot.html', out))} (${(html.length / 1e6).toFixed(1)} MB)`)
+for (const target of PAGES) {
+  const code = await bundle(target)
+  const style = await read(target.style)
+  const [page, styleName] = [await read(target.page), target.style.split('/').at(-1)]
+  const html = page
+    .replace(`<link rel="stylesheet" href="${styleName}" />`, () => `<style>\n${style}</style>`)
+    .replace(`<script src="${target.script}"></script>`, () => `<script>\n${code}</script>`)
+  const file = new URL(target.page.split('/').at(-1), out)
+  await writeFile(file, html)
+  console.log(`${fileURLToPath(file)} (${(html.length / 1e6).toFixed(1)} MB)`)
+}

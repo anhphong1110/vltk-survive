@@ -138,9 +138,10 @@ function move(state: State, seconds: number) {
   state.step = stride(before, after, state.aim)
 }
 
-function loopCast(state: State) {
+function loopCast(state: State, seconds: number) {
   const cycle = Math.floor((state.time - THRUST_TIME) / CAST_PERIOD + EPSILON)
   const due = THRUST_TIME + cycle * CAST_PERIOD
+  if (due < state.time - seconds - EPSILON) return
   if (due <= state.castAt || due < state.castAt + SPELL_LENGTH) return
   cast(state, false)
   state.castAt = due
@@ -150,7 +151,7 @@ export function simulate(state: State, seconds: number) {
   if (seconds <= 0) return
   state.time += seconds
   move(state, seconds)
-  if (state.loop) loopCast(state)
+  if (state.loop) loopCast(state, seconds)
 }
 
 export function refreshStep(state: State) {
@@ -163,7 +164,8 @@ export function poseOf(state: State): Pose {
   const { aim, step, tier, time } = state
   const since = time - state.castAt
   let motion = state.motion
-  if (motion === 'run' && step === null) motion = 'idle'
+  const restingBetweenDashes = motion === 'dash' && state.travel !== null
+  if ((motion === 'run' || restingBetweenDashes) && step === null) motion = 'idle'
   if (state.posed && motion === 'run' && since < RUN_CAST_TIME) motion = 'runCast'
   if (state.posed && motion === 'idle' && since < CAST_TIME) motion = 'cast'
   return { aim, step, tier, motion, seconds: motion === 'cast' ? since : time }

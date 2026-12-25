@@ -1,32 +1,38 @@
 import { SCARF_COLORS } from '../../src/art/palette'
 import { ARENA, clamp, viewRect, type Point } from '../../src/sim/arena'
+import { waveDef, type SceneId } from '../../src/data/waves'
+import { ALLY_SCARF, drawFigure, foeCell, RUN_FRAMES, type Figure, type FoeKey } from './foes'
 
 export type Stage = number | 'practice'
 export type Images = Record<string, HTMLImageElement>
+export type SceneKey = 'day' | 'rain' | 'town' | 'snow'
 
 const RAIN_STAGE = 5
 const MAX_STEP = 0.05
-const CELL = 160
-const FEET = { x: 80, y: 152 }
-const FOE_FPS = 10
-const RUN_FRAMES = 6
+export const FOE_FPS = 10
 const HERO_CLEAR = 64
-const KINDS = [
-  { row: 0, size: 56, shadow: 13 },
-  { row: 1, size: 56, shadow: 16 },
-  { row: 2, size: 56, shadow: 13 },
-  { row: 3, size: 76, shadow: 22 },
-] as const
-const KIND_CYCLE = [0, 0, 1, 2, 0, 1, 2]
-const ALLY_OFFSETS = [
+const BOSS_KIND: FoeKey = 'traiChu'
+const KIND_CYCLE: readonly FoeKey[] = ['thoPhi', 'thoPhi', 'soi', 'cungThu', 'thoPhi', 'soi', 'cungThu']
+export const ALLY_OFFSETS: readonly Point[] = [
   { x: -44, y: 18 },
   { x: 46, y: 22 },
 ]
-const ALLY_SCARF = '#f3e39a'
 const COLORS = Object.values(SCARF_COLORS)
 const CENTER = { x: ARENA.w / 2, y: ARENA.h / 2 }
+const REGIONS: Record<SceneId, SceneKey> = { trucLam: 'day', coTran: 'town', tuyetSon: 'snow' }
+export const BACKDROPS: Record<SceneKey, { image: string; base: string }> = {
+  day: { image: 'stage/day.webp', base: '#8a8a62' },
+  rain: { image: 'stage/night.webp', base: '#1c2a35' },
+  town: { image: 'stage/town.webp', base: '#6d6256' },
+  snow: { image: 'stage/snow.webp', base: '#41505e' },
+}
 
-export const weather = (stage: Stage): 'day' | 'rain' => (stage === RAIN_STAGE ? 'rain' : 'day')
+export function sceneKey(stage: Stage): SceneKey {
+  if (stage === RAIN_STAGE) return 'rain'
+  return stage === 'practice' ? 'day' : REGIONS[waveDef(stage).scene]
+}
+
+export const weather = (stage: Stage): 'day' | 'rain' => (sceneKey(stage) === 'rain' ? 'rain' : 'day')
 
 export const tick = (seconds: number, delta: number, paused: boolean): number =>
   paused ? seconds : seconds + clamp(delta, 0, MAX_STEP)
@@ -45,14 +51,21 @@ export function crowd(count: number): Point[] {
 }
 
 export function drawGround(ctx: CanvasRenderingContext2D, images: Images, stage: Stage, time: number, lean: boolean) {
-  const rain = weather(stage) === 'rain'
-  const backdrop = images[rain ? 'stage/night.webp' : 'stage/day.webp']
+  const key = sceneKey(stage)
+  const { image, base } = BACKDROPS[key]
+  const backdrop = images[image]
   if (backdrop) ctx.drawImage(backdrop, 0, 0, ARENA.w, ARENA.h)
   else {
-    ctx.fillStyle = rain ? '#1c2a35' : '#8a8a62'
+    ctx.fillStyle = base
     ctx.fillRect(0, 0, ARENA.w, ARENA.h)
   }
-  if (rain) drawRain(ctx, time, lean ? 90 : 260)
+  if (key === 'rain') drawRain(ctx, time, lean ? 90 : 260)
+  if (key === 'snow') drawSnow(ctx, time, lean ? 60 : 180)
+}
+
+function drifting(i: number, time: number, speed: number, wind: number): Point {
+  const x = (((i * 0.7548776) % 1) * ARENA.w - time * speed * wind) % ARENA.w
+  return { x: (x + ARENA.w) % ARENA.w, y: (((i * 0.618034) % 1) * ARENA.h + time * speed) % ARENA.h }
 }
 
 function drawRain(ctx: CanvasRenderingContext2D, time: number, drops: number) {
@@ -60,67 +73,22 @@ function drawRain(ctx: CanvasRenderingContext2D, time: number, drops: number) {
   ctx.lineWidth = 1
   ctx.beginPath()
   for (let i = 1; i <= drops; i++) {
-    const speed = 380 + (i % 5) * 30
-    const y = (((i * 0.618034) % 1) * ARENA.h + time * speed) % ARENA.h
-    const x = ((((i * 0.7548776) % 1) * ARENA.w - time * speed * 0.22) % ARENA.w + ARENA.w) % ARENA.w
+    const { x, y } = drifting(i, time, 380 + (i % 5) * 30, 0.22)
     ctx.moveTo(x, y)
     ctx.lineTo(x - 3, y + 11)
   }
   ctx.stroke()
 }
 
-const tinted = new WeakMap<HTMLImageElement, Map<string, HTMLCanvasElement>>()
-
-function tint(mask: HTMLImageElement, color: string): HTMLCanvasElement {
-  const byColor = tinted.get(mask) ?? new Map<string, HTMLCanvasElement>()
-  tinted.set(mask, byColor)
-  let sheet = byColor.get(color)
-  if (!sheet) {
-    sheet = document.createElement('canvas')
-    sheet.width = mask.naturalWidth
-    sheet.height = mask.naturalHeight
-    const paint = sheet.getContext('2d')!
-    paint.drawImage(mask, 0, 0)
-    paint.globalCompositeOperation = 'source-in'
-    paint.fillStyle = color
-    paint.fillRect(0, 0, sheet.width, sheet.height)
-    byColor.set(color, sheet)
-  }
-  return sheet
-}
-
-interface Creature {
-  at: Point
-  kind: number
-  size: number
-  scarf: string
-  frame: number
-  ally: boolean
-}
-
-function drawCreature(ctx: CanvasRenderingContext2D, images: Images, c: Creature, toward: Point) {
-  const { row, shadow } = KINDS[c.kind]!
-  ctx.save()
-  ctx.translate(c.at.x, c.at.y)
-  ctx.fillStyle = 'rgba(10, 14, 8, 0.3)'
+function drawSnow(ctx: CanvasRenderingContext2D, time: number, flakes: number) {
+  ctx.fillStyle = 'rgba(232, 240, 246, 0.6)'
   ctx.beginPath()
-  ctx.ellipse(0, 0, shadow, shadow * 0.36, 0, 0, Math.PI * 2)
-  ctx.fill()
-  if (c.ally) {
-    ctx.strokeStyle = '#6cf08a'
-    ctx.lineWidth = 1.5
-    ctx.stroke()
+  for (let i = 1; i <= flakes; i++) {
+    const { x, y } = drifting(i, time, 26 + (i % 4) * 9, 0.4)
+    ctx.moveTo(x + 1.6, y)
+    ctx.arc(x, y, 1 + (i % 3) * 0.3, 0, Math.PI * 2)
   }
-  if (c.at.x > toward.x) ctx.scale(-1, 1)
-  const scale = c.size / CELL
-  const foes = images['stage/foes.png']
-  const accents = images['stage/accents.png']
-  const sx = c.frame * CELL
-  const sy = row * CELL
-  const [dx, dy] = [-FEET.x * scale, -FEET.y * scale]
-  if (foes) ctx.drawImage(foes, sx, sy, CELL, CELL, dx, dy, c.size, c.size)
-  if (accents) ctx.drawImage(tint(accents, c.scarf), sx, sy, CELL, CELL, dx, dy, c.size, c.size)
-  ctx.restore()
+  ctx.fill()
 }
 
 export const bossIndex = (count: number) => Math.floor(count * 0.3)
@@ -135,27 +103,22 @@ export function drawCreatures(
 ) {
   const bossAt = bossIndex(targets.length)
   const beat = Math.floor(time * FOE_FPS)
-  const foes = targets.map((at, i): Creature => {
-    const kind = i === bossAt ? 3 : KIND_CYCLE[i % KIND_CYCLE.length]!
-    return {
-      at,
-      kind,
-      size: KINDS[kind]!.size,
-      scarf: COLORS[i % COLORS.length]!,
-      frame: (beat + i) % RUN_FRAMES,
-      ally: false,
-    }
-  })
-  const allies = ALLY_OFFSETS.map((offset, i): Creature => ({
+  const foes = targets.map((at, i): Figure => ({
+    at,
+    key: i === bossAt ? BOSS_KIND : KIND_CYCLE[i % KIND_CYCLE.length]!,
+    scarf: COLORS[i % COLORS.length]!,
+    frame: (beat + i) % RUN_FRAMES,
+  }))
+  const allies = ALLY_OFFSETS.map((offset, i): Figure => ({
     at: { x: toward.x + offset.x, y: toward.y + offset.y },
-    kind: 0,
-    size: KINDS[0].size * 0.8,
+    key: 'thoPhi',
+    size: foeCell('thoPhi').size * 0.8,
     scarf: ALLY_SCARF,
     frame: (beat + i * 3) % RUN_FRAMES,
     ally: true,
   }))
-  const shown = [...foes, ...allies].filter(c => inBand(c.at)).sort((a, b) => a.at.y - b.at.y)
-  for (const c of shown) drawCreature(ctx, images, c, toward)
+  const shown = [...foes, ...allies].filter(f => inBand(f.at)).sort((a, b) => a.at.y - b.at.y)
+  for (const figure of shown) drawFigure(ctx, images, figure, toward)
 }
 
 export function drawStage(

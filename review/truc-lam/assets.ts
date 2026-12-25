@@ -1,10 +1,9 @@
-import type { Images } from './stage'
+import { decodeImages } from './dom'
 
-const URLS = import.meta.glob<string>('./assets/{hero,stage,pilot}/*.{png,webp}', {
-  eager: true,
-  query: '?inline',
-  import: 'default',
-})
+const URLS = import.meta.glob<string>(
+  ['./assets/hero/*.{png,webp}', './assets/stage/{day,night}.webp', './assets/stage/{foes,accents}.png', './assets/pilot/*.png'],
+  { eager: true, query: '?inline', import: 'default' },
+)
 
 const SOURCES = import.meta.glob<unknown>('./assets/sources.json', { eager: true, import: 'default' })
 
@@ -23,22 +22,4 @@ const EXPECTED = [
 
 export const sources = (): unknown => Object.values(SOURCES)[0]
 
-export async function loadImages(): Promise<{ images: Images; missing: string[] }> {
-  const images: Images = {}
-  const missing: string[] = []
-  await Promise.all(
-    EXPECTED.map(async key => {
-      const url = URLS[`./assets/${key}`]
-      const image = new Image()
-      try {
-        if (!url) throw new Error(key)
-        image.src = url
-        await image.decode()
-        images[key] = image
-      } catch {
-        missing.push(key)
-      }
-    }),
-  )
-  return { images, missing: missing.sort() }
-}
+export const loadImages = () => decodeImages(URLS, EXPECTED)

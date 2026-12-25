@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { frame } from '../../review/truc-lam/motion'
-import { cast, createState, HOME, keyTravel, simulate, type State } from '../../review/truc-lam/player'
+import { cast, createState, HOME, keyTravel, poseOf, simulate, type State } from '../../review/truc-lam/player'
 import { behindHero } from '../../review/truc-lam/scene'
 import { SPELL_LENGTH } from '../../review/truc-lam/spells'
 
@@ -54,6 +54,29 @@ describe('điều khiển bản thử', () => {
     run(state, 0.5)
     expect(state.hero.x - HOME.x).toBeCloseTo(104)
     expect(state.step).toBeNull()
+  })
+
+  it('giữa hai cú lướt là tư thế đứng, đứng tại chỗ vẫn xem được khung lướt', () => {
+    const state = createState()
+    Object.assign(state, { motion: 'dash', travel: 0 })
+    run(state, 0.3)
+    expect(poseOf(state).motion).toBe('idle')
+    run(state, 0.55)
+    expect(poseOf(state).motion).toBe('dash')
+    state.travel = null
+    run(state, 0.3)
+    expect(poseOf(state).motion).toBe('dash')
+  })
+
+  it('bật lại lặp chiêu giữa chu kỳ thì chờ lần đâm trượng kế tiếp', () => {
+    const state = createState()
+    state.loop = false
+    run(state, 5)
+    state.loop = true
+    const casts = loopedCasts(state, 4)
+    expect(casts.length).toBeGreaterThan(1)
+    expect(casts.every(at => at > 5)).toBe(true)
+    expect(casts.map(at => frame('runCast', at))).toEqual(casts.map(() => 3))
   })
 
   it('con trỏ đứng yên vẫn kéo hướng ngắm khi nhân vật đi qua', () => {

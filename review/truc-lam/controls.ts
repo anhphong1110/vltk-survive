@@ -2,8 +2,6 @@ import type { Motion } from '../../src/art/figures/types'
 import { VIEW } from '../../src/sim/arena'
 import { MOTION_FPS, type Dir } from './motion'
 import { aimAtPointer, cast, isMoveKey, keyTravel, poseOf, refreshStep, reset, simulate, type State } from './player'
-import { SPELL_NAMES, SPELLS } from './spells'
-import { crowd, type Stage } from './stage'
 
 const ARROWS = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗']
 const DIR_NAMES = ['phải', 'phải xuống', 'xuống', 'trái xuống', 'trái', 'trái lên', 'lên', 'phải lên']
@@ -15,13 +13,15 @@ export const MOTION_NAMES: Record<Motion, string> = {
   cast: 'Thi triển',
   runCast: 'Chạy đánh',
 }
-interface Option<T> {
+export interface Option<T> {
   value: T
   text: string
   title?: string
 }
 
 type Refresh = () => void
+
+export type Group = <T>(id: string, options: (Option<T> | null)[], current: () => T, choose: (value: T) => void) => void
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -67,10 +67,10 @@ export function stepOnce(state: State) {
   simulate(state, 1 / MOTION_FPS[poseOf(state).motion])
 }
 
-export function bindControls(state: State, view: HTMLCanvasElement): Refresh {
+export function bindControls(state: State, view: HTMLCanvasElement, extra: (group: Group) => void): Refresh {
   const refreshers: Refresh[] = []
   const refresh = () => refreshers.forEach(run => run())
-  const group = <T>(id: string, options: (Option<T> | null)[], current: () => T, choose: (value: T) => void) =>
+  const group: Group = (id, options, current, choose) =>
     refreshers.push(choices(find(id), options, current, choose, refresh))
 
   const turn = (aim: Dir) => {
@@ -100,36 +100,7 @@ export function bindControls(state: State, view: HTMLCanvasElement): Refresh {
     () => state.tier,
     tier => (state.tier = tier),
   )
-  group<Stage>(
-    'stage',
-    [
-      { value: 1, text: 'Ải 1–4 · ngày' },
-      { value: 5, text: 'Ải 5 · mưa đêm' },
-      { value: 6, text: 'Ải 6 · ngày' },
-      { value: 'practice', text: 'Sân tập' },
-    ],
-    () => state.stage,
-    stage => (state.stage = stage),
-  )
-  group(
-    'spell',
-    SPELLS.map(value => ({ value, text: SPELL_NAMES[value] })),
-    () => state.spell,
-    spell => {
-      state.spell = spell
-      cast(state)
-    },
-  )
-  group(
-    'count',
-    [12, 60, 300].map(value => ({ value, text: String(value) })),
-    () => state.count,
-    count => {
-      state.count = count
-      state.foes = crowd(count)
-      cast(state, false)
-    },
-  )
+  extra(group)
 
   toggle('loop', state, 'loop')
   toggle('labels', state, 'labels')

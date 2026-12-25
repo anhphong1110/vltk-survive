@@ -79,7 +79,7 @@ export function paint(ctx: CanvasRenderingContext2D, images: Images, scene: Scen
   drawGround(ctx, images, scene.stage, time, scene.lean)
   drawCreatures(ctx, images, time, foes, hero, at => behindHero(at, hero))
   const { motion, step } = scene.pose
-  if (motion === 'dash' && step !== null && scene.travel !== null) drawTrail(ctx, images, scene, scene.travel)
+  if (motion === 'dash' && step !== null && scene.travel !== null) drawTrail(ctx, images, scene.pose, hero, scene.travel)
   const tip = drawHero(ctx, images, scene.pose, hero)
   drawCreatures(ctx, images, time, foes, hero, at => !behindHero(at, hero))
   drawBeats(ctx, images['pilot/casts.png'], scene.spell, beats(scene.spell, tip, scene.locked, scene.since))
@@ -91,16 +91,22 @@ export function paint(ctx: CanvasRenderingContext2D, images: Images, scene: Scen
   label(ctx, SPELL_NAMES[scene.spell], camera.x + camera.w / 2, camera.y + 18, '#ffdc82')
 }
 
-function drawTrail(ctx: CanvasRenderingContext2D, images: Images, scene: Scene, travel: Dir) {
+export function drawTrail(
+  ctx: CanvasRenderingContext2D,
+  images: Images,
+  pose: Pose,
+  hero: Point,
+  travel: Dir,
+) {
   const angle = angleOf(travel)
   for (const [back, alpha] of [
     [34, 0.18],
     [17, 0.34],
   ] as const) {
     ctx.globalAlpha = alpha
-    drawHero(ctx, images, scene.pose, {
-      x: scene.hero.x - Math.cos(angle) * back,
-      y: scene.hero.y - Math.sin(angle) * back,
+    drawHero(ctx, images, pose, {
+      x: hero.x - Math.cos(angle) * back,
+      y: hero.y - Math.sin(angle) * back,
     })
   }
   ctx.globalAlpha = 1

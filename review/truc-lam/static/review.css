@@ -1,0 +1,226 @@
+:root {
+  color-scheme: dark;
+  --ink: #f1e7d0;
+  --night: #101a20;
+  --panel: #17252d;
+  --bronze: #a98655;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 1080px;
+  padding: 16px;
+  background: var(--night);
+  color: var(--ink);
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+h2 {
+  font-size: 16px;
+  border-bottom: 1px solid var(--bronze);
+}
+
+h3 {
+  margin: 4px 0;
+  font-size: 14px;
+}
+
+p {
+  margin: 4px 0;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  opacity: 0.75;
+  font-size: 12px;
+  max-width: 640px;
+}
+
+canvas {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--bronze);
+  background: #000;
+}
+
+canvas.icon {
+  border: 0;
+  border-radius: 3px;
+  background: none;
+}
+
+#view {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+#status.bad,
+.cost {
+  color: #ff9a80;
+}
+
+.gain {
+  color: #9be08a;
+}
+
+.stage-row,
+.bar,
+.controls,
+.choice,
+.cards,
+.columns,
+.worn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.stage-row,
+.cards,
+.columns {
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.controls {
+  margin-top: 10px;
+  align-items: stretch;
+}
+
+.panel {
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--bronze);
+  border-radius: 6px;
+}
+
+.panel > * + * {
+  margin-top: 10px;
+}
+
+fieldset {
+  border: 1px solid #3a505a;
+  border-radius: 4px;
+}
+
+fieldset.wide {
+  flex-basis: 100%;
+}
+
+.compass {
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  gap: 4px;
+}
+
+.checks {
+  display: grid;
+}
+
+.lane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 230px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  flex: 1 1 200px;
+  max-width: 320px;
+  padding: 8px;
+  border: 1px solid #3a505a;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.preview {
+  max-width: none;
+}
+
+.icon-card {
+  width: 140px;
+}
+
+.icon-card div {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.worn figure {
+  width: 84px;
+}
+
+.empty {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border: 1px dashed var(--bronze);
+  border-radius: 3px;
+}
+
+.unfound canvas {
+  filter: grayscale(1) brightness(0.45);
+}
+
+button {
+  min-height: 30px;
+  min-width: 34px;
+  padding: 4px 10px;
+  color: var(--ink);
+  background: #22343d;
+  border: 1px solid var(--bronze);
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button[aria-pressed='true'] {
+  background: var(--bronze);
+  color: #14100a;
+  font-weight: 600;
+}
+
+.node {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 2px 8px;
+  text-align: left;
+}
+
+.node canvas {
+  grid-row: span 2;
+}
+
+output {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0 0 8px;
+  font-size: 12px;
+}

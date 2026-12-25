@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { crowd, tick, weather, type Stage } from '../../review/truc-lam/stage'
+import { crowd, sceneKey, tick, weather, type Stage } from '../../review/truc-lam/stage'
 
 describe('cảnh Trúc Lâm', () => {
+  it('ba vùng theo ải, mưa chỉ ở ải 5, sân tập ban ngày', () => {
+    expect(([5, 6, 7, 8, 14, 15, 20] as const).map(sceneKey)).toEqual(['rain', 'day', 'day', 'town', 'town', 'snow', 'snow'])
+    expect(([1, 4, 'practice'] as const).map(sceneKey)).toEqual(['day', 'day', 'day'])
+  })
+
   it('không giữ mưa hoặc tích lũy thời gian khi dừng', () => {
     expect(([4, 5, 'practice', 5, 1] as const).map(weather)).toEqual(['day', 'rain', 'day', 'rain', 'day'])
     expect([4, 5, 6, 'practice'].map(x => weather(x as Stage))).toEqual(['day', 'rain', 'day', 'day'])
