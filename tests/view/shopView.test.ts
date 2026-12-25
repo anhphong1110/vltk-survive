@@ -60,7 +60,7 @@ function fakeScene() {
     return chain
   }
   const scene = {
-    add: { rectangle: () => make(), text: (_x: number, _y: number, text: string) => make(text) },
+    add: { image: () => make(), rectangle: () => make(), text: (_x: number, _y: number, text: string) => make(text) },
     cameras: { main: { setBackgroundColor: () => {}, setOrigin: () => ({ setZoom: () => {} }) } },
     scale: { width: 640, on: () => {}, off: () => {} },
     children: { list: [] as { destroy(): void }[] },
@@ -70,7 +70,9 @@ function fakeScene() {
   }
   const addRectangle = scene.add.rectangle
   const addText = scene.add.text
+  const addImage = scene.add.image
   const track = <T,>(object: T) => (scene.children.list.push(object as { destroy(): void }), object)
+  scene.add.image = () => track(addImage())
   scene.add.rectangle = () => track(addRectangle())
   scene.add.text = (x, y, text) => track(addText(x, y, text))
   const press = (code: string) => keydown.forEach((listener) => listener({ code, preventDefault: () => {} }))

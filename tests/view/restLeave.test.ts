@@ -29,7 +29,7 @@ function fakeScene(key: string) {
     return chain
   }
   const parts = {
-    add: { rectangle: () => make(), text: (_x: number, _y: number, text: string) => make(text) },
+    add: { image: () => make(), rectangle: () => make(), text: (_x: number, _y: number, text: string) => make(text) },
     cameras: { main: { setBackgroundColor: () => {}, setOrigin: () => ({ setZoom: () => {} }), getWorldPoint: (x: number, y: number) => ({ x, y }) } },
     scale: { width: 640, on: () => {}, off: () => {} },
     children: { list: [] },

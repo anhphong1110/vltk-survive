@@ -12,8 +12,13 @@ import { loadoutOf } from '../sim/loadout'
 import type { Run } from '../sim/run'
 import { formatNumber } from './statText'
 
+export type SlotState = 'locked' | 'open' | 'learned' | 'maxed'
+
 export interface ArtsSlotView {
   slot: SlotId
+  id: string
+  level: number
+  state: SlotState
   name: string
   kind: string
   description: string
@@ -27,13 +32,35 @@ export interface ArtsSlotView {
   canBind: [boolean, boolean]
 }
 
+export interface ArtsLink {
+  from: SlotId
+  to: SlotId
+  open: boolean
+}
+
 export interface ArtsView {
   wave: number
   exp: number
   gold: number
+  lanes: TreeDef['lanes']
   slots: ArtsSlotView[]
+  links: ArtsLink[]
   canUndo: boolean
 }
+
+const LINKS: [SlotId, SlotId][] = [
+  ['root', 'sharedBuff'],
+  ['root', 'skillA'],
+  ['root', 'skillB'],
+  ['skillA', 'buffA'],
+  ['skillB', 'buffB'],
+  ['buffA', 'perkA'],
+  ['buffB', 'perkB'],
+  ['perkA', 'ultimate'],
+  ['perkB', 'ultimate'],
+]
+
+const ULTIMATE_PERK_LEVEL = 2
 
 const EFFECT_NAMES: Record<Level3Effect, string> = {
   burn: 'đốt cháy',
@@ -52,13 +79,28 @@ const BUFF_EFFECTS: Record<BuffDef['stat'], (value: number) => string> = {
 
 export function artsView(run: Run): ArtsView {
   const { tree } = loadoutOf(run)
+  const slots = SLOT_IDS.map((slot) => slotView(run, tree, slot))
   return {
     wave: run.wave,
     exp: run.exp,
     gold: run.gold,
-    slots: SLOT_IDS.map((slot) => slotView(run, tree, slot)),
+    lanes: tree.lanes,
+    slots,
+    links: LINKS.map(([from, to]) => ({ from, to, open: linkOpen(slots, from, to) })),
     canUndo: undoLearn(run) !== null,
   }
+}
+
+function linkOpen(slots: ArtsSlotView[], from: SlotId, to: SlotId): boolean {
+  const view = (slot: SlotId) => slots.find((each) => each.slot === slot)!
+  const reached = view(to).missing === null
+  return to === 'ultimate' ? reached && view(from).level >= ULTIMATE_PERK_LEVEL : reached
+}
+
+function stateOf(level: number, max: number, locked: boolean): SlotState {
+  if (level >= max) return 'maxed'
+  if (level > 0) return 'learned'
+  return locked ? 'locked' : 'open'
 }
 
 function slotView(run: Run, tree: TreeDef, slot: SlotId): ArtsSlotView {
@@ -67,6 +109,9 @@ function slotView(run: Run, tree: TreeDef, slot: SlotId): ArtsSlotView {
   const effectAt = (rank: number) => effectText(slot, id, rank)
   return {
     slot,
+    id,
+    level,
+    state: stateOf(level, max, missing.length > 0),
     ...identity(slot, id),
     rank: `${level}/${max}`,
     current: level > 0 ? effectAt(level) : null,

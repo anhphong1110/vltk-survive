@@ -7,7 +7,7 @@ import { MODES } from '../data/modes'
 import type { ModeId, RelicId } from '../data/types'
 import { createMenu, type ButtonSpec } from '../view/menu'
 import { applyDisplay } from '../view/display'
-import { playableCards, recordText, relicChoices, type CharacterCard } from '../view/selectView'
+import { cardDetail, playableCards, recordText, relicChoices, type CharacterCard } from '../view/selectView'
 import { bakeHero } from '../view/sprites'
 import { INK, TEXT, THEME, elementTextColor, panel, write } from '../view/theme'
 import { freshRun } from './freshRun'
@@ -61,9 +61,10 @@ export class Select extends Scene {
       const id = `relic-${relic}`
       return {
         id,
-        box: { x: 64 + (index % RELICS_PER_ROW) * 103, y: 280 + Math.floor(index / RELICS_PER_ROW) * 23, w: 100, h: 21 },
+        box: { x: 56 + (index % RELICS_PER_ROW) * 106, y: 280 + Math.floor(index / RELICS_PER_ROW) * 23, w: 104, h: 21 },
         label: relic === this.relic ? `✓ ${label}` : label,
         size: TEXT.body,
+        selected: relic === this.relic,
         onPress: () => this.scene.restart({ mode: this.mode, relic, focusId: id }),
       }
     })
@@ -74,7 +75,7 @@ export class Select extends Scene {
       id: card.id,
       box: { x: 10 + (index % 2) * 182, y: 34 + Math.floor(index / 2) * CARD_PITCH, w: 178, h: 46 },
       label: card.name,
-      detail: card.unlocked ? card.sect : `Khóa: ${card.unlock}`,
+      detail: cardDetail(card),
       size: 13,
       enabled: card.unlocked,
       onPress: () => this.scene.start('Battle', { run: freshRun(card.id, this.mode, this.relic) }),

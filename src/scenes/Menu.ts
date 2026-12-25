@@ -2,6 +2,7 @@ import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
 import { MODES } from '../data/modes'
 import { STAGE } from '../data/stage'
+import { MODE_IDS } from '../data/types'
 import { startTraining } from '../sim/run'
 import { createMenu } from '../view/menu'
 import { recordText } from '../view/selectView'
@@ -28,16 +29,23 @@ export class Menu extends Scene {
       originY: 0.5,
     })
     const { bestWave } = sessionOf(this).progress
-    STAGE.modes.forEach((mode, index) => write(this, 508, 154 + index * 54, recordText(bestWave[mode]), { color: INK.gold, originY: 0.5 }))
+    STAGE.modes.forEach((mode) => {
+      const y = 154 + MODE_IDS.indexOf(mode) * 54
+      write(this, 508, y, recordText(bestWave[mode]), { color: INK.gold, originY: 0.5 })
+    })
     createMenu(this).show([
-      ...STAGE.modes.map((mode, index) => ({
-        id: mode,
-        box: { x: 140, y: 130 + index * 54, w: 360, h: 48 },
-        label: MODES[mode].name,
-        detail: MODES[mode].description,
-        size: 15,
-        onPress: () => this.scene.start('Select', { mode }),
-      })),
+      ...MODE_IDS.map((mode, index) => {
+        const playable = STAGE.modes.includes(mode)
+        return {
+          id: mode,
+          box: { x: 140, y: 130 + index * 54, w: 360, h: 48 },
+          label: MODES[mode].name,
+          detail: playable ? MODES[mode].description : 'Có ở chặng sau',
+          size: 15,
+          enabled: playable,
+          onPress: () => this.scene.start('Select', { mode }),
+        }
+      }),
       { id: 'training', box: { x: 140, y: 294, w: 116, h: 28 }, label: 'Sân tập', onPress: () => this.train() },
       { id: 'milestones', box: { x: 262, y: 294, w: 116, h: 28 }, label: 'Cột Mốc', onPress: () => this.scene.start('Milestones') },
       { id: 'settings', box: { x: 384, y: 294, w: 116, h: 28 }, label: 'Tùy chọn', onPress: () => this.scene.start('Settings') },

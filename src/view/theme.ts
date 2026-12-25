@@ -1,4 +1,5 @@
 import type { GameObjects, Scene } from 'phaser'
+import { ICON_FRAME, iconKey } from '../art/icons'
 import { ELEMENT_COLORS } from '../art/palette'
 import { elementOfSect } from '../data/sects'
 import type { SectId } from '../data/types'
@@ -14,6 +15,7 @@ export const THEME = {
   disabled: 0x2a2224,
   gold: 0xe6c065,
   goldDim: 0x6f5a30,
+  selected: 0xf3e6c4,
 } as const
 
 export const INK = {
@@ -60,4 +62,8 @@ export function elementTextColor(sect: SectId): string {
 
 export function panel(scene: Scene, { x, y, w, h }: Box, border: number = THEME.goldDim): GameObjects.Rectangle {
   return scene.add.rectangle(x, y, w, h, THEME.panel).setOrigin(0).setStrokeStyle(1, border)
+}
+
+export function drawIcon(scene: Scene, id: string, x: number, y: number, size: number): GameObjects.Image {
+  return scene.add.image(x, y, iconKey(id), ICON_FRAME).setDisplaySize(size, size)
 }

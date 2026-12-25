@@ -27,6 +27,10 @@ export function recordText(bestWave: number): string {
   return bestWave > 0 ? `Kỷ lục: qua màn ${bestWave}` : 'Chưa qua màn nào'
 }
 
+export function cardDetail({ unlocked, sect }: CharacterCard): string {
+  return unlocked ? sect : 'Khóa · điều kiện ở khung bên phải'
+}
+
 export function characterCards(mode: ModeId, unlocked: readonly string[]): CharacterCard[] {
   return CHARACTERS.map((character) => characterCard(character, mode, unlocked.includes(character.id)))
 }

@@ -3,11 +3,15 @@ import { audio } from '../audio/engine'
 import { menuKey, moveFocus, stepFocus, type Box, type MenuCommand } from './focus'
 import { INK, THEME, write } from './theme'
 
+const SELECTED_OUTSET = 2.5
+
 export interface ButtonSpec {
   id: string
   box: Box
   label: string
   detail?: string
+  face?(scene: Scene, box: Box): void
+  selected?: boolean
   size?: number
   enabled?: boolean
   onPress(): void
@@ -79,16 +83,32 @@ function listenForKeys(scene: Scene, run: (command: MenuCommand) => void): void 
   scene.events.once(Scenes.Events.SHUTDOWN, () => stop.abort())
 }
 
-function drawButton(scene: Scene, { box, label, detail, size = 12, enabled = true }: ButtonSpec): GameObjects.Rectangle {
+function drawButton(scene: Scene, button: ButtonSpec): GameObjects.Rectangle {
+  const { box, enabled = true, selected, face = drawLabel(button) } = button
+  if (selected) markSelected(scene, box)
   const frame = scene.add.rectangle(box.x, box.y, box.w, box.h).setOrigin(0).setInteractive({ useHandCursor: enabled })
-  const center = box.x + box.w / 2
-  const color = enabled ? INK.paper : INK.muted
-  const labelY = box.y + box.h / 2 - (detail ? size * 0.7 : 0)
-  write(scene, center, labelY, label, { size, color, originX: 0.5, originY: 0.5 })
-  if (detail) {
-    write(scene, center, box.y + box.h - 4, detail, { color: INK.muted, originX: 0.5, originY: 1, width: box.w - 8 })
-  }
+  face(scene, box)
   return frame
+}
+
+function markSelected(scene: Scene, { x, y, w, h }: Box): void {
+  const outset = SELECTED_OUTSET
+  scene.add
+    .rectangle(x - outset, y - outset, w + outset * 2, h + outset * 2)
+    .setOrigin(0)
+    .setStrokeStyle(2, THEME.selected)
+}
+
+function drawLabel({ label, detail, size = 12, enabled = true }: ButtonSpec): (scene: Scene, box: Box) => void {
+  return (scene, box) => {
+    const center = box.x + box.w / 2
+    const color = enabled ? INK.paper : INK.muted
+    const labelY = box.y + box.h / 2 - (detail ? size * 0.7 : 0)
+    write(scene, center, labelY, label, { size, color, originX: 0.5, originY: 0.5 })
+    if (detail) {
+      write(scene, center, box.y + box.h - 4, detail, { color: INK.muted, originX: 0.5, originY: 1, width: box.w - 8 })
+    }
+  }
 }
 
 function paint(frame: GameObjects.Rectangle | undefined, button: ButtonSpec | undefined, focused: boolean): void {

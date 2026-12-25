@@ -18,6 +18,7 @@ export function restFooter(scene: Scene, run: Run): ButtonSpec[] {
     label,
     size: TEXT.body,
     enabled: scene.scene.key !== key,
+    selected: scene.scene.key === key,
     onPress: () => scene.scene.start(key, { run }),
   }))
   return [

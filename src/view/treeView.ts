@@ -1,0 +1,57 @@
+import type { Scene } from 'phaser'
+import { SLOT_KIND } from '../data/trees/types'
+import type { ArtsSlotView, ArtsView } from './artsView'
+import type { ButtonSpec } from './menu'
+import { drawIcon, INK, TEXT, THEME, write } from './theme'
+import { connector, laneLabelPoints, treeLayout } from './treeLayout'
+
+export const SIDE_NAMES = ['chuột trái', 'chuột phải'] as const
+const BOUND_LABELS = ['Chuột trái', 'Chuột phải'] as const
+
+export function drawTree(scene: Scene, { lanes, links }: ArtsView): void {
+  const layout = treeLayout()
+  for (const { from, to, open } of [...links].sort((a, b) => Number(a.open) - Number(b.open))) {
+    for (const { x, y, w, h } of connector(layout[from], layout[to], open)) {
+      scene.add.rectangle(x, y, w, h, open ? THEME.gold : THEME.goldDim).setOrigin(0)
+    }
+  }
+  const points = laneLabelPoints()
+  for (const lane of ['a', 'b'] as const) {
+    write(scene, points[lane].x, points[lane].y, `Lối ${lanes[lane]}`, { color: INK.gold, originX: 0.5 })
+  }
+}
+
+export function treeNode(slot: ArtsSlotView, selected: boolean, onPress: () => void): ButtonSpec {
+  return {
+    id: slot.slot,
+    box: treeLayout()[slot.slot],
+    label: slot.name,
+    selected,
+    onPress,
+    face: (scene, { x, y, w }) => {
+      const center = x + w / 2
+      drawNodeIcon(scene, slot, center, y + 19)
+      write(scene, center, y + 37, slot.name, { originX: 0.5 })
+      write(scene, center, y + 50, stateText(slot), { size: TEXT.small, color: stateColor(slot), originX: 0.5 })
+      if (slot.bound !== null) {
+        write(scene, center, y + 61, BOUND_LABELS[slot.bound], { size: TEXT.small, color: INK.gold, originX: 0.5 })
+      }
+      if (slot.canLearn) write(scene, x + 6, y + 3, '+', { size: TEXT.heading, color: INK.gold })
+    },
+  }
+}
+
+function drawNodeIcon(scene: Scene, { slot, id, state }: ArtsSlotView, x: number, y: number): void {
+  drawIcon(scene, SLOT_KIND[slot] === 'buff' ? 'squareBadge' : 'roundBadge', x, y, 32)
+  drawIcon(scene, id, x, y, 24).setAlpha(state === 'locked' ? 0.35 : 1)
+  if (state === 'locked') drawIcon(scene, 'lock', x + 12, y + 8, 14)
+}
+
+function stateText({ state, rank }: ArtsSlotView): string {
+  if (state === 'locked') return `Khóa · ${rank}`
+  return state === 'maxed' ? `Tối đa ${rank}` : `Cấp ${rank}`
+}
+
+function stateColor({ state }: ArtsSlotView): string {
+  return state === 'maxed' ? INK.gold : state === 'learned' ? INK.paper : INK.muted
+}

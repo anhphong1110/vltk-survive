@@ -2,6 +2,9 @@ import type { Scene } from 'phaser'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { characterById } from '../../src/data/characters'
 import { GEAR } from '../../src/data/gear'
+import { GEAR_SLOTS } from '../../src/data/types'
+import { characterCards, cardDetail } from '../../src/view/selectView'
+import { TEXT } from '../../src/view/theme'
 import { RELICS } from '../../src/data/relics'
 import { SLOT_IDS, SLOT_KIND, type SlotId } from '../../src/data/trees/types'
 import { createProgress, type Progress } from '../../src/rules/milestones'
@@ -51,14 +54,14 @@ function contains(box: Bounds, { left, top, right, bottom }: Bounds): boolean {
 }
 
 function problems(layout: ReturnType<typeof layoutScene>): string[] {
-  const { texts, boxes } = layout.bounds(fonts)
+  const { texts, boxes, icons } = layout.bounds(fonts)
   const screen = { label: 'screen', left: 0, top: 0, right: 640, bottom: 360 }
   return texts.flatMap((text, index) => {
     const around = boxes.filter((box) => text.x >= box.left && text.x <= box.right && text.y >= box.top && text.y <= box.bottom)
     const area = (box: Bounds) => (box.right - box.left) * (box.bottom - box.top)
     const home = around.sort((a, b) => area(a) - area(b))[0] ?? screen
     const spills = contains(home, text) && contains(screen, text) ? [] : [`tràn: ${JSON.stringify(text)} trong ${JSON.stringify(home)}`]
-    const clashes = texts.slice(index + 1).filter((other) => overlap(text, other))
+    const clashes = [...texts.slice(index + 1), ...icons].filter((other) => overlap(text, other))
     return [...spills, ...clashes.map((other) => `đè: ${JSON.stringify(text)} lên ${JSON.stringify(other)}`)]
   })
 }
@@ -125,6 +128,33 @@ describe('chữ nằm gọn trong khung với phông Be Vietnam Pro', () => {
     expect(problems(open({ scene: await sceneOf('Shop'), data: { run: inShop({ worn }) } }))).toEqual([])
   })
 
+  test.each(GEAR_SLOTS)('so sánh và đang mặc, mọi cặp %s', async (slot) => {
+    const pieces = GEAR.filter((gear) => gear.slot === slot)
+    for (const worn of pieces) {
+      for (let start = 0; start < pieces.length; start += 4) {
+        const offers = pieces.slice(start, start + 4).map((gear) => offer({ gearId: gear.id, locked: true }))
+        const run = inShop({ gold: 0, worn: { [slot]: worn.id }, wave: 4 }, offers)
+        expect(problems(open({ scene: await sceneOf('Shop'), data: { run } }))).toEqual([])
+      }
+    }
+  })
+
+  test('thẻ nhân vật khóa vừa một dòng với mọi điều kiện mở', () => {
+    for (const card of characterCards('chinhTong', [])) {
+      expect(fonts['500'].width(cardDetail(card), TEXT.body)).toBeLessThanOrEqual(170)
+    }
+  })
+
+  test('nút bảo vật còn lề hai bên khi đang chọn tên dài nhất', async () => {
+    for (const relic of relics) {
+      const layout = open({ scene: await sceneOf('Select'), data: { mode: 'chinhTong', relic } })
+      const { texts, boxes } = layout.bounds(fonts)
+      const chosen = texts.find((text) => text.label.startsWith('✓'))!
+      const home = boxes.find((box) => box.right - box.left < 130 && contains(box, chosen))!
+      expect(home.right - home.left - (chosen.right - chosen.left)).toBeGreaterThanOrEqual(12)
+    }
+  })
+
   test('thông tin lượt chơi', async () => {
     const run = inShop({ relics, learned: { root: 10, skillA: 10, skillB: 10, ultimate: 10 } })
     expect(problems(open({ scene: await sceneOf('ShopInfo'), data: { run, from: 'Shop' } }))).toEqual([])
@@ -155,10 +185,18 @@ describe('chữ nằm gọn trong khung với phông Be Vietnam Pro', () => {
     for (const [status, training] of [['fighting', false], ['fighting', true], ['cleared', false], ['dead', false]] as const) {
       const layout = layoutScene()
       const hud = createHud(layout.parts as unknown as Scene, 0, { gold: 99999, exp: 99999 })
-      const world = createBattle({ ...startRun(characterById('truongCo').id, 'chinhTong', 1), wave, training })
+      const learned = { root: 10, sharedBuff: 5, skillA: 10, buffA: 5, skillB: 10, ultimate: 10 }
+      const run = { ...startRun(characterById('truongCo').id, 'chinhTong', 1), wave, training, learned, bindings: ['tuLoi', 'trongTran'] as Run['bindings'] }
+      const world = createBattle(run)
       world.status = status
       world.hero.hp = world.hero.maxHp = 9999
       const message = { fighting: null, cleared: `Qua màn ${wave}!\nĐã mang Hổ Phù Hắc Lâm · nhận 100 vàng\nNhấn Enter hoặc bấm chuột để vào trang Võ Công`, dead: 'Bạn đã gục ngã\nNhấn Enter hoặc bấm chuột để xem kết quả' }[status]
+      hud.draw(world, message)
+      expect(problems(layout)).toEqual([])
+      for (const slot of world.buffs) Object.assign(slot!, { remaining: 6, cooldown: 15 })
+      hud.draw(world, message)
+      expect(problems(layout)).toEqual([])
+      for (const slot of world.buffs) slot!.remaining = 0
       hud.draw(world, message)
       expect(problems(layout)).toEqual([])
     }

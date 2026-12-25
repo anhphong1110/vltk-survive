@@ -8,15 +8,14 @@ import type { Run } from '../sim/run'
 import { artsView, type ArtsSlotView, type ArtsView } from '../view/artsView'
 import { applyDisplay } from '../view/display'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
-import { INK, TEXT, THEME, panel, write } from '../view/theme'
+import { drawIcon, INK, TEXT, THEME, panel, write } from '../view/theme'
+import { drawTree, SIDE_NAMES, treeNode } from '../view/treeView'
 import type { BuffId } from '../data/buffs'
 import { loadoutOf } from '../sim/loadout'
 import { closeOverlay, openOverlay } from './overlay'
 import { restFooter } from './restFooter'
 
-const CARD = { left: 10, top: 28, w: 130, h: 92, pitchX: 134, pitchY: 98 }
-const DETAIL = { x: 416, y: 28, w: 214, h: 294 }
-const SIDE_NAMES = ['chuột trái', 'chuột phải'] as const
+const DETAIL = { x: 420, y: 28, w: 212, h: 294 }
 
 export class Arts extends Scene {
   private run!: Run
@@ -66,10 +65,11 @@ export class Arts extends Scene {
     for (const child of [...this.children.list]) child.destroy()
     const view = artsView(this.run)
     this.drawHeader(view)
+    drawTree(this, view)
     const selected = view.slots.find((slot) => slot.slot === this.selected)!
     this.drawDetail(selected)
     this.menu.show([
-      ...view.slots.map((slot, index) => this.card(slot, index)),
+      ...view.slots.map((slot) => treeNode(slot, slot.slot === this.selected, () => this.select(slot.slot))),
       ...this.actions(view, selected),
       ...(this.battle ? [this.closeButton()] : restFooter(this, this.run)),
     ])
@@ -86,28 +86,11 @@ export class Arts extends Scene {
     write(this, 630, 6, purse, { size: 14, color: INK.gold, originX: 1 })
   }
 
-  private card(slot: ArtsSlotView, index: number): ButtonSpec {
-    const marker = slot.bound === null ? '' : ` · ${SIDE_NAMES[slot.bound]}`
-    const price = slot.cost === null ? 'tối đa' : `giá ${slot.cost}`
-    return {
-      id: slot.slot,
-      box: {
-        x: CARD.left + (index % 3) * CARD.pitchX,
-        y: CARD.top + Math.floor(index / 3) * CARD.pitchY,
-        w: CARD.w,
-        h: CARD.h,
-      },
-      label: slot.name,
-      detail: `${slot.kind} · ${slot.rank}\n${price}${marker}`,
-      size: 12,
-      onPress: () => this.select(slot.slot),
-    }
-  }
-
   private drawDetail(slot: ArtsSlotView): void {
     panel(this, DETAIL, THEME.gold)
     const x = DETAIL.x + 8
     const width = DETAIL.w - 16
+    drawIcon(this, slot.id, DETAIL.x + DETAIL.w - 24, 48, 32)
     write(this, x, 34, slot.name, { size: 14, color: INK.gold })
     write(this, x, 54, `${slot.kind} · cấp ${slot.rank}`, { color: INK.muted })
     write(this, x, 70, slot.description, { width })
@@ -115,8 +98,8 @@ export class Arts extends Scene {
     write(this, x, 104, slot.current ?? 'Chưa học', { width })
     write(this, x, 146, 'Cấp sau', { color: INK.gold })
     write(this, x, 160, slot.next ?? 'Đã tối đa', { width })
-    write(this, x, 204, slot.cost === null ? '' : `Giá: ${slot.cost} kinh nghiệm`)
-    write(this, x, 220, slot.missing ?? '', { color: INK.muted, width })
+    write(this, x, 200, slot.cost === null ? '' : `Giá: ${slot.cost} kinh nghiệm`)
+    write(this, x, 214, slot.missing ?? '', { color: INK.muted, width })
   }
 
   private actions(view: ArtsView, slot: ArtsSlotView): ButtonSpec[] {
@@ -124,26 +107,34 @@ export class Arts extends Scene {
     return [
       {
         id: 'learn',
-        box: { x: 424, y: 240, w: 198, h: 24 },
-        label: 'Nâng cấp',
+        box: { x: 428, y: 240, w: 196, h: 24 },
+        label: learnLabel(slot),
         enabled: slot.canLearn,
         onPress: () => this.apply(learn(this.run, slot.slot)),
       },
       ...binds.map((side) => ({
         id: `bind-${side}`,
-        box: { x: 424 + side * 101, y: 268, w: 97, h: 22 },
-        label: `Gắn ${SIDE_NAMES[side]}`,
+        box: { x: 428 + side * 100, y: 268, w: 96, h: 22 },
+        label: `${slot.bound === side ? 'Đang gắn' : 'Gắn'} ${SIDE_NAMES[side]}`,
         size: TEXT.body,
+        selected: slot.bound === side,
         enabled: slot.canBind[side],
         onPress: () => this.bind(side),
       })),
       {
         id: 'undo',
-        box: { x: 424, y: 294, w: 198, h: 24 },
-        label: 'Hoàn lại',
+        box: { x: 428, y: 294, w: 196, h: 22 },
+        label: view.canUndo ? 'Hoàn lại' : 'Chưa có gì để hoàn lại',
+        size: TEXT.body,
         enabled: view.canUndo,
         onPress: () => this.apply(undoLearn(this.run)),
       },
     ]
   }
+}
+
+function learnLabel({ canLearn, state, missing }: ArtsSlotView): string {
+  if (canLearn) return 'Nâng cấp'
+  if (state === 'maxed') return 'Đã tối đa'
+  return missing ? 'Còn khóa' : 'Thiếu kinh nghiệm'
 }

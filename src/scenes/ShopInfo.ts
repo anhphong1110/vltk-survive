@@ -3,7 +3,7 @@ import { VIEW } from '../sim/world'
 import { createMenu } from '../view/menu'
 import { applyDisplay } from '../view/display'
 import { shopInfoView, type ShopInfoView } from '../view/shopInfoView'
-import { INK, THEME, panel, write } from '../view/theme'
+import { drawIcon, INK, THEME, panel, write } from '../view/theme'
 import type { Run } from '../sim/run'
 import { closeOverlay } from './overlay'
 
@@ -37,15 +37,16 @@ export class ShopInfo extends Scene {
     this.heading(20, 16, 'Chỉ số')
     stats.forEach((line, index) => write(this, 20, 38 + index * 19, line))
     this.heading(210, 16, 'Bảo vật')
-    this.list(210, 38, relics, 'Chưa có bảo vật')
+    this.list(210, 38, relics, 'Chưa có bảo vật', 20)
+    this.run.relics.forEach((id, index) => drawIcon(this, id, 218, 44 + index * 19, 16))
     this.heading(210, 140, 'Cộng hưởng phái · cấp 10/20/30: +10/25/50%')
     this.list(210, 162, resonance, '')
     this.heading(20, 246, 'Tương khắc')
     counter.forEach((line, index) => write(this, 20, 268 + index * 19, line))
   }
 
-  private list(x: number, y: number, lines: string[], empty: string): void {
+  private list(x: number, y: number, lines: string[], empty: string, indent = 0): void {
     if (lines.length === 0) write(this, x, y, empty, { color: INK.muted })
-    lines.forEach((line, index) => write(this, x, y + index * 19, line))
+    lines.forEach((line, index) => write(this, x + indent, y + index * 19, line))
   }
 }

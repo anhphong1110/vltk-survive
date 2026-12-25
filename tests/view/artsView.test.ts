@@ -28,6 +28,22 @@ describe('trang Võ Công', () => {
     expect(slot(view, 'ultimate').missing).toBe('Cần Dư Âm hoặc Dẫn Lôi cấp 2')
   })
 
+  test('trạng thái từng ô và đường nối sáng khi ô sau đã mở', () => {
+    const view = artsView(inShop({ learned: { root: 4, skillA: 4, buffA: 2, perkA: 2 } }))
+    expect(['root', 'skillA', 'perkA', 'skillB', 'buffB', 'ultimate'].map((id) => slot(view, id).state)).toEqual([
+      'learned',
+      'learned',
+      'learned',
+      'open',
+      'locked',
+      'open',
+    ])
+    const open = view.links.filter((link) => link.open).map((link) => `${link.from}>${link.to}`)
+    expect(open).toContain('perkA>ultimate')
+    expect(open).not.toContain('perkB>ultimate')
+    expect(open).not.toContain('skillB>buffB')
+  })
+
   test('buff đã học nêu nút đang gắn', () => {
     const run = learn(learn(inShop({ exp: 1000 }), 'root')!, 'sharedBuff')!
     const view = artsView(run)

@@ -1,11 +1,12 @@
 import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
 import { MODES } from '../data/modes'
+import { RELICS } from '../data/relics'
 import { MODE_IDS } from '../data/types'
 import { createMenu } from '../view/menu'
 import { applyDisplay } from '../view/display'
 import { milestoneRows, relicSlots, winRows } from '../view/milestonesView'
-import { INK, THEME, panel, write } from '../view/theme'
+import { drawIcon, INK, THEME, panel, write } from '../view/theme'
 import { sessionOf } from './sessionOf'
 
 const CONDITIONS = { x: 10, y: 34, w: 306, h: 230 }
@@ -53,8 +54,9 @@ export class Milestones extends Scene {
       const left = x + index * pitch
       panel(this, { x: left, y, w, h }, slot.owned ? THEME.gold : THEME.goldDim)
       const center = left + w / 2
+      drawIcon(this, slot.owned ? RELICS[index].id : 'lock', left + 13, y + 11, 17)
       write(this, center, y + 4, slot.title, { color: slot.owned ? INK.gold : INK.muted, originX: 0.5 })
-      write(this, center, y + 20, slot.detail, {
+      write(this, center, y + 21, slot.detail, {
         color: slot.owned ? INK.paper : INK.muted,
         originX: 0.5,
         width: w - 8,

@@ -1,16 +1,19 @@
 import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
 import { STAGE } from '../data/stage'
+import { GEAR_SLOTS, type Rarity } from '../data/types'
 import { buy, reroll, toggleLock, type Run } from '../sim/run'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
 import { applyDisplay } from '../view/display'
 import { shopView, type OfferView, type ShopView, type WornView } from '../view/shopView'
-import { INK, THEME, panel, write } from '../view/theme'
+import { drawIcon, INK, TEXT, THEME, panel, write } from '../view/theme'
 import { openOverlay } from './overlay'
 import { restFooter } from './restFooter'
 
-const OFFER = { left: 10, top: 28, w: 152, h: 148, pitch: 156 }
-const WORN = { left: 10, top: 210, w: 120, h: 80, pitch: 125 }
+const OFFER = { left: 10, top: 28, w: 152, h: 152, pitch: 156 }
+const WORN = { left: 10, top: 212, w: 120, h: 82, pitch: 125 }
+const RARITY_INKS: Record<Rarity, string> = { thuong: INK.paper, quy: '#8fc8ff', hiem: '#ffb347' }
+const RARITY_BORDERS: Record<Rarity, number> = { thuong: THEME.goldDim, quy: 0x8fc8ff, hiem: 0xffb347 }
 
 export class Shop extends Scene {
   private run!: Run
@@ -57,13 +60,16 @@ export class Shop extends Scene {
 
   private drawOffer(offer: OfferView, index: number): ButtonSpec[] {
     const x = OFFER.left + index * OFFER.pitch
+    const card = panel(this, { x, y: OFFER.top, w: OFFER.w, h: OFFER.h }, RARITY_BORDERS[offer.rarity])
+    if (offer.locked) card.setStrokeStyle(3, RARITY_BORDERS[offer.rarity])
+    drawIcon(this, this.run.shop!.offers[index].gearId, x + 21, OFFER.top + 20, 30)
+    write(this, x + 40, OFFER.top + 5, offer.name, { size: 12, color: RARITY_INKS[offer.rarity], width: OFFER.w - 46 })
+    const kind = offer.locked ? `${offer.kind} · đã khóa` : offer.kind
     const width = OFFER.w - 12
-    panel(this, { x, y: OFFER.top, w: OFFER.w, h: OFFER.h }, offer.locked ? THEME.gold : THEME.goldDim)
-    write(this, x + 6, OFFER.top + 5, offer.name, { size: 12, color: INK.gold, width })
-    write(this, x + 6, OFFER.top + 24, offer.kind, { color: INK.muted, width })
-    offer.comparison.forEach((line, row) => write(this, x + 6, OFFER.top + 44 + row * 16, line, { width }))
-    const refund = offer.refund > 0 ? ` · bán đồ cũ +${offer.refund}` : ''
-    write(this, x + 6, OFFER.top + OFFER.h - 4, `Giá ${offer.price} vàng${refund}`, { originY: 1, width })
+    write(this, x + 6, OFFER.top + 40, kind, { color: INK.muted, width })
+    write(this, x + 6, OFFER.top + 55, offer.comparison.join('\n'), { width })
+    const refund = offer.refund > 0 ? `\nBán đồ cũ +${offer.refund}` : ''
+    write(this, x + 6, OFFER.top + OFFER.h - 4, `Giá ${offer.price} vàng${refund}`, { originY: 1, width, color: INK.gold })
     const y = OFFER.top + OFFER.h + 4
     return [
       {
@@ -86,17 +92,21 @@ export class Shop extends Scene {
   private drawWorn({ slot, name, description }: WornView, index: number): void {
     const x = WORN.left + index * WORN.pitch
     const width = WORN.w - 12
+    const gearId = this.run.worn[GEAR_SLOTS[index]]
     panel(this, { x, y: WORN.top, w: WORN.w, h: WORN.h })
-    write(this, x + 6, WORN.top + 4, slot, { color: INK.muted })
-    write(this, x + 6, WORN.top + 20, name ?? 'Chưa mặc', { color: name ? INK.paper : INK.muted, width })
-    write(this, x + 6, WORN.top + 50, description, { width })
+    write(this, x + 6, WORN.top + 6, slot, { color: INK.muted })
+    if (gearId) drawIcon(this, gearId, x + WORN.w - 16, WORN.top + 15, 24)
+    write(this, x + 6, WORN.top + 28, name ?? 'Chưa mặc', { color: name ? INK.paper : INK.muted, width })
+    write(this, x + 6, WORN.top + 43, description, { width })
   }
 
-  private rerollButton({ rerollPrice, canReroll }: ShopView): ButtonSpec {
+  private rerollButton({ rerollPrice, canReroll, gold }: ShopView): ButtonSpec {
+    const short = gold < rerollPrice ? ' · thiếu vàng' : ''
     return {
       id: 'reroll',
       box: { x: 10, y: 297, w: 200, h: 24 },
-      label: `Đổi hàng · ${rerollPrice} vàng`,
+      label: `Đổi hàng · ${rerollPrice} vàng${short}`,
+      size: short ? TEXT.body : 12,
       enabled: canReroll,
       onPress: () => this.apply(reroll(this.run)),
     }

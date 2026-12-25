@@ -8,7 +8,9 @@ interface Style {
 }
 
 interface Shape {
-  kind: 'text' | 'rectangle' | 'other'
+  kind: 'text' | 'rectangle' | 'image' | 'other'
+  texture: string
+  alpha: number
   x: number
   y: number
   w: number
@@ -36,26 +38,29 @@ function blankContext(): object {
 export function layoutScene(session: object = {}) {
   const shapes: Shape[] = []
   const make = (kind: Shape['kind'], x: number, y: number, extra: Partial<Shape> = {}) => {
-    const shape: Shape = { kind, x, y, w: 0, h: 0, originX: 0, originY: 0, content: '', active: true, visible: true, ...extra }
+    const shape: Shape = { kind, x, y, w: 0, h: 0, originX: 0, originY: 0, content: '', texture: '', alpha: 1, active: true, visible: true, ...extra }
     shapes.push(shape)
     const chain: unknown = new Proxy(shape, {
       get: (target, property) => {
         if (property === 'setOrigin') return (ox: number, oy = ox) => (Object.assign(target, { originX: ox, originY: oy }), chain)
         if (property === 'setText') return (content: string) => (Object.assign(target, { content }), chain)
         if (property === 'setVisible') return (visible: boolean) => (Object.assign(target, { visible }), chain)
+        if (property === 'setAlpha') return (alpha: number) => (Object.assign(target, { alpha }), chain)
+        if (property === 'setPosition') return (x: number, y: number) => (Object.assign(target, { x, y }), chain)
+        if (property === 'setDisplaySize') return (w: number, h: number) => (Object.assign(target, { w, h }), chain)
+        if (property === 'setTexture') return (texture: string) => (Object.assign(target, { texture }), chain)
         if (property === 'destroy') return () => (target.active = false)
         return property in target ? target[property as keyof Shape] : () => chain
       },
     })
     return chain
   }
-  const chainable = () => make('other', 0, 0)
   const camera = new Proxy({ zoom: 1 }, { get: (target, property) => (property === 'zoom' ? target.zoom : () => camera) })
   const parts = {
     add: {
       rectangle: (x: number, y: number, w: number, h: number) => make('rectangle', x, y, { w, h, originX: 0.5, originY: 0.5 }),
       text: (x: number, y: number, content: string, style: Style) => make('text', x, y, { content, style }),
-      image: chainable,
+      image: (x: number, y: number, texture: string) => make('image', x, y, { texture, originX: 0.5, originY: 0.5 }),
     },
     cameras: { main: camera },
     children: {
@@ -84,10 +89,14 @@ export function layoutScene(session: object = {}) {
       .filter((shape) => shape.kind === 'rectangle' && shape.w > 4 && shape.h > 4)
       .map(({ x, y, w, h, originX, originY }) => ({ left: x - w * originX, top: y - h * originY, w, h }))
       .map(({ left, top, w, h }) => ({ label: 'box', left, top, right: left + w, bottom: top + h }))
-    return { texts, boxes }
+    const icons = live
+      .filter((shape) => shape.texture.startsWith('icon:'))
+      .map(({ texture, x, y, w, h, originX, originY }) => ({ label: texture, left: x - w * originX, top: y - h * originY, w, h }))
+      .map(({ label, left, top, w, h }) => ({ label, left, top, right: left + w, bottom: top + h }))
+    return { texts, boxes, icons }
   }
 
-  return { parts, bounds }
+  return { parts, bounds, shapes }
 }
 
 function textBounds({ x, y, originX, originY, content, style }: Shape, fonts: Record<string, Font>): Bounds & { x: number; y: number } {
