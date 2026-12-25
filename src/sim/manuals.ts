@@ -32,10 +32,10 @@ export const createManualState = (): ManualState => ({ hits: 0, touches: new Map
 
 export function triggerManuals(world: World, enemy: Enemy, hit: PrimaryHit): void {
   const { manuals } = world.build
+  if (manuals.includes('diHoa')) passMark(world, enemy)
   if (manuals.includes('nguLoi')) countThunder(world, enemy, hit.amount)
   if (manuals.includes('vanQuan') && hit.crit) splitBolt(world, enemy, hit.amount)
   if (manuals.includes('thienNhan')) uniteSkills(world, enemy, hit)
-  if (manuals.includes('diHoa')) passMark(world, enemy)
 }
 
 function zap(world: World, enemy: Enemy, amount: number): void {

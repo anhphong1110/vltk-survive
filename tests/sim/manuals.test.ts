@@ -227,6 +227,32 @@ describe('Di Hoa Tiếp Mộc', () => {
     stepWorld(world, IDLE)
     expect(near.markTime).toBe(0)
   })
+  test('tia Ngũ Lôi kết liễu sau đòn chính thì không chuyển ấn', () => {
+    const world = armed('diHoa', { skills: [['lienLoi', 4, 'loiAn']], manuals: ['nguLoi', 'diHoa'] })
+    world.build.stats.crit = 0
+    const victim = marked(world, 0)
+    const near = dummy(world, 40, 60)
+    for (let hit = 1; hit <= 4; hit++) strike(world, victim)
+    victim.hp = (lost(victim) / 4) * (1 + MANUAL_TUNING.nguLoi.scale / 2)
+    expect(count(strike(world, victim), 'skyBolt')).toBe(1)
+    expect(victim.dead).toBe(true)
+    expect(near.markTime).toBe(0)
+  })
+
+  test('vụ nổ Thiên Nhân kết liễu sau đòn chính thì không chuyển ấn', () => {
+    const world = armed('diHoa', { skills: [['lienLoi', 4, 'loiAn'], ['loiTrong']], manuals: ['thienNhan', 'diHoa'] })
+    world.build.stats.crit = 0
+    const probe = dummy(world, 0, -60)
+    strike(world, probe)
+    const victim = dummy(world, 0, 60)
+    strike(world, victim, 1)
+    const near = dummy(world, 40, victim.y - world.hero.y)
+    markEnemy(victim)
+    victim.hp = lost(probe) * (1 + MANUAL_TUNING.thienNhan.scale / 2)
+    expect(count(strike(world, victim), 'explosion')).toBe(1)
+    expect(victim.dead).toBe(true)
+    expect(near.markTime).toBe(0)
+  })
 })
 
 describe('Âm Dương Đảo Chuyển', () => {
