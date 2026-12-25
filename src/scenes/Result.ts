@@ -20,13 +20,15 @@ const TITLES: Record<FinishedRun['phase'], string> = {
 
 export class Result extends Scene {
   private run!: FinishedRun
+  private fromBattle = false
 
   constructor() {
     super('Result')
   }
 
-  init({ run }: { run: FinishedRun }): void {
+  init({ run, fromBattle = false }: { run: FinishedRun; fromBattle?: boolean }): void {
     this.run = run
+    this.fromBattle = fromBattle
   }
 
   create(): void {
@@ -45,7 +47,7 @@ export class Result extends Scene {
     write(this, VIEW.w / 2, 160, summary[phase], { ...center, size: 13 })
     write(this, VIEW.w / 2, 184, `Vàng còn lại: ${gold}`, { ...center, size: 13, color: INK.muted })
     const menu = () => this.scene.start('Menu')
-    createMenu(this, menu).show([
+    createMenu(this, menu, this.fromBattle).show([
       {
         id: 'again',
         box: { x: 220, y: 230, w: 200, h: 32 },

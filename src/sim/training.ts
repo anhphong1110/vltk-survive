@@ -1,4 +1,4 @@
-import { ARENA, clamp, countdown, isInside, type Point } from './arena'
+import { ARENA, countdown, isInside, type Point } from './arena'
 import { spawnEnemy, type Enemy } from './enemies'
 import { boundBuffs, loadoutOf } from './loadout'
 import type { Run } from './run'
@@ -30,7 +30,9 @@ export function trainingPosts(): TrainingPost[] {
 export function stepTraining(world: World): void {
   revive(world)
   for (const post of world.training ?? []) {
-    if (world.enemies.some((enemy) => enemy.id === post.enemyId && !enemy.dead)) {
+    const living = world.enemies.find((enemy) => enemy.id === post.enemyId && !enemy.dead)
+    if (living) {
+      if (post.still) Object.assign(living, stillSpot(post.column))
       post.wait = RESPAWN_DELAY
       continue
     }
@@ -74,11 +76,12 @@ function stillSpot(column: number): Point {
 }
 
 function runnerSpot({ hero, rng }: World): Point {
-  const angle = rng.next() * Math.PI * 2
-  const x = hero.x + Math.cos(angle) * RUNNER_DISTANCE
-  const y = hero.y + Math.sin(angle) * RUNNER_DISTANCE
-  if (isInside(ARENA_BOUNDS, { x, y })) return { x, y }
-  return { x: clamp(2 * hero.x - x, 0, ARENA.w), y: clamp(2 * hero.y - y, 0, ARENA.h) }
+  let spot: Point
+  do {
+    const angle = rng.next() * Math.PI * 2
+    spot = { x: hero.x + Math.cos(angle) * RUNNER_DISTANCE, y: hero.y + Math.sin(angle) * RUNNER_DISTANCE }
+  } while (!isInside(ARENA_BOUNDS, spot))
+  return spot
 }
 
 function syncSkills(world: World, skills: OwnedSkill[]): void {

@@ -1,9 +1,10 @@
-import { Scenes, type GameObjects, type Scene } from 'phaser'
+import { Scenes, type GameObjects, type Input, type Scene } from 'phaser'
 import { audio } from '../audio/engine'
 import { menuKey, moveFocus, stepFocus, type Box, type MenuCommand } from './focus'
 import { INK, THEME, write } from './theme'
 
 const SELECTED_OUTSET = 2.5
+const CARRIED_CLICK_MS = 300
 export const SELECTED_REACH = SELECTED_OUTSET + 1
 
 export interface ButtonSpec {
@@ -23,7 +24,8 @@ export interface Menu {
   show(buttons: ButtonSpec[], focusId?: string): void
 }
 
-export function createMenu(scene: Scene, onBack?: () => void): Menu {
+export function createMenu(scene: Scene, onBack?: () => void, openedFromBattle = false): Menu {
+  const pointerReadyAt = openedFromBattle ? performance.now() + CARRIED_CLICK_MS : 0
   let buttons: ButtonSpec[] = []
   let frames: GameObjects.Rectangle[] = []
   let focused = 0
@@ -58,7 +60,8 @@ export function createMenu(scene: Scene, onBack?: () => void): Menu {
       frames = next.map((button, index) =>
         drawButton(scene, button)
           .on('pointerover', () => focus(index))
-          .on('pointerdown', () => {
+          .on('pointerdown', (pointer: Input.Pointer) => {
+            if (pointer.button !== 0 || performance.now() < pointerReadyAt) return
             focus(index)
             activate()
           }),

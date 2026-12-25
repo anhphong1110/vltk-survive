@@ -46,13 +46,14 @@ describe('đồ đang mặc, đổi hàng', () => {
 function fakeScene() {
   const keydown: ((event: object) => void)[] = []
   vi.stubGlobal('window', { addEventListener: (_type: string, listener: (event: object) => void) => keydown.push(listener) })
-  const created: { active: boolean; handlers: Record<string, () => void>; text?: string }[] = []
+  const created: { active: boolean; handlers: Record<string, (pointer: { button: number }) => void>; text?: string }[] = []
   const make = (text?: string): unknown => {
-    const object = { active: true, handlers: {} as Record<string, () => void>, text }
+    const object = { active: true, handlers: {} as Record<string, (pointer: { button: number }) => void>, text }
     created.push(object)
     const chain: Record<string, unknown> = new Proxy(object as unknown as Record<string, unknown>, {
       get(target, key) {
-        if (key === 'on') return (event: string, handler: () => void) => ((object.handlers[event] = handler), chain)
+        if (key === 'on')
+          return (event: string, handler: (pointer: { button: number }) => void) => ((object.handlers[event] = handler), chain)
         if (key === 'destroy') return () => (object.active = false)
         return key in target ? target[key as string] : () => chain
       },
@@ -100,7 +101,7 @@ describe('nút ở trang Cửa Hàng', () => {
   test('mua thì vẽ lại, nút cũ bị hủy', async () => {
     const { created, button } = await openShop()
     const before = created.length
-    button('Mua').handlers.pointerdown()
+    button('Mua').handlers.pointerdown({ button: 0 })
     expect(created.slice(0, before).every((object) => !object.active)).toBe(true)
     expect(created.length).toBeGreaterThan(before)
   })
@@ -108,7 +109,7 @@ describe('nút ở trang Cửa Hàng', () => {
   test('Esc và nút Menu mở menu tạm dừng', async () => {
     const { shop, run, press, button } = await openShop()
     press('Escape')
-    button('Menu (Esc)').handlers.pointerdown()
+    button('Menu (Esc)').handlers.pointerdown({ button: 0 })
     expect(shop.scene.launch.mock.calls).toEqual([
       ['RunMenu', { from: 'Shop', run }],
       ['RunMenu', { from: 'Shop', run }],
@@ -117,9 +118,9 @@ describe('nút ở trang Cửa Hàng', () => {
 
   test('nút Thông tin mở bảng thông tin, sang Võ Công giữ nguyên ván', async () => {
     const { shop, run, button } = await openShop()
-    button('Thông tin').handlers.pointerdown()
+    button('Thông tin').handlers.pointerdown({ button: 0 })
     expect(shop.scene.launch).toHaveBeenCalledWith('ShopInfo', { from: 'Shop', run })
-    button('Võ Công').handlers.pointerdown()
+    button('Võ Công').handlers.pointerdown({ button: 0 })
     expect(shop.scene.start).toHaveBeenCalledWith('Arts', { run, focusId: 'arts' })
   })
 

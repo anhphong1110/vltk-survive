@@ -4,6 +4,7 @@ import { MILESTONES, type MilestoneDef, type UnlockCondition } from '../data/mil
 import { RELICS } from '../data/relics'
 import { MODE_IDS, type RelicId } from '../data/types'
 import type { Progress } from '../rules/milestones'
+import { laterStageNote } from './noticeText'
 
 export interface MilestoneRow {
   name: string
@@ -47,7 +48,7 @@ export function winRows({ unlocked, wins }: Progress): WinRow[] {
 
 function milestoneRow({ characterId, description, condition }: MilestoneDef, progress: Progress): MilestoneRow {
   const unlocked = progress.unlocked.includes(characterId)
-  const status = unlocked ? 'Đã mở' : progressText(condition, progress)
+  const status = unlocked ? `Đã mở${laterStageNote(characterId)}` : progressText(condition, progress)
   return { name: characterById(characterId).name, description, status, unlocked }
 }
 

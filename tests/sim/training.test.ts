@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import { SLOT_IDS } from '../../src/data/trees/types'
+import { ARENA, isInside } from '../../src/sim/arena'
 import { learn, undoLearn } from '../../src/sim/arts'
-import { damageEnemy } from '../../src/sim/combat'
+import { damageEnemy, knockback } from '../../src/sim/combat'
 import { createBattle, startTraining, type Run } from '../../src/sim/run'
 import { restEvents, stepBattle } from '../../src/sim/runEvents'
-import { syncLoadout } from '../../src/sim/training'
+import { stepTraining, syncLoadout } from '../../src/sim/training'
 import { STEP, type World } from '../../src/sim/world'
 import { IDLE, run as advance } from './setup'
 
@@ -51,6 +52,50 @@ describe('sân tập', () => {
     advance(world, 0.2)
     expect([still(world).length, running(world).length]).toEqual([5, 5])
     expect([world.coins.length, world.collected, world.expGained]).toEqual([0, 0, 0])
+  })
+
+  test('hình nộm đứng yên bị đẩy lùi thì về lại chỗ, hình nộm đuổi theo thì không bị kéo về', () => {
+    const { world } = yard()
+    world.cooldowns.fill(Number.POSITIVE_INFINITY)
+    const [dummy] = still(world)
+    const [runner] = running(world)
+    const spot = { x: dummy.x, y: dummy.y }
+    runner.speed = 0.001
+    const pushed = { x: runner.x, y: runner.y }
+
+    knockback(world, dummy)
+    knockback(world, runner)
+    advance(world, STEP)
+
+    expect({ x: dummy.x, y: dummy.y }).toEqual(spot)
+    expect(Math.hypot(runner.x - pushed.x, runner.y - pushed.y)).toBeGreaterThan(30)
+  })
+
+  test.each([
+    [10, 10],
+    [ARENA.w - 10, 10],
+    [10, ARENA.h - 10],
+    [ARENA.w - 10, ARENA.h - 10],
+  ])('nhân vật ở góc (%i, %i): quái chạy vẫn mọc trong sân, cách đúng 240', (x, y) => {
+    const spawned = (seed: number) => {
+      const world = createBattle(startTraining('truongCo', seed))
+      Object.assign(world.hero, { x, y })
+      return Array.from({ length: 20 }, () => {
+        for (const post of world.training!) Object.assign(post, { enemyId: 0, wait: 0 })
+        world.enemies = []
+        stepTraining(world)
+        return running(world).map((enemy) => ({ x: enemy.x, y: enemy.y }))
+      }).flat()
+    }
+
+    const spots = spawned(7)
+
+    expect(spots).toHaveLength(100)
+    for (const spot of spots) {
+      expect(Math.hypot(spot.x - x, spot.y - y)).toBeCloseTo(240)
+      expect(isInside({ x: 0, y: 0, w: ARENA.w, h: ARENA.h }, spot)).toBe(true)
+    }
+    expect(spawned(7)).toEqual(spots)
   })
 
   test('đứng trong hàng quái đứng yên không mất máu', () => {

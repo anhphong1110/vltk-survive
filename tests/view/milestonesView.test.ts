@@ -13,7 +13,7 @@ describe('trang cột mốc', () => {
 
     expect(rows.map((row) => [row.name, row.status])).toEqual([
       ['Hồng Lạc', '420/1000 quái'],
-      ['Tô Yến', 'Đã mở'],
+      ['Tô Yến', 'Đã mở (chơi được ở chặng sau)'],
       ['Mạc Thanh Đằng', 'Màn 7/10'],
       ['A Linh', 'Chưa đạt'],
       ['Hải Triều', 'Màn 7/15'],

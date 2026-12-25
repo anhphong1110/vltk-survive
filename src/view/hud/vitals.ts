@@ -35,6 +35,7 @@ export function createVitals(scene: Scene, depth: number, purse: Purse) {
       if (boss) {
         const left = (VIEW.w - BOSS_BAR_WIDTH) / 2
         bar(painter, BOSS_BAR_TOP, BOSS_BAR_HEIGHT, boss.ratio, COLORS.danger, alphas.topCenter, left, BOSS_BAR_WIDTH)
+        frame(painter, left - 2, BOSS_BAR_TOP - 2, BOSS_BAR_WIDTH + 4, BOSS_BAR_HEIGHT + 4)
       }
       health.setText(`${Math.ceil(hero.hp)}/${hero.maxHp}`)
       dash.setText('Khinh công')
@@ -44,6 +45,11 @@ export function createVitals(scene: Scene, depth: number, purse: Purse) {
       bossName.setText(boss?.name ?? '')
     },
   }
+}
+
+function frame(painter: Painter, left: number, top: number, width: number, height: number): void {
+  for (const y of [top + 0.5, top + height - 0.5]) painter.draw('square', left + width / 2, y, width, 1, COLORS.silver)
+  for (const x of [left + 0.5, left + width - 0.5]) painter.draw('square', x, top + height / 2, 1, height, COLORS.silver)
 }
 
 function bar(

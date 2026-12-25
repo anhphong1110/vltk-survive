@@ -23,13 +23,15 @@ export class Arts extends Scene {
   private selected!: SlotId
   private focusId?: string
   private battle?: string
+  private fromBattle = false
 
   constructor() {
     super('Arts')
   }
 
-  init({ run, from, slot = 'root', focusId }: { run: Run; from?: string; slot?: SlotId; focusId?: string }): void {
+  init({ run, from, slot = 'root', focusId, fromBattle = false }: { run: Run; from?: string; slot?: SlotId; focusId?: string; fromBattle?: boolean }): void {
     this.run = run
+    this.fromBattle = fromBattle
     this.battle = from
     this.selected = slot
     this.focusId = focusId
@@ -39,7 +41,7 @@ export class Arts extends Scene {
     applyDisplay(this)
     if (!this.battle) audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
-    this.menu = createMenu(this, () => this.back())
+    this.menu = createMenu(this, () => this.back(), this.fromBattle)
     this.render(this.focusId)
   }
 

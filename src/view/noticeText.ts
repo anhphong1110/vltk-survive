@@ -1,4 +1,5 @@
 import { characterById } from '../data/characters'
+import { STAGE } from '../data/stage'
 import type { Notice } from '../save/session'
 
 const WARNINGS = {
@@ -9,6 +10,10 @@ const WARNINGS = {
 
 export function noticeText(notice: Notice): string {
   return notice.type === 'unlocked'
-    ? `Đã mở nhân vật mới: ${characterById(notice.characterId).name}`
+    ? `Đã mở nhân vật mới: ${characterById(notice.characterId).name}${laterStageNote(notice.characterId)}`
     : WARNINGS[notice.type]
+}
+
+export function laterStageNote(characterId: string): string {
+  return STAGE.characters.includes(characterById(characterId).id) ? '' : ' (chơi được ở chặng sau)'
 }

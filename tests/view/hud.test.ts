@@ -1,6 +1,7 @@
 import type { Scene } from 'phaser'
 import { describe, expect, test, vi } from 'vitest'
 import { iconKey } from '../../src/art/icons'
+import { BOSS_STATS } from '../../src/data/bosses'
 import { BUFF_COOLDOWN, BUFF_DURATION } from '../../src/data/buffs'
 import { activate, readySlot } from '../../src/rules/buffs'
 import { countdown, STEP, viewRect } from '../../src/sim/arena'
@@ -117,6 +118,27 @@ describe('màn hình trong trận', () => {
     expect(shapeOf('Q').alpha).toBe(1)
     const icons = layout.shapes.filter((shape) => shape.visible && shape.texture.startsWith('icon:'))
     expect(icons.map((icon) => icon.alpha)).toEqual(icons.map(() => 1))
+  })
+
+  test('thanh máu trùm có khung đục suốt chiều dài dù nền đã mờ', () => {
+    const world = battle(5)
+    world.enemies = [{ ...bossAt(world, 0, -900), hp: BOSS_STATS.traiChu.hp * 0.4 }]
+    const { hud, layout } = hudOn(world)
+    world.telegraphs = [warningAt(world, 320, 34)]
+    hud.draw(world, null)
+    const squares = layout.shapes.filter((shape) => shape.visible && shape.texture === 'square')
+    const fill = squares.find((shape) => shape.tint === COLORS.danger && shape.h === 7 && shape.y === 33.5)!
+    const left = fill.x - fill.w / 2
+    const right = left + 240
+    const opaque = squares.filter((shape) => shape.alpha === 1)
+    const edges = opaque.filter((shape) => shape.h <= 1 && shape.w >= 240 && Math.abs(shape.y - fill.y) < 8)
+    const ends = opaque.filter((shape) => shape.w <= 1 && Math.abs(shape.y - fill.y) < 1)
+
+    expect(fill.w).toBeCloseTo(96)
+    expect(edges.map((shape) => Math.sign(shape.y - fill.y)).sort()).toEqual([-1, 1])
+    for (const edge of edges) expect(edge.x).toBeCloseTo(left + 120)
+    expect(ends.some((shape) => shape.x < left)).toBe(true)
+    expect(ends.some((shape) => shape.x > right)).toBe(true)
   })
 
   test('đường cảnh báo chéo chỉ làm mờ vùng nó thật sự đi qua', () => {

@@ -11,7 +11,7 @@ vi.mock('../../src/scenes/sessionOf', () => ({ sessionOf: () => ({ record }) }))
 interface FakeObject {
   text: string
   active: boolean
-  handlers: Record<string, () => void>
+  handlers: Record<string, (pointer: { button: number }) => void>
 }
 
 function fakeScene(key: string) {
@@ -21,7 +21,8 @@ function fakeScene(key: string) {
     created.push(object)
     const chain: unknown = new Proxy(object, {
       get: (target, property) => {
-        if (property === 'on') return (event: string, handler: () => void) => ((target.handlers[event] = handler), chain)
+        if (property === 'on')
+          return (event: string, handler: FakeObject['handlers'][string]) => ((target.handlers[event] = handler), chain)
         if (property === 'destroy') return () => (target.active = false)
         return property in target ? target[property as keyof FakeObject] : () => chain
       },
@@ -34,26 +35,35 @@ function fakeScene(key: string) {
     scale: { width: 640, on: () => {}, off: () => {} },
     children: { list: [] },
     events: { once: () => {} },
-    input: { on: () => {} },
+    input: { on: vi.fn() },
     sys: { isActive: () => true },
     scene: { key, pause: vi.fn(), launch: vi.fn(), start: vi.fn(), stop: vi.fn(), resume: vi.fn() },
   }
-  const press = (label: string) => {
+  const press = (label: string, button = 0) => {
     const index = created.findLastIndex((object) => object.active && object.text === label)
     created
       .slice(0, index)
       .findLast((object) => object.handlers.pointerdown)!
-      .handlers.pointerdown()
+      .handlers.pointerdown({ button })
   }
   const labels = () => created.filter((object) => object.active).map((object) => object.text)
   return { parts, press, labels }
 }
 
-async function openArts() {
+async function openArts(fromBattle?: boolean) {
   const { Arts } = await import('../../src/scenes/Arts')
   const { parts, press } = fakeScene('Arts')
   const scene = Object.assign(new Arts(), parts)
-  scene.init({ run: inShop() })
+  scene.init({ run: inShop(), fromBattle })
+  scene.create()
+  return { parts, press }
+}
+
+async function openResult() {
+  const { Result } = await import('../../src/scenes/Result')
+  const { parts, press } = fakeScene('Result')
+  const scene = Object.assign(new Result(), parts)
+  scene.init({ run: { ...inShop(), phase: 'lost' }, fromBattle: true })
   scene.create()
   return { parts, press }
 }
@@ -78,6 +88,56 @@ const ranked = [[{ type: 'ranked', level: 1 }]]
 beforeEach(() => {
   record.mockClear()
   vi.stubGlobal('window', { addEventListener: () => {} })
+})
+
+describe('bấm chuột vào nút', () => {
+  test.each([1, 2])('nút chuột %i không bấm được nút trong menu', async (button) => {
+    const { parts, press } = await openArts()
+    press('Vào màn 2', button)
+    expect(parts.scene.start).not.toHaveBeenCalled()
+  })
+
+  test.each([1, 2])('nút chuột %i bấm ngoài khung tạm dừng không chơi tiếp', async (button) => {
+    const { parts } = await openRunMenu({ from: 'Battle' })
+    const clickOutside = parts.input.on.mock.calls[0][1]
+
+    clickOutside({ button, x: 0, y: 0 })
+    expect(parts.scene.resume).not.toHaveBeenCalled()
+    clickOutside({ button: 0, x: 0, y: 0 })
+    expect(parts.scene.resume).toHaveBeenCalled()
+  })
+
+  test.each([
+    ['trang nghỉ', () => openArts(true), 'Vào màn 2'],
+    ['trang kết quả', openResult, 'Chơi lại'],
+  ])('%s mở từ trận bỏ qua cú bấm dồn trong 0,3 giây', async (_, open, label) => {
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1000)
+    const { parts, press } = await open()
+
+    clock.mockReturnValue(1290)
+    press(label)
+    expect(parts.scene.start).not.toHaveBeenCalled()
+    clock.mockReturnValue(1310)
+    press(label)
+    expect(parts.scene.start).toHaveBeenCalledWith('Battle', expect.anything())
+    clock.mockRestore()
+  })
+
+  test('phím không bị hoãn', async () => {
+    const keys: ((event: object) => void)[] = []
+    vi.stubGlobal('window', { addEventListener: (_: string, listener: (event: object) => void) => keys.push(listener) })
+    const { parts } = await openResult()
+
+    keys.forEach((listener) => listener({ code: 'Enter', preventDefault: () => {} }))
+
+    expect(parts.scene.start).toHaveBeenCalledWith('Battle', expect.anything())
+  })
+
+  test('chuyển giữa Võ Công và Cửa Hàng không bị hoãn', async () => {
+    const { parts, press } = await openArts()
+    press('Cửa Hàng')
+    expect(parts.scene.start).toHaveBeenCalledWith('Shop', expect.not.objectContaining({ fromBattle: true }))
+  })
 })
 
 describe('rời quãng nghỉ', () => {

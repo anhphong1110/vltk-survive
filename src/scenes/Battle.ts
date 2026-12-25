@@ -144,7 +144,7 @@ export class Battle extends Scene {
   private leave(): void {
     this.listeners.abort()
     const run = finishWave(this.run, this.world)
-    this.scene.start(run.phase === 'rest' ? 'Arts' : 'Result', { run })
+    this.scene.start(run.phase === 'rest' ? 'Arts' : 'Result', { run, fromBattle: true })
   }
 
   private listenForMouse(options: { signal: AbortSignal }): void {

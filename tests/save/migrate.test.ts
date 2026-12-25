@@ -38,10 +38,15 @@ describe('dữ liệu lưu phiên bản 2', () => {
   test.each([
     ['version 3', JSON.stringify({ ...kept, version: 3, relics: [] })],
     ['JSON hỏng', '{"version":2,'],
-    ['relics không phải danh sách', JSON.stringify({ ...kept, relics: 'hoPhuHacLam' })],
-    ['v2 thiếu relics', JSON.stringify(kept)],
   ])('%s thì báo corrupt như cũ', (_, saved) => {
     expect(createStore(memoryStorage(saved)).load()).toEqual({ progress: createProgress(), warning: 'corrupt' })
+  })
+
+  test.each([
+    ['relics không phải danh sách', JSON.stringify({ ...kept, relics: 'hoPhuHacLam' })],
+    ['v2 thiếu relics', JSON.stringify(kept)],
+  ])('%s: giữ tiến trình với relics rỗng', (_, saved) => {
+    expect(createStore(memoryStorage(saved)).load()).toEqual({ progress: { ...kept, relics: [] }, warning: null })
   })
 
   test('bảo vật tìm lại không bị ghi trùng', () => {

@@ -43,6 +43,7 @@ export class RunMenu extends Scene {
     this.menu = createMenu(this, () => this.perform(runMenuBack(this.shown)))
     applyDisplay(this)
     this.input.on('pointerdown', (pointer: Input.Pointer) => {
+      if (pointer.button !== 0) return
       const { x, y } = this.cameras.main.getWorldPoint(pointer.x, pointer.y)
       const inside = x >= PANEL.x && x <= PANEL.x + PANEL.w && y >= PANEL.y && y <= PANEL.y + PANEL.h
       this.perform(runMenuClick(this.shown, this.context, inside))
