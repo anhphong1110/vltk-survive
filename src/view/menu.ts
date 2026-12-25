@@ -4,7 +4,7 @@ import { menuKey, moveFocus, stepFocus, type Box, type MenuCommand } from './foc
 import { INK, THEME, write } from './theme'
 
 const SELECTED_OUTSET = 2.5
-const CARRIED_CLICK_MS = 300
+const CARRIED_PRESS_MS = 300
 export const SELECTED_REACH = SELECTED_OUTSET + 1
 
 export interface ButtonSpec {
@@ -24,8 +24,9 @@ export interface Menu {
   show(buttons: ButtonSpec[], focusId?: string): void
 }
 
-export function createMenu(scene: Scene, onBack?: () => void, openedFromBattle = false): Menu {
-  const pointerReadyAt = openedFromBattle ? performance.now() + CARRIED_CLICK_MS : 0
+export function createMenu(scene: Scene, onBack?: () => void, openedFromBattle = false, { guardKeys = false } = {}): Menu {
+  const carriedUntil = openedFromBattle ? performance.now() + CARRIED_PRESS_MS : 0
+  const isCarried = () => performance.now() < carriedUntil
   let buttons: ButtonSpec[] = []
   let frames: GameObjects.Rectangle[] = []
   let focused = 0
@@ -47,8 +48,8 @@ export function createMenu(scene: Scene, onBack?: () => void, openedFromBattle =
   const run = (command: MenuCommand) => {
     if (command.type === 'move') focus(moveFocus(buttons.map((button) => button.box), focused, command.direction))
     else if (command.type === 'step') focus(stepFocus(buttons.length, focused, command.step))
-    else if (command.type === 'activate') activate()
-    else onBack?.()
+    else if (command.type === 'back') onBack?.()
+    else if (!(guardKeys && isCarried())) activate()
   }
 
   listenForKeys(scene, run)
@@ -61,7 +62,7 @@ export function createMenu(scene: Scene, onBack?: () => void, openedFromBattle =
         drawButton(scene, button)
           .on('pointerover', () => focus(index))
           .on('pointerdown', (pointer: Input.Pointer) => {
-            if (pointer.button !== 0 || performance.now() < pointerReadyAt) return
+            if (pointer.button !== 0 || isCarried()) return
             focus(index)
             activate()
           }),

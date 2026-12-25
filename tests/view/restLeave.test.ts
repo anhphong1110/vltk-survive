@@ -3,9 +3,10 @@ import { startTraining } from '../../src/sim/run'
 import { inShop } from '../sim/runs'
 
 const record = vi.hoisted(() => vi.fn(() => []))
+const playTrack = vi.hoisted(() => vi.fn())
 
 vi.mock('phaser', () => ({ Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } } }))
-vi.mock('../../src/audio/engine', () => ({ audio: { playTrack: () => {}, play: () => {} } }))
+vi.mock('../../src/audio/engine', () => ({ audio: { playTrack, play: () => {} } }))
 vi.mock('../../src/scenes/sessionOf', () => ({ sessionOf: () => ({ record }) }))
 
 interface FakeObject {
@@ -143,14 +144,37 @@ describe('bấm chuột vào nút', () => {
 describe('rời quãng nghỉ', () => {
   const offered = () => ({ ...inShop({ wave: 2 }), manualOffer: ['nguLoi' as const, 'vanQuan' as const] })
 
-  async function openManuals() {
+  async function openManuals(fromBattle?: boolean) {
     const { Manuals } = await import('../../src/scenes/Manuals')
     const { parts, press, labels } = fakeScene('Manuals')
     const scene = Object.assign(new Manuals(), parts)
-    scene.init({ run: offered() })
+    scene.init({ run: offered(), fromBattle })
     scene.create()
     return { parts, press, labels }
   }
+
+  test.each(['Enter', 'Space'])('trang bí kíp mở từ trận bỏ qua phím %s dồn trong 0,3 giây nhưng vẫn chuyển ô được', async (code) => {
+    const keys: ((event: object) => void)[] = []
+    vi.stubGlobal('window', { addEventListener: (_: string, listener: (event: object) => void) => keys.push(listener) })
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1000)
+    const { parts } = await openManuals(true)
+    const type = (key: string) => keys.forEach((listener) => listener({ code: key, preventDefault: () => {} }))
+
+    clock.mockReturnValue(1290)
+    type(code)
+    expect(parts.scene.start).not.toHaveBeenCalled()
+    type('Tab')
+    clock.mockReturnValue(1310)
+    type(code)
+    expect(parts.scene.start).toHaveBeenCalledWith('Arts', expect.objectContaining({ run: expect.objectContaining({ manuals: ['vanQuan'] }) }))
+    clock.mockRestore()
+  })
+
+  test('trang bí kíp phát nhạc menu', async () => {
+    playTrack.mockClear()
+    await openManuals()
+    expect(playTrack).toHaveBeenCalledWith('menu')
+  })
 
   test('còn lời mời thì nút vào màn đổi thành chọn bí kíp', async () => {
     const { Arts } = await import('../../src/scenes/Arts')

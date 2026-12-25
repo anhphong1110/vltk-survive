@@ -1,4 +1,5 @@
 import { Scene } from 'phaser'
+import { audio } from '../audio/engine'
 import { manualById, type ManualDef, type ManualId } from '../data/manuals'
 import type { SlotId } from '../data/trees/types'
 import { chooseManual, type Run } from '../sim/run'
@@ -28,10 +29,11 @@ export class Manuals extends Scene {
 
   create(): void {
     applyDisplay(this)
+    audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     write(this, 320, 12, `Chọn bí kíp · sau màn ${this.run.wave}`, { size: TEXT.heading, color: INK.gold, originX: 0.5 })
     write(this, 320, 36, 'Chọn một, không tốn vàng, giữ đến hết lượt.', { color: INK.muted, originX: 0.5 })
-    const menu = createMenu(this, () => openOverlay(this, 'RunMenu', { run: this.run }), this.fromBattle)
+    const menu = createMenu(this, () => openOverlay(this, 'RunMenu', { run: this.run }), this.fromBattle, { guardKeys: true })
     menu.show([...this.cards(), ...restFooter(this, this.run, this.slot)], 'manual-0')
   }
 
