@@ -37,7 +37,7 @@ export function callSkyBolts(world: World, skill: OwnedSkill, from: Point, cast:
   if (!perk) return
   const targets = nearest(world, from, SKY_BOLT_REACH).filter((enemy) => !enemy.dead)
   for (const enemy of targets.slice(0, perk.count)) {
-    world.events.push({ type: 'skyBolt', x: enemy.x, y: enemy.y })
+    world.events.push({ type: 'skyBolt', x: enemy.x, y: enemy.y, kind: enemy.kind })
     strikeEnemy(world, enemy, { skill, cast, damage: 0, scale: perk.scale })
   }
 }

@@ -11,8 +11,6 @@ const FLIGHT = 0.09
 const ARC_STEPS = 4
 const CROWDED_ARC_STEPS = 3
 const SPLASH = 16
-const HAND_HEIGHT = 14
-const CHEST_HEIGHT = 6
 
 export const drawChain: EffectArt = (painter, frame, reduceFlash) => {
   if (frame.glyph === 'skyBolt') return drawLightning(painter, frame, reduceFlash)
@@ -26,8 +24,7 @@ export const drawChain: EffectArt = (painter, frame, reduceFlash) => {
 }
 
 function drawLightning(painter: EffectPainter, { x, y, points, form, age, seed, view, lean }: EffectFrame, reduceFlash: boolean): void {
-  const chest = points.map((point) => ({ x: point.x, y: point.y - CHEST_HEIGHT }))
-  drawStrike(painter, { from: { x, y: y - HAND_HEIGHT }, points: chest, form, age, seed, lean }, view, reduceFlash)
+  drawStrike(painter, { from: { x, y }, points: [...points], form, age, seed, lean }, view, reduceFlash)
 }
 
 function drawHop(painter: EffectPainter, frame: EffectFrame, from: Point, to: Point, age: number, reduceFlash: boolean): void {

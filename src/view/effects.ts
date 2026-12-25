@@ -3,16 +3,17 @@ import { CAST_ART, drawBlock, drawPounce } from '../art/effects'
 import { emptyFrame, type EffectArt, type EffectFrame } from '../art/effects/frame'
 import { BLOCK_LIFE } from '../art/effects/guard'
 import type { EffectPainter } from '../art/effects/painter'
-import { drawFall, FALL_LIFE, type Fall } from '../art/effects/shatter'
+import { drawFall, FALL_LIFE, type Fall } from '../art/effects/fall'
 import { POUNCE_LIFE } from '../art/effects/summon'
-import { feetBelow } from '../art/figures/types'
+import { feetBelow, type Figure } from '../art/figures/types'
 import { BOSS_STATS, isBoss } from '../data/bosses'
 import { ENEMIES } from '../data/enemies'
 import { skillById } from '../data/skills'
 import { formOf } from '../rules/form'
 import type { Point, Rect } from '../sim/arena'
 import { LINE_WIDTH } from '../sim/telegraphs'
-import { STEP, type SimEvent } from '../sim/world'
+import { STEP, type SimEvent, type Target } from '../sim/world'
+import { chestLift } from './anchors'
 import { COLORS, ELEMENT_COLORS } from './colors'
 import { dressFrame, headingFrom } from './effectFrame'
 import { foeFigure } from './sprites'
@@ -64,7 +65,7 @@ function paint(painter: EffectPainter, list: Playing[], reduceFlash: boolean): v
   for (const { draw, frame } of list) draw(painter, frame, reduceFlash)
 }
 
-export function createEffects(): Effects {
+export function createEffects(heroFigure: Figure): Effects {
   const casts: Playing[] = []
   const lightnings: Playing[] = []
   const skyBolts: Playing[] = []
@@ -80,12 +81,16 @@ export function createEffects(): Effects {
   const play = (list: Playing[], limit: number, draw: EffectArt, frame: EffectFrame, life: number) =>
     push(list, limit, { draw, frame, life })
 
+  const atChest = ({ x, y, kind }: Target): Point => ({ x, y: y - chestLift(kind ? foeFigure(kind) : heroFigure) })
+
   const cast = (event: Cast) => {
     const { behavior } = skillById(event.skillId)
     const { draw, life } = CAST_ART[behavior]
-    const frame = dressFrame(frameAt(event, event.radius, 0), event.skillId, event.level)
-    frame.points = event.points
-    if (behavior === 'chain' && frame.glyph === 'skyBolt') play(lightnings, MAX_STRIKES, draw, frame, life)
+    const strikesBodies = behavior === 'chain'
+    const origin = strikesBodies ? atChest(event) : event
+    const frame = dressFrame(frameAt(origin, event.radius, 0), event.skillId, event.level)
+    frame.points = strikesBodies ? event.points.map(atChest) : event.points
+    if (strikesBodies && frame.glyph === 'skyBolt') play(lightnings, MAX_STRIKES, draw, frame, life)
     else if (draw === drawCastMark) play(marks, MAX_MARKS, draw, frame, life)
     else play(casts, MAX_CASTS, draw, frame, life)
   }
@@ -107,7 +112,8 @@ export function createEffects(): Effects {
   const flashRing = (at: Point, radius: number, color: number) =>
     play(marks, MAX_MARKS, drawFlashRing, frameAt(at, radius, color), MARK_LIFE)
 
-  const skyBolt = ({ x, y }: Point) => {
+  const skyBolt = (target: Target) => {
+    const { x, y } = atChest(target)
     const frame = frameAt({ x, y: y - SKY_BOLT_HEIGHT }, 0, 0)
     frame.glyph = 'skyBolt'
     frame.points = [{ x, y }]

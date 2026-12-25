@@ -1,5 +1,5 @@
 import { ENEMIES } from '../../../data/enemies'
-import { feetBelow, parseFrame, type FoeFigure } from '../types'
+import { feetBelow, parseFrame, type Figure } from '../types'
 import { drawWolf, type WolfCoat } from '../wolfBody'
 import { RUN_FRAMES } from './humanoidFoe'
 
@@ -13,7 +13,7 @@ const coatOf = (accent: string): WolfCoat => ({
   collar: accent,
 })
 
-export const SOI: FoeFigure = {
+export const SOI: Figure = {
   width: FRAME.width,
   height: FRAME.height,
   feetY: FRAME.feetY,

@@ -49,7 +49,7 @@ describe('quái', () => {
     damageEnemy(world, enemy, enemy.hp, true)
     damageEnemy(world, enemy, 5, false)
     expect(world.events).toEqual([
-      { type: 'enemyHit', x: 100, y: 100, amount: enemy.maxHp, crit: true },
+      { type: 'enemyHit', x: 100, y: 100, amount: enemy.maxHp, crit: true, kind: enemy.kind },
       { type: 'enemyDeath', x: 100, y: 100, kind: 'thoPhi', element: enemy.element },
     ])
     expect(world.coins).toHaveLength(1)

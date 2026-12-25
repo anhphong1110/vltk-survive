@@ -13,7 +13,7 @@ import { createScenery } from './scenery'
 import { shakeFor } from './shake'
 import { bakeShapes } from './shapes'
 import { drawEnemyAttacks, drawSkills } from './skills'
-import { bakeEnemies, bakeHero, FRONT_TURN, heroTurn } from './sprites'
+import { bakeBosses, bakeEnemies, bakeHero, FRONT_TURN, heroFigure, heroTurn } from './sprites'
 import { drawTelegraphs } from './telegraphs'
 
 export interface BattleView {
@@ -57,8 +57,8 @@ export function createBattleView(
   const enemyAttacks = createPainter(scene, DEPTH.enemyAttacks)
   const telegraphs = createPainter(scene, DEPTH.telegraphs)
   const layers = [corpses, enemies, hero, skills, enemyAttacks, telegraphs]
-  const effects = createEffects()
-  const numbers = createDamageNumbers(scene, DEPTH.numbers)
+  const effects = createEffects(heroFigure(character.id))
+  const numbers = createDamageNumbers(scene, DEPTH.numbers, heroFigure(character.id))
   const hud = createHud(scene, DEPTH.hud, purse)
   let previous = { x: 0, y: 0 }
   let moving = false
@@ -89,6 +89,7 @@ export function createBattleView(
       effects.drawCorpses(corpses, reduceFlash, lean)
       drawCoins(corpses, world.coins)
       drawShadows(corpses, world.enemies)
+      bakeBosses(scene, world.enemies)
       drawEnemies(enemies, world)
       drawAllies(hero, world)
       turn = heroTurn(world.hero.aim.dir, turn)

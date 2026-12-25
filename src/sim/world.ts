@@ -43,14 +43,18 @@ export interface Input {
   buffs: readonly [boolean, boolean]
 }
 
+export interface Target extends Point {
+  kind?: ActorKind
+}
+
 export type SimEvent =
-  | { type: 'enemyHit'; x: number; y: number; amount: number; crit: boolean }
+  | { type: 'enemyHit'; x: number; y: number; amount: number; crit: boolean; kind: ActorKind }
   | { type: 'enemyDeath'; x: number; y: number; kind: ActorKind; element: Element }
   | { type: 'lineStrike'; x: number; y: number; angle: number; length: number }
   | { type: 'heroHit'; x: number; y: number; amount: number }
   | { type: 'warning'; x: number; y: number }
   | { type: 'pickup'; x: number; y: number; value: number }
-  | { type: 'cast'; skillId: string; level: SkillRank; x: number; y: number; radius: number; points: Point[] }
+  | { type: 'cast'; skillId: string; level: SkillRank; x: number; y: number; radius: number; points: Target[] }
   | { type: 'attack'; skillId: string; level: SkillRank; x: number; y: number; radius: number; from: Point }
   | { type: 'explosion'; x: number; y: number; radius: number; skillId: string | null; level: SkillRank; hostile: boolean }
   | { type: 'block'; x: number; y: number; amount: number; skillId: string; level: SkillRank; radius: number }
@@ -58,7 +62,7 @@ export type SimEvent =
   | { type: 'heal'; x: number; y: number; amount: number; skillId: string; level: SkillRank }
   | { type: 'birth'; x: number; y: number }
   | { type: 'buff'; x: number; y: number; id: BuffId }
-  | { type: 'skyBolt'; x: number; y: number }
+  | ({ type: 'skyBolt' } & Target)
 
 export interface World {
   time: number

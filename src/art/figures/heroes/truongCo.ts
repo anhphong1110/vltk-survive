@@ -74,6 +74,8 @@ export const TRUONG_CO: Figure = {
   width: FRAME.width,
   height: FRAME.height,
   originY: (FRAME.feetY - FEET_BELOW_HERO) / FRAME.height,
+  feetY: FRAME.feetY,
+  tall: 48,
   facings: ['front', 'back'],
   motions: ['idle', 'run', 'dash', 'cast', 'runCast'],
   paint(pen, frame, look) {

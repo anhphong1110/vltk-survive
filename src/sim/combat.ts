@@ -116,7 +116,7 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, crit: bo
   if (enemy.dead) return
   const { x, y, kind, element } = enemy
   enemy.hp -= amount
-  world.events.push({ type: 'enemyHit', x, y, amount, crit })
+  world.events.push({ type: 'enemyHit', x, y, amount, crit, kind })
   if (enemy.hp > 0) return
   enemy.dead = true
   world.kills += 1

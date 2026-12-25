@@ -5,7 +5,7 @@ import { newCast } from '../cast'
 import { strikeEnemy } from '../combat'
 import type { Enemy } from '../enemies'
 import { neigongOf } from '../neigong'
-import type { World } from '../world'
+import type { Target, World } from '../world'
 import { announce, nearest, reach, type CastFn } from './shared'
 
 export const castChain: CastFn = (world, owned, def, level) => {
@@ -13,13 +13,13 @@ export const castChain: CastFn = (world, owned, def, level) => {
   const bounces = def.tags.includes('nay') ? (neigongOf(world).extraBounces ?? 0) : 0
   const maxHits = level.count + bounces
   const visited = new Set<Enemy>()
-  const points: Point[] = []
+  const points: Target[] = []
   let from: Point = world.hero
   let next: Enemy | undefined = inCone(world, hop)[0]
   while (next) {
     visited.add(next)
     from = { x: next.x, y: next.y }
-    points.push(from)
+    points.push({ ...from, kind: next.kind })
     next = visited.size < maxHits ? nearest(world, from, hop).find((enemy) => !visited.has(enemy)) : undefined
   }
   const missed = visited.size === 0

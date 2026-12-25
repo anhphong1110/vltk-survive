@@ -5,9 +5,9 @@ import { SOI } from './foes/soi'
 import { THO_PHI } from './foes/thoPhi'
 import { TRAI_CHU } from './foes/traiChu'
 import { TRUONG_CO } from './heroes/truongCo'
-import type { Figure, FoeFigure } from './types'
+import type { Figure } from './types'
 
-export const FOE_FIGURES: Partial<Record<ActorKind, FoeFigure>> = {
+export const FOE_FIGURES: Partial<Record<ActorKind, Figure>> = {
   thoPhi: THO_PHI,
   soi: SOI,
   cungThu: CUNG_THU,

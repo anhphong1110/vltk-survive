@@ -86,7 +86,7 @@ describe('Dẫn Lôi', () => {
     for (const enemy of near) expect(damageDone([enemy])).toBeCloseTo(28 * 0.45)
     expect(damageDone([third, beyond])).toBe(0)
     expect(world.events.filter((event) => event.type === 'skyBolt')).toEqual(
-      near.map(({ x, y }) => ({ type: 'skyBolt', x, y })),
+      near.map(({ x, y, kind }) => ({ type: 'skyBolt', x, y, kind })),
     )
   })
 })

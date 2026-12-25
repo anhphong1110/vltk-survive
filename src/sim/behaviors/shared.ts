@@ -4,7 +4,7 @@ import type { Point } from '../arena'
 import { buffBonus } from '../buffs'
 import type { Enemy } from '../enemies'
 import { neigongOf } from '../neigong'
-import type { World } from '../world'
+import type { Target, World } from '../world'
 
 export type CastFn = (world: World, owned: OwnedSkill, def: SkillDef, level: SkillLevel) => boolean
 
@@ -38,8 +38,8 @@ export function spreadCentres(targets: readonly Point[], count: number, spacing:
   return centres
 }
 
-export function announce(world: World, owned: OwnedSkill, radius: number, points: Point[]): void {
+export function announce(world: World, owned: OwnedSkill, radius: number, points: Target[]): void {
   const { x, y } = world.hero
   const { skillId, level } = owned
-  world.events.push({ type: 'cast', skillId, level, x, y, radius, points: points.map((point) => ({ x: point.x, y: point.y })) })
+  world.events.push({ type: 'cast', skillId, level, x, y, radius, points: points.map(({ x, y, kind }) => ({ x, y, kind })) })
 }

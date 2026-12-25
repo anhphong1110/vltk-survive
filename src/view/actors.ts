@@ -1,5 +1,5 @@
 import { BAKE_SCALE } from '../art/figures/bake'
-import { feetBelow, type FoeFigure } from '../art/figures/types'
+import { feetBelow, type Figure } from '../art/figures/types'
 import { elementOfSect } from '../data/sects'
 import type { CharacterDef } from '../data/types'
 import { isDashing } from '../sim/hero'
@@ -31,7 +31,7 @@ export function drawEnemies(painter: Painter, world: World): void {
   }
 }
 
-function drawStatuses(painter: Painter, enemy: Enemy, { tall }: FoeFigure): void {
+function drawStatuses(painter: Painter, enemy: Enemy, { tall }: Figure): void {
   const { x, y, radius } = enemy
   const feet = y + feetBelow(radius)
   const above = feet - tall - 4

@@ -1,6 +1,6 @@
 import type { Scene } from 'phaser'
 import { describe, expect, test } from 'vitest'
-import { FOE_FIGURES, HERO_FIGURES } from '../../src/art/figures'
+import { FOE_FIGURES } from '../../src/art/figures'
 import { figureFrames } from '../../src/art/figures/bake'
 import type { FrameKey } from '../../src/art/figures/types'
 import { SCARF_COLORS } from '../../src/art/palette'
@@ -10,7 +10,7 @@ import { STAGE } from '../../src/data/stage'
 import { ELEMENTS, type Element } from '../../src/data/types'
 import { spawnMix, waveDef } from '../../src/data/waves'
 import type { ActorKind, Enemy } from '../../src/sim/enemies'
-import { bakeEnemies, enemyFrame } from '../../src/view/sprites'
+import { bakeBosses, bakeEnemies, enemyFrame } from '../../src/view/sprites'
 import { boundsOf, luminanceOf, recordPen, visibleSamples, type Mark } from './penRecorder'
 
 type Kind = 'thoPhi' | 'soi' | 'cungThu' | 'traiChu'
@@ -98,6 +98,18 @@ const rgb = (color: string) => [1, 3, 5].map((at) => Number.parseInt(color.slice
 const distance = (a: string, b: string) => Math.hypot(...rgb(a).map((value, index) => value - rgb(b)[index]))
 const stops = (style: string) => style.match(/#[0-9a-f]{6}/gi)!
 
+function inScarfRegion(kind: Kind, marks: readonly Mark[]): (x: number, y: number) => boolean {
+  if (kind === 'soi') return () => true
+  const skull = boundsOf(gradients(marks, SKIN[0]))
+  if (kind === 'thoPhi') {
+    const nose = (skull.top + skull.bottom) / 2
+    return (x, y) => x >= skull.left && x <= skull.right && y >= nose && y <= skull.bottom
+  }
+  const torso = boundsOf([gradients(marks, ROBE[kind])[1]])
+  const collarbone = torso.top + (torso.bottom - torso.top) * 0.4
+  return (x, y) => x >= torso.left && x <= torso.right && y >= skull.bottom - 2 * scaleOf(kind) && y <= collarbone
+}
+
 const stageWaves = Array.from({ length: STAGE.lastWave }, (_, index) => index + 1)
 
 test('mọi quái, quái do boss gọi và boss ở màn 1-5 đều có hình', () => {
@@ -166,8 +178,16 @@ describe.each(KINDS)('quái %s', (kind) => {
     for (const element of ELEMENTS) {
       const color = SCARF_COLORS[element]
       for (const frame of framesOfKind(kind)) {
-        const samples = sampled(kind, paint(kind, frame, element))
-        const shown = samples.filter((mark) => mark?.style === color).length / SAMPLES ** 2
+        const marks = paint(kind, frame, element)
+        const samples = sampled(kind, marks)
+        const worn = inScarfRegion(kind, marks)
+        const columns = figure.width * SAMPLES
+        const shown =
+          samples.filter(
+            (mark, index) =>
+              mark?.style === color && worn(((index % columns) + 0.5) / SAMPLES, (Math.floor(index / columns) + 0.5) / SAMPLES),
+          ).length /
+          SAMPLES ** 2
         expect(shown, `${element} ${frame}`).toBeGreaterThanOrEqual(8 * scaleOf(kind))
         const near = boundary(samples, figure.width * SAMPLES, color)
         const clear = near.filter((mark) => stops(mark.style).every((stop) => distance(stop, color) >= 45))
@@ -309,17 +329,17 @@ test('khung chạy của quái quay vòng 6 khung và lệch pha theo từng con
   expect(enemyFrame({ id: 2 } as Enemy, 0)).not.toBe(enemyFrame({ id: 1 } as Enemy, 0))
 })
 
-test('nướng sẵn mỗi quái đủ năm hành và lâu la khăn vàng, không nướng lại', () => {
+function textureScene() {
   const sheets = new Map<string, { customData: object; frames: string[] }>()
   const styles = new Map<string, Set<unknown>>()
-  let made = 0
+  const made: string[] = []
   const scene = {
     textures: {
       exists: (key: string) => sheets.has(key),
       get: (key: string) => sheets.get(key)!,
       remove: (key: string) => sheets.delete(key),
       createCanvas: (key: string) => {
-        made++
+        made.push(key)
         const used = new Set<unknown>()
         styles.set(key, used)
         const context = new Proxy({} as CanvasRenderingContext2D, {
@@ -341,18 +361,30 @@ test('nướng sẵn mỗi quái đủ năm hành và lâu la khăn vàng, khôn
       },
     },
   } as unknown as Scene
+  return { scene, sheets, styles, made }
+}
+
+test('đầu trận nướng quái thường đủ năm hành và lâu la khăn vàng, chưa nướng boss, không nướng lại', () => {
+  const { scene, sheets, styles, made } = textureScene()
 
   bakeEnemies(scene)
   bakeEnemies(scene)
 
-  const keys = KINDS.flatMap((kind) => ELEMENTS.map((element) => `${kind}-${element}`))
+  const keys = KINDS.filter((kind) => !isBoss(kind)).flatMap((kind) => ELEMENTS.map((element) => `${kind}-${element}`))
   expect([...sheets.keys()].sort()).toEqual([...keys, 'lauLa'].sort())
-  expect(made).toBe(keys.length + 1)
+  expect(made).toHaveLength(keys.length + 1)
   for (const sheet of sheets.values()) expect(sheet.frames).toHaveLength(6)
   expect(styles.get('soi-thuy')).toContain(SCARF_COLORS.thuy)
   expect(styles.get('lauLa')).toContain('#f0cf78')
 })
 
-test('nhân vật vẫn có hình để so nền', () => {
-  expect(Object.keys(HERO_FIGURES).length).toBeGreaterThan(0)
+test('boss chỉ được nướng đúng hành của nó khi đã xuất hiện, một lần', () => {
+  const { scene, sheets, made } = textureScene()
+  const enemies = [{ kind: 'thoPhi', element: 'kim' }, { kind: 'traiChu', element: 'moc' }] as Enemy[]
+
+  bakeBosses(scene, enemies)
+  bakeBosses(scene, enemies)
+
+  expect(made).toEqual(['traiChu-moc'])
+  expect(sheets.get('traiChu-moc')!.frames).toHaveLength(6)
 })

@@ -1,7 +1,7 @@
 import type { Pen } from '../../pen'
 import { drawHumanoid, type Hand, type Outfit } from '../humanoid'
 import { poseOf, type Pose } from '../pose'
-import { feetBelow, parseFrame, type FoeFigure } from '../types'
+import { feetBelow, parseFrame, type Figure } from '../types'
 
 export const RUN_FRAMES = 6
 
@@ -22,7 +22,7 @@ export interface HumanoidFoe {
   outfit(accent: string): Outfit
 }
 
-export function humanoidFoe({ radius, width, height, feetY, tall, scale, hold, outfit }: HumanoidFoe): FoeFigure {
+export function humanoidFoe({ radius, width, height, feetY, tall, scale, hold, outfit }: HumanoidFoe): Figure {
   return {
     width,
     height,

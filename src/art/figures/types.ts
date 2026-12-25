@@ -15,15 +15,12 @@ export interface Figure {
   width: number
   height: number
   originY: number
+  feetY: number
+  tall: number
   facings: Facing[]
   motions: Motion[]
   frames?: Partial<Record<Motion, number>>
   paint(pen: Pen, frame: FrameKey, look: Look): void
-}
-
-export interface FoeFigure extends Figure {
-  feetY: number
-  tall: number
 }
 
 export const feetBelow = (radius: number) => radius - 2

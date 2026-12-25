@@ -2,11 +2,12 @@ import type { Scene } from 'phaser'
 import { FOE_FIGURES, HERO_FIGURES } from '../art/figures'
 import { bakeFigure } from '../art/figures/bake'
 import { RUN_FRAMES } from '../art/figures/foes/humanoidFoe'
-import { frameKey, MOTION_FRAMES, type Facing, type Figure, type FoeFigure, type FrameKey, type Look, type Motion } from '../art/figures/types'
+import { frameKey, MOTION_FRAMES, type Facing, type Figure, type FrameKey, type Look, type Motion } from '../art/figures/types'
 import { ELEMENT_COLORS, SCARF_COLORS } from '../art/palette'
+import { isBoss } from '../data/bosses'
 import { gearById } from '../data/gear'
 import { elementOfSect } from '../data/sects'
-import { ELEMENTS, type CharacterDef, type CharacterId, type Rarity } from '../data/types'
+import { ELEMENTS, type CharacterDef, type CharacterId, type Element, type Rarity } from '../data/types'
 import type { Worn } from '../rules/gear'
 import type { Point } from '../sim/arena'
 import type { ActorKind, Enemy } from '../sim/enemies'
@@ -35,17 +36,27 @@ export function bakeHero(scene: Scene, character: CharacterDef, worn?: Worn): vo
   bakeFigure(scene, character.id, heroFigure(character.id), heroLook(character, worn))
 }
 
-export function foeFigure(kind: ActorKind): FoeFigure {
+export function foeFigure(kind: ActorKind): Figure {
   const figure = FOE_FIGURES[kind]
   if (!figure) throw new Error(`No figure for: ${kind}`)
   return figure
 }
 
+function bakeFoe(scene: Scene, kind: ActorKind, element: Element): void {
+  bakeFigure(scene, `${kind}-${element}`, foeFigure(kind), { accent: SCARF_COLORS[element], tier: 0 })
+}
+
 export function bakeEnemies(scene: Scene): void {
-  for (const [kind, figure] of Object.entries(FOE_FIGURES)) {
-    for (const element of ELEMENTS) bakeFigure(scene, `${kind}-${element}`, figure, { accent: SCARF_COLORS[element], tier: 0 })
+  for (const kind of Object.keys(FOE_FIGURES) as ActorKind[]) {
+    if (!isBoss(kind)) for (const element of ELEMENTS) bakeFoe(scene, kind, element)
   }
   bakeFigure(scene, ALLY_KEY, foeFigure('thoPhi'), { accent: ALLY_SCARF, tier: 0 })
+}
+
+export function bakeBosses(scene: Scene, enemies: readonly Enemy[]): void {
+  for (const { kind, element } of enemies) {
+    if (isBoss(kind)) bakeFoe(scene, kind, element)
+  }
 }
 
 export interface Turn {

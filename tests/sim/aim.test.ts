@@ -82,7 +82,7 @@ describe('Liên Lôi', () => {
 
     expect(damageDone([behind])).toBeGreaterThan(0)
     expect(damageDone([ahead])).toBeGreaterThan(0)
-    expect(castsOf(world)[0].points[0]).toEqual({ x: ahead.x, y: ahead.y })
+    expect(castsOf(world)[0].points[0]).toEqual({ x: ahead.x, y: ahead.y, kind: ahead.kind })
   })
 
   test.each([

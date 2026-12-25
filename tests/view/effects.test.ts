@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { FOE_FIGURES } from '../../src/art/figures'
+import { TRUONG_CO } from '../../src/art/figures/heroes/truongCo'
 import { ENEMIES } from '../../src/data/enemies'
 import { SKILLS } from '../../src/data/skills'
 import { viewRect, stepWorld, type SimEvent, type World } from '../../src/sim/world'
@@ -16,7 +17,7 @@ const HERO = { x: 0, y: 0 }
 const WORST_CASE_LIMIT = 6500
 
 function effectsFor(...events: SimEvent[]): Effects {
-  const effects = createEffects()
+  const effects = createEffects(TRUONG_CO)
   for (const event of events) effects.add(event, HERO)
   return effects
 }
@@ -101,7 +102,7 @@ test.each([
 ])('báo vồ quay cùng hướng với báo đang đứng khi ở bên %s', (_side, dx, facing) => {
   const world = armedWorld({ skills: [['goiBao', 1]] })
   dummy(world, dx, 0)
-  const effects = createEffects()
+  const effects = createEffects(TRUONG_CO)
   let bite: SimEvent | undefined
   for (let step = 0; step < 300 && !bite; step++) {
     stepWorld(world, IDLE)
@@ -161,7 +162,7 @@ function crowd(world: World): void {
 function worstFrame(skills: string[]): number {
   const world = armedWorld({ character: 'truongCo', skills: skills.map((id) => [id, 4]) })
   world.hero.maxHp = world.hero.hp = 1_000_000
-  const effects = createEffects()
+  const effects = createEffects(TRUONG_CO)
   let worst = 0
   for (let step = 0; step < 600; step++) {
     crowd(world)

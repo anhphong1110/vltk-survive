@@ -53,8 +53,8 @@ describe('giới hạn tiếng động', () => {
 test('trận đông quái: người chơi trúng đòn và cảnh báo boss có tiếng riêng', () => {
   expect(soundFor({ type: 'heroHit', x: 0, y: 0, amount: 1 })).toBe('heroHit')
   expect(soundFor({ type: 'warning', x: 0, y: 0 })).toBe('warning')
-  expect(soundFor({ type: 'enemyHit', x: 0, y: 0, amount: 1, crit: true })).toBe('crit')
-  expect(soundFor({ type: 'enemyHit', x: 0, y: 0, amount: 1, crit: false })).toBe('hit')
+  expect(soundFor({ type: 'enemyHit', x: 0, y: 0, amount: 1, crit: true, kind: 'thoPhi' })).toBe('crit')
+  expect(soundFor({ type: 'enemyHit', x: 0, y: 0, amount: 1, crit: false, kind: 'thoPhi' })).toBe('hit')
 })
 
 test('quái sinh con có tiếng riêng, đẻ cả lứa cũng chỉ kêu một lần', () => {

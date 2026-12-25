@@ -1,6 +1,9 @@
 import type { GameObjects, Scene } from 'phaser'
+import type { Figure } from '../art/figures/types'
 import { STEP, type SimEvent } from '../sim/world'
+import { headLift } from './anchors'
 import { renderScale } from './display'
+import { foeFigure } from './sprites'
 import { TEXT, textStyle } from './theme'
 
 export interface DamageNumbers {
@@ -11,8 +14,9 @@ export interface DamageNumbers {
 const MAX_NUMBERS = 40
 const LIFE = 0.5
 const RISE = 30
+const HEAD_GAP = 7
 
-export function createDamageNumbers(scene: Scene, depth: number): DamageNumbers {
+export function createDamageNumbers(scene: Scene, depth: number, hero: Figure): DamageNumbers {
   const slots: { text: GameObjects.Text; age: number }[] = Array.from({ length: MAX_NUMBERS }, () => ({
     text: scene.add
       .text(0, 0, '', { ...textStyle(TEXT.body), resolution: renderScale(scene), stroke: '#000000', strokeThickness: 2 })
@@ -22,28 +26,28 @@ export function createDamageNumbers(scene: Scene, depth: number): DamageNumbers 
     age: LIFE,
   }))
 
-  const show = (x: number, y: number, label: string, color: string, important: boolean) => {
+  const show = (x: number, y: number, figure: Figure, label: string, color: string, important: boolean) => {
     let slot = slots.find((candidate) => candidate.age >= LIFE)
     if (!slot && important) slot = slots.reduce((oldest, candidate) => (candidate.age > oldest.age ? candidate : oldest))
     if (!slot) return
     slot.age = 0
-    slot.text.setText(label).setColor(color).setPosition(x, y - 14).setAlpha(1).setVisible(true)
+    slot.text.setText(label).setColor(color).setPosition(x, y - headLift(figure) - HEAD_GAP).setAlpha(1).setVisible(true)
   }
 
   return {
     add(event) {
       switch (event.type) {
         case 'enemyHit':
-          show(event.x, event.y, `${Math.round(event.amount)}`, event.crit ? '#ffe14d' : '#ffffff', false)
+          show(event.x, event.y, foeFigure(event.kind), `${Math.round(event.amount)}`, event.crit ? '#ffe14d' : '#ffffff', false)
           break
         case 'heroHit':
-          show(event.x, event.y, `-${Math.round(event.amount)}`, '#ff5a50', true)
+          show(event.x, event.y, hero, `-${Math.round(event.amount)}`, '#ff5a50', true)
           break
         case 'heal':
-          show(event.x, event.y, `+${Math.round(event.amount)}`, '#7dff8a', true)
+          show(event.x, event.y, hero, `+${Math.round(event.amount)}`, '#7dff8a', true)
           break
         case 'block':
-          show(event.x, event.y, 'Đỡ', '#ffffff', true)
+          show(event.x, event.y, hero, 'Đỡ', '#ffffff', true)
           break
       }
     },

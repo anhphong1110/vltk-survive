@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { drawFall } from '../../src/art/effects/shatter'
+import { drawFall } from '../../src/art/effects/fall'
 import { drawStrike, type EffectPainter, type Strike } from '../../src/art/effects/lightning'
 import { BOLT } from '../../src/art/palette'
 
