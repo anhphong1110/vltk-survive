@@ -21,6 +21,26 @@ Giới hạn khi chơi thử:
 - Không đủ kinh nghiệm để học hết cây trong 5 màn. Muốn chọn hướng Lôi Trống trước màn 5, hãy dồn vào Liên Lôi cấp 4 rồi Lôi Trống cấp 4: máy tự chơi theo cách này chọn hướng Liên Lôi sau màn 3 và hướng Lôi Trống sau màn 4. Nâng dàn trải thì thường không kịp; Sân tập thử được mọi hướng.
 - Gần như không gom nổi trọn bộ 5 món qua 4 lần ghé cửa hàng (0 trên 80 lượt máy thử). Muốn thử mốc 5 món, mặc ở Sân tập (`B`).
 
+### Hai lối nên chơi thử
+
+Cả hai cùng nhánh Trống: chỉ học Liên Lôi và Lôi Trống, chưa học Trấn Phù. Chiêu tự ra đòn, nên khác biệt nằm ở cách bạn di chuyển (`W` `A` `S` `D`, `Space`) và rê chuột ngắm.
+
+| Lối | Hướng của Liên Lôi + Lôi Trống | Cách chơi |
+| --- | --- | --- |
+| Gom đàn | Liên Hoàn + Hút Vào | Chạy vòng cho quái dồn lại, để sóng trống kéo chúng vào, ngắm vào đám để sét nảy xa. Hút Vào không kéo được trùm. |
+| Áp sát kích ấn | Lôi Ấn + Hộ Thể | Ngắm để Liên Lôi đóng ấn, rồi áp sát trong 4 giây cho sóng trống (hẹp hơn) chạm quái mang ấn làm ấn nổ. Sóng còn phá đạn và giảm sát thương nhận. |
+
+1. **Sân tập, thử nhanh:** bấm `K`, nâng Liên Lôi và Lôi Trống lên cấp 4, chọn hướng (đổi lúc nào cũng được). Bấm `B` nếu muốn mặc đồ, và mặc giống nhau cho cả hai lối. Sân tập không có bí kíp.
+2. **Ván thật, mỗi lối ít nhất một lượt:** dồn kinh nghiệm như ở phần giới hạn. Bí kíp chỉ có ở ván thật, mời sau màn 2 và màn 4; hướng Lôi Trống thường chỉ kịp dùng ở màn 5. Ghi lại bí kíp đã nhận, vì nó cũng làm kết quả khác đi.
+
+Máy tự chơi di chuyển y như nhau ở mọi lối nên không đánh giá được cảm giác chơi. Bạn hãy so:
+
+- Hai lối có buộc bạn đi và ngắm khác nhau không, hay vẫn chơi y hệt?
+- Dọn đàn và hạ trùm: lối nào nhanh hơn, lối nào mất máu nhiều hơn?
+- Gom đàn: kéo quái lại giúp sét nảy tốt hơn hay chỉ khiến bạn bị vây?
+- Kích ấn: ấn có kịp nổ không, áp sát có đáng rủi ro không?
+- Trong ván thật, lựa chọn có đến đủ sớm trước trùm không?
+
 ## Cài đặt và chạy
 
 Cần máy tính có bàn phím và chuột hoặc bàn di chuột.
