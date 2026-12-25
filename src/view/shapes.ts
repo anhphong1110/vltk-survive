@@ -1,6 +1,6 @@
 import type { GameObjects, Scene } from 'phaser'
-import { bakeAtlas } from '../art/bake'
 import { GLYPH_ATLAS, GLYPH_PALETTE, GLYPHS } from '../art/effects/glyphs'
+import { bakeAtlas } from '../art/effects/glyphs/atlas'
 import type { EffectShape } from '../art/effects/painter'
 import { COLORS } from './colors'
 

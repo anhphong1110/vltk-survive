@@ -90,7 +90,7 @@ export function createBattleView(
       drawCoins(corpses, world.coins)
       drawShadows(corpses, world.enemies)
       drawEnemies(enemies, world)
-      drawAllies(hero, world.allies)
+      drawAllies(hero, world)
       turn = heroTurn(world.hero.aim.dir, turn)
       drawHero(hero, world, character, { moving, castAt, turn })
       drawSkills(skills, world, reduceFlash)

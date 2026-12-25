@@ -53,8 +53,8 @@ function stride(phase: number): Limb {
   return limb(upper, upper - 8 - 60 * Math.max(0, Math.cos(phase)))
 }
 
-function running(index: number): Partial<Pose> {
-  const phase = (index / MOTION_FRAMES.run + 0.25) * Math.PI * 2
+function running(index: number, count: number): Partial<Pose> {
+  const phase = (index / count + 0.25) * Math.PI * 2
   const swing = Math.sin(phase)
   return {
     front: stride(phase),
@@ -73,12 +73,12 @@ function breathing(index: number): Partial<Pose> {
   return { breath: rise, sway: rise * 2 }
 }
 
-function runningCast(index: number): Partial<Pose> {
+function runningCast(index: number, count: number): Partial<Pose> {
   const { frontArm, backArm } = CAST[CAST.length - 1]
-  return { ...running(index), frontArm, backArm }
+  return { ...running(index, count), frontArm, backArm }
 }
 
-const POSES: Record<Motion, (index: number) => Partial<Pose>> = {
+const POSES: Record<Motion, (index: number, count: number) => Partial<Pose>> = {
   idle: breathing,
   run: running,
   dash: () => DASH,
@@ -86,6 +86,6 @@ const POSES: Record<Motion, (index: number) => Partial<Pose>> = {
   runCast: runningCast,
 }
 
-export function poseOf(motion: Motion, index: number): Pose {
-  return { ...STANCE, ...POSES[motion](index) }
+export function poseOf(motion: Motion, index: number, count = MOTION_FRAMES[motion]): Pose {
+  return { ...STANCE, ...POSES[motion](index, count) }
 }

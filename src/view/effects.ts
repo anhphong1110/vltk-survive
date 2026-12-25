@@ -3,9 +3,9 @@ import { CAST_ART, drawBlock, drawPounce } from '../art/effects'
 import { emptyFrame, type EffectArt, type EffectFrame } from '../art/effects/frame'
 import { BLOCK_LIFE } from '../art/effects/guard'
 import type { EffectPainter } from '../art/effects/painter'
-import { drawShatter, SHATTER_LIFE, type Shatter } from '../art/effects/shatter'
+import { drawFall, FALL_LIFE, type Fall } from '../art/effects/shatter'
 import { POUNCE_LIFE } from '../art/effects/summon'
-import { ENEMY_ART } from '../art/enemies'
+import { feetBelow } from '../art/figures/types'
 import { BOSS_STATS, isBoss } from '../data/bosses'
 import { ENEMIES } from '../data/enemies'
 import { skillById } from '../data/skills'
@@ -15,6 +15,7 @@ import { LINE_WIDTH } from '../sim/telegraphs'
 import { STEP, type SimEvent } from '../sim/world'
 import { COLORS, ELEMENT_COLORS } from './colors'
 import { dressFrame, headingFrom } from './effectFrame'
+import { foeFigure } from './sprites'
 
 type Cast = Extract<SimEvent, { type: 'cast' }>
 type Death = Extract<SimEvent, { type: 'enemyDeath' }>
@@ -70,7 +71,7 @@ export function createEffects(): Effects {
   const blasts: Playing[] = []
   const marks: Playing[] = []
   const hostile: Playing[] = []
-  const shatters: Shatter[] = []
+  const falls: Fall[] = []
   let seeds = 0
 
   const frameAt = ({ x, y }: Point, radius: number, color: number): EffectFrame =>
@@ -120,17 +121,18 @@ export function createEffects(): Effects {
     play(hostile, MAX_HOSTILE, slash, frameAt(from, length, ELEMENT_COLORS.kim), MARK_LIFE)
   }
 
-  const death = ({ x, y, kind, element }: Death) => {
+  const death = ({ x, y, kind, element }: Death, hero: Point) => {
     const { radius } = isBoss(kind) ? BOSS_STATS[kind] : ENEMIES[kind]
-    push(shatters, MAX_CORPSES, {
-      key: kind,
-      shards: ENEMY_ART[kind].shards.length,
+    const { feetY, height, tall } = foeFigure(kind)
+    push(falls, MAX_CORPSES, {
+      key: `${kind}-${element}`,
       x,
-      y,
-      scale: radius / ENEMIES.thoPhi.radius,
+      y: y + feetBelow(radius),
+      originY: feetY / height,
+      flip: x > hero.x,
+      tall,
       color: ELEMENT_COLORS[element],
       age: 0,
-      seed: ++seeds * 31,
     })
   }
 
@@ -166,7 +168,7 @@ export function createEffects(): Effects {
           flashRing(event, 22, COLORS.danger)
           break
         case 'enemyDeath':
-          death(event)
+          death(event, hero)
           break
         case 'buff':
           flashRing(event, BUFF_RADIUS, COLORS.dash)
@@ -180,10 +182,10 @@ export function createEffects(): Effects {
       for (const list of [casts, lightnings, skyBolts, blasts, marks, hostile]) {
         advance(list, ({ frame, life }) => (frame.age += STEP) < life)
       }
-      advance(shatters, (shatter) => (shatter.age += STEP) < SHATTER_LIFE)
+      advance(falls, (fall) => (fall.age += STEP) < FALL_LIFE)
     },
     drawCorpses(painter, reduceFlash, lean) {
-      for (const shatter of shatters) drawShatter(painter, shatter, reduceFlash, lean)
+      for (const fall of falls) drawFall(painter, fall, reduceFlash, lean)
     },
     draw(painter, view, reduceFlash, lean = false) {
       paint(painter, casts, reduceFlash)

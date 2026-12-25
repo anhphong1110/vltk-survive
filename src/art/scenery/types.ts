@@ -1,5 +1,5 @@
-import type { Raster } from './raster'
+import type { Pen } from '../pen'
 
 export interface SceneryArt {
-  paint(width: number, height: number): Raster
+  paint(pen: Pen, width: number, height: number): void
 }

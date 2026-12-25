@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { drawShatter } from '../../src/art/effects/shatter'
+import { drawFall } from '../../src/art/effects/shatter'
 import { drawStrike, type EffectPainter, type Strike } from '../../src/art/effects/lightning'
 import { BOLT } from '../../src/art/palette'
 
@@ -60,10 +60,12 @@ test('cấp cao hơn thì sét dày đặc hơn', () => {
   expect(new Set(sizes).size).toBe(4)
 })
 
-test('mọi ánh sáng lúc chum vỡ cũng giảm còn 35%', () => {
-  const shatter = (reduceFlash: boolean) =>
-    record((painter) => drawShatter(painter, { key: 'thoPhi', shards: 5, x: 0, y: 0, color: 0xffffff, age: 0.02, seed: 3, scale: 1 }, reduceFlash))
-      .filter(isFlash)
-  const full = shatter(false)
-  shatter(true).forEach((drawn, index) => expect(drawn.alpha).toBeCloseTo(full[index].alpha * 0.35))
+test('mọi ánh sáng lúc quái ngã cũng giảm còn 35%', () => {
+  const fall = (reduceFlash: boolean) =>
+    record((painter) =>
+      drawFall(painter, { key: 'thoPhi-kim', x: 0, y: 0, originY: 0.9, tall: 45, flip: false, color: 0xffffff, age: 0.02 }, reduceFlash),
+    ).filter(isFlash)
+  const full = fall(false)
+  expect(full.length).toBeGreaterThan(0)
+  fall(true).forEach((drawn, index) => expect(drawn.alpha).toBeCloseTo(full[index].alpha * 0.35))
 })

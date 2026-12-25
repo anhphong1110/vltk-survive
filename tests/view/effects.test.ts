@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { FOE_FIGURES } from '../../src/art/figures'
 import { ENEMIES } from '../../src/data/enemies'
 import { SKILLS } from '../../src/data/skills'
 import { viewRect, stepWorld, type SimEvent, type World } from '../../src/sim/world'
@@ -29,23 +30,41 @@ const drawn = (effects: Effects, reduceFlash = false) =>
 
 const death = (kind: 'thoPhi' | 'traiChu'): SimEvent => ({ type: 'enemyDeath', x: 0, y: 0, kind, element: 'thuy' })
 
-const shardSpread = (kind: 'thoPhi' | 'traiChu') => {
-  const effects = effectsFor(death(kind))
-  for (let step = 0; step < 30; step++) effects.tick()
-  const shards = drawn(effects).filter(({ shape }) => shape.startsWith(`${kind}-shard-`))
-  expect(shards.length).toBeGreaterThan(0)
-  return Math.max(...shards.map(({ x }) => Math.abs(x)))
+const fallen = (effects: Effects, steps = 0) => {
+  for (let step = 0; step < steps; step++) effects.tick()
+  return drawn(effects).filter(({ shape }) => shape === 'thoPhi-thuy')
 }
 
-test('quái chết vỡ thành mảnh của chính loại đó, chớp sáng theo tùy chọn giảm chớp', () => {
-  const flash = (reduceFlash: boolean) => drawn(effectsFor(death('traiChu')), reduceFlash).filter(({ shape }) => shape === 'glow')
-  expect(drawn(effectsFor(death('traiChu'))).some(({ shape }) => shape.startsWith('traiChu-shard-'))).toBe(true)
-  const full = flash(false)
-  flash(true).forEach((one, index) => expect(one.alpha).toBeCloseTo(full[index].alpha * 0.35))
+test('quái chết ngã nghiêng ra xa nhân vật, mờ dần rồi biến mất sau 0,4 giây', () => {
+  const effects = effectsFor(death('thoPhi'))
+  const [start] = fallen(effects)
+  const [middle] = fallen(effects, 12)
+  const [late] = fallen(effects, 8)
+  expect([Math.abs(start.angle!), start.alpha]).toEqual([0, 1])
+  expect(Math.abs(late.angle!)).toBeGreaterThan(Math.abs(middle.angle!))
+  expect(Math.abs(late.angle!)).toBeGreaterThan(0.6)
+  expect(late.alpha).toBeLessThan(middle.alpha)
+  expect(fallen(effects, 6)).toHaveLength(0)
 })
 
-test('boss vỡ tung rộng hơn chum nhỏ', () => {
-  expect(shardSpread('traiChu')).toBeGreaterThan(shardSpread('thoPhi') * 1.8)
+test('hình ngã xoay quanh chân và quay mặt về phía nhân vật', () => {
+  const figure = FOE_FIGURES.thoPhi!
+  const at = (x: number) => fallen(effectsFor({ ...death('thoPhi'), x } as SimEvent), 6)[0]
+  expect([at(100).y, at(100).originY]).toEqual([10, figure.feetY / figure.height])
+  expect([at(100).flip, at(-100).flip]).toEqual([true, false])
+  expect(Math.sign(at(100).angle!)).toBe(-Math.sign(at(-100).angle!))
+})
+
+test('chớp sáng lúc chết nằm giữa thân cao và theo tùy chọn giảm chớp', () => {
+  const flash = (reduceFlash: boolean) => drawn(effectsFor(death('traiChu')), reduceFlash).filter(({ shape }) => shape === 'glow')
+  const [full] = flash(false)
+  expect(full.y).toBeCloseTo(28 - FOE_FIGURES.traiChu!.tall / 2)
+  expect(flash(true)[0].alpha).toBeCloseTo(full.alpha * 0.35)
+})
+
+test('cả đàn chết cùng lúc vẫn chỉ giữ số hình ngã có hạn', () => {
+  const effects = effectsFor(...Array.from({ length: 300 }, () => death('thoPhi')))
+  expect(fallen(effects)).toHaveLength(60)
 })
 
 test('nổ của địch vẽ đỏ ở lớp đòn địch, nổ của ta theo hành', () => {
@@ -105,7 +124,7 @@ test('đòn nổ có báo trước là nổ của địch', () => {
   expect(events.find((event) => event.type === 'explosion')).toMatchObject({ hostile: true })
 })
 
-test('khi giảm hạt chỉ bớt mảnh vỡ và tia sét phụ, giữ tia chính và đòn địch', () => {
+test('khi giảm hạt chỉ bớt chớp lúc chết và tia sét phụ, giữ hình ngã, tia chính và đòn địch', () => {
   const effects = effectsFor(
     death('thoPhi'),
     { type: 'cast', skillId: 'lienLoi', level: 10, x: 0, y: 0, radius: 170, points: [{ x: 80, y: 0 }, { x: 120, y: 40 }] },
@@ -122,8 +141,8 @@ test('khi giảm hạt chỉ bớt mảnh vỡ và tia sét phụ, giữ tia ch�
   const count = (list: Drawn[], wanted: string) => list.filter(({ shape }) => shape.startsWith(wanted)).length
   const boltCores = (list: Drawn[]) => list.filter(({ shape, width }) => shape === 'line' && width === 2.8).length
 
-  expect(count(lean.corpses, 'thoPhi-shard-')).toBeLessThan(count(full.corpses, 'thoPhi-shard-'))
-  expect(count(lean.corpses, 'thoPhi-shard-')).toBeGreaterThan(0)
+  expect(count(lean.corpses, 'glow')).toBeLessThan(count(full.corpses, 'glow'))
+  expect(count(lean.corpses, 'thoPhi-thuy')).toBe(1)
   expect(lean.skills.length).toBeLessThan(full.skills.length / 2)
   expect(boltCores(lean.skills)).toBeGreaterThan(0)
   expect(lean.hostile).toEqual(full.hostile)

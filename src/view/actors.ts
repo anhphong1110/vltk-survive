@@ -1,45 +1,57 @@
-import { ENEMY_ART } from '../art/enemies'
 import { BAKE_SCALE } from '../art/figures/bake'
+import { feetBelow, type FoeFigure } from '../art/figures/types'
 import { elementOfSect } from '../data/sects'
 import type { CharacterDef } from '../data/types'
-import type { Ally } from '../sim/allies'
 import { isDashing } from '../sim/hero'
 import type { Coin, Enemy, World } from '../sim/world'
 import { COLORS, ELEMENT_COLORS } from './colors'
 import type { Painter } from './painter'
-import { enemyFrame, heroFigure, heroFrame, heroMotion, type Turn } from './sprites'
+import { ALLY_KEY, enemyFrame, foeFigure, heroFigure, heroFrame, heroMotion, type Turn } from './sprites'
+
+const ALLY_SCALE = 0.8
 
 export function drawCoins(painter: Painter, coins: readonly Coin[]): void {
   for (const { x, y } of coins) painter.draw('diamond', x, y, 6, 8, COLORS.silver)
 }
 
 export function drawShadows(painter: Painter, enemies: readonly Enemy[]): void {
-  for (const { x, y, radius } of enemies) painter.draw('disc', x, y + radius - 2, radius * 2.1, radius * 0.8, COLORS.black, 0.45)
+  for (const { x, y, radius } of enemies) painter.draw('disc', x, y + feetBelow(radius), radius * 2.1, radius * 0.8, COLORS.black, 0.45)
 }
 
 export function drawEnemies(painter: Painter, world: World): void {
   const { enemies, hero, time } = world
   for (const enemy of [...enemies].sort((a, b) => a.y - b.y)) {
-    const { originY } = ENEMY_ART[enemy.kind]
-    painter.sprite(`${enemy.kind}-${enemy.element}`, enemyFrame(enemy, hero, time), enemy.x, enemy.y, { originY })
-    drawStatuses(painter, enemy)
+    const figure = foeFigure(enemy.kind)
+    painter.sprite(`${enemy.kind}-${enemy.element}`, enemyFrame(enemy, time), enemy.x, enemy.y, {
+      originY: figure.originY,
+      scale: 1 / BAKE_SCALE,
+      flip: enemy.x > hero.x,
+    })
+    drawStatuses(painter, enemy, figure)
   }
 }
 
-function drawStatuses(painter: Painter, enemy: Enemy): void {
+function drawStatuses(painter: Painter, enemy: Enemy, { tall }: FoeFigure): void {
   const { x, y, radius } = enemy
-  const above = y - radius - ENEMY_ART[enemy.kind].statusOffset
-  if (enemy.slowTime > 0) painter.ring(x, y + radius / 2, radius + 3, ELEMENT_COLORS.thuy)
+  const feet = y + feetBelow(radius)
+  const above = feet - tall - 4
+  if (enemy.slowTime > 0) painter.draw('ring', x, feet, radius * 2.6, radius * 1.2, ELEMENT_COLORS.thuy)
   if (enemy.burnTime > 0) painter.draw('diamond', x - 4, above, 6, 9, ELEMENT_COLORS.hoa)
   if (enemy.poisonStacks > 0) painter.disc(x + 4, above, 3, ELEMENT_COLORS.moc)
 }
 
-export function drawAllies(painter: Painter, allies: readonly Ally[]): void {
-  for (const { x, y, radius } of allies) {
-    painter.draw('disc', x, y + radius, radius * 2.2, radius * 0.8, COLORS.black, 0.45)
-    painter.disc(x, y, radius, COLORS.clay)
-    painter.disc(x, y - radius, radius * 0.65, COLORS.white)
-    painter.ring(x, y, radius + 3, COLORS.heal, 0.9)
+export function drawAllies(painter: Painter, { allies, hero, time }: World): void {
+  const { originY } = foeFigure('thoPhi')
+  for (const [index, { x, y, radius }] of allies.entries()) {
+    const feet = y + radius
+    painter.draw('glow', x, feet, radius * 4.5, radius * 2, COLORS.heal, 0.5)
+    painter.draw('disc', x, feet, radius * 2.2, radius * 0.8, COLORS.black, 0.45)
+    painter.draw('ring', x, feet, radius * 2.8, radius * 1.2, COLORS.heal, 0.9)
+    painter.sprite(ALLY_KEY, enemyFrame({ id: index }, time), x, y, {
+      originY,
+      scale: ALLY_SCALE / BAKE_SCALE,
+      flip: x > hero.aim.target.x,
+    })
   }
 }
 

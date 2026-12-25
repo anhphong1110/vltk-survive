@@ -17,8 +17,18 @@ export interface Figure {
   originY: number
   facings: Facing[]
   motions: Motion[]
+  frames?: Partial<Record<Motion, number>>
   paint(pen: Pen, frame: FrameKey, look: Look): void
 }
+
+export interface FoeFigure extends Figure {
+  feetY: number
+  tall: number
+}
+
+export const feetBelow = (radius: number) => radius - 2
+
+export const framesOf = (figure: Figure, motion: Motion) => figure.frames?.[motion] ?? MOTION_FRAMES[motion]
 
 export const frameKey = (motion: Motion, facing: Facing, index: number): FrameKey => `${motion}-${facing}/${index}`
 

@@ -29,6 +29,9 @@ export interface Outfit {
   band: string
   trousers: string
   boots: string
+  collar?: string
+  cape?: boolean
+  mask?(pen: Pen): void
   behind(pen: Pen, rig: Rig): void
   backGrip(pen: Pen, rig: Rig): void
   front(pen: Pen, rig: Rig): void
@@ -49,11 +52,11 @@ const HEAD = { x: 3, y: -150.2, scale: 0.86 }
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180
 
-function reach({ x, y }: Point, length: number, angle: number): Point {
+export function reach({ x, y }: Point, length: number, angle: number): Point {
   return { x: x + Math.sin(radians(angle)) * length, y: y + Math.cos(radians(angle)) * length }
 }
 
-function tube(pen: Pen, joints: readonly Point[], halves: readonly number[], fill: string | CanvasGradient): void {
+export function tube(pen: Pen, joints: readonly Point[], halves: readonly number[], fill: string | CanvasGradient): void {
   const sides = joints.map((joint, index) => {
     const from = joints[Math.max(0, index - 1)]
     const to = joints[Math.min(joints.length - 1, index + 1)]
@@ -128,7 +131,7 @@ function torso(pen: Pen, facing: Facing, outfit: Outfit): void {
     fill: sideLight(pen, -23, 23, [robe.dark, robe.base, robe.light]),
   })
   if (facing === 'front') {
-    shape(pen, 'M-7,-152 L6,-126 L15,-151', { fill: '#f7ecd2', line: trim, width: 3 })
+    shape(pen, 'M-7,-152 L6,-126 L15,-151', { fill: outfit.collar ?? '#f7ecd2', line: trim, width: 3 })
     stroke(pen, 'M6,-126 L-9,-88', trim, 3)
   } else {
     stroke(pen, 'M-11,-149 Q2,-139 14,-149', trim, 3.5)
@@ -170,6 +173,7 @@ function head(pen: Pen, facing: Facing, outfit: Outfit): void {
     if (facing === 'front') {
       face(pen, outfit)
       shape(pen, 'M-16,-18 Q-21,-42 1,-43 Q20,-42 16,-20 Q12,-31 4,-31 Q-4,-24 -11,-25 Q-12,-19 -16,-13 Z', { fill: hair.base })
+      outfit.mask?.(pen)
     } else {
       shape(pen, 'M-16,-18 Q-21,-42 1,-43 Q20,-42 16,-18 Q16,-2 3,2 Q-12,0 -16,-18 Z', { fill: hair.base })
     }
@@ -200,7 +204,7 @@ export function drawHumanoid(pen: Pen, pose: Pose, facing: Facing, outfit: Outfi
       draw()
     })
 
-  atHip(() => cape(pen, pose, outfit))
+  if (outfit.cape !== false) atHip(() => cape(pen, pose, outfit))
   onTorso(() => {
     outfit.behind(pen, rig)
     arm(pen, SHOULDERS.back, pose.backArm, outfit, outfit.robe.dark, outfit.skin.dark)

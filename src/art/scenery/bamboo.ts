@@ -1,77 +1,55 @@
 import type { Rng } from '../../rules/rng'
-import { between } from './brush'
-import { dot, ellipse, type Raster } from './raster'
+import { oval, shape, stroke, type Pen } from '../pen'
 
-const STALK = { edge: 0x16231a, shade: 0x243a27, body: 0x35543a, light: 0x4b6e45, node: 0x6b7a48 }
-const LEAVES = [0x1d3524, 0x27462c, 0x335834, 0x42693b]
+const LEAVES = ['#243a26', '#2f4a2e', '#3b5a36', '#4a6c40']
+const STALKS = [
+  { body: '#35543a', light: '#557a4a' },
+  { body: '#46603a', light: '#6a8850' },
+  { body: '#2c4633', light: '#466b48' },
+]
 
-export function stalk(raster: Raster, rng: Rng, x: number, base: number, height: number): void {
-  const lean = between(rng, -0.09, 0.09)
-  const thickness = rng.next() < 0.5 ? 5 : 7
-  ellipse(raster, x + 3, base + 1, thickness + 3, 3, 0x0a0f0c, 0.55)
-  const joint = Math.round(between(rng, 16, 24))
-  for (let up = 0; up < height; up++) {
-    const left = x + lean * up - thickness / 2
-    for (let across = -1; across <= thickness; across++) dot(raster, left + across, base - up, stalkColor(across, thickness, up % joint))
-    if (up % joint === 0 && up > 0 && rng.next() < 0.4) sprig(raster, rng, left + (rng.next() < 0.5 ? 0 : thickness), base - up)
-  }
-  foliage(raster, rng, x + lean * height, base - height, 9)
+export const between = (rng: Rng, low: number, high: number) => low + rng.next() * (high - low)
+
+export function leaf(pen: Pen, x: number, y: number, angle: number, length: number, color: string): void {
+  pen.save()
+  pen.translate(x, y)
+  pen.rotate(angle)
+  const half = length * 0.16
+  shape(pen, `M0,0 Q${length * 0.45},${-half} ${length},0 Q${length * 0.45},${half} 0,0 Z`, { fill: color, line: null })
+  pen.restore()
 }
 
-function stalkColor(across: number, thickness: number, fromNode: number): number {
-  if (across < 0 || across >= thickness) return STALK.edge
-  if (fromNode === 0) return STALK.edge
-  if (fromNode === 1) return STALK.node
-  if (across === 1) return STALK.light
-  return across >= thickness - 2 ? STALK.shade : STALK.body
-}
-
-export function leaf(raster: Raster, x: number, y: number, angle: number, length: number, color: number, alpha = 1): void {
-  for (let step = 0; step < length; step++) {
-    const px = x + Math.cos(angle) * step
-    const py = y + Math.sin(angle) * step
-    dot(raster, px, py, color, alpha)
-    if (step > 1 && step < length - 3) dot(raster, px, py + 1, color, alpha * 0.85)
-  }
-}
-
-function sprig(raster: Raster, rng: Rng, x: number, y: number): void {
-  const side = rng.next() < 0.5 ? 0 : Math.PI
-  for (let blade = 0; blade < 3; blade++) {
-    leaf(raster, x, y, side + between(rng, -0.2, 0.9), between(rng, 8, 14), rng.pick(LEAVES))
-  }
-}
-
-export function foliage(raster: Raster, rng: Rng, x: number, y: number, clusters: number): void {
+export function foliage(pen: Pen, rng: Rng, x: number, y: number, clusters: number): void {
   for (let cluster = 0; cluster < clusters; cluster++) {
-    const cx = x + between(rng, -26, 26)
-    const cy = y + between(rng, -16, 18)
-    const color = LEAVES[Math.min(LEAVES.length - 1, Math.floor((cluster / clusters) * LEAVES.length))]
-    for (let blade = 0; blade < 7; blade++) {
-      leaf(raster, cx, cy, between(rng, 0.25, Math.PI - 0.25), between(rng, 8, 15), color)
-    }
+    const cx = x + between(rng, -28, 28)
+    const cy = y + between(rng, -18, 20)
+    const color = LEAVES[Math.floor((cluster / clusters) * LEAVES.length)]
+    for (let blade = 0; blade < 6; blade++) leaf(pen, cx, cy, between(rng, 0.25, Math.PI - 0.25), between(rng, 12, 24), color)
   }
 }
 
-export function shoot(raster: Raster, rng: Rng, x: number, y: number): void {
-  const height = Math.round(between(rng, 12, 18))
-  const lean = between(rng, -0.25, 0.25)
-  ellipse(raster, x + 2, y + 1, 6, 2.5, 0x0a0f0c, 0.45)
-  for (let up = 0; up < height; up++) {
-    const half = Math.round(((height - up) / height) * 2.6)
-    for (let across = -half; across <= half; across++) {
-      const scale = (up + Math.abs(across)) % 5 === 0
-      dot(raster, x + across + lean * up, y - up, scale ? 0x2a2a1a : across < 0 ? 0x55603a : 0x3b472b)
+function stalk(pen: Pen, rng: Rng, x: number, base: number, height: number): void {
+  const lean = between(rng, -0.1, 0.1)
+  const thickness = between(rng, 5, 8)
+  const { body, light } = rng.pick(STALKS)
+  const top = x + lean * height
+  stroke(pen, `M${x},${base} L${top},${base - height}`, '#17241a', thickness + 2)
+  stroke(pen, `M${x},${base} L${top},${base - height}`, body, thickness)
+  stroke(pen, `M${x - thickness * 0.2},${base} L${top - thickness * 0.2},${base - height}`, light, thickness * 0.25)
+  for (let up = between(rng, 14, 24); up < height; up += between(rng, 18, 28)) {
+    const at = x + lean * up
+    stroke(pen, `M${at - thickness / 2 - 1},${base - up} L${at + thickness / 2 + 1},${base - up}`, '#7a8a52', 1.5)
+    if (rng.next() < 0.3) {
+      const side = rng.next() < 0.5 ? 0 : Math.PI
+      for (let blade = 0; blade < 3; blade++) leaf(pen, at, base - up, side + between(rng, -0.3, 0.8), between(rng, 12, 20), rng.pick(LEAVES))
     }
   }
-  leaf(raster, x + lean * height, y - height, -Math.PI / 2 + lean * 3, 5, 0x57743c)
+  foliage(pen, rng, top, base - height, 6)
 }
 
-export function stump(raster: Raster, x: number, y: number): void {
-  ellipse(raster, x + 3, y + 7, 10, 4, 0x0a0f0c, 0.45)
-  for (let down = 0; down < 7; down++) {
-    for (let across = -5; across <= 5; across++) dot(raster, x + across, y + down, across > 1 ? STALK.shade : STALK.body)
+export function clump(pen: Pen, rng: Rng, x: number, base: number, height: number): void {
+  oval(pen, x, base + 3, 26, 8, { fill: '#241d19', line: null })
+  for (let index = 0; index < 4; index++) {
+    stalk(pen, rng, x + (index - 1.5) * between(rng, 7, 11), base + between(rng, -5, 5), height * between(rng, 0.7, 1.15))
   }
-  ellipse(raster, x, y, 5, 3, STALK.node)
-  ellipse(raster, x, y, 3, 1.6, 0x2a3320)
 }

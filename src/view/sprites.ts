@@ -1,20 +1,19 @@
 import type { Scene } from 'phaser'
-import { bakePixels, bakeSprite, frameName } from '../art/bake'
-import { shardKey } from '../art/effects/shatter'
-import { ENEMY_ART } from '../art/enemies'
-import { HERO_FIGURES } from '../art/figures'
+import { FOE_FIGURES, HERO_FIGURES } from '../art/figures'
 import { bakeFigure } from '../art/figures/bake'
-import { frameKey, MOTION_FRAMES, type Facing, type Figure, type FrameKey, type Look, type Motion } from '../art/figures/types'
-import { ELEMENT_COLORS, ELEMENT_EYES } from '../art/palette'
-import type { AnimKey, Side } from '../art/pixels'
+import { RUN_FRAMES } from '../art/figures/foes/humanoidFoe'
+import { frameKey, MOTION_FRAMES, type Facing, type Figure, type FoeFigure, type FrameKey, type Look, type Motion } from '../art/figures/types'
+import { ELEMENT_COLORS, SCARF_COLORS } from '../art/palette'
 import { gearById } from '../data/gear'
 import { elementOfSect } from '../data/sects'
 import { ELEMENTS, type CharacterDef, type CharacterId, type Rarity } from '../data/types'
 import type { Worn } from '../rules/gear'
 import type { Point } from '../sim/arena'
-import type { Enemy } from '../sim/enemies'
+import type { ActorKind, Enemy } from '../sim/enemies'
 
-const ENEMY_FPS = 8
+export const ALLY_KEY = 'lauLa'
+const ALLY_SCARF = '#f0cf78'
+const ENEMY_FPS = 10
 const RUN_FPS = 14
 const FPS: Record<Motion, number> = { idle: 5, run: RUN_FPS, dash: 1, cast: 15, runCast: RUN_FPS }
 export const CAST_SECONDS = MOTION_FRAMES.cast / FPS.cast
@@ -36,15 +35,17 @@ export function bakeHero(scene: Scene, character: CharacterDef, worn?: Worn): vo
   bakeFigure(scene, character.id, heroFigure(character.id), heroLook(character, worn))
 }
 
+export function foeFigure(kind: ActorKind): FoeFigure {
+  const figure = FOE_FIGURES[kind]
+  if (!figure) throw new Error(`No figure for: ${kind}`)
+  return figure
+}
+
 export function bakeEnemies(scene: Scene): void {
-  for (const [kind, art] of Object.entries(ENEMY_ART)) {
-    for (const element of ELEMENTS) {
-      const { bright, dim } = ELEMENT_EYES[element]
-      const palette = { ...art.sprite.palette, [art.eyes.bright]: bright, [art.eyes.dim]: dim }
-      bakeSprite(scene, `${kind}-${element}`, { ...art.sprite, palette })
-    }
-    art.shards.forEach((shard, index) => bakePixels(scene, shardKey(kind, index), shard, art.sprite.palette))
+  for (const [kind, figure] of Object.entries(FOE_FIGURES)) {
+    for (const element of ELEMENTS) bakeFigure(scene, `${kind}-${element}`, figure, { accent: SCARF_COLORS[element], tier: 0 })
   }
+  bakeFigure(scene, ALLY_KEY, foeFigure('thoPhi'), { accent: ALLY_SCARF, tier: 0 })
 }
 
 export interface Turn {
@@ -72,8 +73,6 @@ export function heroFrame({ facing, flip }: Turn, motion: Motion, time: number):
   return { frame: frameKey(motion, facing, index), flip }
 }
 
-export function enemyFrame(enemy: Enemy, target: Point, time: number): string {
-  const side: Side = enemy.x - target.x > 8 ? 'left' : target.x - enemy.x > 8 ? 'right' : 'down'
-  const anim: AnimKey = `run-${side}`
-  return frameName(anim, Math.floor(time * ENEMY_FPS + enemy.id * 1.7) % 4)
+export function enemyFrame({ id }: Pick<Enemy, 'id'>, time: number): FrameKey {
+  return frameKey('run', 'front', Math.floor(time * ENEMY_FPS + id * 1.7) % RUN_FRAMES)
 }

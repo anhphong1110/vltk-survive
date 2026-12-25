@@ -16,6 +16,9 @@ export interface Drawn {
   color: number
   alpha: number
   ends?: Point[]
+  angle?: number
+  originY?: number
+  flip?: boolean
 }
 
 export function recordDraws(paint: (painter: EffectPainter) => void): Drawn[] {
@@ -24,8 +27,10 @@ export function recordDraws(paint: (painter: EffectPainter) => void): Drawn[] {
     draw: (shape, x, y, width, height, color, alpha = 1) => drawn.push({ shape, x, y, width, height, color, alpha }),
     line: (from, to, width, color, alpha = 1) =>
       drawn.push({ shape: 'line', x: from.x, y: from.y, width, height: width, color, alpha, ends: [{ ...from }, { ...to }] }),
-    sprite: (key, _frame, x, y, options) =>
-      drawn.push({ shape: key, x, y, width: 0, height: 0, color: 0, alpha: options?.alpha ?? 1 }),
+    sprite: (key, _frame, x, y, options) => {
+      const { alpha = 1, angle = 0, originY = 0.5, flip = false } = options ?? {}
+      drawn.push({ shape: key, x, y, width: 0, height: 0, color: 0, alpha, angle, originY, flip })
+    },
   })
   return drawn
 }

@@ -93,8 +93,8 @@ export function visibleSamples(marks: readonly Mark[], width: number, height: nu
   const columns = width * SAMPLES_PER_UNIT
   for (const mark of solid) {
     const { left, right, top, bottom } = boundsOf([mark])
-    for (let row = Math.floor(top * SAMPLES_PER_UNIT); row < bottom * SAMPLES_PER_UNIT; row++) {
-      for (let column = Math.floor(left * SAMPLES_PER_UNIT); column < right * SAMPLES_PER_UNIT; column++) {
+    for (let row = Math.max(0, Math.floor(top * SAMPLES_PER_UNIT)); row < Math.min(height, bottom) * SAMPLES_PER_UNIT; row++) {
+      for (let column = Math.max(0, Math.floor(left * SAMPLES_PER_UNIT)); column < Math.min(width, right) * SAMPLES_PER_UNIT; column++) {
         const x = (column + 0.5) / SAMPLES_PER_UNIT
         const y = (row + 0.5) / SAMPLES_PER_UNIT
         if (covers(mark.points, x, y)) samples[row * columns + column] = mark
