@@ -9,7 +9,9 @@ import { ARC_LIFE, drawArc } from '../art/effects/sparks'
 import { POUNCE_LIFE } from '../art/effects/summon'
 import { drawSkyStrike, SKY_STRIKE_LIFE, TALISMAN_FALL } from '../art/effects/talisman'
 import { WAVE_ART } from '../art/effects/waves'
-import { feetBelow, type Figure } from '../art/figures/types'
+import { foeKey } from '../art/figures/foes'
+import type { Figure } from '../art/figures/types'
+import { SCARF_COLORS, tintOf } from '../art/palette'
 import { BOSS_STATS, isBoss } from '../data/bosses'
 import { ENEMIES } from '../data/enemies'
 import { skillById } from '../data/skills'
@@ -18,7 +20,7 @@ import type { Point, Rect } from '../sim/arena'
 import { BURST_FORM, BURST_RADIUS } from '../sim/blasts'
 import { LINE_WIDTH } from '../sim/telegraphs'
 import { STEP, type SimEvent, type Target } from '../sim/world'
-import { chestLift } from './anchors'
+import { chestOf } from './anchors'
 import { COLORS, ELEMENT_COLORS } from './colors'
 import { dressFrame, headingFrom } from './effectFrame'
 import { foeFigure } from './sprites'
@@ -37,8 +39,14 @@ interface Playing {
   particles?: number
 }
 
+export interface EffectContext {
+  tip?: Point
+  twin?: number
+  delay?: number
+}
+
 export interface Effects {
-  add(event: SimEvent, hero: Point): void
+  add(event: SimEvent, hero: Point, context?: EffectContext): void
   tick(): void
   drawCorpses(painter: EffectPainter, reduceFlash: boolean, lean?: boolean): void
   draw(painter: EffectPainter, view: Rect, reduceFlash: boolean, lean?: boolean, particles?: number): void
@@ -97,15 +105,17 @@ export function createEffects(heroFigure: Figure): Effects {
   const play = (list: Playing[], limit: number, draw: EffectArt, frame: EffectFrame, life: number) =>
     push(list, limit, { draw, frame, life })
 
-  const atChest = ({ x, y, kind }: Target): Point => ({ x, y: y - chestLift(kind ? foeFigure(kind) : heroFigure) })
+  const atChest = (target: Target): Point => chestOf(target, heroFigure)
 
-  const cast = (event: Cast) => {
+  const cast = (event: Cast, hero: Point, { tip, delay = 0 }: EffectContext) => {
     const { behavior } = skillById(event.skillId)
     const { draw: baseDraw, life } = CAST_ART[behavior]
     const draw = (event.variant && WAVE_ART[event.variant]) ?? baseDraw
     const strikesBodies = behavior === 'chain'
-    const origin = strikesBodies ? atChest(event) : event
+    const fromHero = event.x === hero.x && event.y === hero.y
+    const origin = strikesBodies ? (fromHero && tip) || atChest(event) : event
     const frame = dressFrame(frameAt(origin, event.radius, 0), event.skillId, event.level, event.variant)
+    frame.age = -delay
     frame.points = strikesBodies ? event.points.map(atChest) : event.points
     frame.missed = behavior === 'chain' && event.points.length === 1 && !event.points[0].kind
     if (strikesBodies) frame.lit = event.points.map((point) => litRadius(point, event.level))
@@ -153,15 +163,14 @@ export function createEffects(heroFigure: Figure): Effects {
     play(hostile, MAX_HOSTILE, slash, frameAt(from, length, ELEMENT_COLORS.kim), MARK_LIFE)
   }
 
-  const death = ({ x, y, kind, element }: Death, hero: Point) => {
-    const radius = bodyRadius(kind)
-    const { feetY, height, tall } = foeFigure(kind)
+  const death = ({ x, y, kind, element }: Death, hero: Point, twin: number) => {
+    const { feet, tall } = foeFigure(kind)
     push(falls, MAX_CORPSES, {
-      key: `${kind}-${element}`,
+      key: foeKey(kind, twin),
       x,
-      y: y + feetBelow(radius),
-      originY: feetY / height,
+      y: y + feet,
       flip: x > hero.x,
+      scarf: tintOf(SCARF_COLORS[element]),
       tall,
       color: ELEMENT_COLORS[element],
       age: 0,
@@ -169,10 +178,10 @@ export function createEffects(heroFigure: Figure): Effects {
   }
 
   return {
-    add(event, hero) {
+    add(event, hero, context = {}) {
       switch (event.type) {
         case 'cast':
-          cast(event)
+          cast(event, hero, context)
           break
         case 'attack': {
           const frame = dressFrame(frameAt(event, event.radius, 0), event.skillId, event.level)
@@ -200,7 +209,7 @@ export function createEffects(heroFigure: Figure): Effects {
           flashRing(event, 22, COLORS.danger)
           break
         case 'enemyDeath':
-          death(event, hero)
+          death(event, hero, context.twin ?? 0)
           break
         case 'buff':
           flashRing(event, BUFF_RADIUS, AURA_COLORS[event.id])

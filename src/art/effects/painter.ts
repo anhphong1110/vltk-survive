@@ -7,6 +7,8 @@ export interface SpriteOptions {
   alpha?: number
   angle?: number
   scale?: number
+  width?: number
+  height?: number
   originY?: number
   tint?: number
   flip?: boolean

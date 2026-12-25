@@ -1,20 +1,21 @@
 import type { Scene } from 'phaser'
 import { describe, expect, test } from 'vitest'
 import { BOLT } from '../../src/art/palette'
-import { TRUONG_CO } from '../../src/art/figures/heroes/truongCo'
 import { stepWorld, type SimEvent } from '../../src/sim/world'
 import { createDamageNumbers } from '../../src/view/damageNumbers'
 import { createEffects } from '../../src/view/effects'
+import { heroFigure } from '../../src/view/sprites'
 import { recordDraws, type Drawn } from '../art/recorder'
 import { armedWorld, dummy } from '../sim/arena'
 import { IDLE } from '../sim/setup'
 
 const VIEW = { x: 0, y: 0, w: 640, h: 360 }
 const HERO = { x: 0, y: 0 }
+const TRUONG_CO = heroFigure('truongCo')
 const BODIES = {
-  thoPhi: { feet: 10, tall: 45 },
-  soi: { feet: 7, tall: 29 },
-  traiChu: { feet: 28, tall: 95 },
+  thoPhi: { feet: 10, tall: 47 },
+  soi: { feet: 7, tall: 26 },
+  traiChu: { feet: 28, tall: 64 },
   hero: { feet: 9, tall: 48 },
 }
 

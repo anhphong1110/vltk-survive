@@ -1,13 +1,14 @@
 import type { Scene } from 'phaser'
 import { describe, expect, test, vi } from 'vitest'
+import frames from '../../public/assets/art/hero/frames.json'
 import { AURA_COLORS } from '../../src/art/effects/buffAura'
-import { TRUONG_CO } from '../../src/art/figures/heroes/truongCo'
+import { useHeroFrames } from '../../src/art/figures/hero'
 import { BOLT } from '../../src/art/palette'
 import { CHARACTERS } from '../../src/data/characters'
 import { gearById } from '../../src/data/gear'
 import { skillById } from '../../src/data/skills'
 import { chestLift } from '../../src/view/anchors'
-import { foeFigure } from '../../src/view/sprites'
+import { foeFigure, heroFigure } from '../../src/view/sprites'
 import type { SkillRank } from '../../src/rules/form'
 import type { Point } from '../../src/sim/arena'
 import { spawnShot } from '../../src/sim/shots'
@@ -23,7 +24,10 @@ import { layoutScene } from './layoutScene'
 
 vi.mock('phaser', () => ({ BlendModes: {} }))
 
+useHeroFrames(frames)
+
 const VIEW = { x: 0, y: 0, w: 640, h: 360 }
+const TRUONG_CO = heroFigure('truongCo')
 const GEAR_RANGE = 100 + gearById('nonNgamXa').modifiers.range! + gearById('chuongGioDong').modifiers.range!
 
 type CastEvent = Extract<SimEvent, { type: 'cast' }>
@@ -322,9 +326,10 @@ test('vùng báo đòn và đạn địch có độ sâu cao hơn chiêu ngườ
 test('vòng buff đang bật nằm dưới nhân vật', () => {
   const images = thunderFrame(0)
   const aura = images.filter(({ tint }) => tint === AURA_COLORS.trongTran)
-  const hero = images.find(({ texture }) => texture === 'truongCo')!
+  const hero = images.filter(({ texture }) => texture.startsWith('hero/'))
+  expect(hero.length).toBeGreaterThan(0)
   expect(aura.length).toBeGreaterThan(0)
-  for (const image of aura) expect(image.depth).toBeLessThan(hero.depth)
+  for (const image of aura) expect(image.depth).toBeLessThan(Math.min(...hero.map(({ depth }) => depth)))
 })
 
 test('quái đông thì chiêu trên sân mờ đi còn 60%', () => {

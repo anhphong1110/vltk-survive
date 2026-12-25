@@ -1,22 +1,26 @@
 import type { Scene } from 'phaser'
 import { drawBuffAuras } from '../art/effects/buffAura'
 import { densityOf, dimmed, easedDensity } from '../art/effects/density'
+import { staffTip } from '../art/figures/hero'
 import type { CharacterDef } from '../data/types'
 import type { Worn } from '../rules/gear'
 import type { Settings } from '../rules/milestones'
-import { viewRect, waveDef, type World } from '../sim/world'
+import { viewRect, type World } from '../sim/world'
 import { drawAllies, drawCoins, drawEnemies, drawHero, drawShadows } from './actors'
 import { drawBirths } from './births'
 import { createDamageNumbers } from './damageNumbers'
 import { createEffects } from './effects'
+import { createHeroPose } from './heroPose'
 import { createHud, type Purse } from './hud'
 import { createPainter } from './painter'
 import { createScenery } from './scenery'
 import { shakeFor } from './shake'
 import { bakeShapes } from './shapes'
 import { drawEnemyAttacks, drawSkills } from './skills'
-import { bakeBosses, bakeEnemies, bakeHero, FRONT_TURN, heroFigure, heroTurn } from './sprites'
+import { createSpellArt } from './spellArt'
+import { heroFigure, heroTier } from './sprites'
 import { drawTelegraphs } from './telegraphs'
+import { createTwins } from './twins'
 
 export interface BattleView {
   step(world: World): void
@@ -35,9 +39,11 @@ export interface BattleViewOptions {
 const DEPTH = {
   floor: 0,
   corpses: 1,
+  groundSpells: 1.5,
   enemies: 2,
   auras: 2.5,
   hero: 3,
+  airSpells: 3.5,
   skills: 4,
   numbers: 5,
   enemyAttacks: 6,
@@ -45,65 +51,81 @@ const DEPTH = {
   hud: 8,
 } as const
 
+const REPEAT_DELAY = 0.15
+
+function repeatDelays({ events, relics }: World): number[] {
+  const cast = new Set<string>()
+  return events.map((event) => {
+    if (event.type !== 'cast' || !relics.includes('songDaoKhuyet')) return 0
+    const repeat = cast.has(event.skillId)
+    cast.add(event.skillId)
+    return repeat ? REPEAT_DELAY : 0
+  })
+}
+
 export function createBattleView(
   scene: Scene,
   character: CharacterDef,
   { comfort = () => ({ reduceFlash: false, screenShake: true }), purse = { gold: 0, exp: 0 }, worn = {} }: Partial<BattleViewOptions> = {},
 ): BattleView {
   bakeShapes(scene)
-  bakeHero(scene, character, worn)
-  bakeEnemies(scene)
+  const figure = heroFigure(character.id)
   const scenery = createScenery(scene, DEPTH.floor)
   const corpses = createPainter(scene, DEPTH.corpses)
+  const groundSpells = createPainter(scene, DEPTH.groundSpells)
   const enemies = createPainter(scene, DEPTH.enemies)
   const auras = createPainter(scene, DEPTH.auras, { glow: true })
   const hero = createPainter(scene, DEPTH.hero)
+  const airSpells = createPainter(scene, DEPTH.airSpells)
   const skills = createPainter(scene, DEPTH.skills, { glow: true })
   const enemyAttacks = createPainter(scene, DEPTH.enemyAttacks)
   const telegraphs = createPainter(scene, DEPTH.telegraphs)
-  const layers = [corpses, enemies, auras, hero, skills, enemyAttacks, telegraphs]
-  const effects = createEffects(heroFigure(character.id))
-  const numbers = createDamageNumbers(scene, DEPTH.numbers, heroFigure(character.id))
+  const layers = [corpses, groundSpells, enemies, auras, hero, airSpells, skills, enemyAttacks, telegraphs]
+  const effects = createEffects(figure)
+  const spells = createSpellArt(figure)
+  const numbers = createDamageNumbers(scene, DEPTH.numbers, figure)
   const hud = createHud(scene, DEPTH.hud, purse)
-  let previous = { x: 0, y: 0 }
-  let moving = false
-  let castAt = -Infinity
-  let turn = FRONT_TURN
+  const heroPose = createHeroPose()
+  const twins = createTwins()
+  let tier = heroTier(worn)
   const densityAt = easedDensity()
 
   return {
     step(world) {
-      const { x, y } = world.hero
-      moving = x !== previous.x || y !== previous.y
-      previous = { x, y }
+      heroPose.step(world)
       effects.tick()
+      spells.tick(world.hero)
       numbers.tick()
+      const tip = staffTip(heroPose.pose(world, tier), world.hero)
+      const delays = repeatDelays(world)
       const { screenShake } = comfort()
-      for (const event of world.events) {
-        if (event.type === 'cast') castAt = world.time
-        effects.add(event, world.hero)
+      world.events.forEach((event, index) => {
+        const delay = delays[index]
+        const twin = event.type === 'enemyDeath' && event.kind === 'songSu' ? twins.fallen(world.enemies, event) : 0
+        effects.add(event, world.hero, { tip, twin, delay })
+        spells.add(event, world.hero, tip, delay)
         numbers.add(event)
         if (screenShake) shakeFor(scene, event)
-      }
+      })
+      twins.note(world.enemies)
     },
     draw(world, message, lean) {
       const view = viewRect(world.hero)
       scene.cameras.main.setScroll(view.x, view.y)
-      scenery.show(waveDef(world.wave).scene)
+      scenery.show(world.wave, world.training !== null, world.time, lean)
       for (const layer of layers) layer.begin()
       const { reduceFlash } = comfort()
       effects.drawCorpses(corpses, reduceFlash, lean)
       drawCoins(corpses, world.coins)
       drawShadows(corpses, world.enemies)
-      bakeBosses(scene, world.enemies)
       drawEnemies(enemies, world)
       drawAllies(hero, world)
-      turn = heroTurn(world.hero.aim.dir, turn)
       const feet = { x: world.hero.x, y: world.hero.y + world.hero.radius - 1 }
       const buffs = world.buffs.flatMap((slot) => (slot && slot.remaining > 0 ? [slot.id] : []))
       const density = densityAt(densityOf(world.enemies.length, lean), world.time)
       drawBuffAuras(dimmed(auras, density.alpha), feet, world.hero.radius, buffs, world.time, reduceFlash, density.particles)
-      drawHero(hero, world, character, { moving, castAt, turn })
+      drawHero(hero, world, character, heroPose.pose(world, tier))
+      spells.draw(dimmed(groundSpells, density.alpha), dimmed(airSpells, density.alpha), reduceFlash, lean)
       const faded = dimmed(skills, density.alpha)
       drawSkills(faded, world, reduceFlash)
       effects.draw(faded, view, reduceFlash, lean, density.particles)
@@ -115,7 +137,7 @@ export function createBattleView(
       hud.draw(world, message)
     },
     dress(next) {
-      bakeHero(scene, character, next)
+      tier = heroTier(next)
     },
   }
 }

@@ -1,47 +1,9 @@
-import type { EnemyKind } from '../../src/data/enemies'
-import type { BossId } from '../../src/data/waves'
+import { CELL, FEET, foeCell, SHEETS, type FoeKey } from '../../src/art/figures/foes'
 import type { Point } from '../../src/sim/arena'
 
-export type ActorKind = EnemyKind | BossId | 'ally'
-export type FoeKey = Exclude<ActorKind, 'songSu'> | 'songSu0' | 'songSu1'
-
-export interface FoeCell {
-  sheet: 'foes' | 'more'
-  row: number
-  size: number
-  shadow: number
-}
-
-export const RUN_FRAMES = 6
-export const ALLY_SCARF = '#f3e39a'
-
-const CELL = 160
-const FEET = { x: 80, y: 152 }
-const SHEETS = {
-  foes: { art: 'stage/foes.png', mask: 'stage/accents.png' },
-  more: { art: 'stage/more.png', mask: 'stage/more-accents.png' },
-}
-
-const cell = (sheet: FoeCell['sheet'], row: number, size: number, shadow: number): FoeCell => ({ sheet, row, size, shadow })
-
-const CELLS: Record<FoeKey, FoeCell> = {
-  thoPhi: cell('foes', 0, 56, 13),
-  soi: cell('foes', 1, 56, 16),
-  cungThu: cell('foes', 2, 56, 13),
-  traiChu: cell('foes', 3, 76, 22),
-  suTuDa: cell('more', 0, 64, 19),
-  chuongNut: cell('more', 1, 54, 13),
-  moGo: cell('more', 2, 56, 13),
-  hoaDangNuong: cell('more', 3, 80, 21),
-  songSu0: cell('more', 4, 72, 19),
-  songSu1: cell('more', 5, 72, 19),
-  voDienTongSu: cell('more', 6, 88, 24),
-  ally: cell('more', 7, 48, 12),
-}
-
-export const foeKey = (kind: ActorKind, twin: 0 | 1): FoeKey => (kind === 'songSu' ? `songSu${twin}` : kind)
-
-export const foeCell = (key: FoeKey): FoeCell => CELLS[key]
+export {
+  ALLY_SCARF, foeCell, foeKey, RUN_FRAMES, type ActorKind, type FoeCell, type FoeKey,
+} from '../../src/art/figures/foes'
 
 const tinted = new WeakMap<HTMLImageElement, Map<string, HTMLCanvasElement>>()
 

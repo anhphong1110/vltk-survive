@@ -43,13 +43,15 @@ export function createPainter(scene: Scene, depth: number, { glow = false, fixed
         .setRotation(angle)
         .setVisible(true)
     },
-    sprite(key, frame, x, y, { alpha = 1, angle = 0, scale = 1, originY = 0.5, tint = 0xffffff, flip = false } = {}) {
-      nextImage(key)
+    sprite(key, frame, x, y, { alpha = 1, angle = 0, scale = 1, width, height, originY = 0.5, tint = 0xffffff, flip = false } = {}) {
+      const image = nextImage(key)
         .setTexture(key, frame)
         .setFlipX(flip)
         .setOrigin(0.5, originY)
         .setPosition(x, y)
         .setScale(scale)
+      if (width !== undefined && height !== undefined) image.setDisplaySize(width, height)
+      image
         .setTint(tint)
         .setAlpha(alpha)
         .setRotation(angle)

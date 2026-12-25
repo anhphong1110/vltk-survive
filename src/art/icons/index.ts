@@ -6,8 +6,6 @@ import { paintFromSheet } from './sheets'
 import { SKILL_ICONS } from './skills'
 import { UI_ICONS } from './ui'
 
-export { loadIconSheets } from './sheets'
-
 export const ICON_SIZE = 24
 export const ICON_FRAME = 'icon'
 const BAKE_SCALE = 5

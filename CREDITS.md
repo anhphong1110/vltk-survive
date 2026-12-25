@@ -2,16 +2,10 @@
 
 ## Hình
 
-Toàn bộ hình trong game là bản gốc của dự án. Phần lớn được tạo bằng mã (chủ yếu ở `src/art`):
+Toàn bộ hình trong game là bản gốc của dự án, không dùng bộ hình nào của bên thứ ba.
 
-- Người và thú vẽ bằng nét vector: Trương Cổ, thổ phỉ, sói, cung thủ và Trại Chủ Hắc Lâm.
-- Cảnh Trúc Lâm: nền đất, đường lát đá, bụi tre, lá rụng, cỏ, sỏi và bóng lá.
-- Biểu tượng bảo vật và giao diện; kèm hình vẽ dự phòng cho biểu tượng chiêu và trang bị.
-- Hiệu ứng chiêu: sét, sóng trống, bùa, vòng buff. Một số mảnh hiệu ứng nhỏ là hình điểm ảnh tự vẽ trong `src/art/effects/glyphs`.
-
-Biểu tượng chiêu, buff, cường hóa trong cây Huyền Lôi và biểu tượng 25 trang bị lấy từ hai tấm minh họa gốc do AI (Astra) vẽ riêng cho dự án: `public/assets/icons/skills.png` và `public/assets/icons/gear.png`. Nếu một tấm không nạp được, game dùng lại hình vẽ bằng mã.
-
-Dự án không dùng bộ hình nào của bên thứ ba.
+- Hình minh họa do AI (Astra) vẽ riêng cho dự án, ở `public/assets/art`: Trương Cổ theo tám hướng, quái và trùm, cảnh ngày, đêm mưa, phố cổ, tuyết sơn, tia sét, hiệu ứng và biểu tượng chiêu, trang bị, bảo vật. Nếu không nạp được biểu tượng, game dùng hình vẽ bằng mã trong `src/art/icons`.
+- Phần còn lại được tạo bằng mã ở `src/art`: giao diện, mưa và tuyết, sét nhỏ, sóng trống, bùa, vòng buff và các mảnh hiệu ứng điểm ảnh trong `src/art/effects/glyphs`.
 
 Đã xem xét hai bộ cảnh CC0 nhưng không dùng vì không hợp góc nhìn và phong cách:
 

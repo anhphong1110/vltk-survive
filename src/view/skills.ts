@@ -31,7 +31,9 @@ export function drawSkills(painter: EffectPainter, world: World, reduceFlash: bo
   for (const orbit of world.orbits) drawOrbit(painter, world, orbit, frame, reduceFlash)
   world.summons.forEach((summon, index) => drawSummon(painter, world, summon, index, frame, reduceFlash))
   for (const shot of world.shots) {
-    if (shot.owner === 'hero' && shot.skill) drawShot(painter, world.time, shot, frame, reduceFlash)
+    if (shot.owner !== 'hero') continue
+    if (shot.raw) drawNeedle(painter, shot)
+    else if (shot.skill) drawShot(painter, world.time, shot, frame, reduceFlash)
   }
   world.guards.forEach((guard, index) => drawGuarding(painter, world, guard, index, frame, reduceFlash))
 }
@@ -91,6 +93,15 @@ function drawSummon(painter: EffectPainter, world: World, summon: Summon, index:
   frame.heading = headingFrom(world.hero, summon)
   frame.seed = index
   paint(painter, 'summon', frame, summon.skill, reduceFlash)
+}
+
+const NEEDLE = { gold: 0xe0a83a, core: 0xffe7a8, tail: 14, head: 4 }
+
+function drawNeedle(painter: EffectPainter, { x, y, vx, vy }: Shot): void {
+  const speed = Math.hypot(vx, vy) || 1
+  const along = (distance: number) => ({ x: x + (vx / speed) * distance, y: y + (vy / speed) * distance })
+  painter.line(along(-NEEDLE.tail), along(NEEDLE.head), 2, NEEDLE.gold, 0.85)
+  painter.line(along(-NEEDLE.head), along(NEEDLE.head), 1, NEEDLE.core)
 }
 
 function drawShot(painter: EffectPainter, time: number, shot: Shot, frame: EffectFrame, reduceFlash: boolean): void {

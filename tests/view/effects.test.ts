@@ -1,6 +1,4 @@
 import { expect, test } from 'vitest'
-import { FOE_FIGURES } from '../../src/art/figures'
-import { TRUONG_CO } from '../../src/art/figures/heroes/truongCo'
 import { ENEMIES } from '../../src/data/enemies'
 import { SKILLS } from '../../src/data/skills'
 import { viewRect, stepWorld, type SimEvent, type World } from '../../src/sim/world'
@@ -10,13 +8,16 @@ import { chestLift } from '../../src/view/anchors'
 import { COLORS, ELEMENT_COLORS } from '../../src/view/colors'
 import { createEffects, type Effects } from '../../src/view/effects'
 import { drawSkills } from '../../src/view/skills'
+import { foeFigure, heroFigure } from '../../src/view/sprites'
 import { recordDraws, type Drawn } from '../art/recorder'
 import { armedWorld, dummy } from '../sim/arena'
 import { IDLE } from '../sim/setup'
 
 const VIEW = { x: 0, y: 0, w: 640, h: 360 }
 const HERO = { x: 0, y: 0 }
+const TRUONG_CO = heroFigure('truongCo')
 const WORST_CASE_LIMIT = 6500
+const FOE_ART = 'stage/foes.png'
 
 function effectsFor(...events: SimEvent[]): Effects {
   const effects = createEffects(TRUONG_CO)
@@ -35,7 +36,7 @@ const death = (kind: 'thoPhi' | 'traiChu'): SimEvent => ({ type: 'enemyDeath', x
 
 const fallen = (effects: Effects, steps = 0) => {
   for (let step = 0; step < steps; step++) effects.tick()
-  return drawn(effects).filter(({ shape }) => shape === 'thoPhi-thuy')
+  return drawn(effects).filter(({ shape }) => shape === FOE_ART)
 }
 
 test('quái chết ngã nghiêng ra xa nhân vật, mờ dần rồi biến mất sau 0,4 giây', () => {
@@ -51,9 +52,8 @@ test('quái chết ngã nghiêng ra xa nhân vật, mờ dần rồi biến mấ
 })
 
 test('hình ngã xoay quanh chân và quay mặt về phía nhân vật', () => {
-  const figure = FOE_FIGURES.thoPhi!
   const at = (x: number) => fallen(effectsFor({ ...death('thoPhi'), x } as SimEvent), 6)[0]
-  expect([at(100).y, at(100).originY]).toEqual([10, figure.feetY / figure.height])
+  expect([at(100).y, at(100).originY]).toEqual([10, 152 / 160])
   expect([at(100).flip, at(-100).flip]).toEqual([true, false])
   expect(Math.sign(at(100).angle!)).toBe(-Math.sign(at(-100).angle!))
 })
@@ -61,7 +61,7 @@ test('hình ngã xoay quanh chân và quay mặt về phía nhân vật', () => 
 test('chớp sáng lúc chết nằm giữa thân cao và theo tùy chọn giảm chớp', () => {
   const flash = (reduceFlash: boolean) => drawn(effectsFor(death('traiChu')), reduceFlash).filter(({ shape }) => shape === 'glow')
   const [full] = flash(false)
-  expect(full.y).toBeCloseTo(28 - FOE_FIGURES.traiChu!.tall / 2)
+  expect(full.y).toBeCloseTo(28 - foeFigure('traiChu').tall / 2)
   expect(flash(true)[0].alpha).toBeCloseTo(full.alpha * 0.35)
 })
 
@@ -150,7 +150,7 @@ test('khi giảm hạt chỉ bớt chớp lúc chết và tia sét phụ, giữ 
   const boltCores = (list: Drawn[]) => list.filter(({ shape, width }) => shape === 'line' && width === 2.8).length
 
   expect(count(lean.corpses, 'glow')).toBeLessThan(count(full.corpses, 'glow'))
-  expect(count(lean.corpses, 'thoPhi-thuy')).toBe(1)
+  expect(count(lean.corpses, FOE_ART)).toBe(1)
   expect(lean.skills.length).toBeLessThan(full.skills.length / 2)
   expect(boltCores(lean.skills)).toBeGreaterThan(0)
   expect(lean.hostile).toEqual(full.hostile)
@@ -231,7 +231,7 @@ test.each(['dayRa', 'hutVao', 'hoThe'] as const)('sóng trống hướng %s có 
 
 test('Hồi Lôi đánh lại một mục tiêu vẫn thấy tia dội xuống', () => {
   const at = { x: 300, y: 100, kind: 'thoPhi' as const }
-  const chest = 100 - chestLift(FOE_FIGURES.thoPhi!)
+  const chest = 100 - chestLift(foeFigure('thoPhi'))
   const dropping = (points: (typeof at)[]) => {
     const effects = effectsFor({ type: 'cast', skillId: 'lienLoi', level: 4, x: 0, y: 100, radius: 190, points })
     for (let step = 0; step < 3; step++) effects.tick()

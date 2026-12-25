@@ -1,53 +1,46 @@
 import type { Scene } from 'phaser'
-import { SCENES } from '../art/scenery'
-import type { SceneId } from '../data/waves'
+import { BACKDROPS, DROPS, rainDrop, sceneKey, snowFlake, snowRadius, type SceneKey } from '../art/scenery/stage'
 import { ARENA } from '../sim/arena'
+import { createPainter, type Painter } from './painter'
 
 export interface Scenery {
-  show(id: SceneId): void
+  show(wave: number, training: boolean, time: number, lean: boolean): void
 }
 
-const BAKE_SCALE = 2
+const RAIN_COLOR = 0xafcde6
+const SNOW_COLOR = 0xe8f0f6
+const WEATHER_LIFT = 0.5
 
 export function createScenery(scene: Scene, depth: number): Scenery {
-  let shown: SceneId | null = null
-  let backdrop: { destroy(): void } | null = null
+  let shown: SceneKey | null = null
+  const backdrop = scene.add.image(0, 0, BACKDROPS.day.image).setOrigin(0).setDepth(depth)
+  const weather = createPainter(scene, depth + WEATHER_LIFT)
 
   return {
-    show(id) {
-      if (id === shown) return
-      shown = id
-      backdrop?.destroy()
-      backdrop = createBackdrop(scene, id, depth)
+    show(wave, training, time, lean) {
+      const key = sceneKey(training ? 'practice' : wave)
+      if (key !== shown) {
+        shown = key
+        backdrop.setTexture(BACKDROPS[key].image).setDisplaySize(ARENA.w, ARENA.h)
+      }
+      weather.begin()
+      if (key === 'rain') drawRain(weather, time, DROPS.rain[lean ? 'lean' : 'full'])
+      if (key === 'snow') drawSnow(weather, time, DROPS.snow[lean ? 'lean' : 'full'])
+      weather.end()
     },
   }
 }
 
-const textureKey = (id: string) => `scenery-${id}`
-
-function createBackdrop(scene: Scene, id: SceneId, depth: number) {
-  discardOtherScenes(scene, id)
-  const key = textureKey(id)
-  bakeScene(scene, key, id)
-  return scene.add
-    .image(0, 0, key)
-    .setOrigin(0)
-    .setScale(1 / BAKE_SCALE)
-    .setDepth(depth)
+function drawRain(painter: Painter, time: number, drops: number): void {
+  for (let i = 1; i <= drops; i++) {
+    const { x, y } = rainDrop(i, time)
+    painter.line({ x, y }, { x: x - 3, y: y + 11 }, 1, RAIN_COLOR, 0.34)
+  }
 }
 
-function bakeScene(scene: Scene, key: string, id: SceneId): void {
-  if (scene.textures.exists(key)) return
-  const art = SCENES[id]
-  if (!art) throw new Error(`No scenery for: ${id}`)
-  const texture = scene.textures.createCanvas(key, ARENA.w * BAKE_SCALE, ARENA.h * BAKE_SCALE)!
-  texture.context.scale(BAKE_SCALE, BAKE_SCALE)
-  art.paint(texture.context, ARENA.w, ARENA.h)
-  texture.refresh()
-}
-
-function discardOtherScenes(scene: Scene, kept: SceneId): void {
-  for (const id of Object.keys(SCENES)) {
-    if (id !== kept && scene.textures.exists(textureKey(id))) scene.textures.remove(textureKey(id))
+function drawSnow(painter: Painter, time: number, flakes: number): void {
+  for (let i = 1; i <= flakes; i++) {
+    const { x, y } = snowFlake(i, time)
+    painter.disc(x, y, snowRadius(i), SNOW_COLOR, 0.6)
   }
 }

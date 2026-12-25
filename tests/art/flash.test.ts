@@ -63,7 +63,7 @@ test('cấp cao hơn thì sét dày đặc hơn', () => {
 test('mọi ánh sáng lúc quái ngã cũng giảm còn 35%', () => {
   const fall = (reduceFlash: boolean) =>
     record((painter) =>
-      drawFall(painter, { key: 'thoPhi-kim', x: 0, y: 0, originY: 0.9, tall: 45, flip: false, color: 0xffffff, age: 0.02 }, reduceFlash),
+      drawFall(painter, { key: 'thoPhi', x: 0, y: 0, scarf: 0xffffff, tall: 45, flip: false, color: 0xffffff, age: 0.02 }, reduceFlash),
     ).filter(isFlash)
   const full = fall(false)
   expect(full.length).toBeGreaterThan(0)

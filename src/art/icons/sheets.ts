@@ -1,50 +1,26 @@
 import type { Scene } from 'phaser'
+import { GEAR } from '../../data/gear'
+import { ICON_SHEET } from '../load'
 
-const SHEETS = [
-  {
-    key: 'sheet:skills',
-    file: 'skills.png',
-    rows: [
-      ['lienLoi', 'tuLoi', 'thienKiep'],
-      ['loiTrong', 'trongTran', 'duAm'],
-      ['tranPhu', 'hoThanPhu', 'danLoi'],
-    ],
-  },
-  {
-    key: 'sheet:gear',
-    file: 'gear.png',
-    rows: [
-      ['canGoTao', 'dayQuanTay', 'canSatNguoi', 'chuongGioDong', 'canLongVan'],
-      ['aoVaiTho', 'aoBongDay', 'giapDaTrau', 'aoLotNhanSam', 'giapVayDong'],
-      ['nonLaRong', 'khanVan', 'nonNgamXa', 'khanMatMeo', 'muLongHac'],
-      ['giayCo', 'xaCapVai', 'giayDaDe', 'longHacBuocGoi', 'ungCuoiGio'],
-      ['rangSoi', 'dongXuChiDo', 'ngocHuyetDu', 'tuiThomCauMay', 'ngocBoiSongNgu'],
-    ],
-  },
+const ICON_IDS: readonly string[] = [
+  'lienLoi', 'tuLoi', 'thienKiep',
+  'loiTrong', 'trongTran', 'duAm',
+  'tranPhu', 'hoThanPhu', 'danLoi',
+  ...GEAR.map(({ id }) => id),
+  'hoPhuHacLam', 'denHongCham', 'songDaoKhuyet', 'matNaVoDien',
 ]
 
-const CELL = 96
-const INSET = 1
+const CELL = 256
+const COLUMNS = 7
 const CORNER = 4
 
-const CELLS = new Map(
-  SHEETS.flatMap(({ key, rows }) =>
-    rows.flatMap((ids, row) => ids.map((id, column) => [id, { key, x: column * CELL, y: row * CELL }] as const)),
-  ),
-)
-
-export function loadIconSheets(scene: Scene): void {
-  for (const { key, file } of SHEETS) scene.load.image(key, `${import.meta.env.BASE_URL}assets/icons/${file}`)
-}
-
 export function paintFromSheet(scene: Scene, context: CanvasRenderingContext2D, id: string, size: number): boolean {
-  const cell = CELLS.get(id)
-  if (!cell || !scene.textures.exists(cell.key)) return false
-  const source = scene.textures.get(cell.key).getSourceImage() as CanvasImageSource
-  const side = CELL - INSET * 2
+  const index = ICON_IDS.indexOf(id)
+  if (index < 0 || !scene.textures.exists(ICON_SHEET)) return false
+  const source = scene.textures.get(ICON_SHEET).getSourceImage() as CanvasImageSource
   context.beginPath()
   context.roundRect(0, 0, size, size, CORNER)
   context.clip()
-  context.drawImage(source, cell.x + INSET, cell.y + INSET, side, side, 0, 0, size, size)
+  context.drawImage(source, (index % COLUMNS) * CELL, Math.floor(index / COLUMNS) * CELL, CELL, CELL, 0, 0, size, size)
   return true
 }

@@ -16,6 +16,8 @@ export const SCARF_COLORS: Record<Element, string> = {
   tho: '#d99a2b',
 }
 
+export const tintOf = (color: string) => Number.parseInt(color.slice(1), 16)
+
 export const BOLT = {
   core: 0xfffbe6,
   mid: 0xffd76a,
