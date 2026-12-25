@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 import { GEAR_SETS } from '../../src/data/gearSets'
+import { ELEMENTS } from '../../src/data/types'
 import { FINAL_WAVE, waveDef } from '../../src/data/waves'
 import type { Lane } from './bot'
 import { playRun, type Outcome, type SetId } from './play'
@@ -23,6 +24,11 @@ export function describeCampaign(lane: Lane): void {
         expect(outcomes.some((outcome) => outcome.passed)).toBe(true)
       })
 
+      test('mọi ván thắng đều chịu đủ năm hành của trùm cuối', () => {
+        const winners = outcomes.filter((outcome) => outcome.passed)
+        expect(winners.map(({ finalBossElements }) => finalBossElements.length)).toEqual(winners.map(() => ELEMENTS.length))
+      })
+
       test.runIf(hunt)('gom đủ 5 món trước màn cuối trong một ván thắng', () => {
         const complete = outcomes.filter(({ passed, fullSetWave }) => passed && fullSetWave[hunt!]! < FINAL_WAVE)
         expect(complete.length).toBeGreaterThan(0)
@@ -41,6 +47,7 @@ function summarize(lane: Lane, hunt: SetId | undefined, outcomes: Outcome[]) {
     bossSecondsMinMedianMax: Object.fromEntries(
       BOSS_WAVES.map((wave) => [wave, spread(outcomes.flatMap((outcome) => outcome.bossSeconds[wave] ?? []))]),
     ),
+    winnerFinalBossElements: spread(winners.map((outcome) => outcome.finalBossElements.length)),
     ultimateWaves: spread(outcomes.flatMap((outcome) => outcome.ultimateWave ?? [])),
     runsWearing2Or3Or5: Object.fromEntries(
       GEAR_SETS.map(({ id }) => [id, PIECE_MARKS.map((mark) => outcomes.filter((o) => o.setPeak[id] >= mark).length)]),

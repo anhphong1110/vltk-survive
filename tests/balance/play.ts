@@ -1,5 +1,5 @@
 import { GEAR_SETS, type GearSet } from '../../src/data/gearSets'
-import type { ModeId } from '../../src/data/types'
+import type { Element, ModeId } from '../../src/data/types'
 import { FINAL_WAVE, waveDef } from '../../src/data/waves'
 import { setCounts } from '../../src/rules/gearSets'
 import { createBattle, finishWave, nextWave, startRun, type Run } from '../../src/sim/run'
@@ -23,6 +23,12 @@ export interface Outcome {
   ultimateWave: number | null
   setPeak: Record<SetId, number>
   fullSetWave: Partial<Record<SetId, number>>
+  finalBossElements: Element[]
+}
+
+interface Art {
+  element: Element
+  landsAt: number
 }
 
 export function playRun(
@@ -41,13 +47,15 @@ export function playRun(
     ultimateWave: null,
     setPeak: { thienLoi: 0, huyenVu: 0 },
     fullSetWave: {},
+    finalBossElements: [],
   }
   while (run.phase === 'battle') {
     const { wave } = run
     if (wave === OPENING_BOSS) outcome.readyForBoss = hasBuffAndLaneSkill(run, lane)
     recordSets(outcome, run)
     const world = createBattle(run)
-    fight(run, world)
+    const arts = fight(run, world)
+    if (wave === FINAL_WAVE) outcome.finalBossElements = landedElements(arts, world.time)
     if (world.status === 'fighting') break
     if (waveDef(wave).boss && world.status === 'cleared') outcome.bossSeconds[wave] = world.time
     run = finishWave(run, world)
@@ -74,11 +82,26 @@ function hasBuffAndLaneSkill(run: Run, lane: Lane): boolean {
   return Boolean(run.learned.sharedBuff && run.learned[lane === 'a' ? 'skillA' : 'skillB'])
 }
 
-function fight(run: Run, world: World): void {
+function landedElements(arts: Art[], endedAt: number): Element[] {
+  return [...new Set(arts.filter((art) => art.landsAt <= endedAt).map((art) => art.element))]
+}
+
+function newArt(world: World, seen: number): Art | null {
+  const master = world.enemies.find((enemy) => enemy.kind === 'voDienTongSu')
+  if (!master || master.casts === seen) return null
+  const warnings = world.telegraphs.filter((telegraph) => telegraph.attacker?.id === master.id)
+  return { element: master.element, landsAt: world.time + Math.max(0, ...warnings.map(({ remaining }) => remaining)) }
+}
+
+function fight(run: Run, world: World): Art[] {
+  const arts: Art[] = []
   let input: Input = { x: 0, y: 0, dash: false, aim: null, buffs: [false, false] }
   for (let step = 0; world.status === 'fighting' && world.time <= WAVE_TIME_LIMIT + STEP; step++) {
     if (step % DECISION_STEPS === 0) input = steer(world)
     else input = { ...input, dash: false }
     stepBattle(run, world, input)
+    const art = newArt(world, arts.length)
+    if (art) arts.push(art)
   }
+  return arts
 }

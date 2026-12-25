@@ -195,7 +195,7 @@ Tiến trình của bản cũ được giữ khi mở bằng bản này ở cùn
 ## Kiểm tra (dành cho người sửa game)
 
 - `npm test`: toàn bộ bộ kiểm tra, gồm cả máy tự chơi; chạy khoảng một phút rưỡi.
-- `npm run test:balance`: cho máy tự chơi bằng Trương Cổ, mỗi lối (Trống, Phù) 8 ván ở màn 1–5, rồi 8 ván trọn 20 màn cho mỗi cách mua (tự do, săn bộ Thiên Lôi, săn bộ Huyền Vũ); in số ván thắng, màn thua, thời gian trùm, màn học tuyệt chiêu và tiến độ bộ. Chạy khoảng một phút rưỡi.
+- `npm run test:balance`: cho máy tự chơi bằng Trương Cổ, mỗi lối (Trống, Phù) 8 ván ở màn 1–5, rồi 8 ván trọn 20 màn cho mỗi cách mua (tự do, săn bộ Thiên Lôi, săn bộ Huyền Vũ); in số ván thắng, màn thua, thời gian trùm, số hành trùm cuối kịp đánh, màn học tuyệt chiêu và tiến độ bộ. Chạy khoảng một phút rưỡi.
 
 ## Bản quyền
 
