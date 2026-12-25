@@ -1,4 +1,4 @@
-export type EnemyKind = 'chumTinh' | 'roiGiay' | 'denLongMa' | 'suTuDa' | 'chuongNut' | 'moGo'
+export type EnemyKind = 'thoPhi' | 'soi' | 'cungThu' | 'suTuDa' | 'chuongNut' | 'moGo'
 
 export interface EnemyDef {
   id: EnemyKind
@@ -12,15 +12,15 @@ export interface EnemyDef {
 }
 
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
-  chumTinh: { id: 'chumTinh', name: 'Chum tinh', hp: 20, speed: 70, damage: 8, radius: 12, coins: 1, groupSize: 1 },
-  roiGiay: { id: 'roiGiay', name: 'Rối giấy', hp: 8, speed: 90, damage: 4, radius: 9, coins: 1, groupSize: 6 },
-  denLongMa: { id: 'denLongMa', name: 'Đèn lồng ma', hp: 16, speed: 60, damage: 14, radius: 11, coins: 2, groupSize: 1 },
-  suTuDa: { id: 'suTuDa', name: 'Sư tử đá', hp: 60, speed: 70, damage: 16, radius: 14, coins: 3, groupSize: 1 },
-  chuongNut: { id: 'chuongNut', name: 'Chuông nứt', hp: 30, speed: 75, damage: 16, radius: 13, coins: 2, groupSize: 1 },
-  moGo: { id: 'moGo', name: 'Mõ gỗ', hp: 35, speed: 60, damage: 14, radius: 12, coins: 2, groupSize: 1 },
+  thoPhi: { id: 'thoPhi', name: 'Thổ phỉ', hp: 20, speed: 70, damage: 8, radius: 12, coins: 1, groupSize: 1 },
+  soi: { id: 'soi', name: 'Sói', hp: 8, speed: 90, damage: 4, radius: 9, coins: 1, groupSize: 6 },
+  cungThu: { id: 'cungThu', name: 'Cung thủ', hp: 16, speed: 60, damage: 14, radius: 11, coins: 2, groupSize: 1 },
+  suTuDa: { id: 'suTuDa', name: 'Hổ', hp: 60, speed: 70, damage: 16, radius: 14, coins: 3, groupSize: 1 },
+  chuongNut: { id: 'chuongNut', name: 'Kẻ ôm thuốc nổ', hp: 30, speed: 75, damage: 16, radius: 13, coins: 2, groupSize: 1 },
+  moGo: { id: 'moGo', name: 'Lính đánh trống lệnh', hp: 35, speed: 60, damage: 14, radius: 12, coins: 2, groupSize: 1 },
 }
 
-export const LANTERN = {
+export const ARCHER = {
   nearest: 120,
   farthest: 160,
   range: 180,

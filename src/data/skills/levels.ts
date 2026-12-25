@@ -1,14 +1,20 @@
+import { MAX_SKILL_RANK, RANKS_PER_FORM } from '../../rules/form'
 import type { SkillLevel, SkillLevels } from '../types'
 
 const DAMAGE_SCALE = [1, 1.4, 2, 2.8] as const
 export const COOLDOWN_SCALE = [1, 0.95, 0.9, 0.85] as const
 
 export function levels(base: SkillLevel, level2Shape: Partial<Pick<SkillLevel, 'radius' | 'count'>>): SkillLevels {
-  const at = (index: 0 | 1 | 2 | 3): SkillLevel => ({
+  return Array.from({ length: MAX_SKILL_RANK }, (_, index) => ({
     ...base,
-    ...(index > 0 ? level2Shape : {}),
-    damage: Math.round(base.damage * DAMAGE_SCALE[index]),
-    cooldown: Number((base.cooldown * COOLDOWN_SCALE[index]).toFixed(2)),
-  })
-  return [at(0), at(1), at(2), at(3)]
+    ...(index >= RANKS_PER_FORM ? level2Shape : {}),
+    damage: Number((base.damage * scaleAt(DAMAGE_SCALE, index)).toFixed(1)),
+    cooldown: Number((base.cooldown * scaleAt(COOLDOWN_SCALE, index)).toFixed(2)),
+  }))
+}
+
+function scaleAt(anchors: readonly number[], index: number): number {
+  const from = Math.floor(index / RANKS_PER_FORM)
+  const step = (index % RANKS_PER_FORM) / RANKS_PER_FORM
+  return step === 0 ? anchors[from] : anchors[from] * (anchors[from + 1] / anchors[from]) ** step
 }

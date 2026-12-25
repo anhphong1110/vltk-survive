@@ -1,4 +1,5 @@
 import { Scene } from 'phaser'
+import { FORM_RANKS } from '../rules/form'
 import { VIEW } from '../sim/world'
 import { createMenu, type Menu } from '../view/menu'
 import { shopInfoView, type ShopInfoView } from '../view/shopInfoView'
@@ -77,7 +78,7 @@ export class ShopInfo extends Scene {
 
   private drawLevels({ skills, cooldownNote }: ShopInfoView): void {
     this.heading(20, 16, 'Chiêu')
-    COLUMNS.forEach((x, index) => this.heading(x, 16, `Cấp ${index + 1}`))
+    COLUMNS.forEach((x, index) => this.heading(x, 16, `Cấp ${FORM_RANKS[index]}`))
     skills.forEach(({ name, levels }, row) => {
       const y = 40 + row * 22
       write(this, 20, y, name)

@@ -21,17 +21,17 @@ export const drawChain: EffectArt = (painter, frame, reduceFlash) => {
     if (age < 0) return
     const from = frame.points[index - 1] ?? frame
     drawHop(painter, frame, from, point, age, reduceFlash)
-    drawSplash(painter, { ...frame, x: point.x, y: point.y, radius: SPLASH + frame.level, age }, reduceFlash)
+    drawSplash(painter, { ...frame, x: point.x, y: point.y, radius: SPLASH + frame.form, age }, reduceFlash)
   })
 }
 
-function drawLightning(painter: EffectPainter, { x, y, points, level, age, seed, view, lean }: EffectFrame, reduceFlash: boolean): void {
+function drawLightning(painter: EffectPainter, { x, y, points, form, age, seed, view, lean }: EffectFrame, reduceFlash: boolean): void {
   const chest = points.map((point) => ({ x: point.x, y: point.y - CHEST_HEIGHT }))
-  drawStrike(painter, { from: { x, y: y - HAND_HEIGHT }, points: chest, level, age, seed, lean }, view, reduceFlash)
+  drawStrike(painter, { from: { x, y: y - HAND_HEIGHT }, points: chest, form, age, seed, lean }, view, reduceFlash)
 }
 
 function drawHop(painter: EffectPainter, frame: EffectFrame, from: Point, to: Point, age: number, reduceFlash: boolean): void {
-  const { color, glyph, level } = frame
+  const { color, glyph, form } = frame
   const fade = Math.max(0, 1 - age / CHAIN_LIFE)
   const lift = Math.min(30, Math.hypot(to.x - from.x, to.y - from.y) * 0.25)
   const at = (share: number) => ({ x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share - Math.sin(share * Math.PI) * lift })
@@ -39,24 +39,24 @@ function drawHop(painter: EffectPainter, frame: EffectFrame, from: Point, to: Po
   const steps = isCrowded(frame) ? CROWDED_ARC_STEPS : ARC_STEPS
   for (let step = 1; step <= steps; step++) {
     const next = at(step / steps)
-    painter.line(previous, next, level >= 2 ? 4 : 2.5, highlight(color), flashAlpha(0.7 * fade, reduceFlash))
+    painter.line(previous, next, form >= 2 ? 4 : 2.5, highlight(color), flashAlpha(0.7 * fade, reduceFlash))
     previous = next
   }
   const travelled = Math.min(1, age / FLIGHT)
   const head = at(travelled)
   painter.draw(glyph, head.x, head.y, 14, 14, color, fade, Math.atan2(to.y - from.y, to.x - from.x))
-  if (level < 2) return
+  if (form < 2) return
   const echo = at(travelled * 0.7)
   painter.draw(glyph, echo.x, echo.y, 9, 9, color, fade * 0.8)
 }
 
 function drawSplash(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {
-  const { x, y, radius, color, age, glyph, level } = frame
+  const { x, y, radius, color, age, glyph, form } = frame
   const fade = Math.max(0, 1 - age / CHAIN_LIFE)
   const grow = radius * (0.4 + 0.6 * Math.min(1, age / FLIGHT))
   glow(painter, x, y, radius * 2, color, 0.7 * fade, reduceFlash)
   circle(painter, 'ring', x, y, grow, color, flashAlpha(fade, reduceFlash))
-  const beads = (level >= 2 ? 5 : 3) - (isCrowded(frame) ? 2 : 0)
+  const beads = (form >= 2 ? 5 : 3) - (isCrowded(frame) ? 2 : 0)
   for (let bead = 0; bead < beads; bead++) {
     const angle = (bead / beads) * TURN + 0.6
     painter.draw(glyph, x + Math.cos(angle) * (grow - 4), y + Math.sin(angle) * (grow - 4), 8, 8, color, fade, angle)

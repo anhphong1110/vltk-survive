@@ -3,10 +3,11 @@ import { elementOfSect } from '../data/sects'
 import { skillById } from '../data/skills'
 import type { BaseStats, CharacterDef, ModeId, NeigongId, SectId, Stats } from '../data/types'
 import { generates } from './elements'
+import type { SkillRank } from './form'
 
 export interface OwnedSkill {
   skillId: string
-  level: 1 | 2 | 3 | 4
+  level: SkillRank
 }
 
 export interface Build {

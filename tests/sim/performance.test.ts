@@ -31,8 +31,8 @@ function median(values: number[]): number {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
 }
 
-test(`một bước với ${CROWD} quái và sáu chiêu cấp 4 có trung vị dưới ${BUDGET_MS} ms`, () => {
-  const world = armedWorld({ character: 'truongCo', skills: SKILLS.map((id) => [id, 4]) })
+test(`một bước với ${CROWD} quái và sáu chiêu cấp 10 có trung vị dưới ${BUDGET_MS} ms`, () => {
+  const world = armedWorld({ character: 'truongCo', skills: SKILLS.map((id) => [id, 10]) })
   world.wave = LATE_WAVE
   world.hero.maxHp = world.hero.hp = 1e9
   const casts = new Map<string, number>()

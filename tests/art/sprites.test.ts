@@ -139,7 +139,7 @@ describe('Trương Cổ', () => {
 })
 
 describe('chum tinh', () => {
-  const art = ENEMY_ART.chumTinh
+  const art = ENEMY_ART.thoPhi
 
   test('mọi khung đều thấy mắt mang màu hành', () => {
     for (const key of ANIM_KEYS) {
@@ -152,13 +152,13 @@ const KINDS = [...Object.keys(ENEMIES), ...Object.keys(BOSS_STATS)] as ActorKind
 const USED = ['run-down', 'run-left', 'run-right'] as const
 
 const ENEMY_PROPS: Record<ActorKind, string> = {
-  chumTinh: 'pq',
-  roiGiay: 'rb',
-  denLongMa: 'rg',
+  thoPhi: 'pq',
+  soi: 'rb',
+  cungThu: 'rg',
   suTuDa: 'r',
   chuongNut: 'c',
   moGo: 'rw',
-  chumTo: 'pqg',
+  traiChu: 'pqg',
   hoaDangNuong: 'gh',
   songSu: 'g',
   voDienTongSu: 'g',
@@ -250,7 +250,7 @@ describe.each(KINDS)('quái %s', (kind) => {
     }
   })
 
-  test.runIf(kind !== 'chumTinh')('không bị cắt ở mép khung', () => {
+  test.runIf(kind !== 'thoPhi')('không bị cắt ở mép khung', () => {
     for (const rows of framesOf(kind)) {
       expect([rows[0], rows.at(-1), ...rows.map((row) => row[0] + row.at(-1))].join('')).toMatch(/^[.K]*$/)
     }
@@ -278,8 +278,8 @@ test.each(kindPairs)('%s và %s phân biệt được bằng đường viền d�
 })
 
 test.each([
-  ['chumTo', 'chumTinh'],
-  ['hoaDangNuong', 'denLongMa'],
+  ['traiChu', 'thoPhi'],
+  ['hoaDangNuong', 'cungThu'],
   ['songSu', 'suTuDa'],
 ] as const)('%s to và cầu kỳ hơn %s', (boss, small) => {
   const shown = (kind: ActorKind) => ENEMY_ART[kind].sprite.frames['run-down'][0]

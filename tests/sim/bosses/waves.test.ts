@@ -18,7 +18,7 @@ function strikeWithHeroArea(world: World, target: Enemy): void {
 
 describe('boss xuất hiện', () => {
   test.each([
-    [5, 'chumTo', 1],
+    [5, 'traiChu', 1],
     [10, 'hoaDangNuong', 1],
     [15, 'songSu', 2],
     [20, 'voDienTongSu', 1],
@@ -40,10 +40,10 @@ describe('boss xuất hiện', () => {
 
   test('boss vẫn xuất hiện khi sân đã đủ 300 quái, còn quái thường thì không', () => {
     const world = arena(1)
-    while (spawnEnemy(world, 'chumTinh', 10, 10));
+    while (spawnEnemy(world, 'thoPhi', 10, 10));
 
     expect(world.enemies).toHaveLength(300)
-    expect(spawnEnemy(world, 'chumTinh', 10, 10)).toBeNull()
+    expect(spawnEnemy(world, 'thoPhi', 10, 10)).toBeNull()
   })
 
   test('màn boss sinh quái thường chậm hơn', () => {
@@ -62,7 +62,7 @@ describe('kết thúc màn boss', () => {
     expect(world.status).toBe('cleared')
   })
 
-  test('Song Sư chỉ cleared khi cả hai chết', () => {
+  test('Song Đao Huynh Đệ chỉ cleared khi cả hai chết', () => {
     const world = arena(15)
     const [first, second] = bossesOf(world)
     kill(world, first)

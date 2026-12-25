@@ -54,7 +54,7 @@ export interface SkillLevel {
   duration: number
 }
 
-export type SkillLevels = [SkillLevel, SkillLevel, SkillLevel, SkillLevel]
+export type SkillLevels = readonly SkillLevel[]
 
 export interface SkillDef {
   id: string

@@ -77,11 +77,11 @@ function paint(grid: PixelGrid, { lift, swing, look }: Motion): void {
   for (const side of [-1, 1]) stamp(grid, TALISMAN, CX + side * 20 - 3 + side * Math.abs(swing), top + 44)
 }
 
-export const CHUM_TO = enemyArt({
+export const TRAI_CHU = enemyArt({
   width: 80,
   height: 80,
   ground: 76,
-  radius: BOSS_STATS.chumTo.radius,
+  radius: BOSS_STATS.traiChu.radius,
   palette: {
     h: '#d79a78',
     a: '#b0705a',

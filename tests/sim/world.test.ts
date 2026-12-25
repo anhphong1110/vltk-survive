@@ -113,7 +113,7 @@ describe('sinh quái', () => {
         expect(insideView).toBe(false)
       }
     }
-    expect([...kinds].sort()).toEqual(['chumTinh', 'denLongMa', 'roiGiay', 'suTuDa'])
+    expect([...kinds].sort()).toEqual(['cungThu', 'soi', 'suTuDa', 'thoPhi'])
     expect(seen.size).toBeGreaterThan(200)
   })
 
@@ -177,7 +177,7 @@ describe('tất định', () => {
   }
 
   function spawnSometimes(world: World, step: number): void {
-    if (step % 100 === 0) spawnEnemy(world, 'chumTinh', world.hero.x + 30, world.hero.y)
+    if (step % 100 === 0) spawnEnemy(world, 'thoPhi', world.hero.x + 30, world.hero.y)
   }
 
   test('cùng seed và cùng lệnh cho cùng kết quả sau 1.800 bước', () => {
@@ -192,7 +192,7 @@ describe('màn', () => {
     expect(waves.map((wave) => wave.duration)).toEqual([
       30, 35, 40, 45, null, 55, 60, 60, 60, null, 60, 60, 60, 60, null, 60, 60, 60, 60, null,
     ])
-    expect(waves.flatMap((wave) => wave.boss ?? [])).toEqual(['chumTo', 'hoaDangNuong', 'songSu', 'voDienTongSu'])
+    expect(waves.flatMap((wave) => wave.boss ?? [])).toEqual(['traiChu', 'hoaDangNuong', 'songSu', 'voDienTongSu'])
     expect([1, 7, 8, 14, 15, 20].map((wave) => waveDef(wave).scene)).toEqual([
       'trucLam', 'trucLam', 'coTran', 'coTran', 'tuyetSon', 'tuyetSon',
     ])

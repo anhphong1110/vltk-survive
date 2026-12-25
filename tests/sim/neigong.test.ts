@@ -43,7 +43,7 @@ test.each([
 
 test('docTichTu cho độc vượt 5 lớp', () => {
   const [without, withIt] = versus((neigong) => {
-    const world = armedWorld({ character: 'macThanhDang', skills: [['phiDiep', 4]], neigong })
+    const world = armedWorld({ character: 'macThanhDang', skills: [['phiDiep', 10]], neigong })
     world.build.stats.attackSpeed = 400
     const enemy = dummy(world, 80, 0)
     run(world, 3)

@@ -1,9 +1,10 @@
-import type { EffectFrame, Level } from '../../src/art/effects/frame'
+import type { EffectFrame } from '../../src/art/effects/frame'
 import { SKILL_GLYPHS } from '../../src/art/effects/motifs'
 import type { EffectPainter } from '../../src/art/effects/painter'
 import { ELEMENT_COLORS } from '../../src/art/palette'
 import { elementOfSect } from '../../src/data/sects'
 import type { SkillDef } from '../../src/data/types'
+import { FORM_RANKS, type Form } from '../../src/rules/form'
 import type { Point } from '../../src/sim/arena'
 
 export interface Drawn {
@@ -33,13 +34,15 @@ const CENTRE = { x: 500, y: 400 }
 const GUARD_ORBIT = 22
 const EXTRA_BOUNCES = 3
 
-export function frameOf(skill: SkillDef, level: Level, overrides: Partial<EffectFrame> = {}): EffectFrame {
-  const stats = skill.levels[level - 1]
+const statsOf = (skill: SkillDef, form: Form) => skill.levels[FORM_RANKS[form - 1] - 1]
+
+export function frameOf(skill: SkillDef, form: Form, overrides: Partial<EffectFrame> = {}): EffectFrame {
+  const stats = statsOf(skill, form)
   const radius = skill.behavior === 'guard' ? GUARD_ORBIT : stats.radius
   return {
     ...CENTRE,
     radius,
-    level,
+    form,
     color: ELEMENT_COLORS[elementOfSect(skill.sect)],
     glyph: SKILL_GLYPHS[skill.id],
     trait: skill.level3Effect,
@@ -54,8 +57,8 @@ export function frameOf(skill: SkillDef, level: Level, overrides: Partial<Effect
   }
 }
 
-export function castPoints(skill: SkillDef, level: Level): Point[] {
-  const count = skill.levels[level - 1].count + (skill.behavior === 'chain' && skill.tags.includes('nay') ? EXTRA_BOUNCES : 0)
+export function castPoints(skill: SkillDef, form: Form): Point[] {
+  const count = statsOf(skill, form).count + (skill.behavior === 'chain' && skill.tags.includes('nay') ? EXTRA_BOUNCES : 0)
   return Array.from({ length: count }, (_, index) => {
     const angle = index * 2.399
     return { x: CENTRE.x + Math.cos(angle) * 90, y: CENTRE.y + Math.sin(angle) * 90 }

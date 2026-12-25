@@ -29,22 +29,22 @@ describe('nội dung', () => {
 
   test('cấp sau mạnh hơn cấp trước', () => {
     for (const k of SKILLS)
-      for (let i = 1; i < 4; i++)
+      for (let i = 1; i < k.levels.length; i++)
         expect(k.levels[i].damage / k.levels[i].cooldown).toBeGreaterThan(k.levels[i - 1].damage / k.levels[i - 1].cooldown)
   })
 
-  test('cấp 2 rộng hơn hoặc thêm tia, cấp sau không co lại', () => {
+  test('cấp 4 rộng hơn hoặc thêm tia, cấp sau không co lại', () => {
     for (const k of SKILLS) {
-      const [first, second] = k.levels
+      const [first, second] = [k.levels[0], k.levels[3]]
       expect(second.radius > first.radius || second.count > first.count, k.id).toBe(true)
-      for (let i = 1; i < 4; i++) {
+      for (let i = 1; i < k.levels.length; i++) {
         expect(k.levels[i].radius, k.id).toBeGreaterThanOrEqual(k.levels[i - 1].radius)
         expect(k.levels[i].count, k.id).toBeGreaterThanOrEqual(k.levels[i - 1].count)
       }
     }
   })
 
-  test('hiệu ứng cấp 3 không trùng nhãn hiệu ứng sẵn có', () => {
+  test('hiệu ứng cấp 7 không trùng nhãn hiệu ứng sẵn có', () => {
     const tagOfEffect: Partial<Record<Level3Effect, Tag>> = { burn: 'chay', poison: 'doc', slow: 'cham', leech: 'hutMau' }
     const duplicated = SKILLS.filter((k) => k.tags.some((tag) => tag === tagOfEffect[k.level3Effect]))
     expect(duplicated.map((k) => k.id)).toEqual([])
@@ -75,7 +75,7 @@ describe('nội dung', () => {
   })
 
   test('chiêu khởi đầu hạ chum tinh màn 1 trong hai đòn', () => {
-    const hp = ENEMIES.chumTinh.hp * waveDef(1).hpScale
+    const hp = ENEMIES.thoPhi.hp * waveDef(1).hpScale
     for (const { starter } of CHARACTERS)
       expect(2 * skillById(starter).levels[0].damage, starter).toBeGreaterThanOrEqual(hp)
   })

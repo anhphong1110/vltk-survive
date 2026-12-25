@@ -5,19 +5,19 @@ import { flashAlpha, noise, type EffectPainter } from './painter'
 const SHIMMER = 0.9
 
 export const drawZone: EffectArt = (painter, frame, reduceFlash) => {
-  const { x, y, radius, color, glyph, age, level } = frame
+  const { x, y, radius, color, glyph, age, form } = frame
   circle(painter, 'disc', x, y, radius, color, flashAlpha(0.16, reduceFlash))
   glow(painter, x, y, radius * 2, color, 0.2 + 0.08 * Math.sin(age * 5), reduceFlash)
   circle(painter, 'ring', x, y, radius, color, flashAlpha(0.8, reduceFlash))
-  if (level >= 2) circle(painter, 'ring', x, y, radius * 0.62, highlight(color), flashAlpha(0.45, reduceFlash))
+  if (form >= 2) circle(painter, 'ring', x, y, radius * 0.62, highlight(color), flashAlpha(0.45, reduceFlash))
   if (glyph === 'ember') drawFireRing(painter, frame, reduceFlash)
   else drawScatter(painter, frame, reduceFlash)
   drawLevelLayers(painter, frame, reduceFlash)
 }
 
 function drawScatter(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {
-  const { radius, color, glyph, age, seed, level } = frame
-  const count = level >= 2 ? 10 : 6
+  const { radius, color, glyph, age, seed, form } = frame
+  const count = form >= 2 ? 10 : 6
   const size = Math.min(22, radius * 0.4)
   for (let index = 0; index < count; index++) {
     const bearing = ((index + noise(seed, index) * 0.6) / count) * TURN
@@ -30,8 +30,8 @@ function drawScatter(painter: EffectPainter, frame: EffectFrame, reduceFlash: bo
 }
 
 function drawFireRing(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {
-  const { radius, age, level, glyph } = frame
-  const count = level >= 2 ? 14 : 10
+  const { radius, age, form, glyph } = frame
+  const count = form >= 2 ? 14 : 10
   const size = Math.min(22, radius * 0.3)
   for (let index = 0; index < count; index++) {
     const bearing = (index / count) * TURN + age * 2

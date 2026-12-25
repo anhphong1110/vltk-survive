@@ -52,11 +52,11 @@ function paint(grid: PixelGrid, { lift, swing, look }: Motion): void {
   paintHead(grid, head, look * 2)
 }
 
-export const ROI_GIAY = enemyArt({
+export const SOI = enemyArt({
   width: 26,
   height: 32,
   ground: 29,
-  radius: ENEMIES.roiGiay.radius,
+  radius: ENEMIES.soi.radius,
   palette: {
     p: '#f2ead8',
     q: '#cfc3a6',

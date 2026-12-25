@@ -18,7 +18,7 @@ function battle(wave: number): { run: Run; world: World } {
 }
 
 function killOne(world: World): void {
-  const enemy = spawnEnemy(world, 'chumTinh', 10, 10)!
+  const enemy = spawnEnemy(world, 'thoPhi', 10, 10)!
   damageEnemy(world, enemy, enemy.hp, false)
 }
 
@@ -38,7 +38,7 @@ describe('sự kiện hết màn', () => {
 
   test('mỗi quái chết được đếm một lần', () => {
     const { world } = battle(1)
-    const enemy = spawnEnemy(world, 'chumTinh', 10, 10)!
+    const enemy = spawnEnemy(world, 'thoPhi', 10, 10)!
     damageEnemy(world, enemy, enemy.hp, false)
     damageEnemy(world, enemy, enemy.hp, false)
     killOne(world)
@@ -64,7 +64,7 @@ describe('sự kiện hết màn', () => {
     killOne(world)
     world.hero.hp = 1
     world.hero.shield = 0
-    const attacker = spawnEnemy(world, 'chumTinh', world.hero.x, world.hero.y)!
+    const attacker = spawnEnemy(world, 'thoPhi', world.hero.x, world.hero.y)!
     attacker.damage = 100000
 
     expect(stepBattle(run, world, IDLE)).toEqual([{ type: 'kills', count: 1 }])
@@ -80,7 +80,7 @@ describe('sự kiện hết màn', () => {
     expect(world.hero.hp).toBe(world.hero.maxHp)
   })
 
-  test('Song Sư: chỉ ghi khi con thứ hai chết, theo máu lúc đó', () => {
+  test('Song Đao Huynh Đệ: chỉ ghi khi con thứ hai chết, theo máu lúc đó', () => {
     const { run, world } = battle(15)
     world.hero.hp = world.hero.maxHp * 0.9
     killBoss(world)

@@ -9,7 +9,7 @@ describe('dấu sinh', () => {
     const record = (x: number, y: number, _radius: number, color: number) => marks.push({ x, y, color })
     const painter = { disc: record, ring: record } as unknown as Painter
 
-    drawBirths(painter, [{ kind: 'chumTinh', x: 30, y: 40, remaining: 0.35, total: 0.7, parentId: 1 }])
+    drawBirths(painter, [{ kind: 'thoPhi', x: 30, y: 40, remaining: 0.35, total: 0.7, parentId: 1 }])
 
     expect(marks.length).toBeGreaterThan(0)
     for (const mark of marks) {

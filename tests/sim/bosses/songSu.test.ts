@@ -4,7 +4,7 @@ import { ARENA, STEP, stepWorld, type World } from '../../../src/sim/world'
 import { IDLE, run } from '../setup'
 import { bossesOf, immortal, kill, lost, watch } from './bossArena'
 
-describe('Song Sư', () => {
+describe('Song Đao Huynh Đệ', () => {
   function ambush(heroX = ARENA.w / 2, heroY = ARENA.h / 2) {
     const world = immortal(15)
     Object.assign(world.hero, { x: heroX, y: heroY })

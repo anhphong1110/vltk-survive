@@ -27,9 +27,9 @@ const drawn = (effects: Effects, reduceFlash = false) =>
     effects.drawHostile(painter, reduceFlash)
   })
 
-const death = (kind: 'chumTinh' | 'chumTo'): SimEvent => ({ type: 'enemyDeath', x: 0, y: 0, kind, element: 'thuy' })
+const death = (kind: 'thoPhi' | 'traiChu'): SimEvent => ({ type: 'enemyDeath', x: 0, y: 0, kind, element: 'thuy' })
 
-const shardSpread = (kind: 'chumTinh' | 'chumTo') => {
+const shardSpread = (kind: 'thoPhi' | 'traiChu') => {
   const effects = effectsFor(death(kind))
   for (let step = 0; step < 30; step++) effects.tick()
   const shards = drawn(effects).filter(({ shape }) => shape.startsWith(`${kind}-shard-`))
@@ -38,14 +38,14 @@ const shardSpread = (kind: 'chumTinh' | 'chumTo') => {
 }
 
 test('quái chết vỡ thành mảnh của chính loại đó, chớp sáng theo tùy chọn giảm chớp', () => {
-  const flash = (reduceFlash: boolean) => drawn(effectsFor(death('chumTo')), reduceFlash).filter(({ shape }) => shape === 'glow')
-  expect(drawn(effectsFor(death('chumTo'))).some(({ shape }) => shape.startsWith('chumTo-shard-'))).toBe(true)
+  const flash = (reduceFlash: boolean) => drawn(effectsFor(death('traiChu')), reduceFlash).filter(({ shape }) => shape === 'glow')
+  expect(drawn(effectsFor(death('traiChu'))).some(({ shape }) => shape.startsWith('traiChu-shard-'))).toBe(true)
   const full = flash(false)
   flash(true).forEach((one, index) => expect(one.alpha).toBeCloseTo(full[index].alpha * 0.35))
 })
 
 test('boss vỡ tung rộng hơn chum nhỏ', () => {
-  expect(shardSpread('chumTo')).toBeGreaterThan(shardSpread('chumTinh') * 1.8)
+  expect(shardSpread('traiChu')).toBeGreaterThan(shardSpread('thoPhi') * 1.8)
 })
 
 test('nổ của địch vẽ đỏ ở lớp đòn địch, nổ của ta theo hành', () => {
@@ -65,7 +65,7 @@ test('nổ của địch vẽ đỏ ở lớp đòn địch, nổ của ta theo 
 test.each<[string, SimEvent]>([
   ['vệt chém', { type: 'lineStrike', x: 0, y: 0, angle: 0, length: 200 }],
   ['nổ địch', { type: 'explosion', x: 0, y: 0, radius: 60, skillId: null, level: 1, hostile: true }],
-  ['đỡ đòn', { type: 'block', x: 0, y: 0, amount: 3, skillId: 'thietBich', level: 3, radius: 40 }],
+  ['đỡ đòn', { type: 'block', x: 0, y: 0, amount: 3, skillId: 'thietBich', level: 7, radius: 40 }],
   ['khiên cát', { type: 'shieldHit', x: 0, y: 0, amount: 3 }],
   ['hồi máu', { type: 'heal', x: 0, y: 0, amount: 3, skillId: 'linhMoc', level: 1 }],
   ['trúng đòn', { type: 'heroHit', x: 0, y: 0, amount: 3 }],
@@ -105,8 +105,8 @@ test('đòn nổ có báo trước là nổ của địch', () => {
 
 test('khi giảm hạt chỉ bớt mảnh vỡ và tia sét phụ, giữ tia chính và đòn địch', () => {
   const effects = effectsFor(
-    death('chumTinh'),
-    { type: 'cast', skillId: 'lienLoi', level: 4, x: 0, y: 0, radius: 170, points: [{ x: 80, y: 0 }, { x: 120, y: 40 }] },
+    death('thoPhi'),
+    { type: 'cast', skillId: 'lienLoi', level: 10, x: 0, y: 0, radius: 170, points: [{ x: 80, y: 0 }, { x: 120, y: 40 }] },
     { type: 'explosion', x: 0, y: 0, radius: 60, skillId: null, level: 1, hostile: true },
   )
   effects.tick()
@@ -120,8 +120,8 @@ test('khi giảm hạt chỉ bớt mảnh vỡ và tia sét phụ, giữ tia ch�
   const count = (list: Drawn[], wanted: string) => list.filter(({ shape }) => shape.startsWith(wanted)).length
   const boltCores = (list: Drawn[]) => list.filter(({ shape, width }) => shape === 'line' && width === 2.8).length
 
-  expect(count(lean.corpses, 'chumTinh-shard-')).toBeLessThan(count(full.corpses, 'chumTinh-shard-'))
-  expect(count(lean.corpses, 'chumTinh-shard-')).toBeGreaterThan(0)
+  expect(count(lean.corpses, 'thoPhi-shard-')).toBeLessThan(count(full.corpses, 'thoPhi-shard-'))
+  expect(count(lean.corpses, 'thoPhi-shard-')).toBeGreaterThan(0)
   expect(lean.skills.length).toBeLessThan(full.skills.length / 2)
   expect(boltCores(lean.skills)).toBeGreaterThan(0)
   expect(lean.hostile).toEqual(full.hostile)
@@ -133,7 +133,7 @@ function crowd(world: World): void {
     const angle = index * 2.399
     const distance = 40 + ((index * 37) % 240)
     dummy(world, Math.cos(angle) * distance, Math.sin(angle) * distance, 60)
-    world.enemies.at(-1)!.speed = ENEMIES.chumTinh.speed
+    world.enemies.at(-1)!.speed = ENEMIES.thoPhi.speed
   }
 }
 

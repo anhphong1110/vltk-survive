@@ -35,10 +35,10 @@ describe('thanh máu boss', () => {
 
   test('hai sư tử chung một thanh, giết một con còn một nửa', () => {
     const world = quietWorld(15)
-    expect(bossHealth(world)).toEqual({ name: 'Song Sư', ratio: 1 })
+    expect(bossHealth(world)).toEqual({ name: 'Song Đao Huynh Đệ', ratio: 1 })
     const [first] = world.enemies
     damageEnemy(world, first, first.hp, false)
 
-    expect(bossHealth(world)).toEqual({ name: 'Song Sư', ratio: 0.5 })
+    expect(bossHealth(world)).toEqual({ name: 'Song Đao Huynh Đệ', ratio: 0.5 })
   })
 })

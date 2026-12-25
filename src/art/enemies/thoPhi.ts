@@ -113,7 +113,7 @@ function paint(action: Action, side: Side, index: number): string[] {
   return outlined(grid)
 }
 
-export const CHUM_TINH: EnemyArt = {
+export const THO_PHI: EnemyArt = {
   sprite: {
     width: WIDTH,
     height: HEIGHT,

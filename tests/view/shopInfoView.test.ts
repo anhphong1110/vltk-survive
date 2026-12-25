@@ -46,15 +46,15 @@ describe('bảng thông tin trong tiệm', () => {
     const { skills } = shopInfoView(run())
 
     expect(skills.map((skill) => skill.name)).toEqual(['Nộ Triều', 'Lạc Vũ Đao'])
-    expect(skills[1].levels).toEqual(['12', '17 · số lượng 8→12', '24 · làm chậm', '34 · nổ thêm 50%'])
+    expect(skills[1].levels).toEqual(['12', '16,8 · số lượng 8→12', '24 · làm chậm', '33,6 · nổ thêm 50%'])
   })
 
-  test('cấp 2 nêu phạm vi khi chiêu lớn thêm', () => {
-    expect(shopInfoView(run()).skills[0].levels[1]).toBe('22 · phạm vi 120→150')
+  test('cấp 4 nêu phạm vi khi chiêu lớn thêm', () => {
+    expect(shopInfoView(run()).skills[0].levels[1]).toBe('22,4 · phạm vi 120→150')
   })
 
   test('hồi chiêu giảm theo cấp', () => {
-    expect(shopInfoView(run()).cooldownNote).toBe('Hồi chiêu so với cấp 1: cấp 2 −5%, cấp 3 −10%, cấp 4 −15%')
+    expect(shopInfoView(run()).cooldownNote).toBe('Hồi chiêu so với cấp 1: cấp 4 −5%, cấp 7 −10%, cấp 10 −15%')
   })
 
   test('chưa có trang bị thì danh sách rỗng', () => {

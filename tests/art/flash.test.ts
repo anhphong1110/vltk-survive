@@ -26,11 +26,11 @@ const VIEW = { x: 0, y: 0, w: 640, h: 360 }
 const isFlash = ({ shape, width }: Drawn) =>
   shape === 'glow' || shape === 'soft' || shape === 'square' || (shape === 'diamond' && width >= 20)
 
-function strike(level: Strike['level'], age = 0.05): Strike {
-  return { from: { x: 100, y: 100 }, points: [{ x: 160, y: 120 }, { x: 220, y: 90 }], level, age, seed: 7 }
+function strike(form: Strike['form'], age = 0.05): Strike {
+  return { from: { x: 100, y: 100 }, points: [{ x: 160, y: 120 }, { x: 220, y: 90 }], form, age, seed: 7 }
 }
 
-const lightning = (level: Strike['level'], reduceFlash: boolean, age?: number) =>
+const lightning = (level: Strike['form'], reduceFlash: boolean, age?: number) =>
   record((painter) => drawStrike(painter, strike(level, age), VIEW, reduceFlash))
 
 const CORE_WIDTH = { 1: 1.6, 2: 2, 3: 2.4, 4: 2.8 }
@@ -62,7 +62,7 @@ test('cấp cao hơn thì sét dày đặc hơn', () => {
 
 test('mọi ánh sáng lúc chum vỡ cũng giảm còn 35%', () => {
   const shatter = (reduceFlash: boolean) =>
-    record((painter) => drawShatter(painter, { key: 'chumTinh', shards: 5, x: 0, y: 0, color: 0xffffff, age: 0.02, seed: 3, scale: 1 }, reduceFlash))
+    record((painter) => drawShatter(painter, { key: 'thoPhi', shards: 5, x: 0, y: 0, color: 0xffffff, age: 0.02, seed: 3, scale: 1 }, reduceFlash))
       .filter(isFlash)
   const full = shatter(false)
   shatter(true).forEach((drawn, index) => expect(drawn.alpha).toBeCloseTo(full[index].alpha * 0.35))

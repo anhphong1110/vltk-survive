@@ -27,7 +27,7 @@ const TRAITS: Record<Level3Effect, Trait> = {
 const CYCLE = 0.5
 
 export function drawTrait(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {
-  if (frame.level < 3) return
+  if (frame.form < 3) return
   const trait = TRAITS[frame.trait]
   const size = glyphSize(frame.radius)
   const distance = trait.place(frame.radius, size, phase(frame.age, CYCLE))
@@ -42,7 +42,7 @@ export function drawTrait(painter: EffectPainter, frame: EffectFrame, reduceFlas
 const PULSE = 0.4
 
 export function drawBurstLayer(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {
-  if (frame.level < 4) return
+  if (frame.form < 4) return
   const { x, y, radius, color, age } = frame
   const cycle = phase(age, PULSE)
   const fade = 1 - cycle

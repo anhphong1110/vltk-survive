@@ -3,10 +3,10 @@ import { drawLevelLayers } from './layers'
 import { flashAlpha, type EffectPainter } from './painter'
 
 export const drawProjectile: EffectArt = (painter, frame, reduceFlash) => {
-  const { x, y, radius, level, color, glyph, heading } = frame
+  const { x, y, radius, form, color, glyph, heading } = frame
   glow(painter, x, y, radius * 2, color, 0.6, reduceFlash)
   drawTrail(painter, frame, 0, radius, radius * 0.7, reduceFlash)
-  if (level >= 2) {
+  if (form >= 2) {
     for (const side of [-0.45, 0.45]) drawTrail(painter, frame, side * radius, radius * 0.6, radius * 0.25, reduceFlash)
   }
   if (glyph === 'snake') drawCoils(painter, frame)

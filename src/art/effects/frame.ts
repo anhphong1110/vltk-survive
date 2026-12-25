@@ -1,16 +1,14 @@
 import type { Level3Effect } from '../../data/types'
-import type { OwnedSkill } from '../../rules/build'
+import type { Form } from '../../rules/form'
 import type { Point, Rect } from '../../sim/arena'
 import type { Glyph } from './glyphs'
 import { flashAlpha, type EffectPainter } from './painter'
-
-export type Level = OwnedSkill['level']
 
 export interface EffectFrame {
   x: number
   y: number
   radius: number
-  level: Level
+  form: Form
   color: number
   glyph: Glyph
   trait: Level3Effect
@@ -29,7 +27,7 @@ export const TURN = Math.PI * 2
 
 export function emptyFrame(): EffectFrame {
   return {
-    x: 0, y: 0, radius: 0, level: 1, color: 0, glyph: 'flame', trait: 'burn',
+    x: 0, y: 0, radius: 0, form: 1, color: 0, glyph: 'flame', trait: 'burn',
     age: 0, seed: 0, heading: 0, count: 1, points: [], view: { x: 0, y: 0, w: 0, h: 0 }, lean: false,
   }
 }

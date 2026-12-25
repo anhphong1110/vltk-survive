@@ -35,14 +35,14 @@ export const drawStrikes: EffectArt = (painter, frame, reduceFlash) => {
 }
 
 function drawImpact(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {
-  const { x, y, radius, color, age, level, seed } = frame
+  const { x, y, radius, color, age, form, seed } = frame
   const fade = Math.max(0, 1 - age / STRIKE_ART_LIFE)
   const spread = Math.min(1, age / FALL_TIME)
   const crowded = isCrowded(frame)
   if (!crowded) circle(painter, 'disc', x, y, radius, color, flashAlpha(0.2 * fade, reduceFlash))
   circle(painter, 'ring', x, y, radius, color, flashAlpha(fade, reduceFlash))
   glow(painter, x, y, radius * 2, color, 0.75 * fade * fade, reduceFlash)
-  const spokes = crowded ? (level >= 2 ? 5 : 3) : level >= 2 ? 9 : 6
+  const spokes = crowded ? (form >= 2 ? 5 : 3) : form >= 2 ? 9 : 6
   rays(painter, frame, spokes, radius * 0.3 * spread, radius * (0.5 + 0.45 * spread), 4, noise(seed, 1) * TURN, flashAlpha(fade, reduceFlash))
   if (frame.glyph === 'skyBolt') drawSkyBolt(painter, frame, reduceFlash)
   else drawFalling(painter, frame, fade)
@@ -50,10 +50,10 @@ function drawImpact(painter: EffectPainter, frame: EffectFrame, reduceFlash: boo
 }
 
 function drawFalling(painter: EffectPainter, frame: EffectFrame, fade: number): void {
-  const { x, y, radius, color, glyph, age, level, seed } = frame
+  const { x, y, radius, color, glyph, age, form, seed } = frame
   const style = FALLING[glyph] ?? HEAVY
   const remaining = Math.max(0, 1 - age / FALL_TIME)
-  const full = style.copies + (level >= 2 ? style.extra : 0)
+  const full = style.copies + (form >= 2 ? style.extra : 0)
   const copies = isCrowded(frame) ? Math.ceil(full / 2) : full
   const size = Math.min(radius * style.size, 80)
   const room = radius - size / 2
@@ -64,7 +64,7 @@ function drawFalling(painter: EffectPainter, frame: EffectFrame, fade: number): 
     const top = y + Math.sin(bearing) * scatter - remaining * style.height
     painter.draw(glyph, left, top, size, size, color, Math.min(1, fade * 2), style.angle)
   }
-  if (level >= 2 && style.extra === 0) painter.draw(glyph, x, y - remaining * style.height * 1.5, size * 0.7, size * 0.7, color, fade * 0.5, style.angle)
+  if (form >= 2 && style.extra === 0) painter.draw(glyph, x, y - remaining * style.height * 1.5, size * 0.7, size * 0.7, color, fade * 0.5, style.angle)
 }
 
 function drawSkyBolt(painter: EffectPainter, frame: EffectFrame, reduceFlash: boolean): void {

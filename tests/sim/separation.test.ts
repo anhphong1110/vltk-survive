@@ -6,7 +6,7 @@ import { IDLE, newWorld, quietWorld, run } from './setup'
 
 function crowd(world: World, count: number, x: number, y: number): Enemy[] {
   return Array.from({ length: count }, () => {
-    const enemy = spawnEnemy(world, 'chumTinh', x, y)!
+    const enemy = spawnEnemy(world, 'thoPhi', x, y)!
     enemy.hp = 1_000_000
     enemy.damage = 0
     return enemy

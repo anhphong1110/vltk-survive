@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { run } from '../setup'
 import { immortal, lost, watch } from './bossArena'
 
-describe('Hoa Đăng Nương', () => {
+describe('Hồng Đăng Nương Tử', () => {
   test('mọi vòng đạn đều hở ít nhất 40 px ở khoảng cách 120 px', () => {
     const world = immortal(10)
     const gaps = new Set<string>()

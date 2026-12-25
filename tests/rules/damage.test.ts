@@ -19,7 +19,7 @@ describe('hitDamage', () => {
   test('lấy sát thương theo cấp chiêu', () => {
     const build = buildFor('lucTranNhac')
     expect(hitDamage(skill, build, ctx, noCrit)).toEqual({ amount: 14, crit: false })
-    expect(hitDamage({ ...skill, level: 4 }, build, ctx, noCrit).amount).toBe(39)
+    expect(hitDamage({ ...skill, level: 10 }, build, ctx, noCrit).amount).toBe(39.2)
   })
 
   test('tương khắc nhân đúng 1.25', () => {

@@ -3,6 +3,7 @@ import { skillById } from '../data/skills'
 import type { Level3Effect, Tag } from '../data/types'
 import type { OwnedSkill } from '../rules/build'
 import { damageTaken, hitDamage } from '../rules/damage'
+import { formOf } from '../rules/form'
 import { ARENA, clamp } from './arena'
 import type { Cast } from './cast'
 import { dropCoins } from './coins'
@@ -35,7 +36,7 @@ const STATUS_TAGS: readonly [Tag, Level3Effect, Status][] = [
 ]
 
 export function hasEffect(skill: OwnedSkill, effect: Level3Effect): boolean {
-  return skill.level >= 3 && skillById(skill.skillId).level3Effect === effect
+  return formOf(skill.level) >= 3 && skillById(skill.skillId).level3Effect === effect
 }
 
 export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void {

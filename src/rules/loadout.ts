@@ -1,7 +1,7 @@
 import type { OwnedSkill } from './build'
 
 const MAX_SLOTS = 6
-const MAX_LEVEL = 4
+const MAX_MERGE_LEVEL = 4
 
 export function addSkill(owned: OwnedSkill[], incoming: OwnedSkill): OwnedSkill[] | null {
   if (owned.length < MAX_SLOTS) return [...owned, incoming]
@@ -18,7 +18,7 @@ export function mergeAt(owned: OwnedSkill[], a: number, b: number): OwnedSkill[]
 }
 
 function canMerge(a: OwnedSkill, b: OwnedSkill): boolean {
-  return a.skillId === b.skillId && a.level === b.level && a.level < MAX_LEVEL
+  return a.skillId === b.skillId && a.level === b.level && a.level < MAX_MERGE_LEVEL
 }
 
 function levelUp(skill: OwnedSkill): OwnedSkill {

@@ -1,3 +1,4 @@
+import type { Form } from '../../rules/form'
 import type { Point, Rect } from '../../sim/arena'
 import { BOLT } from '../palette'
 import { flashAlpha, noise, type EffectPainter } from './painter'
@@ -7,7 +8,7 @@ export type { EffectPainter }
 export interface Strike {
   from: Point
   points: Point[]
-  level: 1 | 2 | 3 | 4
+  form: Form
   age: number
   seed: number
   lean?: boolean
@@ -26,7 +27,7 @@ interface Power {
   strands: number
 }
 
-const POWER: Record<Strike['level'], Power> = {
+const POWER: Record<Form, Power> = {
   1: { core: 1.6, glow: 14, forks: 2, sparks: 8, flash: 40, screen: 0.1, skyEvery: 0, strands: 1 },
   2: { core: 2, glow: 17, forks: 3, sparks: 10, flash: 48, screen: 0.13, skyEvery: 0, strands: 1 },
   3: { core: 2.4, glow: 20, forks: 4, sparks: 13, flash: 56, screen: 0.17, skyEvery: 3, strands: 1 },
@@ -68,7 +69,7 @@ function trimmed(power: Power): Power {
 }
 
 export function drawStrike(painter: EffectPainter, strike: Strike, view: Rect, reduceFlash: boolean): void {
-  const power = strike.lean ? trimmed(POWER[strike.level]) : POWER[strike.level]
+  const power = strike.lean ? trimmed(POWER[strike.form]) : POWER[strike.form]
   drawScreenFlash(painter, strike.age, power, view, reduceFlash)
   drawDischarge(painter, strike, power, reduceFlash)
   strike.points.forEach((point, index) => {

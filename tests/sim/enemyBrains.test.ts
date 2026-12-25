@@ -46,22 +46,22 @@ function reuse(world: World, dead: Enemy, kind: EnemyKind, dx: number): Enemy {
   return next
 }
 
-describe('đèn lồng ma', () => {
+describe('cung thủ', () => {
   test('tiến lại khi xa, lùi khi gần', () => {
     const world = bare()
-    const far = foe(world, 'denLongMa', 300)
-    const close = foe(world, 'denLongMa', -40)
+    const far = foe(world, 'cungThu', 300)
+    const close = foe(world, 'cungThu', -40)
     run(world, 6)
 
-    for (const lantern of [far, close]) {
-      expect(gap(world, lantern)).toBeGreaterThanOrEqual(115)
-      expect(gap(world, lantern)).toBeLessThanOrEqual(165)
+    for (const archer of [far, close]) {
+      expect(gap(world, archer)).toBeGreaterThanOrEqual(115)
+      expect(gap(world, archer)).toBeLessThanOrEqual(165)
     }
   })
 
   test('bắn đạn chậm trúng người chơi', () => {
     const world = bare()
-    foe(world, 'denLongMa', 140)
+    foe(world, 'cungThu', 140)
     stepWorld(world, IDLE)
 
     expect(world.shots).toHaveLength(1)
@@ -73,7 +73,7 @@ describe('đèn lồng ma', () => {
 
   test('lướt thì đạn không gây sát thương', () => {
     const world = bare()
-    foe(world, 'denLongMa', 140)
+    foe(world, 'cungThu', 140)
     stepWorld(world, IDLE)
     const [shot] = world.shots
     Object.assign(shot, { x: world.hero.x, y: world.hero.y, vx: 0, vy: 0 })
@@ -86,19 +86,19 @@ describe('đèn lồng ma', () => {
   test('phản đòn trúng đúng đèn đã bắn', () => {
     const world = bare()
     world.build.neigong = 'phanDon'
-    const lantern = foe(world, 'denLongMa', 140)
+    const archer = foe(world, 'cungThu', 140)
     run(world, 1.6)
 
-    expect(lantern.hp).toBeLessThan(lantern.maxHp)
+    expect(archer.hp).toBeLessThan(archer.maxHp)
   })
 
   test('đạn của đèn đã chết không phản sang quái dùng lại chỗ đó', () => {
     const world = bare()
     world.build.neigong = 'phanDon'
-    const lantern = foe(world, 'denLongMa', 140)
+    const archer = foe(world, 'cungThu', 140)
     stepWorld(world, IDLE)
-    kill(world, lantern)
-    const next = reuse(world, lantern, 'chumTinh', 400)
+    kill(world, archer)
+    const next = reuse(world, archer, 'thoPhi', 400)
     run(world, 1.6)
 
     expect(lost(world)).toBeGreaterThan(0)
@@ -201,7 +201,7 @@ describe('sư tử đá', () => {
 
   test('đường báo đang giữ không tự gây sát thương', () => {
     const world = bare()
-    const lion = foe(world, 'chumTinh', 300)
+    const lion = foe(world, 'thoPhi', 300)
     const { x, y } = world.hero
     spawnTelegraph(world, { shape: 'line', x, y, size: 100, duration: 0.8, damage: 50, attacker: lion, held: true })
     run(world, 2)
@@ -259,7 +259,7 @@ describe('chuông nứt', () => {
   test('khiên đỡ đòn nổ và không phản sang quái dùng lại chỗ chuông', () => {
     const { world, bell } = cracked(40)
     world.build.neigong = 'phanDon'
-    const next = reuse(world, bell, 'chumTinh', 400)
+    const next = reuse(world, bell, 'thoPhi', 400)
     run(world, 1)
 
     expect(lost(world)).toBeGreaterThan(0)
@@ -267,7 +267,7 @@ describe('chuông nứt', () => {
   })
 })
 
-describe('mõ gỗ', () => {
+describe('lính đánh trống lệnh', () => {
   function stride(world: World, enemy: Enemy): number {
     const x = enemy.x
     stepWorld(world, IDLE)
@@ -276,7 +276,7 @@ describe('mõ gỗ', () => {
 
   function drummed(distance: number, drums = 1) {
     const world = bare()
-    const runner = foe(world, 'chumTinh', 300)
+    const runner = foe(world, 'thoPhi', 300)
     const beaters = Array.from({ length: drums }, (_, index) => {
       const drum = foe(world, 'moGo', 300, index === 0 ? distance : -distance)
       drum.speed = 0
@@ -327,15 +327,15 @@ describe('xuất hiện theo màn', () => {
   }
 
   test.each<[number, EnemyKind[]]>([
-    [2, ['chumTinh', 'roiGiay']],
-    [3, ['chumTinh', 'roiGiay', 'denLongMa']],
-    [6, ['chumTinh', 'roiGiay', 'denLongMa', 'suTuDa']],
-    [8, ['chumTinh', 'roiGiay', 'denLongMa', 'suTuDa', 'chuongNut']],
-    [11, ['chumTinh', 'roiGiay', 'denLongMa', 'suTuDa', 'chuongNut', 'moGo']],
+    [2, ['thoPhi', 'soi']],
+    [3, ['thoPhi', 'soi', 'cungThu']],
+    [6, ['thoPhi', 'soi', 'cungThu', 'suTuDa']],
+    [8, ['thoPhi', 'soi', 'cungThu', 'suTuDa', 'chuongNut']],
+    [11, ['thoPhi', 'soi', 'cungThu', 'suTuDa', 'chuongNut', 'moGo']],
   ])('màn %i có đúng các loại quái', (wave, kinds) => {
     const seen = kindsAt(wave)
 
     expect([...seen.keys()].sort()).toEqual([...kinds].sort())
-    expect(Math.max(...seen.values())).toBe(seen.get('chumTinh'))
+    expect(Math.max(...seen.values())).toBe(seen.get('thoPhi'))
   })
 })

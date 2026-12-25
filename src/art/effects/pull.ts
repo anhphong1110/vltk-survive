@@ -6,7 +6,7 @@ const INWARD = 0.6
 const ARM_BEADS = 4
 
 export const drawPull: EffectArt = (painter, frame, reduceFlash) => {
-  const { x, y, radius, color, glyph, age, level } = frame
+  const { x, y, radius, color, glyph, age, form } = frame
   const cycle = phase(age, INWARD)
   circle(painter, 'disc', x, y, radius, color, flashAlpha(0.18, reduceFlash))
   glow(painter, x, y, radius * 1.4, color, 0.3, reduceFlash)
@@ -15,7 +15,7 @@ export const drawPull: EffectArt = (painter, frame, reduceFlash) => {
     const closing = 1 - ((cycle + wave / 2) % 1)
     circle(painter, 'ring', x, y, radius * closing, highlight(color), flashAlpha(0.9 * (1 - closing * 0.5), reduceFlash))
   }
-  const arms = level >= 2 ? 5 : 3
+  const arms = form >= 2 ? 5 : 3
   const size = Math.min(20, radius * 0.22)
   for (let arm = 0; arm < arms; arm++) {
     for (let bead = 0; bead < ARM_BEADS; bead++) {

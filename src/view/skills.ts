@@ -1,8 +1,9 @@
 import { EFFECTS } from '../art/effects'
-import { emptyFrame, type EffectFrame, type Level } from '../art/effects/frame'
+import { emptyFrame, type EffectFrame } from '../art/effects/frame'
 import type { EffectPainter } from '../art/effects/painter'
 import { skillById } from '../data/skills'
 import type { Behavior } from '../data/types'
+import type { SkillRank } from '../rules/form'
 import type { Orbit } from '../sim/behaviors/orbit'
 import type { Summon } from '../sim/behaviors/summon'
 import type { Guard } from '../sim/guards'
@@ -17,7 +18,7 @@ const GUARD_SPACING = 5
 
 interface SkillRef {
   skillId: string
-  level: Level
+  level: SkillRank
 }
 
 export function drawSkills(painter: EffectPainter, world: World, reduceFlash: boolean): void {

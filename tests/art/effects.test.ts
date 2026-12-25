@@ -1,21 +1,22 @@
 import { describe, expect, test } from 'vitest'
-import { highlight, type EffectFrame, type Level } from '../../src/art/effects/frame'
+import { highlight, type EffectFrame } from '../../src/art/effects/frame'
 import { CAST_ART, EFFECTS, drawBlock, drawPounce } from '../../src/art/effects'
 import { SKILL_GLYPHS } from '../../src/art/effects/motifs'
 import { ELEMENT_COLORS } from '../../src/art/palette'
 import { elementOfSect } from '../../src/data/sects'
 import { SKILLS, skillById } from '../../src/data/skills'
 import type { Behavior, SkillDef } from '../../src/data/types'
+import type { Form } from '../../src/rules/form'
 import { castPoints, frameOf, recordDraws, reachOf, type Drawn } from './recorder'
 
-const LEVELS: readonly Level[] = [1, 2, 3, 4]
+const LEVELS: readonly Form[] = [1, 2, 3, 4]
 const BEHAVIORS = Object.keys(EFFECTS) as Behavior[]
 const PER_IMPACT_LIMIT = 48
 const PER_CAST_LIMIT = 240
 const AGE = 0.2
 const LIGHTNING = 'lienLoi'
 
-const draw = (skill: SkillDef, level: Level, reduceFlash = false, overrides: Partial<EffectFrame> = {}) =>
+const draw = (skill: SkillDef, level: Form, reduceFlash = false, overrides: Partial<EffectFrame> = {}) =>
   recordDraws((painter) => EFFECTS[skill.behavior](painter, frameOf(skill, level, { age: AGE, ...overrides }), reduceFlash))
 
 const shapesOf = (drawn: Drawn[]) => drawn.map(({ shape }) => shape).sort().join()
@@ -85,7 +86,7 @@ describe.each(BEHAVIORS)('hiệu ứng %s', (behavior) => {
 
 test('giảm chớp sáng làm tối cả hình tia sét trời', () => {
   const skill = skillById('thienKiep')
-  const bolt = (level: Level, reduceFlash: boolean) => draw(skill, level, reduceFlash).find(({ shape }) => shape === 'skyBolt')!
+  const bolt = (level: Form, reduceFlash: boolean) => draw(skill, level, reduceFlash).find(({ shape }) => shape === 'skyBolt')!
   for (const level of LEVELS) expect(bolt(level, true).alpha).toBeCloseTo(bolt(level, false).alpha * 0.35)
 })
 
@@ -112,7 +113,7 @@ describe.each([
   ['đòn thú', drawPounce, skillById('goiBao')],
   ['khiên đỡ', drawBlock, skillById('thietBich')],
 ] as const)('%s', (_name, art, skill) => {
-  const run = (level: Level, reduceFlash = false) => recordDraws((painter) => art(painter, frameOf(skill, level, { age: 0.1 }), reduceFlash))
+  const run = (level: Form, reduceFlash = false) => recordDraws((painter) => art(painter, frameOf(skill, level, { age: 0.1 }), reduceFlash))
 
   test('đổi hình theo cấp, đúng màu, đúng tầm, tối đi khi giảm chớp', () => {
     const color = colorOf(skill)
@@ -122,7 +123,7 @@ describe.each([
       expect(Math.max(...drawn.map((one) => reachOf(one, frameOf(skill, level))))).toBeLessThanOrEqual(radius * 1.05)
       for (const one of drawn) expect([color, highlight(color)]).toContain(one.color)
       expect(total(run(level, true))).toBeLessThan(total(drawn))
-      if (level > 1) expect(shapesOf(drawn)).not.toBe(shapesOf(run((level - 1) as Level)))
+      if (level > 1) expect(shapesOf(drawn)).not.toBe(shapesOf(run((level - 1) as Form)))
     }
   })
 })

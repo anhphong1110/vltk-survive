@@ -7,6 +7,7 @@ import { ELEMENTS, type Level3Effect, type SkillDef, type SkillLevel, type Stats
 import { computeBuild } from '../rules/build'
 import { COUNTER_MULTIPLIER } from '../rules/damage'
 import { overcomes } from '../rules/elements'
+import { FORM_RANKS } from '../rules/form'
 import { BURST_SCALE } from '../sim/blasts'
 import type { Run } from '../sim/run'
 import { formatNumber } from './statText'
@@ -83,14 +84,15 @@ function relevantSkills(run: Run): SkillDef[] {
   return [...new Set([...owned, ...offered])].map(skillById)
 }
 
-function levelRow({ name, levels: [first, second, third, fourth], level3Effect }: SkillDef): SkillLevelRow {
+function levelRow({ name, levels, level3Effect }: SkillDef): SkillLevelRow {
+  const [first, second, third, fourth] = FORM_RANKS.map((rank) => levels[rank - 1])
   return {
     name,
     levels: [
-      `${first.damage}`,
-      `${second.damage}${growth(first, second)}`,
-      `${third.damage} · ${EFFECT_NAMES[level3Effect]}`,
-      `${fourth.damage} · nổ thêm ${Math.round(BURST_SCALE * 100)}%`,
+      formatNumber(first.damage),
+      `${formatNumber(second.damage)}${growth(first, second)}`,
+      `${formatNumber(third.damage)} · ${EFFECT_NAMES[level3Effect]}`,
+      `${formatNumber(fourth.damage)} · nổ thêm ${Math.round(BURST_SCALE * 100)}%`,
     ],
   }
 }
@@ -101,6 +103,6 @@ function growth(before: SkillLevel, after: SkillLevel): string {
 }
 
 function cooldownNote(): string {
-  const cuts = COOLDOWN_SCALE.slice(1).map((scale, index) => `cấp ${index + 2} −${Math.round((1 - scale) * 100)}%`)
+  const cuts = COOLDOWN_SCALE.slice(1).map((scale, index) => `cấp ${FORM_RANKS[index + 1]} −${Math.round((1 - scale) * 100)}%`)
   return `Hồi chiêu so với cấp 1: ${cuts.join(', ')}`
 }

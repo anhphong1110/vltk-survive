@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { CHUM_TO } from '../../../src/data/bosses'
+import { TRAI_CHU } from '../../../src/data/bosses'
 import { BOSSES } from '../../../src/sim/bosses'
 import type { Enemy } from '../../../src/sim/enemies'
 import { stepWorld, type World } from '../../../src/sim/world'
@@ -24,8 +24,8 @@ describe('bạc trên màn boss', () => {
     const world = immortal(5)
     bossOf(world).attackIn = 0
     stepWorld(world, IDLE)
-    run(world, CHUM_TO.birthWarning)
-    const brood = world.enemies.filter((enemy) => enemy.kind === 'chumTinh')
+    run(world, TRAI_CHU.birthWarning)
+    const brood = world.enemies.filter((enemy) => enemy.kind === 'thoPhi')
     expect(brood.length).toBeGreaterThan(0)
 
     killAll(world, brood)
@@ -75,6 +75,6 @@ describe('bạc trên màn boss', () => {
 
     killAll(world, [boss])
 
-    expect(world.coins.map((coin) => coin.value)).toEqual([BOSSES.chumTo.coins])
+    expect(world.coins.map((coin) => coin.value)).toEqual([BOSSES.traiChu.coins])
   })
 })

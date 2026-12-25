@@ -7,7 +7,7 @@ import { arena, lost, watch } from './bossArena'
 describe('vùng báo', () => {
   function attacker() {
     const world = arena(1)
-    const source = spawnEnemy(world, 'chumTinh', 0, 0)!
+    const source = spawnEnemy(world, 'thoPhi', 0, 0)!
     source.speed = 0
     return { world, source }
   }

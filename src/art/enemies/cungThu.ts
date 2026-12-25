@@ -46,11 +46,11 @@ function paint(grid: PixelGrid, { lift, swing, look }: Motion): void {
   stamp(grid, MOUTH, CX - 5 + look * 2, top + 11)
 }
 
-export const DEN_LONG_MA = enemyArt({
+export const CUNG_THU = enemyArt({
   width: 30,
   height: 40,
   ground: 35,
-  radius: ENEMIES.denLongMa.radius,
+  radius: ENEMIES.cungThu.radius,
   palette: {
     p: '#e4f0d2',
     q: '#b5cca6',

@@ -9,6 +9,7 @@ import { ENEMY_ART } from '../art/enemies'
 import { BOSS_STATS, isBoss } from '../data/bosses'
 import { ENEMIES } from '../data/enemies'
 import { skillById } from '../data/skills'
+import { formOf } from '../rules/form'
 import type { Point, Rect } from '../sim/arena'
 import { LINE_WIDTH } from '../sim/telegraphs'
 import { STEP, type SimEvent } from '../sim/world'
@@ -94,7 +95,7 @@ export function createEffects(): Effects {
   }
 
   const block = (event: Block) => {
-    const pushes = event.level >= 3 && skillById(event.skillId).level3Effect === 'knockback'
+    const pushes = formOf(event.level) >= 3 && skillById(event.skillId).level3Effect === 'knockback'
     const radius = pushes ? event.radius : BLOCK_RADIUS
     play(blasts, MAX_BLASTS, drawBlock, dressFrame(frameAt(event, radius, 0), event.skillId, event.level), BLOCK_LIFE)
   }
@@ -116,7 +117,7 @@ export function createEffects(): Effects {
       shards: ENEMY_ART[kind].shards.length,
       x,
       y,
-      scale: radius / ENEMIES.chumTinh.radius,
+      scale: radius / ENEMIES.thoPhi.radius,
       color: ELEMENT_COLORS[element],
       age: 0,
       seed: ++seeds * 31,

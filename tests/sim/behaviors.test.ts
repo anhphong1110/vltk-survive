@@ -9,7 +9,7 @@ import { armedWorld, damageDone, dummy, record, surround } from './arena'
 import { run } from './setup'
 
 const ATTACKS = SKILLS.filter((skill) => skill.id !== 'thietBich' && skill.id !== 'linhMoc')
-const LEVELS = [1, 2, 3, 4] as const
+const LEVELS = [1, 4, 7, 10] as const
 
 describe.each(LEVELS)('cấp %i', (level) => {
   test.each(ATTACKS)('$id gây sát thương', ({ id }) => {
@@ -79,10 +79,10 @@ describe('hồi chiêu', () => {
 
 describe('hình chiêu', () => {
   test('sự kiện ra chiêu mang mã chiêu, cấp và từng điểm nảy', () => {
-    const world = armedWorld({ skills: [['lienLoi', 2]] })
+    const world = armedWorld({ skills: [['lienLoi', 4]] })
     surround(world)
     const cast = record(world, 0.1).find((event) => event.type === 'cast')
-    expect(cast).toMatchObject({ skillId: 'lienLoi', level: 2 })
+    expect(cast).toMatchObject({ skillId: 'lienLoi', level: 4 })
     expect(cast?.points).toHaveLength(7)
   })
 
@@ -105,23 +105,23 @@ describe('hình chiêu', () => {
     expect(damageDone(enemies)).toBeGreaterThan(0)
   })
 
-  test('đao bay về cấp 3 xuyên mọi quái cả hai lượt', () => {
-    const world = armedWorld({ skills: [['saNhan', 3]] })
+  test('đao bay về cấp 7 xuyên mọi quái cả hai lượt', () => {
+    const world = armedWorld({ skills: [['saNhan', 7]] })
     world.build.stats.attackSpeed = 10
     const enemies = [40, 70, 100].map((x) => dummy(world, x, 0))
     record(world, 1.5)
-    const perHit = skillById('saNhan').levels[2].damage
+    const perHit = skillById('saNhan').levels[6].damage
     for (const enemy of enemies) expect(damageDone([enemy])).toBeGreaterThanOrEqual(perHit * 2)
   })
 
-  test('cấp 4 nổ thêm một tầng', () => {
+  test('cấp 10 nổ thêm một tầng', () => {
     const explosions = (level: number) => {
       const world = armedWorld({ skills: [['lacChuy', level]] })
       surround(world)
       return record(world, 0.1).filter((event) => event.type === 'explosion')
     }
-    expect(explosions(3)).toHaveLength(0)
-    expect(explosions(4)[0]).toMatchObject({ skillId: 'lacChuy', radius: 48 })
+    expect(explosions(7)).toHaveLength(0)
+    expect(explosions(10)[0]).toMatchObject({ skillId: 'lacChuy', radius: 48 })
   })
 
   test('hố hút kéo quái về tâm', () => {
@@ -187,7 +187,7 @@ describe('trạng thái', () => {
     expect(enemy[field]).toBeGreaterThan(0)
   })
 
-  test('đẩy lùi 40 px từ cấp 3', () => {
+  test('đẩy lùi 40 px từ cấp 7', () => {
     const pushed = (level: number) => {
       const world = armedWorld({ skills: [['chanChungKich', level]] })
       const enemy = dummy(world, 60, 0)
@@ -195,14 +195,14 @@ describe('trạng thái', () => {
       run(world, 0.1)
       return enemy.x - start
     }
-    expect(pushed(2)).toBe(0)
-    expect(pushed(3)).toBeCloseTo(40)
+    expect(pushed(6)).toBe(0)
+    expect(pushed(7)).toBeCloseTo(40)
   })
 
   test.each([
     ['noTrieu', 1, 0.03],
     ['chanChungKich', 1, 0],
-    ['nhienHuyet', 3, 0.03],
+    ['nhienHuyet', 7, 0.03],
   ] as const)('%s cấp %i hút %f sát thương gây ra', (id, level, rate) => {
     const world = armedWorld({ skills: [[id, level]], neigong: null })
     const enemy = dummy(world, 40, 0)
@@ -239,8 +239,8 @@ describe('khiên', () => {
 
   test.each([
     [1, 15],
-    [3, 30],
-    [4, 63],
+    [7, 30],
+    [10, 63],
   ])('cấp %i đánh trả kẻ tấn công %i sát thương', (level, damage) => {
     const world = guarded(level)
     const attacker = dummy(world, 20, 0)
@@ -261,31 +261,31 @@ describe('khiên', () => {
 })
 
 describe('mỗi lần ra chiêu', () => {
-  test.each(['chanChungKich', 'loiTrong', 'thuyTien', 'lietQuyen'])('%s cấp 4 chỉ đẩy lùi 40 px', (id) => {
-    const world = armedWorld({ skills: [[id, 4]], neigong: null })
+  test.each(['chanChungKich', 'loiTrong', 'thuyTien', 'lietQuyen'])('%s cấp 10 chỉ đẩy lùi 40 px', (id) => {
+    const world = armedWorld({ skills: [[id, 10]], neigong: null })
     const enemies = cluster(world)
     for (const distance of moved(enemies, () => run(world, 0.02))) expect(distance).toBeCloseTo(40)
   })
 
   test('đòn rơi chồng nhau chỉ đẩy lùi một lần', () => {
-    const world = armedWorld({ skills: [['tranPhu', 3]], neigong: null })
+    const world = armedWorld({ skills: [['tranPhu', 7]], neigong: null })
     const enemy = dummy(world, 60, 0)
     const [distance] = moved([enemy], () => run(world, 0.02))
     expect(distance).toBeCloseTo(40)
   })
 
-  test('nổ cấp 4 không thêm lớp độc', () => {
-    const world = armedWorld({ skills: [['baoNang', 4]], neigong: null })
+  test('nổ cấp 10 không thêm lớp độc', () => {
+    const world = armedWorld({ skills: [['baoNang', 10]], neigong: null })
     const enemy = dummy(world, 60, 0)
     run(world, 0.02)
     expect(enemy.poisonStacks).toBe(1)
   })
 
   test.each([
-    [0, 0.03 * 45],
-    [0.1, 0.03 * 45 + 0.1 * 67.5],
-  ])('nổ cấp 4 chỉ hút máu theo chỉ số %f của nhân vật', (leech, healed) => {
-    const world = armedWorld({ skills: [['noTrieu', 4]], neigong: null })
+    [0, 0.03 * 44.8],
+    [0.1, 0.03 * 44.8 + 0.1 * 67.2],
+  ])('nổ cấp 10 chỉ hút máu theo chỉ số %f của nhân vật', (leech, healed) => {
+    const world = armedWorld({ skills: [['noTrieu', 10]], neigong: null })
     world.build.stats.leech = leech
     dummy(world, 40, 0)
     world.hero.hp = 10
@@ -294,29 +294,29 @@ describe('mỗi lần ra chiêu', () => {
   })
 
   test('mỗi quái chỉ chịu một vụ nổ dù cả đám cùng nổ', () => {
-    const world = armedWorld({ skills: [['noTrieu', 4]], neigong: null })
+    const world = armedWorld({ skills: [['noTrieu', 10]], neigong: null })
     const enemies = cluster(world)
     run(world, 0.02)
-    for (const enemy of enemies) expect(damageDone([enemy])).toBeCloseTo(45 * 1.5)
+    for (const enemy of enemies) expect(damageDone([enemy])).toBeCloseTo(44.8 * 1.5)
   })
 
   test('hai đòn rơi trúng cùng quái chỉ nổ một lần', () => {
-    const world = armedWorld({ skills: [['lacChuy', 4]], neigong: null })
+    const world = armedWorld({ skills: [['lacChuy', 10]], neigong: null })
     const enemy = dummy(world, 60, 0)
     run(world, 0.02)
     expect(damageDone([enemy])).toBeCloseTo(84 * 2 + 42)
   })
 
   test('hai thú cùng vồ chỉ nổ một lần và đẩy lùi một lần', () => {
-    const world = armedWorld({ skills: [['goiBao', 4]], neigong: null })
+    const world = armedWorld({ skills: [['goiBao', 10]], neigong: null })
     const enemy = dummy(world, 30, 0)
     const [distance] = moved([enemy], () => run(world, 0.02))
-    expect(damageDone([enemy])).toBeCloseTo(67 * 2 + 33.5)
+    expect(damageDone([enemy])).toBeCloseTo(67.2 * 2 + 33.6)
     expect(distance).toBeCloseTo(40)
   })
 
-  test.each(['thienHoa', 'thienKiep', 'lacVuDao'])('%s cấp 4 không nổ ra ngoài màn hình', (id) => {
-    const world = armedWorld({ skills: [[id, 4]], neigong: null })
+  test.each(['thienHoa', 'thienKiep', 'lacVuDao'])('%s cấp 10 không nổ ra ngoài màn hình', (id) => {
+    const world = armedWorld({ skills: [[id, 10]], neigong: null })
     const view = viewRect(world.hero)
     const inside = dummy(world, 0, 0)
     inside.x = view.x + 5
@@ -329,12 +329,12 @@ describe('mỗi lần ra chiêu', () => {
 })
 
 describe('Nộ Triều và Triền Căn', () => {
-  test.each([1, 2, 3, 4])('noTrieu cấp %i đẩy lùi 40 px, từ cấp 3 thêm làm chậm', (level) => {
+  test.each([1, 4, 7, 10])('noTrieu cấp %i đẩy lùi 40 px, từ cấp 7 thêm làm chậm', (level) => {
     const world = armedWorld({ skills: [['noTrieu', level]], neigong: null })
     const enemy = dummy(world, 60, 0)
     const [distance] = moved([enemy], () => run(world, 0.02))
     expect(distance).toBeCloseTo(40)
-    expect(enemy.slowTime > 0).toBe(level >= 3)
+    expect(enemy.slowTime > 0).toBe(level >= 7)
   })
 
   test('trienCan làm chậm 80%', () => {
@@ -360,7 +360,7 @@ describe('Nộ Triều và Triền Căn', () => {
 
 test('cùng seed cho cùng kết quả khi đủ 6 chiêu', () => {
   const play = () => {
-    const skills: [string, number][] = [['thienHoa', 4], ['goiBao', 4], ['anhDao', 4], ['phiDiep', 4], ['hoiYenDao', 4], ['luuSa', 4]]
+    const skills: [string, number][] = [['thienHoa', 10], ['goiBao', 10], ['anhDao', 10], ['phiDiep', 10], ['hoiYenDao', 10], ['luuSa', 10]]
     const world = armedWorld({ skills, character: 'hongLac', seed: 5 })
     world.spawnBudget = 8
     world.hero.hp = Number.MAX_SAFE_INTEGER

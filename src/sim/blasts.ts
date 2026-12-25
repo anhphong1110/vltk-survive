@@ -1,4 +1,5 @@
 import type { OwnedSkill } from '../rules/build'
+import { formOf } from '../rules/form'
 import { isInside } from './arena'
 import type { Cast } from './cast'
 import { knockback, strikeEnemy } from './combat'
@@ -19,7 +20,7 @@ export interface Blast {
 
 export type BlastSpec = Pick<Blast, 'x' | 'y' | 'radius'> & Partial<Blast>
 
-const BURST_LEVEL = 4
+const BURST_FORM = 4
 const BURST_RADIUS = 48
 export const BURST_SCALE = 0.5
 
@@ -28,7 +29,7 @@ export function queueBlast(world: World, spec: BlastSpec): void {
 }
 
 export function queueBurst(world: World, skill: OwnedSkill, cast: Cast | null, x: number, y: number): void {
-  if (skill.level < BURST_LEVEL) return
+  if (formOf(skill.level) < BURST_FORM) return
   queueBlast(world, { x, y, radius: BURST_RADIUS, skill, scale: BURST_SCALE, cast, burst: true })
 }
 

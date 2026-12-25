@@ -1,7 +1,7 @@
 import { BOSS_RULES } from './bosses'
 import type { EnemyKind } from './enemies'
 
-export type BossId = 'chumTo' | 'hoaDangNuong' | 'songSu' | 'voDienTongSu'
+export type BossId = 'traiChu' | 'hoaDangNuong' | 'songSu' | 'voDienTongSu'
 
 export type SceneId = 'trucLam' | 'coTran' | 'tuyetSon'
 
@@ -20,13 +20,13 @@ export interface SpawnEntry {
 }
 
 const SPAWNS: SpawnEntry[] = [
-  { kind: 'chumTinh', fromWave: 1, weight: 100 },
-  { kind: 'roiGiay', fromWave: 1, weight: 15 },
-  { kind: 'denLongMa', fromWave: 3, weight: 10 },
+  { kind: 'thoPhi', fromWave: 1, weight: 100 },
+  { kind: 'soi', fromWave: 1, weight: 15 },
+  { kind: 'cungThu', fromWave: 3, weight: 10 },
   { kind: 'suTuDa', fromWave: 6, weight: 8 },
   { kind: 'chuongNut', fromWave: 8, weight: 6 },
   { kind: 'moGo', fromWave: 11, weight: 4 },
-  { kind: 'denLongMa', fromWave: 12, weight: 8 },
+  { kind: 'cungThu', fromWave: 12, weight: 8 },
   { kind: 'suTuDa', fromWave: 13, weight: 8 },
 ]
 
@@ -36,7 +36,7 @@ export function spawnMix(wave: number): SpawnEntry[] {
 
 export const FINAL_WAVE = 20
 
-const BOSSES: Partial<Record<number, BossId>> = { 5: 'chumTo', 10: 'hoaDangNuong', 15: 'songSu', 20: 'voDienTongSu' }
+const BOSSES: Partial<Record<number, BossId>> = { 5: 'traiChu', 10: 'hoaDangNuong', 15: 'songSu', 20: 'voDienTongSu' }
 const OPENING_DURATIONS = [30, 35, 40, 45, 50, 55]
 const FULL_DURATION = 60
 

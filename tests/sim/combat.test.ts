@@ -23,14 +23,14 @@ function collectEvents(world: World, seconds: number): SimEvent[] {
 describe('quái', () => {
   test('chạy về phía nhân vật', () => {
     const world = quietWorld()
-    const enemy = spawnEnemy(world, 'chumTinh', world.hero.x + 200, world.hero.y)
+    const enemy = spawnEnemy(world, 'thoPhi', world.hero.x + 200, world.hero.y)
     run(world, 1)
     expect(enemy.x - world.hero.x).toBeCloseTo(200 - enemy.speed)
   })
 
   test('đánh chạm tối đa một lần mỗi 0,5 giây', () => {
     const world = quietWorld()
-    spawnEnemy(world, 'chumTinh', world.hero.x, world.hero.y)
+    spawnEnemy(world, 'thoPhi', world.hero.x, world.hero.y)
     const hits = collectEvents(world, 1.2).filter((event) => event.type === 'heroHit')
     expect(hits).toHaveLength(3)
   })
@@ -44,18 +44,18 @@ describe('quái', () => {
 
   test('chết thì rơi bạc, báo sự kiện một lần và được tái sử dụng', () => {
     const world = quietWorld()
-    const enemy = spawnEnemy(world, 'chumTinh', 100, 100)
+    const enemy = spawnEnemy(world, 'thoPhi', 100, 100)
     const { id } = enemy
     damageEnemy(world, enemy, enemy.hp, true)
     damageEnemy(world, enemy, 5, false)
     expect(world.events).toEqual([
       { type: 'enemyHit', x: 100, y: 100, amount: enemy.maxHp, crit: true },
-      { type: 'enemyDeath', x: 100, y: 100, kind: 'chumTinh', element: enemy.element },
+      { type: 'enemyDeath', x: 100, y: 100, kind: 'thoPhi', element: enemy.element },
     ])
     expect(world.coins).toHaveLength(1)
     stepWorld(world, IDLE)
     expect(world.enemies).toHaveLength(0)
-    const reused = spawnEnemy(world, 'roiGiay', 200, 200)
+    const reused = spawnEnemy(world, 'soi', 200, 200)
     expect(reused).toBe(enemy)
     expect(reused.id).not.toBe(id)
     expect(reused.dead).toBe(false)
@@ -82,8 +82,8 @@ describe('đạn', () => {
 
   test('đạn của nhân vật trúng một quái rồi biến mất', () => {
     const world = quietWorld()
-    const first = spawnEnemy(world, 'chumTinh', 140, 100)
-    const second = spawnEnemy(world, 'chumTinh', 180, 100)
+    const first = spawnEnemy(world, 'thoPhi', 140, 100)
+    const second = spawnEnemy(world, 'thoPhi', 180, 100)
     spawnShot(world, shot)
     run(world, 0.5)
     expect(first.maxHp - first.hp).toBe(5)
@@ -93,7 +93,7 @@ describe('đạn', () => {
 
   test('đạn xuyên trúng thêm quái, mỗi con một lần', () => {
     const world = quietWorld()
-    const enemies = [140, 180, 220].map((x) => spawnEnemy(world, 'chumTinh', x, 100))
+    const enemies = [140, 180, 220].map((x) => spawnEnemy(world, 'thoPhi', x, 100))
     spawnShot(world, { ...shot, pierce: 1 })
     run(world, 0.6)
     expect(enemies.map((enemy) => enemy.maxHp - enemy.hp)).toEqual([5, 5, 0])
@@ -101,7 +101,7 @@ describe('đạn', () => {
 
   test('đạn có chiêu tính sát thương theo chiêu', () => {
     const world = quietWorld()
-    const enemy = spawnEnemy(world, 'chumTinh', 120, 100)
+    const enemy = spawnEnemy(world, 'thoPhi', 120, 100)
     enemy.element = 'kim'
     world.build.stats.crit = 0
     spawnShot(world, { ...shot, skill: world.skills[0] })
@@ -139,8 +139,8 @@ describe('vùng sát thương', () => {
 
   test('đánh mọi quái trong vùng theo nhịp rồi hết hạn', () => {
     const world = quietWorld()
-    const inside = [spawnEnemy(world, 'chumTinh', 100, 100), spawnEnemy(world, 'chumTinh', 130, 100)]
-    const outside = spawnEnemy(world, 'chumTinh', 300, 100)
+    const inside = [spawnEnemy(world, 'thoPhi', 100, 100), spawnEnemy(world, 'thoPhi', 130, 100)]
+    const outside = spawnEnemy(world, 'thoPhi', 300, 100)
     for (const enemy of [...inside, outside]) enemy.speed = 0
     spawnArea(world, area)
     run(world, 2)
@@ -152,7 +152,7 @@ describe('vùng sát thương', () => {
   test('vùng của địch chỉ đánh nhân vật', () => {
     const world = quietWorld()
     const { x, y } = world.hero
-    const enemy = spawnEnemy(world, 'chumTinh', x + 40, y)
+    const enemy = spawnEnemy(world, 'thoPhi', x + 40, y)
     enemy.speed = 0
     spawnArea(world, { ...area, owner: 'enemy', x, y, remaining: 0, interval: Infinity })
     stepWorld(world, IDLE)
