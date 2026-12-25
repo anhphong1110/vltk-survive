@@ -1,6 +1,7 @@
 import { buffById, type BuffId } from '../data/buffs'
 import { perkById, type PerkId } from '../data/perks'
 import { SLOT_IDS, SLOT_KIND, SLOT_PRICES, type SlotId, type TreeDef } from '../data/trees/types'
+import type { Variants } from '../data/variants'
 import type { Build, OwnedSkill } from './build'
 import { MAX_SKILL_RANK, type SkillRank } from './form'
 
@@ -63,9 +64,15 @@ export function learnSlot(tree: TreeDef, slot: SlotId, learned: Learned, exp: nu
   return canLearn ? { learned: { ...learned, [slot]: level + 1 }, exp: exp - cost! } : null
 }
 
-export function skillsOf(tree: TreeDef, learned: Learned): OwnedSkill[] {
+export function skillsOf(tree: TreeDef, learned: Learned, variants: Variants = {}): OwnedSkill[] {
   const slots: SlotId[] = ['root', 'skillA', 'skillB', 'ultimate']
-  return learnedNodes(tree, learned, slots).map(({ id, level }) => ({ skillId: id, level: level as SkillRank }))
+  return slots.flatMap((slot) => {
+    const level = levelOf(learned, slot)
+    const variant = variants[slot]
+    if (level === 0) return []
+    const owned: OwnedSkill = { skillId: tree.nodes[slot], level: level as SkillRank }
+    return [variant ? { ...owned, variant } : owned]
+  })
 }
 
 export function perksOf(tree: TreeDef, learned: Learned): Build['perks'] {

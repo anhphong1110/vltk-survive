@@ -1,5 +1,6 @@
 import { BAKE_SCALE } from '../art/figures/bake'
 import { feetBelow, type Figure } from '../art/figures/types'
+import { BOLT } from '../art/palette'
 import { elementOfSect } from '../data/sects'
 import type { CharacterDef } from '../data/types'
 import { isDashing } from '../sim/hero'
@@ -38,6 +39,10 @@ function drawStatuses(painter: Painter, enemy: Enemy, { tall }: Figure): void {
   if (enemy.slowTime > 0) painter.draw('ring', x, feet, radius * 2.6, radius * 1.2, ELEMENT_COLORS.thuy)
   if (enemy.burnTime > 0) painter.draw('diamond', x - 4, above, 6, 9, ELEMENT_COLORS.hoa)
   if (enemy.poisonStacks > 0) painter.disc(x + 4, above, 3, ELEMENT_COLORS.moc)
+  if (enemy.markTime > 0) {
+    painter.ring(x, y, radius + 6, BOLT.mid, 0.9)
+    painter.draw('diamond', x, above - 9, 8, 12, BOLT.core)
+  }
 }
 
 export function drawAllies(painter: Painter, { allies, hero, time }: World): void {
@@ -78,4 +83,5 @@ export function drawHero(
   }
   painter.sprite(character.id, frame, x, y, look)
   if (shield > 0) painter.ring(x, y - 14, radius + 18, ELEMENT_COLORS.tho, 0.9)
+  if (world.hero.braceTime > 0) painter.ring(x, y - 14, radius + 24, BOLT.core, 0.85)
 }

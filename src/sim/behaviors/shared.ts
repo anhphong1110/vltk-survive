@@ -40,6 +40,6 @@ export function spreadCentres(targets: readonly Point[], count: number, spacing:
 
 export function announce(world: World, owned: OwnedSkill, radius: number, points: Target[]): void {
   const { x, y } = world.hero
-  const { skillId, level } = owned
-  world.events.push({ type: 'cast', skillId, level, x, y, radius, points: points.map(({ x, y, kind }) => ({ x, y, kind })) })
+  const { skillId, level, variant } = owned
+  world.events.push({ type: 'cast', skillId, level, variant, x, y, radius, points: points.map(({ x, y, kind }) => ({ x, y, kind })) })
 }

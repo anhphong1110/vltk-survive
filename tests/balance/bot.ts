@@ -1,6 +1,7 @@
 import { isBoss } from '../../src/data/bosses'
 import { gearById, gearPrice } from '../../src/data/gear'
 import { SLOT_IDS, type SlotId } from '../../src/data/trees/types'
+import type { VariantId } from '../../src/data/variants'
 import { learn } from '../../src/sim/arts'
 import { buy, type Run } from '../../src/sim/run'
 import { ARENA, circlesTouch, clamp, isInside, viewRect, type Point } from '../../src/sim/arena'
@@ -163,13 +164,22 @@ function goalsOf(lane: Lane): [SlotId, number][] {
   ]
 }
 
-function study(run: Run, lane: Lane): Run | null {
-  const goal = goalsOf(lane).find(([slot, level]) => (run.learned[slot] ?? 0) < level)
-  return goal ? learn(run, goal[0]) : cheapest(run)
+const PICKS: Record<Lane, Partial<Record<SlotId, VariantId>>> = {
+  a: { root: 'lienHoan', skillA: 'dayRa', skillB: 'noPhu', ultimate: 'muaSet' },
+  b: { root: 'loiAn', skillA: 'hutVao', skillB: 'buaBay', ultimate: 'truyKich' },
 }
 
-function cheapest(run: Run): Run | null {
-  const options = SLOT_IDS.flatMap((slot) => learn(run, slot) ?? [])
+function learnFor(run: Run, lane: Lane, slot: SlotId): Run | null {
+  return learn(run, slot) ?? learn(run, slot, PICKS[lane][slot])
+}
+
+function study(run: Run, lane: Lane): Run | null {
+  const goal = goalsOf(lane).find(([slot, level]) => (run.learned[slot] ?? 0) < level)
+  return goal ? learnFor(run, lane, goal[0]) : cheapest(run, lane)
+}
+
+function cheapest(run: Run, lane: Lane): Run | null {
+  const options = SLOT_IDS.flatMap((slot) => learnFor(run, lane, slot) ?? [])
   return options.sort((a, b) => b.exp - a.exp)[0] ?? null
 }
 

@@ -2,6 +2,7 @@ import { isBoss } from '../data/bosses'
 import type { BuffId } from '../data/buffs'
 import { relicOf, type RelicDef } from '../data/relics'
 import type { CharacterDef, Element, RelicId } from '../data/types'
+import type { VariantId } from '../data/variants'
 import { waveDef } from '../data/waves'
 import { readySlot, type BuffLoadout, type BuffSlot } from '../rules/buffs'
 import type { Build, OwnedSkill } from '../rules/build'
@@ -19,6 +20,7 @@ import { stepSkills } from './casting'
 import { collectAllCoins, stepCoins, type Coin } from './coins'
 import { stepEchoes, type Echo } from './echoes'
 import { stepEnemies, type ActorKind, type Enemy } from './enemies'
+import { stepFields, type Field } from './fields'
 import { createGrid, type Grid } from './grid'
 import { stepGuards, type Guard } from './guards'
 import { createHero, stepHero, type Hero } from './hero'
@@ -54,7 +56,7 @@ export type SimEvent =
   | { type: 'heroHit'; x: number; y: number; amount: number }
   | { type: 'warning'; x: number; y: number }
   | { type: 'pickup'; x: number; y: number; value: number }
-  | { type: 'cast'; skillId: string; level: SkillRank; x: number; y: number; radius: number; points: Target[] }
+  | { type: 'cast'; skillId: string; level: SkillRank; variant?: VariantId; x: number; y: number; radius: number; points: Target[] }
   | { type: 'attack'; skillId: string; level: SkillRank; x: number; y: number; radius: number; from: Point }
   | { type: 'explosion'; x: number; y: number; radius: number; skillId: string | null; level: SkillRank; hostile: boolean }
   | { type: 'block'; x: number; y: number; amount: number; skillId: string; level: SkillRank; radius: number }
@@ -88,6 +90,7 @@ export interface World {
   guards: Guard[]
   blasts: Blast[]
   echoes: Echo[]
+  fields: Field[]
   allies: Ally[]
   relics: RelicId[]
   buffs: [BuffSlot | null, BuffSlot | null]
@@ -134,6 +137,7 @@ export function createWorld(setup: {
     guards: [],
     blasts: [],
     echoes: [],
+    fields: [],
     allies: [],
     relics: [...relics],
     buffs: [left && readySlot(left), right && readySlot(right)],
@@ -173,6 +177,7 @@ export function stepWorld(world: World, input: Input): void {
   stepGuards(world)
   stepShots(world)
   stepAreas(world)
+  stepFields(world)
   stepBlasts(world)
   stepTelegraphs(world)
   stepCoins(world)
@@ -204,6 +209,7 @@ function removeHazards(world: World): void {
   world.telegraphs = []
   world.births = []
   world.echoes = []
+  world.fields = []
   releaseWhere(world.shots, world.pools.shots, (shot) => shot.owner === 'enemy')
   releaseWhere(world.areas, world.pools.areas, (area) => area.owner === 'enemy')
 }

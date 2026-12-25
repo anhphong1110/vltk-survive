@@ -3,12 +3,14 @@ import type { PerkId } from '../data/perks'
 import { elementOfSect } from '../data/sects'
 import { skillById } from '../data/skills'
 import type { BaseStats, CharacterDef, ModeId, NeigongId, SectId, Stats } from '../data/types'
+import type { VariantId } from '../data/variants'
 import { generates } from './elements'
 import type { SkillRank } from './form'
 
 export interface OwnedSkill {
   skillId: string
   level: SkillRank
+  variant?: VariantId
 }
 
 export interface Build {

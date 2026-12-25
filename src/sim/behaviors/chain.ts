@@ -1,3 +1,5 @@
+import type { OwnedSkill } from '../../rules/build'
+import { VARIANT_TUNING } from '../../data/variants'
 import { inCone } from '../aim'
 import type { Point } from '../arena'
 import { queueBurst } from '../blasts'
@@ -5,13 +7,16 @@ import { newCast } from '../cast'
 import { strikeEnemy } from '../combat'
 import type { Enemy } from '../enemies'
 import { neigongOf } from '../neigong'
+import { markEnemy, returningHop } from '../variants'
 import type { Target, World } from '../world'
 import { announce, nearest, reach, type CastFn } from './shared'
 
 export const castChain: CastFn = (world, owned, def, level) => {
-  const hop = reach(world, level.radius)
   const bounces = def.tags.includes('nay') ? (neigongOf(world).extraBounces ?? 0) : 0
   const maxHits = level.count + bounces
+  if (owned.variant === 'hoiLoi') return castReturningChain(world, owned, reach(world, level.radius), maxHits)
+  const stretch = owned.variant === 'lienHoan' ? VARIANT_TUNING.lienHoan.hopScale : 1
+  const hop = reach(world, level.radius) * stretch
   const visited = new Set<Enemy>()
   const points: Target[] = []
   let from: Point = world.hero
@@ -26,8 +31,31 @@ export const castChain: CastFn = (world, owned, def, level) => {
   announce(world, owned, hop, missed ? [ahead(world, hop)] : points)
   if (missed) return true
   const cast = newCast()
-  for (const enemy of visited) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
+  for (const enemy of visited) {
+    strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
+    if (owned.variant === 'loiAn') markEnemy(enemy)
+  }
   queueBurst(world, owned, cast, from.x, from.y)
+  return true
+}
+
+function castReturningChain(world: World, owned: OwnedSkill, hop: number, bounces: number): boolean {
+  const { hitShare, minHits, repeatScale } = VARIANT_TUNING.hoiLoi
+  const maxHits = Math.max(minHits, Math.ceil(bounces * hitShare))
+  const cast = newCast()
+  const visited = new Set<Enemy>()
+  const points: Target[] = []
+  let next: Enemy | undefined = inCone(world, hop)[0]
+  while (next && points.length < maxHits) {
+    const repeat = visited.has(next)
+    visited.add(next)
+    points.push({ x: next.x, y: next.y, kind: next.kind })
+    strikeEnemy(world, next, { skill: owned, cast, damage: 0, scale: repeat ? repeatScale : 1 })
+    next = returningHop(world, next, hop, visited)
+  }
+  const last = points.at(-1)
+  announce(world, owned, hop, last ? points : [ahead(world, hop)])
+  if (last) queueBurst(world, owned, cast, last.x, last.y)
   return true
 }
 

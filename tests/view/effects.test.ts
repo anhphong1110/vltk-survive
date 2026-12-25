@@ -5,6 +5,8 @@ import { ENEMIES } from '../../src/data/enemies'
 import { SKILLS } from '../../src/data/skills'
 import { viewRect, stepWorld, type SimEvent, type World } from '../../src/sim/world'
 import { spawnTelegraph } from '../../src/sim/telegraphs'
+import { placeField, type Field } from '../../src/sim/fields'
+import { chestLift } from '../../src/view/anchors'
 import { COLORS, ELEMENT_COLORS } from '../../src/view/colors'
 import { createEffects, type Effects } from '../../src/view/effects'
 import { drawSkills } from '../../src/view/skills'
@@ -198,4 +200,44 @@ test('300 quái và sáu chiêu cấp 4 vẫn trong giới hạn lệnh vẽ', (
   console.info('worst draws per frame', worst.join(' '))
   expect(Math.max(...worst)).toBeLessThanOrEqual(WORST_CASE_LIMIT)
   expect(SKILLS.length).toBe(40)
+})
+
+const fieldDraws = (kind: Field['kind'], age: number) => {
+  const world = armedWorld({ character: 'truongCo' })
+  const skill = { skillId: 'tranPhu', level: 4 as const, variant: 'buaBay' as const }
+  placeField(world, { kind, skill, x: 300, y: 200, radius: 80, age, remaining: 3 })
+  return recordDraws((painter) => drawSkills(painter, world, false))
+}
+
+test.each(['seal', 'trap', 'storm', 'bolt'] as const)('vùng %s hiện trên sân', (kind) => {
+  expect(fieldDraws(kind, 1).length).toBeGreaterThan(0)
+})
+
+test('bùa bẫy đang nạp mờ hơn bùa đã sẵn sàng', () => {
+  const strongest = (draws: Drawn[]) => Math.max(...draws.map(({ alpha }) => alpha))
+  expect(strongest(fieldDraws('trap', 0.1))).toBeLessThan(strongest(fieldDraws('trap', 1)))
+})
+
+test.each(['dayRa', 'hutVao', 'hoThe'] as const)('sóng trống hướng %s có hình riêng', (variant) => {
+  const wave: SimEvent = { type: 'cast', skillId: 'loiTrong', level: 4, x: 0, y: 0, radius: 100, points: [] }
+  const art = (event: SimEvent) => {
+    const effects = effectsFor(event)
+    effects.tick()
+    effects.tick()
+    return drawn(effects).map(({ shape, x, y }) => `${shape}:${Math.round(x)}:${Math.round(y)}`)
+  }
+  expect(art({ ...wave, variant })).not.toEqual(art(wave))
+})
+
+test('Hồi Lôi đánh lại một mục tiêu vẫn thấy tia dội xuống', () => {
+  const at = { x: 300, y: 100, kind: 'thoPhi' as const }
+  const chest = 100 - chestLift(FOE_FIGURES.thoPhi!)
+  const dropping = (points: (typeof at)[]) => {
+    const effects = effectsFor({ type: 'cast', skillId: 'lienLoi', level: 4, x: 0, y: 100, radius: 190, points })
+    for (let step = 0; step < 3; step++) effects.tick()
+    return drawn(effects).filter(
+      ({ shape, ends }) => shape === 'line' && ends!.every((end) => Math.abs(end.x - 300) < 60 && end.y < chest - 80),
+    ).length
+  }
+  expect(dropping([at, at])).toBeGreaterThan(dropping([at]))
 })

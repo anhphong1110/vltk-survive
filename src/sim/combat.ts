@@ -1,6 +1,7 @@
 import { isBoss } from '../data/bosses'
 import { skillById } from '../data/skills'
 import type { Level3Effect, Tag } from '../data/types'
+import { VARIANT_TUNING } from '../data/variants'
 import type { OwnedSkill } from '../rules/build'
 import { damageTaken, hitDamage } from '../rules/damage'
 import { formOf } from '../rules/form'
@@ -11,10 +12,11 @@ import { dropCoins } from './coins'
 import type { Enemy } from './enemies'
 import { DEATH_RATTLES } from './enemyBrains'
 import { blockWithGuard } from './guards'
-import { isDashing } from './hero'
+import { isDashing, type Hero } from './hero'
 import { neigongOf } from './neigong'
 import { absorbWithShield } from './shield'
 import { SLOW_POWER, applyStatus, type Status } from './statuses'
+import { damageScaleOf, detonateMark } from './variants'
 import type { World } from './world'
 
 export interface HitSource {
@@ -23,6 +25,7 @@ export interface HitSource {
   scale?: number
   cast?: Cast | null
   burst?: boolean
+  secondary?: boolean
 }
 
 const KNOCKBACK_DISTANCE = 40
@@ -54,28 +57,32 @@ export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void
     damageBonus: buffBonus(world, 'damage'),
   }
   const hit = hitDamage(skill, world.build, context, world.rng)
-  const amount = hit.amount * (source.scale ?? 1)
+  const amount = hit.amount * (source.scale ?? 1) * damageScaleOf(skill)
   const leech = source.burst ? heroLeech(world) : skillLeech(world, skill)
+  if (!source.burst && !source.secondary) detonateMark(world, enemy, skill, source.cast)
   if (!source.burst) afflict(world, enemy, skill, amount, leech)
   enemy.lastHit = amount
   healHero(world, Math.min(amount, enemy.hp) * leech)
   damageEnemy(world, enemy, amount, hit.crit)
-  if (!enemy.dead && !source.burst && pushes(skill)) knockback(world, enemy, source.cast)
+  const push = pushDistance(skill, source.secondary)
+  if (!enemy.dead && !source.burst && push > 0) knockback(world, enemy, source.cast, push)
 }
 
-function pushes(skill: OwnedSkill): boolean {
-  return PUSHING_SKILLS.includes(skill.skillId) || hasEffect(skill, 'knockback')
+function pushDistance({ skillId, level, variant }: OwnedSkill, secondary?: boolean): number {
+  if (variant === 'hutVao' || variant === 'phongAn') return 0
+  if (variant === 'dayRa' && !secondary) return VARIANT_TUNING.dayRa.distance
+  return PUSHING_SKILLS.includes(skillId) || hasEffect({ skillId, level }, 'knockback') ? KNOCKBACK_DISTANCE : 0
 }
 
-export function knockback(world: World, enemy: Enemy, cast?: Cast | null): void {
+export function knockback(world: World, enemy: Enemy, cast?: Cast | null, push = KNOCKBACK_DISTANCE): void {
   if (isBoss(enemy.kind) || cast?.pushed.has(enemy.id)) return
   cast?.pushed.add(enemy.id)
   const dx = enemy.x - world.hero.x
   const dy = enemy.y - world.hero.y
   const distance = Math.hypot(dx, dy)
   const [ux, uy] = distance === 0 ? [world.hero.heading.x, world.hero.heading.y] : [dx / distance, dy / distance]
-  enemy.x = clamp(enemy.x + ux * KNOCKBACK_DISTANCE, 0, ARENA.w)
-  enemy.y = clamp(enemy.y + uy * KNOCKBACK_DISTANCE, 0, ARENA.h)
+  enemy.x = clamp(enemy.x + ux * push, 0, ARENA.w)
+  enemy.y = clamp(enemy.y + uy * push, 0, ARENA.h)
 }
 
 function afflict(world: World, enemy: Enemy, skill: OwnedSkill, amount: number, leech: number): void {
@@ -127,10 +134,12 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, crit: bo
   DEATH_RATTLES[kind]?.(world, enemy)
 }
 
+const braceFactor = ({ braceTime }: Hero) => (braceTime > 0 ? 1 - VARIANT_TUNING.hoThe.guard : 1)
+
 export function damageHero(world: World, raw: number, source: Enemy | null): void {
   const { hero } = world
   if (world.status !== 'fighting' || isDashing(hero)) return
-  const hurt = damageTaken(raw, world.build.stats.armor, buffBonus(world, 'guard'))
+  const hurt = damageTaken(raw, world.build.stats.armor, buffBonus(world, 'guard')) * braceFactor(hero)
   const amount = absorbWithShield(world, blockWithGuard(world, hurt, source))
   if (amount === 0) return
   hero.hp = Math.max(0, hero.hp - amount)

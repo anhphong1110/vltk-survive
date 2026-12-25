@@ -7,6 +7,8 @@ import { characterCards, cardDetail } from '../../src/view/selectView'
 import { TEXT } from '../../src/view/theme'
 import { RELICS } from '../../src/data/relics'
 import { SLOT_IDS, SLOT_KIND, type SlotId } from '../../src/data/trees/types'
+import { treeOf } from '../../src/data/trees'
+import { variantsOf } from '../../src/data/variants'
 import { createProgress, type Progress } from '../../src/rules/milestones'
 import type { Notice } from '../../src/save/session'
 import { createBattle, startRun, startTraining, type Run } from '../../src/sim/run'
@@ -104,6 +106,22 @@ describe('chữ nằm gọn trong khung với phông Be Vietnam Pro', () => {
         for (const from of [undefined, 'Battle']) {
           expect(problems(selecting(await sceneOf('Arts'), slot, { run, from }))).toEqual([])
         }
+      }
+    }
+  })
+
+  test.each(['root', 'skillA', 'skillB', 'ultimate'] as const)('Võ Công, chọn hướng ô %s', async (slot) => {
+    const mastered = Object.fromEntries(SLOT_IDS.map((id) => [id, SLOT_KIND[id] === 'skill' ? 10 : 5]))
+    const skillId = treeOf('huyenLoi').nodes[slot]
+    for (const variant of [undefined, ...variantsOf(skillId)]) {
+      for (const training of [false, true]) {
+        const learned = { ...mastered, [slot]: variant ? 10 : 3 }
+        const run = { ...inShop(), exp: 999999, gold: 99999, training, learned, variants: variant ? { [slot]: variant.id } : {} }
+        const scene = await sceneOf('Arts')
+        const layout = selecting(scene, slot, { run, from: 'Battle' })
+        expect(problems(layout)).toEqual([])
+        ;(scene as { openPicker(): void }).openPicker()
+        expect(problems(layout)).toEqual([])
       }
     }
   })

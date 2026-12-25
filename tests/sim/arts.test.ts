@@ -1,14 +1,18 @@
 import { describe, expect, test } from 'vitest'
-import { bindBuff, learn, undoLearn } from '../../src/sim/arts'
-import { createBattle, finishWave, nextWave, type Run } from '../../src/sim/run'
+import type { VariantId } from '../../src/data/variants'
+import { bindBuff, learn, switchVariant, undoLearn } from '../../src/sim/arts'
+import { loadoutOf } from '../../src/sim/loadout'
+import { createBattle, finishWave, nextWave, startRun, type Run } from '../../src/sim/run'
 import { restEvents } from '../../src/sim/runEvents'
 import type { SlotId } from '../../src/data/trees/types'
 import { clearedWorld, inShop } from './runs'
 
 const resting = (overrides: Partial<Run> = {}) => inShop({ exp: 100_000, ...overrides })
 
+const PICKS: Partial<Record<SlotId, VariantId>> = { root: 'lienHoan', skillA: 'dayRa', skillB: 'noPhu' }
+
 function learnAll(run: Run, ...slots: SlotId[]): Run {
-  return slots.reduce((current, slot) => learn(current, slot)!, run)
+  return slots.reduce((current, slot) => learn(current, slot) ?? learn(current, slot, PICKS[slot])!, run)
 }
 
 const toBuffA: SlotId[] = ['root', 'sharedBuff', 'root', 'root', 'skillA', 'skillA', 'skillA', 'skillA', 'buffA']
@@ -30,6 +34,42 @@ describe('học chiêu', () => {
   test('cường hóa vào trận', () => {
     const run = learnAll(resting(), ...toBuffA, 'buffA', 'perkA')
     expect(createBattle(nextWave(run)).build.perks).toEqual({ duAm: 1 })
+  })
+})
+
+describe('hướng chiêu cấp 4', () => {
+  test('chọn một trong ba hướng và hoàn lại cả lựa chọn', () => {
+    const before = inShop({ learned: { root: 3 }, exp: 1000 })
+    expect(learn(before, 'root', 'buaBay')).toBeNull()
+    const after = learn(before, 'root', 'loiAn')!
+    expect(loadoutOf(after).skills[0]).toMatchObject({ skillId: 'lienLoi', level: 4, variant: 'loiAn' })
+    expect(undoLearn(after)).toEqual(before)
+    expect(learn(undoLearn(after)!, 'root', 'hoiLoi')!.variants.root).toBe('hoiLoi')
+  })
+
+  test('bắt buộc chọn ở cấp 4, không chọn ở cấp khác hay ô không có hướng', () => {
+    expect(learn(inShop({ learned: { root: 3 }, exp: 1000 }), 'root')).toBeNull()
+    expect(learn(resting(), 'root', 'loiAn')).toBeNull()
+    expect(learn(inShop({ learned: { root: 4 }, exp: 1000 }), 'root', 'hoiLoi')).toBeNull()
+    expect(learn(inShop({ learned: { root: 2 }, exp: 1000 }), 'sharedBuff', 'loiAn')).toBeNull()
+  })
+
+  test('màn sau giữ hướng, lượt mới bắt đầu không có hướng', () => {
+    const chosen = learn(inShop({ learned: { root: 3 }, exp: 1000 }), 'root', 'loiAn')!
+    expect(createBattle(nextWave(chosen)).skills[0].variant).toBe('loiAn')
+    expect(startRun('truongCo', 'chinhTong', 1).variants).toEqual({})
+  })
+
+  test('chỉ sân tập được đổi hướng, và hoàn lại cấp sau không lấy hướng cũ về', () => {
+    const chosen = learn(inShop({ learned: { root: 3 }, exp: 1000 }), 'root', 'loiAn')!
+    expect(switchVariant(chosen, 'root', 'hoiLoi')).toBeNull()
+
+    const training = learn(learn({ ...chosen, training: true }, 'root')!, 'root')!
+    const switched = switchVariant(training, 'root', 'hoiLoi')!
+    expect(switched.variants.root).toBe('hoiLoi')
+    expect(undoLearn(switched)!.variants.root).toBe('hoiLoi')
+    expect(switchVariant(switched, 'root', 'buaBay')).toBeNull()
+    expect(switchVariant(switched, 'skillA', 'dayRa')).toBeNull()
   })
 })
 

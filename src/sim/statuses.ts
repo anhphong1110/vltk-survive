@@ -36,6 +36,7 @@ export function stepStatuses(world: World): void {
   for (const enemy of world.enemies) {
     if (enemy.dead) continue
     stepSlow(enemy)
+    enemy.markTime = countdown(enemy.markTime)
     stepDamageOverTime(world, enemy)
   }
 }

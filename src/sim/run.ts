@@ -1,5 +1,6 @@
 import type { BuffId } from '../data/buffs'
 import type { ModeId, RelicId } from '../data/types'
+import type { Variants } from '../data/variants'
 import { STAGE } from '../data/stage'
 import { gearById } from '../data/gear'
 import { FINAL_WAVE } from '../data/waves'
@@ -14,6 +15,7 @@ export type Bindings = [BuffId | null, BuffId | null]
 
 export interface LearnSnapshot {
   learned: Learned
+  variants: Variants
   exp: number
   bindings: Bindings
 }
@@ -26,6 +28,7 @@ export interface Run {
   gold: number
   exp: number
   learned: Learned
+  variants: Variants
   bindings: Bindings
   worn: Worn
   relics: RelicId[]
@@ -46,6 +49,7 @@ export function startRun(characterId: string, mode: ModeId, seed: number): Run {
     gold: 0,
     exp: 0,
     learned: {},
+    variants: {},
     bindings: [null, null],
     worn: {},
     relics: [],

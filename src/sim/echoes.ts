@@ -5,6 +5,7 @@ import { countdown, type Point } from './arena'
 import { announce, nearest, reach } from './behaviors/shared'
 import { newCast, type Cast } from './cast'
 import { strikeEnemy } from './combat'
+import { radiusScaleOf } from './variants'
 import type { World } from './world'
 
 export interface Echo {
@@ -38,15 +39,15 @@ export function callSkyBolts(world: World, skill: OwnedSkill, from: Point, cast:
   const targets = nearest(world, from, SKY_BOLT_REACH).filter((enemy) => !enemy.dead)
   for (const enemy of targets.slice(0, perk.count)) {
     world.events.push({ type: 'skyBolt', x: enemy.x, y: enemy.y, kind: enemy.kind })
-    strikeEnemy(world, enemy, { skill, cast, damage: 0, scale: perk.scale })
+    strikeEnemy(world, enemy, { skill, cast, damage: 0, scale: perk.scale, secondary: true })
   }
 }
 
 function resound(world: World, { skill, scale }: Echo): void {
-  const radius = reach(world, skillById(skill.skillId).levels[skill.level - 1].radius)
+  const radius = reach(world, skillById(skill.skillId).levels[skill.level - 1].radius) * radiusScaleOf(skill)
   announce(world, skill, radius, [world.hero])
   const cast = newCast()
-  for (const enemy of nearest(world, world.hero, radius)) strikeEnemy(world, enemy, { skill, cast, damage: 0, scale })
+  for (const enemy of nearest(world, world.hero, radius)) strikeEnemy(world, enemy, { skill, cast, damage: 0, scale, secondary: true })
 }
 
 function perkValue(world: World, id: PerkId) {

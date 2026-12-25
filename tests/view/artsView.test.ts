@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { learn } from '../../src/sim/arts'
+import { startTraining, type Run } from '../../src/sim/run'
 import { artsView } from '../../src/view/artsView'
 import { inShop } from '../sim/runs'
 
@@ -56,5 +57,28 @@ describe('trang Võ Công', () => {
     const run = learn(learn(inShop({ exp: 1000 }), 'root')!, 'root')!
     expect(artsView(run).undo).toEqual({ slot: 'root', label: 'Hoàn lại Liên Lôi cấp 3' })
     expect(artsView(inShop()).undo).toBeNull()
+  })
+
+  test('cấp 4 của chiêu có hướng phải chọn một trong ba', () => {
+    const run = learn(learn(inShop({ exp: 1000 }), 'root')!, 'root')!
+    const root = slot(artsView(run), 'root')
+    expect(root).toMatchObject({ canLearn: true, pick: 'learn', variant: null })
+    expect(root.options.map((option) => [option.name, option.chosen])).toEqual([
+      ['Liên Hoàn', false],
+      ['Hồi Lôi', false],
+      ['Lôi Ấn', false],
+    ])
+    expect(slot(artsView(run), 'sharedBuff')).toMatchObject({ pick: null, options: [] })
+    expect(slot(artsView({ ...run, exp: 0 }), 'root')).toMatchObject({ canLearn: false, pick: 'view' })
+  })
+
+  test('đã chọn hướng: ván thường chỉ xem, sân tập được đổi', () => {
+    const study = (run: Run) => learn(learn(learn(run, 'root')!, 'root')!, 'root', 'hoiLoi')!
+    const chosen = slot(artsView(study(inShop({ exp: 1000 }))), 'root')
+    expect(chosen).toMatchObject({ pick: 'view', variant: { id: 'hoiLoi', name: 'Hồi Lôi' } })
+    expect(chosen.options.filter((option) => option.chosen).map((option) => option.id)).toEqual(['hoiLoi'])
+
+    const yard = study(startTraining('truongCo', 1))
+    expect(slot(artsView(yard), 'root').pick).toBe('switch')
   })
 })

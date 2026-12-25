@@ -97,10 +97,12 @@ export function drawStrike(painter: EffectPainter, strike: Strike, view: Rect, r
     const from = strike.points[index - 1] ?? strike.from
     const body = { ...point, radius: strike.lit?.[index] ?? 0 }
     const target = around(from, body)
-    drawBolt(target, from, point, age, seed, power, reduceFlash)
+    const above = reach === undefined ? painter : within(painter, column(point, body.radius))
+    const returning = index > 0 && point.x === from.x && point.y === from.y
+    if (returning) drawBolt(above, { x: point.x, y: point.y - SKY_HEIGHT / 2 }, point, age, seed + 23, power, reduceFlash)
+    else drawBolt(target, from, point, age, seed, power, reduceFlash)
     if (skyEvery && index % skyEvery === 0) {
       const sky = { x: point.x + (noise(seed, 3) - 0.5) * 70, y: point.y - SKY_HEIGHT }
-      const above = reach === undefined ? painter : within(painter, column(point, body.radius))
       drawBolt(above, sky, point, age, seed + 41, power, reduceFlash)
     }
     drawImpact(target, point, age, seed, power, reduceFlash)

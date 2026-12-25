@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { SLOT_IDS } from '../../src/data/trees/types'
+import { SLOT_IDS, type SlotId } from '../../src/data/trees/types'
+import type { VariantId } from '../../src/data/variants'
 import { ARENA, isInside } from '../../src/sim/arena'
 import { learn, undoLearn } from '../../src/sim/arts'
 import { damageEnemy, knockback } from '../../src/sim/combat'
@@ -14,9 +15,13 @@ function yard(): { run: Run; world: World } {
   return { run, world: createBattle(run) }
 }
 
+const PICKS: Partial<Record<SlotId, VariantId>> = { root: 'lienHoan', skillA: 'dayRa', skillB: 'noPhu', ultimate: 'muaSet' }
+
+const study = (run: Run, slot: SlotId) => learn(run, slot) ?? learn(run, slot, PICKS[slot])
+
 function learnEverything(run: Run): Run {
   for (let current = run; ; ) {
-    const next = SLOT_IDS.map((slot) => learn(current, slot)).find((learned) => learned !== null)
+    const next = SLOT_IDS.map((slot) => study(current, slot)).find((learned) => learned !== null)
     if (!next) return current
     current = next
   }
@@ -149,7 +154,7 @@ describe('sân tập', () => {
 
     let studied = run
     for (const slot of ['root', 'sharedBuff', 'root', 'root', 'skillB', 'skillB', 'skillB', 'skillB', 'buffB', 'buffB', 'perkB', 'skillA'] as const) {
-      studied = learn(studied, slot)!
+      studied = study(studied, slot)!
     }
     syncLoadout(world, studied)
 
@@ -169,7 +174,7 @@ describe('sân tập', () => {
 
   test('hoàn lại ở sân tập bỏ chiêu khỏi trận cùng thú và vòng xoay của nó', () => {
     const { run, world } = yard()
-    const studied = ['root', 'root', 'root', 'skillA'].reduce((current, slot) => learn(current, slot as 'root')!, run)
+    const studied = (['root', 'root', 'root', 'skillA'] as const).reduce((current, slot) => study(current, slot)!, run)
     syncLoadout(world, studied)
     world.summons.push({ skill: world.skills[1], cast: { pushed: new Set(), burst: new Set(), bounds: null }, x: 0, y: 0, remaining: 9, attackIn: 9 })
 

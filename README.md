@@ -86,7 +86,16 @@ Dùng kinh nghiệm để học và nâng cấp. Cây làm lại từ đầu m�
 | Dẫn Lôi (cường hóa: bùa nổ gọi thêm sét) | 5 | Hộ Thân Phù cấp 2 |
 | Thiên Kiếp (tuyệt chiêu) | 10 | Dư Âm hoặc Dẫn Lôi cấp 2 |
 
-Chiêu đánh đổi hình ở cấp 4, thêm hiệu ứng ở cấp 7 và nổ thêm ở cấp 10. Cường hóa luôn có tác dụng, không cần bấm. Nút **Hoàn lại** gỡ lần lượt từng lần nâng trong cùng lần nghỉ; đã vào màn kế thì không gỡ được nữa.
+Chiêu đánh đổi hình ở cấp 4, thêm hiệu ứng ở cấp 7 và nổ thêm ở cấp 10. Riêng Liên Lôi, Lôi Trống, Trấn Phù và Thiên Kiếp phải chọn 1 trong 3 hướng khi lên cấp 4 (Hoàn lại được; chỉ Sân tập đổi hướng tự do):
+
+| Chiêu | Ba hướng |
+| --- | --- |
+| Liên Lôi | Liên Hoàn (nảy xa), Hồi Lôi (quay lại đánh trùm), Lôi Ấn (đóng ấn để Phù hoặc Trống kích nổ) |
+| Lôi Trống | Đẩy Ra, Hút Vào, Hộ Thể (phá đạn, giảm sát thương nhận) |
+| Trấn Phù | Bạo Phù, Phong Ấn (vùng làm chậm), Bùa Bẫy |
+| Thiên Kiếp | Mưa Sét, Truy Kích, Lôi Trận |
+
+Cường hóa luôn có tác dụng, không cần bấm. Nút **Hoàn lại** gỡ lần lượt từng lần nâng trong cùng lần nghỉ; đã vào màn kế thì không gỡ được nữa.
 
 ### Cửa Hàng: trang bị
 

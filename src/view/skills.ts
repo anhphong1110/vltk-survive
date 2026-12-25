@@ -1,4 +1,5 @@
 import { EFFECTS } from '../art/effects'
+import { drawField } from '../art/effects/fields'
 import { emptyFrame, type EffectFrame } from '../art/effects/frame'
 import type { EffectPainter } from '../art/effects/painter'
 import { skillById } from '../data/skills'
@@ -26,6 +27,7 @@ export function drawSkills(painter: EffectPainter, world: World, reduceFlash: bo
   for (const area of world.areas) {
     if (area.owner === 'hero' && area.skill) drawArea(painter, world.time, area, frame, reduceFlash)
   }
+  for (const field of world.fields) drawField(painter, field, reduceFlash)
   for (const orbit of world.orbits) drawOrbit(painter, world, orbit, frame, reduceFlash)
   world.summons.forEach((summon, index) => drawSummon(painter, world, summon, index, frame, reduceFlash))
   for (const shot of world.shots) {

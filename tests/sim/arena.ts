@@ -1,5 +1,6 @@
 import { CHARACTERS } from '../../src/data/characters'
 import type { CharacterDef, NeigongId } from '../../src/data/types'
+import type { VariantId } from '../../src/data/variants'
 import { computeBuild, type OwnedSkill } from '../../src/rules/build'
 import { spawnEnemy, type Enemy } from '../../src/sim/enemies'
 import { createWorld, stepWorld, STEP, type SimEvent, type World } from '../../src/sim/world'
@@ -7,14 +8,14 @@ import { IDLE } from './setup'
 
 export interface Loadout {
   character?: string
-  skills?: [string, number?][]
+  skills?: [string, number?, VariantId?][]
   neigong?: NeigongId | null
   seed?: number
 }
 
 export function armedWorld({ character = 'lucTranNhac', skills = [], neigong, seed = 1 }: Loadout = {}): World {
   const hero = CHARACTERS.find((candidate) => candidate.id === character) as CharacterDef
-  const owned = skills.map(([skillId, level = 1]) => ({ skillId, level: level as OwnedSkill['level'] }))
+  const owned = skills.map(([skillId, level = 1, variant]) => ({ skillId, level: level as OwnedSkill['level'], variant }))
   const build = computeBuild(hero, 'chinhTong', owned, [])
   build.stats.crit = 0
   build.resonance = {}

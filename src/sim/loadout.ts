@@ -22,10 +22,10 @@ export function boundBuffs({ learned, bindings }: Run, tree: TreeDef): BuffLoado
   return [bound(left), bound(right)]
 }
 
-export function loadoutOf({ characterId, mode, learned, worn }: Run): Loadout {
+export function loadoutOf({ characterId, mode, learned, variants, worn }: Run): Loadout {
   const character = characterById(characterId)
   const tree = treeOf(character.sect)
-  const skills = skillsOf(tree, learned)
+  const skills = skillsOf(tree, learned, variants)
   const build = computeBuild(character, mode, skills, Object.values(worn), perksOf(tree, learned))
   return { character, tree, skills, build }
 }

@@ -4,6 +4,7 @@ import { newCast, type Cast } from '../cast'
 import { hasEffect, spendHealth, strikeEnemy } from '../combat'
 import { queueEchoes } from '../echoes'
 import { spawnShot } from '../shots'
+import { radiusScaleOf, shapeWave } from '../variants'
 import type { World } from '../world'
 import { announce, nearest, reach, type CastFn } from './shared'
 
@@ -14,12 +15,13 @@ const WAVE_SPEED = 360
 const WAVE_DURATION = 0.6
 
 export const castNova: CastFn = (world, owned, def, level) => {
-  const radius = reach(world, level.radius)
+  const radius = reach(world, level.radius) * radiusScaleOf(owned)
   const targets = nearest(world, world.hero, radius)
   const costsBlood = def.id === 'nhienHuyet'
   if (costsBlood && targets.length === 0) return false
   announce(world, owned, radius, [world.hero])
   if (costsBlood) spendHealth(world, BLOOD_PRICE)
+  shapeWave(world, owned, targets, radius)
   const cast = newCast()
   for (const enemy of targets.slice(0, MAX_BURSTS)) queueBurst(world, owned, cast, enemy.x, enemy.y)
   for (const enemy of targets) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })

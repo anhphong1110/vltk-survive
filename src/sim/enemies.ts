@@ -44,6 +44,7 @@ export interface Enemy extends Point {
   summonerId: number
   rank: number
   casts: number
+  markTime: number
 }
 
 const MAX_ENEMIES = 300
@@ -101,6 +102,7 @@ function addEnemy(world: World, kind: ActorKind, x: number, y: number, body: Bod
     summonerId: 0,
     rank: 0,
     casts: 0,
+    markTime: 0,
   })
   world.enemies.push(enemy)
   return enemy

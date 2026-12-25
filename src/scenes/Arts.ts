@@ -2,8 +2,9 @@ import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
 import type { SlotId } from '../data/trees/types'
 import type { Side } from '../rules/buffs'
-import { bindBuff, learn, undoLearn } from '../sim/arts'
+import { bindBuff, learn, switchVariant, undoLearn } from '../sim/arts'
 import { STAGE } from '../data/stage'
+import type { VariantId } from '../data/variants'
 import type { Run } from '../sim/run'
 import { artsView, type ArtsSlotView, type ArtsView } from '../view/artsView'
 import { applyDisplay } from '../view/display'
@@ -14,6 +15,7 @@ import type { BuffId } from '../data/buffs'
 import { loadoutOf } from '../sim/loadout'
 import { closeOverlay, openOverlay } from './overlay'
 import { restFooter } from './restFooter'
+import { variantPicker } from './variantPicker'
 
 const DETAIL = { x: 420, y: 28, w: 212, h: 294 }
 
@@ -21,6 +23,7 @@ export class Arts extends Scene {
   private run!: Run
   private menu!: Menu
   private selected!: SlotId
+  private picking = false
   private focusId?: string
   private battle?: string
   private fromBattle = false
@@ -35,6 +38,7 @@ export class Arts extends Scene {
     this.battle = from
     this.selected = slot
     this.focusId = focusId
+    this.picking = false
   }
 
   create(): void {
@@ -46,14 +50,31 @@ export class Arts extends Scene {
   }
 
   private back(): void {
-    if (this.battle) closeOverlay(this, this.battle, { run: this.run })
+    if (this.picking) this.closePicker()
+    else if (this.battle) closeOverlay(this, this.battle, { run: this.run })
     else openOverlay(this, 'RunMenu', { run: this.run })
   }
 
-  private apply(run: Run | null): void {
+  private apply(run: Run | null, focusId?: string): void {
     if (!run) return
     this.run = run
-    this.render()
+    this.render(focusId)
+  }
+
+  private openPicker(): void {
+    this.picking = true
+    this.render('variant-0')
+  }
+
+  private closePicker(): void {
+    this.picking = false
+    this.render('learn')
+  }
+
+  private pick(slot: ArtsSlotView, variant: VariantId): void {
+    const choose = slot.pick === 'learn' ? learn : switchVariant
+    this.picking = false
+    this.apply(choose(this.run, slot.slot, variant), 'learn')
   }
 
   private select(slot: SlotId): void {
@@ -74,8 +95,9 @@ export class Arts extends Scene {
     for (const child of [...this.children.list]) child.destroy()
     const view = artsView(this.run)
     this.drawHeader(view)
-    drawTree(this, view)
     const selected = view.slots.find((slot) => slot.slot === this.selected)!
+    if (this.picking) return this.showPicker(selected, focusId)
+    drawTree(this, view)
     this.drawDetail(selected)
     this.menu.show(
       [
@@ -85,6 +107,16 @@ export class Arts extends Scene {
       ],
       focusId,
     )
+  }
+
+  private showPicker(slot: ArtsSlotView, focusId?: string): void {
+    const buttons = variantPicker(this, {
+      slot,
+      training: this.run.training,
+      onPick: (variant) => this.pick(slot, variant),
+      onCancel: () => this.closePicker(),
+    })
+    this.menu.show(buttons, focusId)
   }
 
   private closeButton(): ButtonSpec {
@@ -105,7 +137,8 @@ export class Arts extends Scene {
     drawIcon(this, slot.id, DETAIL.x + DETAIL.w - 24, 48, 32)
     write(this, x, 34, slot.name, { size: 14, color: INK.gold })
     write(this, x, 54, `${slot.kind} · cấp ${slot.rank}`, { color: INK.muted })
-    write(this, x, 70, slot.description, { width })
+    const description = slot.variant ? `${slot.description} · Hướng: ${slot.variant.name}` : slot.description
+    write(this, x, 70, description, { width, color: slot.variant ? INK.gold : INK.paper })
     write(this, x, 90, 'Hiện tại', { color: INK.gold })
     write(this, x, 104, slot.current ?? 'Chưa học', { width })
     write(this, x, 146, 'Cấp sau', { color: INK.gold })
@@ -122,8 +155,15 @@ export class Arts extends Scene {
         box: { x: 428, y: 240, w: 196, h: 24 },
         label: learnLabel(slot),
         enabled: slot.canLearn,
-        onPress: () => this.apply(learn(this.run, slot.slot)),
+        onPress: () => (slot.pick === 'learn' ? this.openPicker() : this.apply(learn(this.run, slot.slot))),
       },
+      ...variantLabels(slot).map((label) => ({
+        id: 'variant',
+        box: { x: 428, y: 268, w: 196, h: 22 },
+        label,
+        size: TEXT.body,
+        onPress: () => this.openPicker(),
+      })),
       ...binds.map((side) => ({
         id: `bind-${side}`,
         box: { x: 428 + side * 100, y: 268, w: 96, h: 22 },
@@ -145,8 +185,14 @@ export class Arts extends Scene {
   }
 }
 
-function learnLabel({ canLearn, state, missing }: ArtsSlotView): string {
-  if (canLearn) return 'Nâng cấp'
+function learnLabel({ canLearn, state, missing, pick }: ArtsSlotView): string {
+  if (canLearn) return pick === 'learn' ? 'Chọn hướng' : 'Nâng cấp'
   if (state === 'maxed') return 'Đã tối đa'
   return missing ? 'Còn khóa' : 'Thiếu kinh nghiệm'
+}
+
+function variantLabels({ pick, variant }: ArtsSlotView): string[] {
+  if (pick === 'switch') return ['Đổi hướng']
+  if (pick === 'view') return [variant ? `Hướng: ${variant.name}` : 'Xem 3 hướng']
+  return []
 }

@@ -7,6 +7,7 @@ import type { EffectPainter } from '../art/effects/painter'
 import { drawFall, FALL_LIFE, type Fall } from '../art/effects/fall'
 import { POUNCE_LIFE } from '../art/effects/summon'
 import { drawSkyStrike, SKY_STRIKE_LIFE, TALISMAN_FALL } from '../art/effects/talisman'
+import { WAVE_ART } from '../art/effects/waves'
 import { feetBelow, type Figure } from '../art/figures/types'
 import { BOSS_STATS, isBoss } from '../data/bosses'
 import { ENEMIES } from '../data/enemies'
@@ -98,7 +99,8 @@ export function createEffects(heroFigure: Figure): Effects {
 
   const cast = (event: Cast) => {
     const { behavior } = skillById(event.skillId)
-    const { draw, life } = CAST_ART[behavior]
+    const { draw: baseDraw, life } = CAST_ART[behavior]
+    const draw = (event.variant && WAVE_ART[event.variant]) ?? baseDraw
     const strikesBodies = behavior === 'chain'
     const origin = strikesBodies ? atChest(event) : event
     const frame = dressFrame(frameAt(origin, event.radius, 0), event.skillId, event.level)

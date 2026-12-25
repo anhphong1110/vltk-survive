@@ -4,6 +4,7 @@ export interface Cast {
   pushed: Set<number>
   burst: Set<number>
   bounds: Rect | null
+  seal?: Cast
 }
 
 export function newCast(bounds: Rect | null = null): Cast {

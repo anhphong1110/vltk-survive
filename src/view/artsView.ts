@@ -3,8 +3,9 @@ import { perkById, type PerkId } from '../data/perks'
 import { skillById } from '../data/skills'
 import type { Level3Effect } from '../data/types'
 import { SLOT_IDS, SLOT_KIND, type SlotId, type TreeDef } from '../data/trees/types'
+import { variantById, variantsOf, type VariantDef } from '../data/variants'
 import type { Side } from '../rules/buffs'
-import { FORM_RANKS } from '../rules/form'
+import { FORM_RANKS, VARIANT_RANK } from '../rules/form'
 import { slotStatus, requirementsOf, type Requirement } from '../rules/tree'
 import { bindBuff, learn, undoLearn } from '../sim/arts'
 import { BURST_SCALE } from '../sim/blasts'
@@ -28,6 +29,9 @@ export interface ArtsSlotView {
   cost: number | null
   missing: string | null
   canLearn: boolean
+  variant: VariantDef | null
+  options: (VariantDef & { chosen: boolean })[]
+  pick: 'learn' | 'switch' | 'view' | null
   bound: Side | null
   canBind: [boolean, boolean]
 }
@@ -112,9 +116,21 @@ function slotView(run: Run, tree: TreeDef, slot: SlotId): ArtsSlotView {
     next: level < max ? effectAt(level + 1) : null,
     cost,
     missing: missing.length > 0 ? missing.map((need) => requirementText(tree, need)).join(' · ') : null,
-    canLearn: learn(run, slot) !== null,
+    ...choosing(run, slot, id, level),
     ...binding(run, slot, id),
   }
+}
+
+function choosing(run: Run, slot: SlotId, id: string, level: number): Pick<ArtsSlotView, 'canLearn' | 'variant' | 'options' | 'pick'> {
+  const offered = variantsOf(id)
+  const chosen = run.variants[slot]
+  const options = offered.map((variant) => ({ ...variant, chosen: variant.id === chosen }))
+  const needsChoice = offered.length > 0 && level === VARIANT_RANK - 1
+  const canLearn = learn(run, slot, needsChoice ? offered[0].id : undefined) !== null
+  const variant = chosen ? variantById(chosen) : null
+  if (offered.length === 0) return { canLearn, variant, options, pick: null }
+  if (needsChoice && canLearn) return { canLearn, variant, options, pick: 'learn' }
+  return { canLearn, variant, options, pick: variant && run.training ? 'switch' : 'view' }
 }
 
 function identity(slot: SlotId, id: string): { name: string; kind: string; description: string } {

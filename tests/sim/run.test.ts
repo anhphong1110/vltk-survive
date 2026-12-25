@@ -22,6 +22,7 @@ describe('ván mới', () => {
       gold: 0,
       exp: 0,
       learned: {},
+      variants: {},
       bindings: [null, null],
       worn: {},
       relics: [],

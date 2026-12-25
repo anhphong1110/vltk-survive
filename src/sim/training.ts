@@ -86,10 +86,11 @@ function runnerSpot({ hero, rng }: World): Point {
 
 function syncSkills(world: World, skills: OwnedSkill[]): void {
   const carried = new Map(world.skills.map((skill, slot) => [skill.skillId, { skill, cooldown: world.cooldowns[slot] }]))
-  const synced = skills.map(({ skillId, level }) => {
+  const synced = skills.map(({ skillId, level, variant }) => {
     const current = carried.get(skillId)
-    if (!current) return { skill: { skillId, level }, cooldown: 0 }
-    current.skill.level = level
+    if (!current) return { skill: { skillId, level, variant }, cooldown: 0 }
+    if (current.skill.variant !== variant) world.fields = world.fields.filter((field) => field.skill !== current.skill)
+    Object.assign(current.skill, { level, variant })
     return current
   })
   world.skills = synced.map(({ skill }) => skill)
@@ -99,6 +100,10 @@ function syncSkills(world: World, skills: OwnedSkill[]): void {
   world.summons = world.summons.filter(stillLearned)
   world.guards = world.guards.filter(stillLearned)
   world.echoes = world.echoes.filter(stillLearned)
+  world.fields = world.fields.filter(stillLearned)
+  if (!world.skills.some((skill) => skill.variant === 'loiAn')) {
+    for (const enemy of world.enemies) enemy.markTime = 0
+  }
 }
 
 function syncBuffs(world: World, [left, right]: BuffLoadout): void {

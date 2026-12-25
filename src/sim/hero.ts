@@ -12,6 +12,7 @@ export interface Hero extends Point {
   dashCooldown: number
   shield: number
   shieldDelay: number
+  braceTime: number
 }
 
 const HERO_RADIUS = 10
@@ -31,6 +32,7 @@ export function createHero(maxHp: number): Hero {
     dashCooldown: 0,
     shield: 0,
     shieldDelay: 0,
+    braceTime: 0,
   }
 }
 
@@ -42,6 +44,7 @@ export function stepHero(world: World, input: Input): void {
   const { hero, build } = world
   hero.dashTime = countdown(hero.dashTime)
   hero.dashCooldown = countdown(hero.dashCooldown)
+  hero.braceTime = countdown(hero.braceTime)
   const moving = input.x !== 0 || input.y !== 0
   if (moving && !isDashing(hero)) {
     const length = Math.hypot(input.x, input.y)
