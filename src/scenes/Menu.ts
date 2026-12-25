@@ -8,6 +8,7 @@ import { recordText } from '../view/selectView'
 import { INK, THEME, write } from '../view/theme'
 import { VIEW } from '../sim/world'
 import { sessionOf } from './sessionOf'
+import { applyDisplay } from '../view/display'
 
 export class Menu extends Scene {
   constructor() {
@@ -15,6 +16,7 @@ export class Menu extends Scene {
   }
 
   create(): void {
+    applyDisplay(this)
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     write(this, VIEW.w / 2, 62, 'Võ Nhân', { size: 36, color: INK.gold, originX: 0.5, originY: 0.5 })

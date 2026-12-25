@@ -1,6 +1,7 @@
 import { Scene, type Input } from 'phaser'
 import type { Run } from '../sim/run'
 import { VIEW } from '../sim/world'
+import { applyDisplay } from '../view/display'
 import type { Box } from '../view/focus'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
 import {
@@ -40,7 +41,9 @@ export class RunMenu extends Scene {
 
   create(): void {
     this.menu = createMenu(this, () => this.perform(runMenuBack(this.shown)))
-    this.input.on('pointerdown', ({ x, y }: Input.Pointer) => {
+    applyDisplay(this)
+    this.input.on('pointerdown', (pointer: Input.Pointer) => {
+      const { x, y } = this.cameras.main.getWorldPoint(pointer.x, pointer.y)
       const inside = x >= PANEL.x && x <= PANEL.x + PANEL.w && y >= PANEL.y && y <= PANEL.y + PANEL.h
       this.perform(runMenuClick(this.shown, this.context, inside))
     })

@@ -22,6 +22,10 @@ Các file trong `public/assets/sfx` lấy từ hai bộ CC0 dưới đây, đã 
 
 Riêng tiếng quái sinh con là bản gốc, được tổng hợp bằng mã trong `src/audio/birthSound.ts`.
 
+## Phông chữ
+
+- [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro), Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro), SIL Open Font License 1.1. Đóng gói kèm game qua `@fontsource/be-vietnam-pro`.
+
 ## Thư viện
 
 - [Phaser](https://phaser.io), MIT.

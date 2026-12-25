@@ -1,6 +1,7 @@
 import { Scene } from 'phaser'
 import { VIEW } from '../sim/world'
 import { createMenu } from '../view/menu'
+import { applyDisplay } from '../view/display'
 import { shopInfoView, type ShopInfoView } from '../view/shopInfoView'
 import { INK, THEME, panel, write } from '../view/theme'
 import type { Run } from '../sim/run'
@@ -20,6 +21,7 @@ export class ShopInfo extends Scene {
   }
 
   create(): void {
+    applyDisplay(this)
     this.add.rectangle(0, 0, VIEW.w, VIEW.h, THEME.night).setOrigin(0)
     panel(this, { x: 6, y: 6, w: 628, h: 348 }, THEME.gold)
     this.draw(shopInfoView(this.run))

@@ -1,5 +1,7 @@
 import type { GameObjects, Scene } from 'phaser'
 import { STEP, type SimEvent } from '../sim/world'
+import { renderScale } from './display'
+import { TEXT, textStyle } from './theme'
 
 export interface DamageNumbers {
   add(event: SimEvent): void
@@ -13,7 +15,7 @@ const RISE = 30
 export function createDamageNumbers(scene: Scene, depth: number): DamageNumbers {
   const slots: { text: GameObjects.Text; age: number }[] = Array.from({ length: MAX_NUMBERS }, () => ({
     text: scene.add
-      .text(0, 0, '', { fontFamily: 'sans-serif', fontSize: '11px', stroke: '#000000', strokeThickness: 3 })
+      .text(0, 0, '', { ...textStyle(TEXT.body), resolution: renderScale(scene), stroke: '#000000', strokeThickness: 2 })
       .setOrigin(0.5)
       .setDepth(depth)
       .setVisible(false),

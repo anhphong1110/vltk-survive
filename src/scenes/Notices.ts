@@ -3,6 +3,7 @@ import { VIEW } from '../sim/world'
 import { noticeText } from '../view/noticeText'
 import { INK, THEME, panel, write } from '../view/theme'
 import { sessionOf } from './sessionOf'
+import { applyDisplay } from '../view/display'
 
 const DURATION = 5000
 const TOP = 34
@@ -15,6 +16,10 @@ export class Notices extends Scene {
 
   constructor() {
     super('Notices')
+  }
+
+  create(): void {
+    applyDisplay(this)
   }
 
   update(_time: number, delta: number): void {

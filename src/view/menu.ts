@@ -86,7 +86,7 @@ function drawButton(scene: Scene, { box, label, detail, size = 12, enabled = tru
   const labelY = box.y + box.h / 2 - (detail ? size * 0.7 : 0)
   write(scene, center, labelY, label, { size, color, originX: 0.5, originY: 0.5 })
   if (detail) {
-    write(scene, center, box.y + box.h - 4, detail, { size: 10, color: INK.muted, originX: 0.5, originY: 1, width: box.w - 8 })
+    write(scene, center, box.y + box.h - 4, detail, { color: INK.muted, originX: 0.5, originY: 1, width: box.w - 8 })
   }
   return frame
 }

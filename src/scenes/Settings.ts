@@ -2,6 +2,7 @@ import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
 import { VIEW } from '../sim/world'
 import { createMenu, type Menu } from '../view/menu'
+import { applyDisplay } from '../view/display'
 import { INK, THEME, write } from '../view/theme'
 import { settingButtons } from './settingButtons'
 
@@ -13,6 +14,7 @@ export class Settings extends Scene {
   }
 
   create(): void {
+    applyDisplay(this)
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     this.menu = createMenu(this, () => this.scene.start('Menu'))

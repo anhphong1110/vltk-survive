@@ -61,7 +61,8 @@ function fakeScene() {
   }
   const scene = {
     add: { rectangle: () => make(), text: (_x: number, _y: number, text: string) => make(text) },
-    cameras: { main: { setBackgroundColor: () => {} } },
+    cameras: { main: { setBackgroundColor: () => {}, setOrigin: () => ({ setZoom: () => {} }) } },
+    scale: { width: 640, on: () => {}, off: () => {} },
     children: { list: [] as { destroy(): void }[] },
     events: { once: () => {} },
     sys: { isActive: vi.fn(() => true) },

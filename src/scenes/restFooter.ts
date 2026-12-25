@@ -2,6 +2,7 @@ import type { Scene } from 'phaser'
 import { nextWave, type Run } from '../sim/run'
 import { restEvents } from '../sim/runEvents'
 import type { ButtonSpec } from '../view/menu'
+import { TEXT } from '../view/theme'
 import { openOverlay } from './overlay'
 import { sessionOf } from './sessionOf'
 
@@ -15,14 +16,14 @@ export function restFooter(scene: Scene, run: Run): ButtonSpec[] {
     id,
     box: { x, y: 328, w: 100, h: 26 },
     label,
-    size: 11,
+    size: TEXT.body,
     enabled: scene.scene.key !== key,
     onPress: () => scene.scene.start(key, { run }),
   }))
   return [
     ...tabs,
-    { id: 'info', box: { x: 218, y: 328, w: 98, h: 26 }, label: 'Thông tin', size: 11, onPress: () => openOverlay(scene, 'ShopInfo', { run }) },
-    { id: 'menu', box: { x: 320, y: 328, w: 98, h: 26 }, label: 'Menu (Esc)', size: 11, onPress: () => openOverlay(scene, 'RunMenu', { run }) },
+    { id: 'info', box: { x: 218, y: 328, w: 98, h: 26 }, label: 'Thông tin', size: TEXT.body, onPress: () => openOverlay(scene, 'ShopInfo', { run }) },
+    { id: 'menu', box: { x: 320, y: 328, w: 98, h: 26 }, label: 'Menu (Esc)', size: TEXT.body, onPress: () => openOverlay(scene, 'RunMenu', { run }) },
     { id: 'next', box: { x: 422, y: 328, w: 208, h: 26 }, label: `Vào màn ${run.wave + 1}`, onPress: () => startNextWave(scene, run) },
   ]
 }

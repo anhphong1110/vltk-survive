@@ -3,8 +3,9 @@ import { isBoss } from '../data/bosses'
 import { VIEW, viewRect, waveDef, type World } from '../sim/world'
 import { bossHealth, edgeArrow } from './bossMarkers'
 import { COLORS } from './colors'
+import { renderScale } from './display'
 import { createPainter, type Painter } from './painter'
-import { TEXT_STYLE } from './theme'
+import { TEXT, textStyle } from './theme'
 
 export interface Hud {
   draw(world: World, message: string | null): void
@@ -23,18 +24,18 @@ export interface Purse {
 
 export function createHud(scene: Scene, depth: number, purse: Purse): Hud {
   const painter = createPainter(scene, depth, { fixed: true })
-  const label = (x: number, y: number, originX: number, fontSize = 13) =>
+  const label = (x: number, y: number, originX: number, size: number = TEXT.body) =>
     scene.add
-      .text(x, y, '', { ...TEXT_STYLE, fontSize: `${fontSize}px`, align: 'center', stroke: '#000000', strokeThickness: 3 })
+      .text(x, y, '', { ...textStyle(size), resolution: renderScale(scene), align: 'center', stroke: '#000000', strokeThickness: 3 })
       .setOrigin(originX, 0)
       .setScrollFactor(0)
       .setDepth(depth + 1)
   const health = label(MARGIN + BAR_WIDTH + 8, MARGIN - 3, 0)
-  const dash = label(MARGIN + BAR_WIDTH + 8, MARGIN + 12, 0, 10)
-  const timer = label(VIEW.w / 2, MARGIN - 4, 0.5, 18)
+  const dash = label(MARGIN + BAR_WIDTH + 8, MARGIN + 13, 0, TEXT.small)
+  const timer = label(VIEW.w / 2, MARGIN - 4, 0.5, TEXT.heading)
   const earnings = label(VIEW.w - MARGIN, MARGIN - 3, 1).setAlign('right')
-  const banner = label(VIEW.w / 2, VIEW.h / 2, 0.5, 18).setOrigin(0.5)
-  const bossName = label(VIEW.w / 2, BOSS_BAR_TOP + BOSS_BAR_HEIGHT + 1, 0.5, 11)
+  const banner = label(VIEW.w / 2, VIEW.h / 2, 0.5, TEXT.heading).setOrigin(0.5)
+  const bossName = label(VIEW.w / 2, BOSS_BAR_TOP + BOSS_BAR_HEIGHT + 1, 0.5)
 
   return {
     draw(world, message) {

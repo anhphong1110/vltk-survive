@@ -6,8 +6,9 @@ import { bindBuff, learn, undoLearn } from '../sim/arts'
 import { STAGE } from '../data/stage'
 import type { Run } from '../sim/run'
 import { artsView, type ArtsSlotView, type ArtsView } from '../view/artsView'
+import { applyDisplay } from '../view/display'
 import { createMenu, type ButtonSpec, type Menu } from '../view/menu'
-import { INK, THEME, panel, write } from '../view/theme'
+import { INK, TEXT, THEME, panel, write } from '../view/theme'
 import type { BuffId } from '../data/buffs'
 import { loadoutOf } from '../sim/loadout'
 import { closeOverlay, openOverlay } from './overlay'
@@ -34,6 +35,7 @@ export class Arts extends Scene {
   }
 
   create(): void {
+    applyDisplay(this)
     if (!this.battle) audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     this.menu = createMenu(this, () => this.back())
@@ -107,14 +109,14 @@ export class Arts extends Scene {
     const x = DETAIL.x + 8
     const width = DETAIL.w - 16
     write(this, x, 34, slot.name, { size: 14, color: INK.gold })
-    write(this, x, 54, `${slot.kind} · cấp ${slot.rank}`, { size: 10, color: INK.muted })
-    write(this, x, 70, slot.description, { size: 10, width })
-    write(this, x, 90, 'Hiện tại', { size: 10, color: INK.gold })
-    write(this, x, 104, slot.current ?? 'Chưa học', { size: 10, width })
-    write(this, x, 146, 'Cấp sau', { size: 10, color: INK.gold })
-    write(this, x, 160, slot.next ?? 'Đã tối đa', { size: 10, width })
-    write(this, x, 204, slot.cost === null ? '' : `Giá: ${slot.cost} kinh nghiệm`, { size: 10 })
-    write(this, x, 220, slot.missing ?? '', { size: 10, color: INK.muted, width })
+    write(this, x, 54, `${slot.kind} · cấp ${slot.rank}`, { color: INK.muted })
+    write(this, x, 70, slot.description, { width })
+    write(this, x, 90, 'Hiện tại', { color: INK.gold })
+    write(this, x, 104, slot.current ?? 'Chưa học', { width })
+    write(this, x, 146, 'Cấp sau', { color: INK.gold })
+    write(this, x, 160, slot.next ?? 'Đã tối đa', { width })
+    write(this, x, 204, slot.cost === null ? '' : `Giá: ${slot.cost} kinh nghiệm`)
+    write(this, x, 220, slot.missing ?? '', { color: INK.muted, width })
   }
 
   private actions(view: ArtsView, slot: ArtsSlotView): ButtonSpec[] {
@@ -124,7 +126,6 @@ export class Arts extends Scene {
         id: 'learn',
         box: { x: 424, y: 240, w: 198, h: 24 },
         label: 'Nâng cấp',
-        size: 11,
         enabled: slot.canLearn,
         onPress: () => this.apply(learn(this.run, slot.slot)),
       },
@@ -132,7 +133,7 @@ export class Arts extends Scene {
         id: `bind-${side}`,
         box: { x: 424 + side * 101, y: 268, w: 97, h: 22 },
         label: `Gắn ${SIDE_NAMES[side]}`,
-        size: 10,
+        size: TEXT.body,
         enabled: slot.canBind[side],
         onPress: () => this.bind(side),
       })),
@@ -140,7 +141,6 @@ export class Arts extends Scene {
         id: 'undo',
         box: { x: 424, y: 294, w: 198, h: 24 },
         label: 'Hoàn lại',
-        size: 11,
         enabled: view.canUndo,
         onPress: () => this.apply(undoLearn(this.run)),
       },

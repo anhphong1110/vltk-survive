@@ -4,9 +4,10 @@ import { frameName } from '../art/bake'
 import { MODES } from '../data/modes'
 import type { ModeId, RelicId } from '../data/types'
 import { createMenu, type ButtonSpec } from '../view/menu'
+import { applyDisplay } from '../view/display'
 import { playableCards, recordText, relicChoices, type CharacterCard } from '../view/selectView'
 import { bakeCharacter } from '../view/sprites'
-import { INK, THEME, elementTextColor, panel, write } from '../view/theme'
+import { INK, TEXT, THEME, elementTextColor, panel, write } from '../view/theme'
 import { freshRun } from './freshRun'
 import { sessionOf } from './sessionOf'
 
@@ -34,6 +35,7 @@ export class Select extends Scene {
   }
 
   create(): void {
+    applyDisplay(this)
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     write(this, 10, 9, `Chọn nhân vật · ${MODES[this.mode].name}`, { size: 16, color: INK.gold })
@@ -59,7 +61,7 @@ export class Select extends Scene {
         id,
         box: { x: 64 + (index % RELICS_PER_ROW) * 103, y: 280 + Math.floor(index / RELICS_PER_ROW) * 23, w: 100, h: 21 },
         label: relic === this.relic ? `✓ ${label}` : label,
-        size: 11,
+        size: TEXT.body,
         onPress: () => this.scene.restart({ mode: this.mode, relic, focusId: id }),
       }
     })
@@ -90,7 +92,7 @@ export class Select extends Scene {
     const width = DETAILS.w - 20
     const elementColor = elementTextColor(card.sectId)
     this.details = [
-      write(this, left, 42, card.name, { size: 18, color: INK.gold }),
+      write(this, left, 42, card.name, { size: 16, color: INK.gold }),
       write(this, left, 66, card.description, { color: INK.muted, width: BESIDE_PORTRAIT }),
       write(this, left, 84, card.sect, { size: 12, color: elementColor, width: BESIDE_PORTRAIT }),
       this.portrait(card),

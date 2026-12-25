@@ -9,12 +9,14 @@ import { stepBattle } from '../sim/runEvents'
 import { syncLoadout } from '../sim/training'
 import type { Purse } from '../view/hud'
 import type { World } from '../sim/world'
-import { battleClick, battleKey, type BattleCommand, type BattleState } from '../view/battleKeys'
+import { battleBuff, battleClick, battleKey, type BattleCommand, type BattleState } from '../view/battleKeys'
 import { battleMessage } from '../view/battleMessage'
 import { createBattleView, type BattleView } from '../view/battleView'
+import { applyDisplay } from '../view/display'
 import { createFrameBudget } from '../view/frameBudget'
 import { createInputState } from '../view/input'
 import { createLoop } from '../view/loop'
+import { createPointer, CROSSHAIR_CURSOR } from '../view/pointer'
 import { openOverlay } from './overlay'
 import { sessionOf } from './sessionOf'
 
@@ -27,9 +29,12 @@ export class Battle extends Scene {
   private view!: BattleView
   private listeners!: AbortController
   private purse!: Purse
+  private sinceOver = 0
+  private readonly pointer = createPointer()
   private readonly controls = createInputState()
   private readonly budget = createFrameBudget()
   private readonly loop = createLoop(() => {
+    this.controls.point(this.pointer.aimFrom(this.world.hero))
     for (const event of stepBattle(this.run, this.world, this.controls.read())) sessionOf(this).record(event)
     this.view.step(this.world)
     for (const event of this.world.events) audio.play(soundFor(event))
@@ -51,25 +56,21 @@ export class Battle extends Scene {
       purse: this.purse,
     })
     this.world = createBattle(this.run)
+    this.sinceOver = 0
+    applyDisplay(this)
     audio.playTrack(trackForWave(this.world.wave))
     this.loop.resume()
     this.budget.interrupt(2)
+    this.showCrosshair(true)
     this.listen()
     if (document.hidden) this.pause()
   }
 
   update(_time: number, delta: number): void {
     if (!this.loop.paused) this.budget.record(this.game.loop.rawDelta)
-    this.trackPointer()
+    if (this.state.over) this.sinceOver += delta / 1000
     this.loop.advance(delta)
     this.view.draw(this.world, battleMessage(this.world), this.budget.lean)
-  }
-
-  private trackPointer(): void {
-    const pointer = this.input.activePointer
-    if (!pointer.moveTime && !pointer.downTime) return this.controls.point(null)
-    pointer.updateWorldPoint(this.cameras.main)
-    this.controls.point({ x: pointer.worldX, y: pointer.worldY })
   }
 
   private get state(): BattleState {
@@ -84,12 +85,14 @@ export class Battle extends Scene {
     this.controls.clear()
     if (this.state.over || this.state.paused) return
     this.loop.pause()
+    this.showCrosshair(false)
     audio.hold(true)
     openOverlay(this, overlay, data)
   }
 
   private resume(_systems: unknown, data?: { run?: Run }): void {
     if (data?.run) this.adopt(data.run)
+    this.showCrosshair(true)
     this.loop.resume()
     this.budget.interrupt()
     audio.hold(false)
@@ -120,10 +123,37 @@ export class Battle extends Scene {
     else if (!repeat && !metaKey) this.controls.cast(side)
   }
 
+  private mouseDown(event: MouseEvent): void {
+    this.trackMouse(event)
+    const command = battleClick({ ...this.state, sinceOver: this.sinceOver })
+    if (command) return this.perform(command)
+    const side = battleBuff(event, this.state)
+    if (side !== null) this.controls.cast(side)
+  }
+
+  private trackMouse({ clientX, clientY }: MouseEvent): void {
+    const { x, y, width, height } = this.game.canvas.getBoundingClientRect()
+    this.pointer.move(clientX, clientY, { x, y, w: width, h: height })
+  }
+
+  private showCrosshair(shown: boolean): void {
+    this.input.setDefaultCursor(shown ? CROSSHAIR_CURSOR : '')
+  }
+
   private leave(): void {
     this.listeners.abort()
     const run = finishWave(this.run, this.world)
     this.scene.start(run.phase === 'rest' ? 'Arts' : 'Result', { run })
+  }
+
+  private listenForMouse(options: { signal: AbortSignal }): void {
+    const { canvas } = this.game
+    this.pointer.leave()
+    const last = this.input.activePointer.event
+    if (last instanceof MouseEvent) this.trackMouse(last)
+    canvas.addEventListener('pointermove', (event) => this.trackMouse(event), options)
+    canvas.addEventListener('pointerleave', () => this.pointer.leave(), options)
+    window.addEventListener('mousedown', (event) => this.mouseDown(event), { ...options, capture: true })
   }
 
   private listen(): void {
@@ -131,7 +161,7 @@ export class Battle extends Scene {
     const options = { signal: this.listeners.signal }
     window.addEventListener('keydown', (event) => this.keyDown(event), options)
     window.addEventListener('keyup', (event) => this.controls.release(event.code), options)
-    window.addEventListener('pointerdown', () => this.perform(battleClick(this.state)), options)
+    this.listenForMouse(options)
     window.addEventListener('blur', () => this.pause(), options)
     document.addEventListener('visibilitychange', () => this.pause(), options)
     this.events.on(Scenes.Events.RESUME, this.resume, this)
@@ -140,6 +170,7 @@ export class Battle extends Scene {
       this.listeners.abort()
       this.controls.clear()
       this.loop.pause()
+      this.showCrosshair(false)
       audio.hold(false)
     })
   }

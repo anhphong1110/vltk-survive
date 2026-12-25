@@ -2,7 +2,9 @@ import type { GameObjects, Scene } from 'phaser'
 import { ELEMENT_COLORS } from '../art/palette'
 import { elementOfSect } from '../data/sects'
 import type { SectId } from '../data/types'
+import { renderScale } from './display'
 import type { Box } from './focus'
+import { FONT_FAMILY } from './font'
 
 export const THEME = {
   night: 0x140f11,
@@ -17,10 +19,19 @@ export const THEME = {
 export const INK = {
   gold: '#f0cf78',
   paper: '#f3e6c4',
-  muted: '#a39482',
+  muted: '#c2b4a0',
 } as const
 
-export const TEXT_STYLE = { fontFamily: 'sans-serif', testString: '|MÉỘỄẨqgỵ' } as const
+export const TEXT = { small: 8, body: 9, heading: 14, title: 20 } as const
+
+export function textStyle(size: number) {
+  return {
+    fontFamily: `"${FONT_FAMILY}", sans-serif`,
+    fontSize: `${size}px`,
+    fontStyle: size >= TEXT.heading ? '700' : '500',
+    testString: '|MÉỘỄẨqgỵ',
+  }
+}
 
 export interface TextOptions {
   size?: number
@@ -31,11 +42,11 @@ export interface TextOptions {
 }
 
 export function write(scene: Scene, x: number, y: number, content: string, options: TextOptions = {}): GameObjects.Text {
-  const { size = 11, color = INK.paper, originX = 0, originY = 0, width } = options
+  const { size = TEXT.body, color = INK.paper, originX = 0, originY = 0, width } = options
   return scene.add
     .text(x, y, content, {
-      ...TEXT_STYLE,
-      fontSize: `${size}px`,
+      ...textStyle(size),
+      resolution: renderScale(scene),
       color,
       align: originX === 0.5 ? 'center' : 'left',
       wordWrap: width ? { width } : undefined,

@@ -6,6 +6,7 @@ import { STAGE } from '../data/stage'
 import { FINAL_WAVE, type Run } from '../sim/run'
 import { VIEW } from '../sim/world'
 import { createMenu } from '../view/menu'
+import { applyDisplay } from '../view/display'
 import { INK, THEME, write } from '../view/theme'
 import { freshRun } from './freshRun'
 
@@ -36,6 +37,7 @@ export class Result extends Scene {
       lost: `Gục ngã ở màn ${wave}/${STAGE.lastWave}`,
       stageEnd: `Đã qua ${wave} màn đầu`,
     }
+    applyDisplay(this)
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     write(this, VIEW.w / 2, 80, TITLES[phase], { ...center, size: 32, color: INK.gold })

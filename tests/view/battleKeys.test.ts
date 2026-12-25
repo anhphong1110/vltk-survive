@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { battleClick, battleKey } from '../../src/view/battleKeys'
+import { battleBuff, battleClick, battleKey } from '../../src/view/battleKeys'
 
 const fighting = { over: false, paused: false }
 const paused = { over: false, paused: true }
@@ -39,8 +39,21 @@ describe('phím trong trận', () => {
   })
 
   test('bấm chuột sang cảnh khi trận xong, menu tạm dừng tự lo việc chơi tiếp', () => {
-    expect(battleClick(paused)).toBeNull()
-    expect(battleClick(over)).toBe('continue')
-    expect(battleClick(fighting)).toBeNull()
+    expect(battleClick({ ...paused, sinceOver: 0 })).toBeNull()
+    expect(battleClick({ ...over, sinceOver: 2 })).toBe('continue')
+    expect(battleClick({ ...fighting, sinceOver: 0 })).toBeNull()
+  })
+
+  test('đang bấm liên tục thì hết màn: chưa đi tiếp trong 0,6 giây đầu', () => {
+    expect(battleClick({ ...over, sinceOver: 0 })).toBeNull()
+    expect(battleClick({ ...over, sinceOver: 0.59 })).toBeNull()
+    expect(battleClick({ ...over, sinceOver: 0.6 })).toBe('continue')
+  })
+
+  test('bấm chuột chỉ bật buff khi đang đánh', () => {
+    const right = { button: 2, ctrlKey: false }
+    expect(battleBuff(right, fighting)).toBe(1)
+    expect(battleBuff(right, paused)).toBeNull()
+    expect(battleBuff(right, over)).toBeNull()
   })
 })

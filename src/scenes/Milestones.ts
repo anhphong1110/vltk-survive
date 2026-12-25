@@ -3,6 +3,7 @@ import { audio } from '../audio/engine'
 import { MODES } from '../data/modes'
 import { MODE_IDS } from '../data/types'
 import { createMenu } from '../view/menu'
+import { applyDisplay } from '../view/display'
 import { milestoneRows, relicSlots, winRows } from '../view/milestonesView'
 import { INK, THEME, panel, write } from '../view/theme'
 import { sessionOf } from './sessionOf'
@@ -21,6 +22,7 @@ export class Milestones extends Scene {
   }
 
   create(): void {
+    applyDisplay(this)
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
     write(this, 10, 9, 'Cột Mốc', { size: 16, color: INK.gold })
@@ -36,7 +38,7 @@ export class Milestones extends Scene {
     const left = CONDITIONS.x + 8
     milestoneRows(sessionOf(this).progress).forEach((row, index) => {
       const top = CONDITIONS.y + 4 + index * CONDITION_PITCH
-      write(this, left, top, row.name, { size: 12, color: row.unlocked ? INK.gold : INK.paper })
+      write(this, left, top, row.name, { size: 11, color: row.unlocked ? INK.gold : INK.paper })
       write(this, CONDITIONS.x + CONDITIONS.w - 8, top + 1, row.status, {
         color: row.unlocked ? INK.gold : INK.muted,
         originX: 1,
@@ -53,7 +55,6 @@ export class Milestones extends Scene {
       const center = left + w / 2
       write(this, center, y + 4, slot.title, { color: slot.owned ? INK.gold : INK.muted, originX: 0.5 })
       write(this, center, y + 20, slot.detail, {
-        size: 10,
         color: slot.owned ? INK.paper : INK.muted,
         originX: 0.5,
         width: w - 8,

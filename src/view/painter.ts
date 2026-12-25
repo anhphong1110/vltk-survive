@@ -46,7 +46,7 @@ export function createPainter(scene: Scene, depth: number, { glow = false, fixed
       nextImage(key)
         .setTexture(key, frame)
         .setOrigin(0.5, originY)
-        .setPosition(Math.round(x), Math.round(y))
+        .setPosition(x, y)
         .setScale(scale)
         .setTint(tint)
         .setAlpha(alpha)

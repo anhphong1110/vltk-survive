@@ -13,8 +13,10 @@ import { Settings } from './scenes/Settings'
 import { Shop } from './scenes/Shop'
 import { ShopInfo } from './scenes/ShopInfo'
 import { VIEW } from './sim/world'
+import { fitDisplay } from './view/display'
 
 audio.install(browserAudioHost())
+document.addEventListener('contextmenu', (event) => event.preventDefault())
 
 new Game({
   type: AUTO,
@@ -22,7 +24,7 @@ new Game({
   parent: 'game',
   width: VIEW.w,
   height: VIEW.h,
-  pixelArt: true,
-  scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
+  scale: { mode: Scale.NONE },
+  callbacks: { postBoot: fitDisplay },
   scene: [Boot, Menu, Select, Battle, Arts, Shop, Result, Milestones, Settings, RunMenu, ShopInfo, Notices],
 })
