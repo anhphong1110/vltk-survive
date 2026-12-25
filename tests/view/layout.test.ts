@@ -207,10 +207,20 @@ describe('chữ nằm gọn trong khung với phông Be Vietnam Pro', () => {
     expect(problems(open({ scene: await sceneOf('ShopInfo'), data: { run, from: 'Shop' } }))).toEqual([])
   })
 
-  test.each(MANUALS.map(({ id }) => id))('thông tin lượt chơi có bí kíp %s', async (first) => {
-    const second = MANUALS.find(({ id }) => id !== first)!.id
-    const run = inShop({ relics, manuals: [first, second], learned: { root: 10, skillA: 10, skillB: 10, ultimate: 10 } })
-    expect(problems(open({ scene: await sceneOf('ShopInfo'), data: { run, from: 'Shop' } }))).toEqual([])
+  test.each(MANUALS.map(({ id }, start) => [id, start] as const))('thông tin lượt chơi có năm bí kíp từ %s', async (_, start) => {
+    const manuals = Array.from({ length: 5 }, (_, step) => MANUALS[(start + step) % MANUALS.length].id)
+    for (const held of [relics.slice(0, 3), relics]) {
+      const worn = dress(MIXED)
+      const run = inShop({ relics: held, manuals, worn, learned: { root: 10, skillA: 10, skillB: 10, ultimate: 10 } })
+      const before = structuredClone(run)
+      const scene = await sceneOf('ShopInfo')
+      const layout = open({ scene, data: { run, from: 'Shop' } })
+      for (const page of ['build', 'stats']) {
+        ;(scene as { show(page: string): void }).show(page)
+        expect(problems(layout)).toEqual([])
+      }
+      expect(run).toEqual(before)
+    }
   })
 
   test.each([1, 2, 3])('chọn bí kíp, %i lựa chọn', async (count) => {

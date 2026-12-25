@@ -9,7 +9,7 @@ import { refundFor, type Worn } from '../rules/gear'
 import { isEligible, offerManuals } from '../rules/manuals'
 import { createRng } from '../rules/rng'
 import { openShop, rerollPrice, type Offer, type ShopState } from '../rules/shop'
-import { treeCost, type Learned } from '../rules/tree'
+import { buffsOf, treeCost, type Learned } from '../rules/tree'
 import { boundBuffs, loadoutOf } from './loadout'
 import { bossRelic, createWorld, type World } from './world'
 
@@ -94,12 +94,20 @@ export function finishWave(run: Run, world: World): Run {
 
 export function drawManuals(run: Run): ManualId[] {
   const rng = createRng(deriveSeed(run.seed, run.wave, MANUAL_STREAM))
-  return offerManuals(loadoutOf(run).skills, run.manuals, rng)
+  const { skills, hasBuff } = manualNeeds(run)
+  return offerManuals(skills, hasBuff, run.manuals, rng)
 }
 
 export function chooseManual(run: Run, id: ManualId): Run | null {
-  if (run.phase !== 'rest' || !run.manualOffer.includes(id) || !isEligible(id, loadoutOf(run).skills)) return null
+  if (run.phase !== 'rest' || !run.manualOffer.includes(id)) return null
+  const { skills, hasBuff } = manualNeeds(run)
+  if (!isEligible(id, skills, hasBuff)) return null
   return { ...run, manuals: [...run.manuals, id], manualOffer: [] }
+}
+
+function manualNeeds(run: Run) {
+  const { tree, skills } = loadoutOf(run)
+  return { skills, hasBuff: buffsOf(tree, run.learned).length > 0 }
 }
 
 export function buy(run: Run, offerIndex: number): Run | null {

@@ -1,12 +1,16 @@
+import { isBoss } from '../data/bosses'
 import { MANUAL_TUNING } from '../data/manuals'
 import { skillById } from '../data/skills'
 import type { OwnedSkill } from '../rules/build'
+import type { Point } from './arena'
+import { seenFrom } from './behaviors/landing'
 import { announce, nearest, reach } from './behaviors/shared'
 import { isRepeat, newCast, type Cast } from './cast'
-import { damageEnemy, knockback, strikeEnemy } from './combat'
+import { damageEnemy, healHero, knockback, strikeEnemy } from './combat'
 import type { Enemy } from './enemies'
 import { placeField } from './fields'
 import { isDashing } from './hero'
+import { applyStatus } from './statuses'
 import { markEnemy, pullIn, radiusScaleOf } from './variants'
 import type { World } from './world'
 
@@ -14,6 +18,8 @@ export interface ManualState {
   hits: number
   touches: Map<number, Touch>
   trail: { cast: Cast; x: number; y: number } | null
+  charge: { enemyId: number; count: number } | null
+  reliefReadyAt: number
 }
 
 interface Touch {
@@ -28,7 +34,57 @@ export interface PrimaryHit {
   crit: boolean
 }
 
-export const createManualState = (): ManualState => ({ hits: 0, touches: new Map(), trail: null })
+export const createManualState = (): ManualState => ({
+  hits: 0,
+  touches: new Map(),
+  trail: null,
+  charge: null,
+  reliefReadyAt: 0,
+})
+
+export function chargeChain(world: World, skill: OwnedSkill, first: Enemy | undefined, dealt: number): void {
+  if (!world.build.manuals.includes('tuDien') || skill.skillId !== 'lienLoi' || isRepeat(skill)) return
+  const { manual } = world
+  if (!first) {
+    manual.charge = null
+    return
+  }
+  const { every, scale } = MANUAL_TUNING.tuDien
+  const count = manual.charge?.enemyId === first.id ? manual.charge.count + 1 : 1
+  manual.charge = count < every ? { enemyId: first.id, count } : null
+  if (count === every) zap(world, first, dealt * scale)
+}
+
+export function raiseWard(world: World, skill: OwnedSkill, targets: readonly Enemy[]): void {
+  if (!world.build.manuals.includes('loiCuong') || skill.skillId !== 'loiTrong' || isRepeat(skill)) return
+  const { crowd, share, duration } = MANUAL_TUNING.loiCuong
+  if (targets.length < crowd && !targets.some((enemy) => isBoss(enemy.kind))) return
+  world.hero.ward = share * world.hero.maxHp
+  world.hero.wardTime = duration
+}
+
+export function slowAround(world: World, skill: OwnedSkill, { x, y }: Point): void {
+  if (!world.build.manuals.includes('phuDan') || skill.skillId !== 'tranPhu' || isRepeat(skill)) return
+  const { radius, power } = MANUAL_TUNING.phuDan
+  for (const enemy of world.grid.inCircle(x, y, radius)) applyStatus(enemy, 'slow', power)
+}
+
+export function callHeavenMight(world: World, skill: OwnedSkill): void {
+  if (!world.build.manuals.includes('thienUy') || skill.skillId !== 'thienKiep' || isRepeat(skill)) return
+  const [target] = seenFrom(world).seen.sort((a, b) => b.hp - a.hp)
+  if (!target) return
+  world.events.push({ type: 'skyBolt', x: target.x, y: target.y, kind: target.kind })
+  strikeEnemy(world, target, { skill, damage: 0, scale: MANUAL_TUNING.thienUy.scale, secondary: true })
+}
+
+export function relieve(world: World): void {
+  const { hero, manual, build } = world
+  const missing = hero.maxHp - hero.hp
+  if (!build.manuals.includes('duLuc') || world.time < manual.reliefReadyAt || missing <= 0) return
+  const { share, cooldown } = MANUAL_TUNING.duLuc
+  manual.reliefReadyAt = world.time + cooldown
+  healHero(world, missing * share)
+}
 
 export function triggerManuals(world: World, enemy: Enemy, hit: PrimaryHit): void {
   const { manuals } = world.build

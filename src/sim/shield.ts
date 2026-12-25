@@ -1,4 +1,5 @@
 import { STEP, countdown } from './arena'
+import type { Hero } from './hero'
 import { neigongOf } from './neigong'
 import type { World } from './world'
 
@@ -8,6 +9,7 @@ export function shieldCapacity(world: World): number {
 
 export function stepShield(world: World): void {
   const { hero } = world
+  stepWard(hero)
   const { shield } = neigongOf(world)
   if (!shield) return
   hero.shieldDelay = countdown(hero.shieldDelay)
@@ -20,9 +22,17 @@ export function stepShield(world: World): void {
 export function absorbWithShield(world: World, amount: number): number {
   const { hero } = world
   hero.shieldDelay = neigongOf(world).shield?.delay ?? 0
-  const absorbed = Math.min(hero.shield, amount)
+  const warded = Math.min(hero.ward, amount)
+  const shielded = Math.min(hero.shield, amount - warded)
+  const absorbed = warded + shielded
   if (absorbed === 0) return amount
-  hero.shield -= absorbed
+  hero.ward -= warded
+  hero.shield -= shielded
   world.events.push({ type: 'shieldHit', x: hero.x, y: hero.y, amount: absorbed })
   return amount - absorbed
+}
+
+function stepWard(hero: Hero): void {
+  hero.wardTime = countdown(hero.wardTime)
+  if (hero.wardTime === 0) hero.ward = 0
 }

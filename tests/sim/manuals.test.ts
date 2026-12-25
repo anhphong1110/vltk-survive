@@ -62,8 +62,8 @@ describe('mời bí kíp giữa các màn', () => {
   })
 
   test('chỉ mời bí kíp dùng được', () => {
-    const only = drawManuals(inShop({ wave: 2 }))
-    expect([...only].sort()).toEqual(['nguLoi', 'phongLoiBo', 'vanQuan'])
+    const only = seeds({})
+    expect([...new Set(only)].sort()).toEqual(['hanhVan', 'nguLoi', 'phongLoiBo', 'tuDien', 'vanQuan'])
     expect(chooseManual({ ...inShop({ wave: 2 }), manualOffer: ['amDuong'] }, 'amDuong')).toBeNull()
 
     const drum = { learned: { root: 1, skillA: 1 }, wave: 2 }
@@ -76,7 +76,7 @@ describe('mời bí kíp giữa các màn', () => {
   })
 
   test('còn một bí kíp dùng được thì chỉ mời một, hết thì bỏ qua', () => {
-    const taken: ManualId[] = ['nguLoi', 'vanQuan']
+    const taken: ManualId[] = ['nguLoi', 'vanQuan', 'tuDien', 'hanhVan']
     expect(clearedAt(4, { manuals: taken }).manualOffer).toEqual(['phongLoiBo'])
     const empty = clearedAt(4, { manuals: [...taken, 'phongLoiBo'] })
     expect(empty.manualOffer).toEqual([])

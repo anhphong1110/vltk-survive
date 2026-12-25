@@ -47,12 +47,13 @@ export function hasEffect(skill: OwnedSkill, effect: Level3Effect): boolean {
   return formOf(skill.level) >= 3 && level3EffectOf(skill.skillId, skill.variant) === effect
 }
 
-export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void {
-  if (enemy.dead) return
+export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): number {
+  if (enemy.dead) return 0
   const { skill } = source
   if (!skill || source.raw) {
     enemy.lastHit = source.damage
-    return damageEnemy(world, enemy, source.damage, false)
+    damageEnemy(world, enemy, source.damage, false)
+    return source.damage
   }
   const context = {
     distance: Math.hypot(enemy.x - world.hero.x, enemy.y - world.hero.y),
@@ -69,11 +70,12 @@ export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void
   damageEnemy(world, enemy, amount, hit.crit)
   const push = pushDistance(skill, source.secondary)
   if (!enemy.dead && !source.burst && push > 0) knockback(world, enemy, source.cast, push)
-  if (source.burst || source.secondary || isRepeat(skill)) return
+  if (source.burst || source.secondary || isRepeat(skill)) return amount
   if (enemy.dead) onPrimaryKill(world, enemy)
   detonateMark(world, enemy, skill, source.cast)
   triggerManuals(world, enemy, { skill, amount, crit: hit.crit })
   triggerGear(world, enemy, { skill, amount, crit: hit.crit })
+  return amount
 }
 
 function pushDistance(skill: OwnedSkill, secondary?: boolean): number {

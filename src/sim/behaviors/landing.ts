@@ -3,6 +3,7 @@ import { queueBurst } from '../blasts'
 import type { Cast } from '../cast'
 import { strikeEnemy } from '../combat'
 import { isInside, viewRect, type Point } from '../arena'
+import { slowAround } from '../manuals'
 import type { World } from '../world'
 import { nearest } from './shared'
 
@@ -10,11 +11,14 @@ export const TARGET_REACH = 220
 
 export function landStrikes(world: World, owned: OwnedSkill, points: readonly Point[], radius: number, cast: Cast, scale = 1): void {
   for (const { x, y } of points) {
+    let struck = false
     for (const enemy of world.grid.inCircle(x, y, radius)) {
       if (cast.struck?.has(enemy.id) || (cast.bounds && !isInside(cast.bounds, enemy))) continue
       cast.struck?.add(enemy.id)
       strikeEnemy(world, enemy, { skill: owned, cast, damage: 0, scale })
+      struck = true
     }
+    if (struck) slowAround(world, owned, { x, y })
     queueBurst(world, owned, cast, x, y)
   }
 }

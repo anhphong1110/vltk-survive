@@ -1,7 +1,7 @@
 import { manualById } from '../data/manuals'
 import { relicById } from '../data/relics'
 import { ELEMENT_NAMES, sectById } from '../data/sects'
-import { ELEMENTS, type Stats } from '../data/types'
+import { ELEMENTS, type RelicId, type Stats } from '../data/types'
 import { RESONANCE_TIERS, sectRanks, type Build, type OwnedSkill } from '../rules/build'
 import { COUNTER_MULTIPLIER } from '../rules/damage'
 import { overcomes } from '../rules/elements'
@@ -12,8 +12,8 @@ import { formatNumber } from './statText'
 
 export interface ShopInfoView {
   stats: string[]
-  relics: string[]
-  manuals: string[]
+  relics: { id: RelicId; name: string; description: string }[]
+  manuals: { name: string; effect: string }[]
   resonance: string[]
   sets: ActiveSet[]
   counter: string[]
@@ -23,8 +23,14 @@ export function shopInfoView(run: Run): ShopInfoView {
   const { skills, build } = loadoutOf(run)
   return {
     stats: statLines(build.stats),
-    relics: run.relics.map((id) => relicById(id).name),
-    manuals: run.manuals.map((id) => manualById(id).name),
+    relics: run.relics.map((id) => {
+      const { name, description } = relicById(id)
+      return { id, name, description }
+    }),
+    manuals: run.manuals.map((id) => {
+      const { name, effect } = manualById(id)
+      return { name, effect }
+    }),
     resonance: resonanceLines(run, skills, build),
     sets: activeSets(run.worn),
     counter: counterLines(),

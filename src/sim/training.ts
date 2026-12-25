@@ -57,6 +57,8 @@ function refit(world: World): void {
   const { hero, build } = world
   hero.hp = hero.maxHp = build.stats.hp
   hero.shield = shieldCapacity(world)
+  hero.ward = 0
+  hero.swiftTime = 0
   world.gear = createGearState()
 }
 

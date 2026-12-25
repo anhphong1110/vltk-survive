@@ -154,8 +154,8 @@ export function rest(run: Run, lane: Lane): Run {
 }
 
 const MANUAL_WISHES: Record<Lane, ManualId[]> = {
-  a: ['nguLoi', 'amDuong', 'thienNhan', 'phongLoiBo', 'vanQuan', 'diHoa'],
-  b: ['diHoa', 'thienNhan', 'vanQuan', 'nguLoi', 'phongLoiBo', 'amDuong'],
+  a: ['nguLoi', 'amDuong', 'thienNhan', 'phongLoiBo', 'vanQuan', 'diHoa', 'loiCuong', 'tuDien', 'thienUy', 'phuDan', 'duLuc', 'hanhVan'],
+  b: ['diHoa', 'thienNhan', 'vanQuan', 'nguLoi', 'phongLoiBo', 'amDuong', 'tuDien', 'phuDan', 'thienUy', 'loiCuong', 'duLuc', 'hanhVan'],
 }
 
 function pickManual(run: Run, lane: Lane): Run {

@@ -1,11 +1,13 @@
-import { MANUALS } from '../../../src/data/manuals'
+import { MANUAL_WAVES, MANUALS } from '../../../src/data/manuals'
 import { GEAR_SETS, type GearSet } from '../../../src/data/gearSets'
 import { gearById, GEAR } from '../../../src/data/gear'
 import { relicById } from '../../../src/data/relics'
 import type { GearSlot, RelicId } from '../../../src/data/types'
 import type { VariantId } from '../../../src/data/variants'
+import type { OwnedSkill } from '../../../src/rules/build'
 import type { Worn } from '../../../src/rules/gear'
 import { evaluateGear, reachedTiers, setCounts } from '../../../src/rules/gearSets'
+import { isEligible } from '../../../src/rules/manuals'
 
 export interface Journey {
   worn: Worn
@@ -35,35 +37,18 @@ export interface Manual {
 
 export type SetStatus = 'missing' | 'collected' | 'activated'
 
-export const CAMPAIGN_MANUAL_WAVES: readonly number[] = [2, 4, 8, 12, 16]
+export const CAMPAIGN_MANUAL_WAVES = MANUAL_WAVES
 const OFFER_SIZE = 3
 
-const NEW_MANUALS: readonly Manual[] = [
-  { id: 'tuDien', name: 'Tụ Điện', effect: 'Ba Liên Lôi liên tiếp cùng trúng một địch ở tia đầu thì gây thêm sát thương.', condition: 'Cần Liên Lôi.' },
-  { id: 'loiCuong', name: 'Lôi Cương', effect: 'Một sóng trúng từ ba địch hoặc một trùm thì nhận khiên tạm.', condition: 'Cần Lôi Trống.' },
-  { id: 'phuDan', name: 'Phù Dẫn', effect: 'Phù trúng địch làm chậm quanh điểm chạm.', condition: 'Cần Trấn Phù.' },
-  { id: 'thienUy', name: 'Thiên Uy', effect: 'Thiên Kiếp gọi thêm một tia vào địch còn nhiều máu nhất trong tầm nhìn.', condition: 'Cần Thiên Kiếp.' },
-  { id: 'hanhVan', name: 'Hành Vân', effect: 'Lướt né rồi chạy nhanh trong chốc lát, không kéo dài miễn sát thương.', condition: 'Hợp mọi lối.' },
-  { id: 'duLuc', name: 'Dư Lực', effect: 'Bật buff thành công thì hồi một phần máu đã mất; hai phím dùng chung hồi.', condition: 'Cần ít nhất một buff.' },
-]
+export const ALL_MANUALS = MANUALS
 
-export const ALL_MANUALS: readonly Manual[] = [...MANUALS, ...NEW_MANUALS]
-
-const NEEDS: Record<string, (known: Known) => boolean> = {
-  diHoa: k => k.variants.includes('loiAn') && (k.skills.includes('tranPhu') || k.skills.includes('loiTrong')),
-  amDuong: k => k.skills.includes('loiTrong'),
-  thienNhan: k => k.skills.length >= 2,
-  tuDien: k => k.skills.includes('lienLoi'),
-  loiCuong: k => k.skills.includes('loiTrong'),
-  phuDan: k => k.skills.includes('tranPhu'),
-  thienUy: k => k.skills.includes('thienKiep'),
-  duLuc: k => k.buffs >= 1,
-}
+const owned = ({ skills, variants }: Known): OwnedSkill[] =>
+  skills.map(skillId => ({ skillId, level: 1, variant: skillId === 'lienLoi' && variants.includes('loiAn') ? 'loiAn' : undefined }))
 
 export function manualOffer(wave: number, taken: readonly string[], known: Known): Manual[] {
   const turn = CAMPAIGN_MANUAL_WAVES.indexOf(wave)
   if (turn < 0) return []
-  const eligible = ALL_MANUALS.filter(m => !taken.includes(m.id) && (NEEDS[m.id]?.(known) ?? true))
+  const eligible = ALL_MANUALS.filter(m => !taken.includes(m.id) && isEligible(m.id, owned(known), known.buffs > 0))
   const start = (turn * OFFER_SIZE) % Math.max(1, eligible.length)
   return [...eligible.slice(start), ...eligible.slice(0, start)].slice(0, OFFER_SIZE)
 }

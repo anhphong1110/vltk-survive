@@ -20,9 +20,18 @@ describe('bảng thông tin trong tiệm', () => {
     ])
   })
 
-  test('bảo vật đang mang theo tên', () => {
-    expect(shopInfoView(run()).relics).toEqual(['Hổ Phù Hắc Lâm'])
+  test('bảo vật đang mang kèm mô tả', () => {
+    expect(shopInfoView(run()).relics).toEqual([
+      { id: 'hoPhuHacLam', name: 'Hổ Phù Hắc Lâm', description: 'Cứ 12 giây gọi hai lâu la đánh giúp' },
+    ])
     expect(shopInfoView(inShop()).relics).toEqual([])
+  })
+
+  test('bí kíp đã chọn kèm tác dụng', () => {
+    const [first] = shopInfoView(inShop({ manuals: ['tuDien'] })).manuals
+    expect(first.name).toBe('Tụ Điện')
+    expect(first.effect).toContain('Liên Lôi')
+    expect(shopInfoView(inShop()).manuals).toEqual([])
   })
 
   test('mốc bộ đang đạt liệt kê theo bộ', () => {

@@ -3,7 +3,7 @@ import { queueBurst } from '../blasts'
 import { isRepeat, newCast, type Cast } from '../cast'
 import { hasEffect, spendHealth, strikeEnemy } from '../combat'
 import { queueEchoes } from '../echoes'
-import { queueReverseWave } from '../manuals'
+import { queueReverseWave, raiseWard } from '../manuals'
 import { spawnShot } from '../shots'
 import { radiusScaleOf, shapeWave } from '../variants'
 import type { World } from '../world'
@@ -23,6 +23,7 @@ export const castNova: CastFn = (world, owned, def, level) => {
   announce(world, owned, radius, [world.hero])
   if (costsBlood && !isRepeat(owned)) spendHealth(world, BLOOD_PRICE)
   shapeWave(world, owned, targets, radius)
+  raiseWard(world, owned, targets)
   const cast = newCast()
   const struck = targets.slice(0, MAX_BURSTS)
   const burstPoints = owned.variant === 'dayRa' ? struck : struck.map(({ x, y }) => ({ x, y }))

@@ -7,6 +7,7 @@ import { newCast } from '../cast'
 import { strikeEnemy } from '../combat'
 import type { Enemy } from '../enemies'
 import { gearBounces } from '../gearEffects'
+import { chargeChain } from '../manuals'
 import { neigongOf } from '../neigong'
 import { markEnemy, returningHop } from '../variants'
 import type { Target, World } from '../world'
@@ -30,11 +31,16 @@ export const castChain: CastFn = (world, owned, def, level) => {
   }
   const missed = visited.size === 0
   announce(world, owned, hop, missed ? [ahead(world, hop)] : points)
-  if (missed) return true
+  if (missed) {
+    chargeChain(world, owned, undefined, 0)
+    return true
+  }
   const cast = newCast()
+  const [first] = visited
   for (const enemy of visited) {
-    strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
+    const dealt = strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
     if (owned.variant === 'loiAn') markEnemy(enemy)
+    if (enemy === first) chargeChain(world, owned, first, dealt)
   }
   queueBurst(world, owned, cast, from.x, from.y)
   return true
@@ -51,10 +57,12 @@ function castReturningChain(world: World, owned: OwnedSkill, hop: number, bounce
     const repeat = visited.has(next)
     visited.add(next)
     points.push({ x: next.x, y: next.y, kind: next.kind })
-    strikeEnemy(world, next, { skill: owned, cast, damage: 0, scale: repeat ? repeatScale : 1 })
+    const dealt = strikeEnemy(world, next, { skill: owned, cast, damage: 0, scale: repeat ? repeatScale : 1 })
+    if (points.length === 1) chargeChain(world, owned, next, dealt)
     next = returningHop(world, next, hop, visited)
   }
   const last = points.at(-1)
+  if (!last) chargeChain(world, owned, undefined, 0)
   announce(world, owned, hop, last ? points : [ahead(world, hop)])
   if (last) queueBurst(world, owned, cast, last.x, last.y)
   return true
