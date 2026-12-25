@@ -25,8 +25,16 @@ describe('bảng thông tin trong tiệm', () => {
     expect(shopInfoView(inShop()).relics).toEqual([])
   })
 
-  test('tương khắc đọc từ luật', () => {
-    expect(shopInfoView(run()).counter).toEqual([
+  test('mốc bộ đang đạt liệt kê theo bộ', () => {
+    expect(shopInfoView(run()).sets).toEqual([
+      { title: 'Thiên Lôi 1/5', tiers: [] },
+      { title: 'Huyền Vũ 1/5', tiers: [] },
+    ])
+    const paired = inShop({ worn: { robe: 'giapDaTrau', weapon: 'canGoTao' } })
+    expect(shopInfoView(paired).sets).toEqual([{ title: 'Huyền Vũ 2/5', tiers: ['2: Giáp +3'] }])
+  })
+
+  test('tương khắc đọc từ luật', () => {    expect(shopInfoView(run()).counter).toEqual([
       'Chiêu đánh quái thuộc hành bị khắc gây +25% sát thương.',
       'Kim khắc Mộc · Mộc khắc Thổ · Thổ khắc Thủy · Thủy khắc Hỏa · Hỏa khắc Kim',
     ])

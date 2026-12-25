@@ -102,6 +102,9 @@ export interface GearDef {
   slot: GearSlot
   rarity: Rarity
   modifiers: Partial<Stats>
+  setId?: string
+  element?: Element
+  hidden?: Partial<Stats>
 }
 
 export type RelicId = 'hoPhuHacLam' | 'denHongCham' | 'songDaoKhuyet' | 'matNaVoDien'

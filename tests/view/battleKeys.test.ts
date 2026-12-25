@@ -31,6 +31,13 @@ describe('phím trong trận', () => {
     expect(battleKey('Space', false, over)).toBeNull()
   })
 
+  test('B mở Trang Bị chỉ ở sân tập, lúc đang đánh', () => {
+    expect(battleKey('KeyB', false, { ...fighting, training: true })).toBe('gear')
+    expect(battleKey('KeyB', true, { ...fighting, training: true })).toBeNull()
+    expect(battleKey('KeyB', false, { ...paused, training: true })).toBeNull()
+    expect(battleKey('KeyB', false, fighting)).not.toBe('gear')
+  })
+
   test('K mở Võ Công chỉ ở sân tập, lúc đang đánh', () => {
     expect(battleKey('KeyK', false, { ...fighting, training: true })).toBe('arts')
     expect(battleKey('KeyK', true, { ...fighting, training: true })).toBeNull()

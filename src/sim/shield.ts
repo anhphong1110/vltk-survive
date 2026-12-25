@@ -12,7 +12,9 @@ export function stepShield(world: World): void {
   if (!shield) return
   hero.shieldDelay = countdown(hero.shieldDelay)
   if (hero.shieldDelay > 0) return
-  hero.shield = Math.min(shieldCapacity(world), hero.shield + shield.regenPerSecond * hero.maxHp * STEP)
+  const capacity = shieldCapacity(world)
+  if (hero.shield >= capacity) return
+  hero.shield = Math.min(capacity, hero.shield + shield.regenPerSecond * hero.maxHp * STEP)
 }
 
 export function absorbWithShield(world: World, amount: number): number {

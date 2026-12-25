@@ -1,7 +1,9 @@
 import { ARENA, countdown, isInside, type Point } from './arena'
 import { spawnEnemy, type Enemy } from './enemies'
+import { createGearState } from './gearEffects'
 import { boundBuffs, loadoutOf } from './loadout'
 import type { Run } from './run'
+import { shieldCapacity } from './shield'
 import { readySlot, type BuffLoadout } from '../rules/buffs'
 import type { OwnedSkill } from '../rules/build'
 import type { World } from './world'
@@ -48,6 +50,14 @@ export function syncLoadout(world: World, run: Run): void {
   syncSkills(world, skills)
   world.build = build
   syncBuffs(world, boundBuffs(run, tree))
+  refit(world)
+}
+
+function refit(world: World): void {
+  const { hero, build } = world
+  hero.hp = hero.maxHp = build.stats.hp
+  hero.shield = shieldCapacity(world)
+  world.gear = createGearState()
 }
 
 function revive(world: World): void {

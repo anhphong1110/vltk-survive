@@ -11,6 +11,7 @@ import type { Cast } from './cast'
 import { dropCoins } from './coins'
 import type { Enemy } from './enemies'
 import { DEATH_RATTLES } from './enemyBrains'
+import { gearDamageScale, gearHurt, triggerGear } from './gearEffects'
 import { blockWithGuard } from './guards'
 import { isDashing, type Hero } from './hero'
 import { triggerManuals } from './manuals'
@@ -58,7 +59,7 @@ export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void
     damageBonus: buffBonus(world, 'damage'),
   }
   const hit = hitDamage(skill, world.build, context, world.rng)
-  const amount = hit.amount * (source.scale ?? 1) * damageScaleOf(skill)
+  const amount = hit.amount * (source.scale ?? 1) * damageScaleOf(skill) * gearDamageScale(world, skill)
   const leech = source.burst ? heroLeech(world) : skillLeech(world, skill)
   if (!source.burst) afflict(world, enemy, skill, amount, leech)
   enemy.lastHit = amount
@@ -69,6 +70,7 @@ export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void
   if (source.burst || source.secondary) return
   detonateMark(world, enemy, skill, source.cast)
   triggerManuals(world, enemy, { skill, amount, crit: hit.crit })
+  triggerGear(world, enemy, { skill, amount, crit: hit.crit })
 }
 
 function pushDistance(skill: OwnedSkill, secondary?: boolean): number {
@@ -142,6 +144,7 @@ export function damageHero(world: World, raw: number, source: Enemy | null): voi
   const { hero } = world
   if (world.status !== 'fighting' || isDashing(hero)) return
   const hurt = damageTaken(raw, world.build.stats.armor, buffBonus(world, 'guard')) * braceFactor(hero)
+  gearHurt(world, hurt, source)
   const amount = absorbWithShield(world, blockWithGuard(world, hurt, source))
   if (amount === 0) return
   hero.hp = Math.max(0, hero.hp - amount)

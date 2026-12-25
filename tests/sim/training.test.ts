@@ -4,9 +4,11 @@ import type { VariantId } from '../../src/data/variants'
 import { ARENA, isInside } from '../../src/sim/arena'
 import { learn, undoLearn } from '../../src/sim/arts'
 import { damageEnemy, knockback } from '../../src/sim/combat'
-import { createBattle, startTraining, type Run } from '../../src/sim/run'
+import { createBattle, startRun, startTraining, type Run } from '../../src/sim/run'
 import { restEvents, stepBattle } from '../../src/sim/runEvents'
 import { stepTraining, syncLoadout } from '../../src/sim/training'
+import { clearTrainingGear, equipTraining, equipTrainingSet } from '../../src/sim/trainingGear'
+import { GEAR_SETS } from '../../src/data/gearSets'
 import { STEP, type World } from '../../src/sim/world'
 import { IDLE, run as advance } from './setup'
 
@@ -170,6 +172,38 @@ describe('sân tập', () => {
     const active = world.buffs[0]!
     syncLoadout(world, learn(studied, 'sharedBuff')!)
     expect(world.buffs[0]).toEqual({ ...active, level: 2 })
+  })
+
+  test('mặc thử đồ bộ: đổi chỉ số, máu và hiệu ứng ngay trong trận, không tốn vàng hay ghi tiến trình', () => {
+    const { run, world } = yard()
+    const full = equipTrainingSet(run, 'huyenVu')!
+    world.gear.stormClock = 5
+    syncLoadout(world, full)
+
+    expect(Object.keys(full.worn)).toHaveLength(5)
+    expect(full.gold).toBe(run.gold)
+    expect(full.shop).toBeNull()
+    expect(world.build.gear.effects).toContain('tranThe')
+    expect(world.hero.maxHp).toBe(world.build.stats.hp)
+    expect(world.hero.hp).toBe(world.hero.maxHp)
+    expect(world.gear.stormClock).toBe(0)
+    expect(restEvents(full)).toEqual([])
+
+    const mixed = equipTraining(full, 'robe', GEAR_SETS[0].pieceIds[1])!
+    expect(mixed.worn.robe).toBe('aoBongDay')
+    const bare = clearTrainingGear(mixed)!
+    syncLoadout(world, bare)
+    expect(bare.worn).toEqual({})
+    expect(world.hero.maxHp).toBe(createBattle(run).hero.maxHp)
+    expect(equipTraining(mixed, 'robe', null)!.worn.robe).toBeUndefined()
+  })
+
+  test('chỉ sân tập mới được mặc thử, và món phải đúng vị trí', () => {
+    const real = startRun('truongCo', 'chinhTong', 7)
+    expect(equipTrainingSet(real, 'thienLoi')).toBeNull()
+    expect(equipTraining(real, 'robe', 'aoBongDay')).toBeNull()
+    expect(clearTrainingGear(real)).toBeNull()
+    expect(equipTraining(startTraining('truongCo', 7), 'hat', 'aoBongDay')).toBeNull()
   })
 
   test('hoàn lại ở sân tập bỏ chiêu khỏi trận cùng thú và vòng xoay của nó', () => {

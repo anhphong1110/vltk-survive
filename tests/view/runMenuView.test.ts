@@ -16,8 +16,10 @@ describe('menu giữa lượt chơi', () => {
     expect(page.focus).toBe(page.buttons[0].id)
   })
 
-  test('sân tập có thêm nút Võ Công, bấm ra ngoài khung thì chơi tiếp, về menu không báo mất lượt', () => {
-    expect(labels(runMenuPage('root', 'training'))).toEqual(['Chơi tiếp', 'Võ Công', 'Tùy chọn', 'Về menu'])
+  test('sân tập có thêm nút Võ Công và Trang Bị, bấm ra ngoài khung thì chơi tiếp, về menu không báo mất lượt', () => {
+    const page = runMenuPage('root', 'training')
+    expect(labels(page)).toEqual(['Chơi tiếp', 'Võ Công', 'Trang Bị', 'Tùy chọn', 'Về menu'])
+    expect(page.buttons[2].action).toEqual({ type: 'gear' })
     expect(runMenuClick('root', 'training', false)).toEqual({ type: 'resume' })
     expect(runMenuPage('confirm', 'training').lines.join(' ')).not.toContain('Lượt chơi này sẽ mất')
   })

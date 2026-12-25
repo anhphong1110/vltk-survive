@@ -1,7 +1,8 @@
 import type { Scene } from 'phaser'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { characterById } from '../../src/data/characters'
-import { GEAR } from '../../src/data/gear'
+import { GEAR, gearById } from '../../src/data/gear'
+import { GEAR_SETS } from '../../src/data/gearSets'
 import { MANUALS } from '../../src/data/manuals'
 import { GEAR_SLOTS } from '../../src/data/types'
 import { characterCards, cardDetail } from '../../src/view/selectView'
@@ -25,6 +26,8 @@ const fonts: Record<string, Font> = {}
 const SLACK = 0.5
 
 const relics = RELICS.map((relic) => relic.id)
+const dress = (ids: readonly string[]) => Object.fromEntries(ids.map((id) => [gearById(id).slot, id]))
+const MIXED = [...GEAR_SETS[0].pieceIds.slice(0, 3), ...GEAR_SETS[1].pieceIds.slice(3)]
 const veteran: Progress = {
   ...createProgress(),
   relics,
@@ -155,6 +158,31 @@ describe('chữ nằm gọn trong khung với phông Be Vietnam Pro', () => {
         const run = inShop({ gold: 0, worn: { [slot]: worn.id }, wave: 4 }, offers)
         expect(problems(open({ scene: await sceneOf('Shop'), data: { run } }))).toEqual([])
       }
+    }
+  })
+
+  test('mọi món xem trước trên bộ đồ đang mặc', async () => {
+    for (const set of GEAR_SETS) {
+      const worn = Object.fromEntries(set.pieceIds.map((id) => [gearById(id).slot, id]))
+      for (const gear of GEAR) {
+        const run = inShop({ worn, gold: 99999 }, [offer({ gearId: gear.id })])
+        expect(problems(open({ scene: await sceneOf('GearPreview'), data: { run, index: 0, from: 'Shop' } }))).toEqual([])
+      }
+    }
+  })
+
+  test('cửa hàng với bộ đồ trọn và phối 3+2', async () => {
+    for (const worn of [...GEAR_SETS.map((set) => set.pieceIds), MIXED]) {
+      const run = inShop({ worn: dress(worn), gold: 99999 }, GEAR_SETS[1].pieceIds.slice(0, 4).map((gearId) => offer({ gearId })))
+      expect(problems(open({ scene: await sceneOf('Shop'), data: { run } }))).toEqual([])
+      expect(problems(open({ scene: await sceneOf('ShopInfo'), data: { run: { ...run, relics, learned: { root: 10 } }, from: 'Shop' } }))).toEqual([])
+    }
+  })
+
+  test('mặc thử ở sân tập', async () => {
+    for (const worn of [[], ...GEAR_SETS.map((set) => set.pieceIds), MIXED]) {
+      const run = { ...startTraining('truongCo', 1), worn: dress(worn) }
+      expect(problems(open({ scene: await sceneOf('TrainingGear'), data: { run, from: 'Battle' } }))).toEqual([])
     }
   })
 

@@ -6,6 +6,7 @@ export type RunMenuAction =
   | { type: 'resume' }
   | { type: 'leave' }
   | { type: 'arts' }
+  | { type: 'gear' }
   | { type: 'show'; screen: RunMenuScreen; focus?: string }
 
 export interface RunMenuButton {
@@ -37,13 +38,18 @@ export function runMenuClick(screen: RunMenuScreen, context: RunContext, insideP
 
 function rootPage(context: RunContext): RunMenuPage {
   const fighting = context !== 'shop'
-  const arts: RunMenuButton[] = context === 'training' ? [{ id: 'arts', label: 'Võ Công', action: { type: 'arts' } }] : []
+  const training: RunMenuButton[] = context === 'training'
+    ? [
+        { id: 'arts', label: 'Võ Công', action: { type: 'arts' } },
+        { id: 'gear', label: 'Trang Bị', action: { type: 'gear' } },
+      ]
+    : []
   return {
     title: fighting ? 'Tạm dừng' : 'Tạm nghỉ',
     lines: [fighting ? 'Esc hoặc bấm ra ngoài khung để chơi tiếp' : 'Esc để quay lại'],
     buttons: [
       { id: 'continue', label: 'Chơi tiếp', action: { type: 'resume' } },
-      ...arts,
+      ...training,
       { id: 'settings', label: 'Tùy chọn', action: { type: 'show', screen: 'settings' } },
       { id: 'menu', label: 'Về menu', action: { type: 'show', screen: 'confirm' } },
     ],

@@ -1,6 +1,8 @@
 import type { Scene } from 'phaser'
 
-export function openOverlay(scene: Scene, key: 'RunMenu' | 'ShopInfo' | 'Arts', data: object = {}): void {
+export type OverlayKey = 'RunMenu' | 'ShopInfo' | 'Arts' | 'GearPreview' | 'TrainingGear'
+
+export function openOverlay(scene: Scene, key: OverlayKey, data: object = {}): void {
   scene.scene.pause()
   scene.scene.launch(key, { from: scene.scene.key, ...data })
 }

@@ -7,6 +7,7 @@ import type { BaseStats, CharacterDef, ModeId, NeigongId, SectId, Stats } from '
 import type { VariantId } from '../data/variants'
 import { generates } from './elements'
 import type { SkillRank } from './form'
+import { evaluateGear, type GearBonuses } from './gearSets'
 
 export interface OwnedSkill {
   skillId: string
@@ -21,6 +22,7 @@ export interface Build {
   neigong: NeigongId | null
   perks: Partial<Record<PerkId, number>>
   manuals: readonly ManualId[]
+  gear: GearBonuses
 }
 
 export const RESONANCE_TIERS = [
@@ -41,8 +43,10 @@ export function computeBuild(
   manuals: Build['manuals'] = [],
 ): Build {
   const sects = skills.map((skill) => skillById(skill.skillId).sect)
+  const gear = evaluateGear(Object.fromEntries(gearIds.map((id) => [gearById(id).slot, id])))
   return {
-    stats: computeStats(character.base, gearIds),
+    gear,
+    stats: computeStats(character.base, gearIds, gear.stats),
     resonance: mode === 'loanVo' ? {} : computeResonance(skills),
     generation: mode === 'chinhTong' ? 0 : computeGeneration(sects),
     neigong: mode === 'loanVo' ? null : character.neigong,
@@ -51,10 +55,10 @@ export function computeBuild(
   }
 }
 
-function computeStats(base: BaseStats, gearIds: string[]): Stats {
+function computeStats(base: BaseStats, gearIds: string[], bonus: Partial<Stats>): Stats {
   const stats: Stats = { ...base, damage: 100, crit: 0.05, leech: 0, dashCooldown: 3, luck: 0 }
-  for (const gearId of gearIds) {
-    for (const [key, value] of Object.entries(gearById(gearId).modifiers)) {
+  for (const modifiers of [...gearIds.map((id) => gearById(id).modifiers), bonus]) {
+    for (const [key, value] of Object.entries(modifiers)) {
       stats[key as keyof Stats] += value
     }
   }

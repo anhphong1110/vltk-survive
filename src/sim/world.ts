@@ -21,6 +21,7 @@ import { collectAllCoins, stepCoins, type Coin } from './coins'
 import { stepEchoes, type Echo } from './echoes'
 import { stepEnemies, type ActorKind, type Enemy } from './enemies'
 import { stepFields, type Field } from './fields'
+import { createGearState, stepGear, type GearState } from './gearEffects'
 import { createGrid, type Grid } from './grid'
 import { stepGuards, type Guard } from './guards'
 import { createHero, stepHero, type Hero } from './hero'
@@ -103,6 +104,7 @@ export interface World {
   lastEnemyId: number
   training: TrainingPost[] | null
   manual: ManualState
+  gear: GearState
 }
 
 export function createWorld(setup: {
@@ -151,6 +153,7 @@ export function createWorld(setup: {
     lastEnemyId: 0,
     training: training ? trainingPosts() : null,
     manual: createManualState(),
+    gear: createGearState(),
   }
   world.hero.shield = shieldCapacity(world)
   const { boss } = waveDef(wave)
@@ -173,6 +176,7 @@ export function stepWorld(world: World, input: Input): void {
   world.grid.rebuild(world.enemies)
   separateEnemies(world)
   world.grid.rebuild(world.enemies)
+  stepGear(world)
   stepEchoes(world)
   stepSkills(world)
   stepSummons(world)

@@ -7,6 +7,7 @@ import { COUNTER_MULTIPLIER } from '../rules/damage'
 import { overcomes } from '../rules/elements'
 import { loadoutOf } from '../sim/loadout'
 import type { Run } from '../sim/run'
+import { activeSets, type ActiveSet } from './gearText'
 import { formatNumber } from './statText'
 
 export interface ShopInfoView {
@@ -14,6 +15,7 @@ export interface ShopInfoView {
   relics: string[]
   manuals: string[]
   resonance: string[]
+  sets: ActiveSet[]
   counter: string[]
 }
 
@@ -24,6 +26,7 @@ export function shopInfoView(run: Run): ShopInfoView {
     relics: run.relics.map((id) => relicById(id).name),
     manuals: run.manuals.map((id) => manualById(id).name),
     resonance: resonanceLines(run, skills, build),
+    sets: activeSets(run.worn),
     counter: counterLines(),
   }
 }

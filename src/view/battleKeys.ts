@@ -7,14 +7,16 @@ export interface BattleState {
   training?: boolean
 }
 
-export type BattleCommand = 'pause' | 'continue' | 'control' | 'arts'
+export type BattleCommand = 'pause' | 'continue' | 'control' | 'arts' | 'gear'
 
 const CONTINUE_KEYS = ['Enter', 'NumpadEnter']
 const CONTINUE_CLICK_DELAY = 0.6
+const TRAINING_PAGES: Partial<Record<string, BattleCommand>> = { KeyK: 'arts', KeyB: 'gear' }
 
 export function battleKey(code: string, repeat: boolean, { over, paused, training }: BattleState): BattleCommand | null {
   if (code === 'Escape') return repeat || over || paused ? null : 'pause'
-  if (code === 'KeyK' && training) return repeat || over || paused ? null : 'arts'
+  const page = training ? TRAINING_PAGES[code] : undefined
+  if (page) return repeat || over || paused ? null : page
   if (CONTINUE_KEYS.includes(code)) return over && !repeat ? 'continue' : null
   const repeatedDash = code === 'Space' && repeat
   return over || paused || repeatedDash ? null : 'control'

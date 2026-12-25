@@ -6,13 +6,14 @@ import { queueBurst } from '../blasts'
 import { newCast } from '../cast'
 import { strikeEnemy } from '../combat'
 import type { Enemy } from '../enemies'
+import { gearBounces } from '../gearEffects'
 import { neigongOf } from '../neigong'
 import { markEnemy, returningHop } from '../variants'
 import type { Target, World } from '../world'
 import { announce, nearest, reach, type CastFn } from './shared'
 
 export const castChain: CastFn = (world, owned, def, level) => {
-  const bounces = def.tags.includes('nay') ? (neigongOf(world).extraBounces ?? 0) : 0
+  const bounces = def.tags.includes('nay') ? (neigongOf(world).extraBounces ?? 0) + gearBounces(world) : 0
   const maxHits = level.count + bounces
   if (owned.variant === 'hoiLoi') return castReturningChain(world, owned, reach(world, level.radius), maxHits)
   const stretch = owned.variant === 'lienHoan' ? VARIANT_TUNING.lienHoan.hopScale : 1

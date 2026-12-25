@@ -33,8 +33,8 @@ describe('đồ đang mặc, đổi hàng', () => {
   test('luôn đủ 5 chỗ mặc', () => {
     const { worn } = shopView(inShop({ worn: { boots: 'giayCo' } }))
     expect(worn.map((each) => each.slot)).toEqual(['Vũ khí', 'Áo', 'Mũ', 'Giày', 'Trang sức'])
-    expect(worn[3]).toEqual({ slot: 'Giày', gearId: 'giayCo', name: 'Giày Cỏ', description: 'Tốc chạy +10' })
-    expect(worn[0]).toEqual({ slot: 'Vũ khí', gearId: null, name: null, description: '' })
+    expect(worn[3]).toEqual({ slot: 'Giày', gearId: 'giayCo', name: 'Giày Cỏ', description: 'Tốc chạy +10', element: 'Thủy', hidden: 'Chưa mở: Tốc chạy +6', linked: false })
+    expect(worn[0]).toEqual({ slot: 'Vũ khí', gearId: null, name: null, description: '', element: '', hidden: '', linked: false })
   })
 
   test('giá đổi hàng và khi nào đổi được', () => {

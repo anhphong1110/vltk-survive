@@ -40,7 +40,7 @@ export function createVitals(scene: Scene, depth: number, purse: Purse) {
       health.setText(`${Math.ceil(hero.hp)}/${hero.maxHp}`)
       dash.setText('Khinh công')
       const stage = length === null ? `Màn ${world.wave}` : `Màn ${world.wave} · ${Math.ceil(Math.max(0, length - world.time))}`
-      timer.setText(world.training ? 'Sân tập · K: Võ Công' : stage)
+      timer.setText(world.training ? 'K: Võ Công · B: Trang Bị' : stage)
       earnings.setText(`Vàng: ${purse.gold + world.collected}\nKinh nghiệm: ${purse.exp + world.expGained}`)
       bossName.setText(boss?.name ?? '')
     },

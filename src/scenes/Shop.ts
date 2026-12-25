@@ -11,8 +11,8 @@ import { drawIcon, INK, TEXT, THEME, panel, write } from '../view/theme'
 import { openOverlay } from './overlay'
 import { restFooter } from './restFooter'
 
-const OFFER = { left: 10, top: 28, w: 152, h: 152, pitch: 156 }
-const WORN = { left: 10, top: 212, w: 120, h: 82, pitch: 125 }
+const OFFER = { left: 10, top: 25, w: 152, h: 162, pitch: 156 }
+const WORN = { left: 10, top: 211, w: 124, h: 90, pitch: 124 }
 const RARITY_INKS: Record<Rarity, string> = { thuong: INK.paper, quy: '#8fc8ff', hiem: '#ffb347' }
 const RARITY_BORDERS: Record<Rarity, number> = { thuong: THEME.goldDim, quy: 0x8fc8ff, hiem: 0xffb347 }
 
@@ -61,9 +61,10 @@ export class Shop extends Scene {
     )
   }
 
-  private drawHeader({ wave, gold }: ShopView): void {
+  private drawHeader({ wave, gold, sets }: ShopView): void {
     write(this, 10, 6, `Cửa Hàng · sau màn ${wave}/${STAGE.lastWave}`, { size: 14, color: INK.gold })
     write(this, 630, 6, `Vàng: ${gold}`, { size: 14, color: INK.gold, originX: 1 })
+    write(this, 320, 10, sets, { color: INK.muted, originX: 0.5 })
   }
 
   private drawOffer(offer: OfferView, index: number): ButtonSpec[] {
@@ -71,47 +72,63 @@ export class Shop extends Scene {
     const card = panel(this, { x, y: OFFER.top, w: OFFER.w, h: OFFER.h }, RARITY_BORDERS[offer.rarity])
     if (offer.locked) card.setStrokeStyle(3, RARITY_BORDERS[offer.rarity])
     drawIcon(this, offer.gearId, x + 21, OFFER.top + 20, 30)
-    write(this, x + 40, OFFER.top + 5, offer.name, { size: 12, color: RARITY_INKS[offer.rarity], width: OFFER.w - 46 })
+    write(this, x + 40, OFFER.top + 4, offer.name, { size: 12, color: RARITY_INKS[offer.rarity], width: OFFER.w - 46 })
     const kind = offer.locked ? `${offer.kind} · đã khóa` : offer.kind
     const width = OFFER.w - 12
-    write(this, x + 6, OFFER.top + 40, kind, { color: INK.muted, width })
-    write(this, x + 6, OFFER.top + 55, offer.comparison.join('\n'), { width })
+    write(this, x + 6, OFFER.top + 38, kind, { color: INK.muted, width })
+    write(this, x + 6, OFFER.top + 51, offer.setLine, { color: INK.gold, width })
+    write(this, x + 6, OFFER.top + 64, offer.comparison.join('\n'), { width })
+    write(this, x + 6, OFFER.top + 116, offer.shift, { color: INK.muted, width })
     const refund = offer.refund > 0 ? `\nBán đồ cũ +${offer.refund}` : ''
-    write(this, x + 6, OFFER.top + OFFER.h - 4, `Giá ${offer.price} vàng${refund}`, { originY: 1, width, color: INK.gold })
-    const y = OFFER.top + OFFER.h + 4
+    write(this, x + 6, OFFER.top + OFFER.h - 3, `Giá ${offer.price} vàng${refund}`, { originY: 1, width, color: INK.gold })
+    return this.offerButtons(offer, index, x)
+  }
+
+  private offerButtons(offer: OfferView, index: number, x: number): ButtonSpec[] {
+    const y = OFFER.top + OFFER.h + 2
     return [
       {
         id: `buy-${index}`,
-        box: { x, y, w: 90, h: 22 },
+        box: { x, y, w: 66, h: 20 },
         label: offer.buyLabel,
+        size: 10,
         enabled: offer.canBuy,
         onPress: () => this.apply(buy(this.run, index)),
       },
       {
         id: `lock-${index}`,
-        box: { x: x + 94, y, w: 58, h: 22 },
+        box: { x: x + 70, y, w: 50, h: 20 },
         label: offer.locked ? 'Mở khóa' : 'Khóa',
+        size: 10,
         enabled: offer.canLock,
         onPress: () => this.apply(toggleLock(this.run, index)),
+      },
+      {
+        id: `view-${index}`,
+        box: { x: x + 124, y, w: 28, h: 20 },
+        label: 'Xem',
+        size: 10,
+        onPress: () => openOverlay(this, 'GearPreview', { run: this.run, index }),
       },
     ]
   }
 
-  private drawWorn({ slot, gearId, name, description }: WornView, index: number): void {
+  private drawWorn({ slot, gearId, name, description, element, hidden, linked }: WornView, index: number): void {
     const x = WORN.left + index * WORN.pitch
     const width = WORN.w - 12
     panel(this, { x, y: WORN.top, w: WORN.w, h: WORN.h })
-    write(this, x + 6, WORN.top + 6, slot, { color: INK.muted })
+    write(this, x + 6, WORN.top + 4, element ? `${slot} · ${element}` : slot, { color: linked ? INK.gold : INK.muted })
     if (gearId) drawIcon(this, gearId, x + WORN.w - 16, WORN.top + 15, 24)
-    write(this, x + 6, WORN.top + 28, name ?? 'Chưa mặc', { color: name ? INK.paper : INK.muted, width })
-    write(this, x + 6, WORN.top + 43, description, { width })
+    write(this, x + 6, WORN.top + 27, name ?? 'Chưa mặc', { color: name ? INK.paper : INK.muted, width })
+    write(this, x + 6, WORN.top + 40, description, { width })
+    write(this, x + 6, WORN.top + 65, hidden, { color: linked ? INK.gold : INK.muted, width })
   }
 
   private rerollButton({ rerollPrice, canReroll, gold }: ShopView): ButtonSpec {
     const short = gold < rerollPrice ? ' · thiếu vàng' : ''
     return {
       id: 'reroll',
-      box: { x: 10, y: 297, w: 200, h: 24 },
+      box: { x: 10, y: 304, w: 200, h: 21 },
       label: `Đổi hàng · ${rerollPrice} vàng${short}`,
       size: short ? TEXT.body : 12,
       enabled: canReroll,

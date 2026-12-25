@@ -13,12 +13,13 @@ export interface Loadout {
   neigong?: NeigongId | null
   seed?: number
   manuals?: ManualId[]
+  gear?: string[]
 }
 
-export function armedWorld({ character = 'lucTranNhac', skills = [], neigong, seed = 1, manuals }: Loadout = {}): World {
+export function armedWorld({ character = 'lucTranNhac', skills = [], neigong, seed = 1, manuals, gear = [] }: Loadout = {}): World {
   const hero = CHARACTERS.find((candidate) => candidate.id === character) as CharacterDef
   const owned = skills.map(([skillId, level = 1, variant]) => ({ skillId, level: level as OwnedSkill['level'], variant }))
-  const build = computeBuild(hero, 'chinhTong', owned, [], {}, manuals)
+  const build = computeBuild(hero, 'chinhTong', owned, gear, {}, manuals)
   build.stats.crit = 0
   build.resonance = {}
   if (neigong !== undefined) build.neigong = neigong

@@ -21,6 +21,7 @@ import { drawTelegraphs } from './telegraphs'
 export interface BattleView {
   step(world: World): void
   draw(world: World, message: string | null, lean: boolean): void
+  dress(worn: Worn): void
 }
 
 type Comfort = Pick<Settings, 'reduceFlash' | 'screenShake'>
@@ -112,6 +113,9 @@ export function createBattleView(
       drawBirths(telegraphs, world.births)
       for (const layer of layers) layer.end()
       hud.draw(world, message)
+    },
+    dress(next) {
+      bakeHero(scene, character, next)
     },
   }
 }

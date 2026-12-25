@@ -37,11 +37,12 @@ Trong trận:
 | `Space` | Lướt né theo hướng đang chạy (không trúng đòn trong chốc lát, sau đó phải chờ hồi) |
 | `Esc` | Tạm dừng và mở menu; bấm lần nữa để chơi tiếp |
 | `K` | Chỉ ở sân tập: mở trang Võ Công |
+| `B` | Chỉ ở sân tập: mở trang Trang Bị |
 | `Enter` hoặc bấm chuột | Đi tiếp khi qua màn hoặc khi gục ngã |
 
 Con trỏ ra ngoài khung game thì hướng ngắm giữ nguyên. Game tự tạm dừng khi bạn chuyển sang cửa sổ hoặc thẻ khác.
 
-Khi tạm dừng, menu có **Chơi tiếp**, **Tùy chọn** và **Về menu** (ở sân tập có thêm **Võ Công**); bấm ra ngoài khung cũng là chơi tiếp. Về menu phải xác nhận: lượt chơi sẽ mất, quái đã hạ trong màn đang dở không được tính, nhân vật đã mở vẫn giữ.
+Khi tạm dừng, menu có **Chơi tiếp**, **Tùy chọn** và **Về menu** (ở sân tập có thêm **Võ Công** và **Trang Bị**); bấm ra ngoài khung cũng là chơi tiếp. Về menu phải xác nhận: lượt chơi sẽ mất, quái đã hạ trong màn đang dở không được tính, nhân vật đã mở vẫn giữ.
 
 Ngoài trận: chọn bằng phím mũi tên, `W` `A` `S` `D` hoặc `Tab`; xác nhận bằng `Enter`, `Space` hoặc bấm chuột. `Esc` để quay lại ở các trang chọn nhân vật, cột mốc, tùy chọn và kết quả; ở trang Võ Công và Cửa Hàng giữa hai màn, `Esc` mở menu tạm nghỉ.
 
@@ -114,7 +115,16 @@ Qua màn 2 và màn 4, game mời tối đa 3 bí kíp hợp với bộ chiêu �
 
 ### Cửa Hàng: trang bị
 
-Chỉ bán trang bị, trả bằng vàng. Mỗi lần nghỉ bày 4 món trong số 25 món, mặc ở 5 chỗ: vũ khí, áo, mũ, giày, trang sức. Mỗi món ghi so sánh với món đang mặc. Mua món mới cho chỗ đã mặc thì món cũ tự bán lại nửa giá. Có thể **Khóa** món để giữ lại cho lần sau, hoặc trả vàng để **Đổi hàng**.
+Chỉ bán trang bị, trả bằng vàng. Mỗi lần nghỉ bày 4 món trong số 25 món, mặc ở 5 chỗ: vũ khí, áo, mũ, giày, trang sức. Mỗi món ghi so sánh với món đang mặc, mốc bộ và dòng ẩn sẽ được hay mất; nút **Xem** mở bảng trước/sau đủ 5 chỗ. Mua món mới cho chỗ đã mặc thì món cũ tự bán lại nửa giá. Có thể **Khóa** món để giữ lại cho lần sau, hoặc trả vàng để **Đổi hàng**.
+
+**Ngũ hành và dòng ẩn:** mỗi món có một hành và một dòng ẩn. Vòng liên kết đi một chiều: vũ khí → áo → mũ → giày → trang sức → vũ khí. Hành của món trước **sinh** hành món sau thì dòng ẩn của món sau mở; **khắc** thì bị khóa; còn lại chưa mở. Món bị khóa vẫn giữ chỉ số gốc và vẫn tính vào bộ.
+
+**Bộ đồ:** mỗi bộ có một món cho mỗi chỗ; mốc tính theo số món đang mặc.
+
+| Bộ | Gồm | 2 món | 3 món | 4 món | 5 món |
+| --- | --- | --- | --- | --- | --- |
+| Thiên Lôi | Chuông Gió Đồng, Áo Bông Dày, Khăn Mắt Mèo, Xà Cạp Vải, Đồng Xu Chỉ Đỏ | Chiêu Huyền Lôi và sét bộ +10% | Chiêu nảy (như Liên Lôi) thêm 1 lần | Chí mạng gọi thêm sét (1,5 giây/lần) | Cứ 8 giây sét đánh 4 địch |
+| Huyền Vũ | Cán Gỗ Táo, Giáp Da Trâu, Nón Lá Rộng, Giày Cỏ, Ngọc Huyết Dụ | Giáp +3 | Trả đòn cho kẻ đánh | Cứ 8 giây được khiên 15% máu | Bị đánh thì nổ chấn làm chậm (3 giây/lần) |
 
 ## Bảo vật
 
@@ -122,7 +132,7 @@ Hạ Trại Chủ Hắc Lâm được **Hổ Phù Hắc Lâm** (cứ 12 giây g�
 
 ## Sân tập
 
-Bấm **Sân tập** ở menu chính. Bạn được cho sẵn đủ kinh nghiệm để học cả cây, nâng hoặc hoàn lại lúc nào cũng được (`K`). Có 5 hình nộm đứng yên và 5 hình nộm đuổi theo; bạn hết máu thì được đầy lại ngay; hình nộm bị hạ sẽ mọc lại. Sân tập không có cửa hàng, không cho vàng và không ghi kỷ lục hay cột mốc.
+Bấm **Sân tập** ở menu chính. Bạn được cho sẵn đủ kinh nghiệm để học cả cây, nâng hoặc hoàn lại lúc nào cũng được (`K`). Có 5 hình nộm đứng yên và 5 hình nộm đuổi theo; bạn hết máu thì được đầy lại ngay; hình nộm bị hạ sẽ mọc lại. Bấm `B` (hoặc **Trang Bị** trong menu) để mặc thử trọn bộ, phối món hay tháo hết mà không tốn vàng; đổi đồ thì máu và khiên đầy lại. Sân tập không có cửa hàng, không cho vàng và không ghi kỷ lục hay cột mốc.
 
 ## Đưa game lên mạng
 

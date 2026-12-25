@@ -18,7 +18,7 @@ import { recordRest } from './restFooter'
 import { settingButtons } from './settingButtons'
 
 const PANEL: Box = { x: 100, y: 18, w: 440, h: 320 }
-const STACK = { x: 220, top: 170, w: 200, h: 30, pitch: 40 }
+const STACK = { x: 220, top: 156, w: 200, h: 30, pitch: 36 }
 const SETTINGS_BACK: Box = { x: 220, y: 290, w: 200, h: 30 }
 
 export class RunMenu extends Scene {
@@ -60,16 +60,17 @@ export class RunMenu extends Scene {
     if (!action) return
     if (action.type === 'resume') closeOverlay(this, this.from)
     else if (action.type === 'leave') this.leave()
-    else if (action.type === 'arts') this.openArts()
+    else if (action.type === 'arts') this.openPage('Arts')
+    else if (action.type === 'gear') this.openPage('TrainingGear')
     else {
       this.shown = action.screen
       this.render(action.focus ?? runMenuPage(action.screen, this.context).focus)
     }
   }
 
-  private openArts(): void {
+  private openPage(page: 'Arts' | 'TrainingGear'): void {
     this.scene.stop()
-    this.scene.launch('Arts', { from: this.from, run: this.training })
+    this.scene.launch(page, { from: this.from, run: this.training })
   }
 
   private leave(): void {

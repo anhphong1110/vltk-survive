@@ -82,7 +82,7 @@ export class Battle extends Scene {
     this.suspend('RunMenu', this.run.training ? { training: this.run } : {})
   }
 
-  private suspend(overlay: 'RunMenu' | 'Arts', data: object): void {
+  private suspend(overlay: 'RunMenu' | 'Arts' | 'TrainingGear', data: object): void {
     this.controls.clear()
     if (this.state.over || this.state.paused) return
     this.loop.pause()
@@ -102,6 +102,7 @@ export class Battle extends Scene {
   private perform(command: BattleCommand | null): void {
     if (command === 'pause') this.pause()
     else if (command === 'arts') this.suspend('Arts', { run: this.run })
+    else if (command === 'gear') this.suspend('TrainingGear', { run: this.run })
     else if (command === 'continue') this.leave()
   }
 
@@ -109,6 +110,7 @@ export class Battle extends Scene {
     this.run = run
     this.purse.exp = run.exp
     syncLoadout(this.world, run)
+    this.view.dress(run.worn)
   }
 
   private keyDown(event: KeyboardEvent): void {
