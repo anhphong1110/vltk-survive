@@ -13,5 +13,5 @@ export function battleMessage(world: World): string | null {
 
 function relicLines(world: World): string[] {
   const relic = bossRelic(world)
-  return relic ? [`Nhận được ${relic.name}`] : []
+  return relic ? [`Nhận được ${relic.name}`, relic.description] : []
 }

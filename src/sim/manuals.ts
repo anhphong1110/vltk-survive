@@ -2,7 +2,7 @@ import { MANUAL_TUNING } from '../data/manuals'
 import { skillById } from '../data/skills'
 import type { OwnedSkill } from '../rules/build'
 import { announce, nearest, reach } from './behaviors/shared'
-import { newCast, type Cast } from './cast'
+import { isRepeat, newCast, type Cast } from './cast'
 import { damageEnemy, knockback, strikeEnemy } from './combat'
 import type { Enemy } from './enemies'
 import { placeField } from './fields'
@@ -108,7 +108,7 @@ export function stepDashTrail(world: World): void {
 }
 
 export function queueReverseWave(world: World, skill: OwnedSkill): void {
-  if (!world.build.manuals.includes('amDuong')) return
+  if (!world.build.manuals.includes('amDuong') || isRepeat(skill)) return
   const { delay, scale } = MANUAL_TUNING.amDuong
   world.echoes.push({ skill, delay, scale, reverse: true })
 }

@@ -7,7 +7,7 @@ import { damageTaken, hitDamage } from '../rules/damage'
 import { formOf } from '../rules/form'
 import { ARENA, clamp } from './arena'
 import { buffBonus } from './buffs'
-import type { Cast } from './cast'
+import { isRepeat, type Cast } from './cast'
 import { dropCoins } from './coins'
 import type { Enemy } from './enemies'
 import { DEATH_RATTLES } from './enemyBrains'
@@ -16,6 +16,7 @@ import { blockWithGuard } from './guards'
 import { isDashing, type Hero } from './hero'
 import { triggerManuals } from './manuals'
 import { neigongOf } from './neigong'
+import { onPrimaryKill } from './relics'
 import { absorbWithShield } from './shield'
 import { SLOW_POWER, applyStatus, type Status } from './statuses'
 import { damageScaleOf, detonateMark } from './variants'
@@ -28,6 +29,7 @@ export interface HitSource {
   cast?: Cast | null
   burst?: boolean
   secondary?: boolean
+  raw?: boolean
 }
 
 const KNOCKBACK_DISTANCE = 40
@@ -48,7 +50,7 @@ export function hasEffect(skill: OwnedSkill, effect: Level3Effect): boolean {
 export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void {
   if (enemy.dead) return
   const { skill } = source
-  if (!skill) {
+  if (!skill || source.raw) {
     enemy.lastHit = source.damage
     return damageEnemy(world, enemy, source.damage, false)
   }
@@ -67,7 +69,8 @@ export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void
   damageEnemy(world, enemy, amount, hit.crit)
   const push = pushDistance(skill, source.secondary)
   if (!enemy.dead && !source.burst && push > 0) knockback(world, enemy, source.cast, push)
-  if (source.burst || source.secondary) return
+  if (source.burst || source.secondary || isRepeat(skill)) return
+  if (enemy.dead) onPrimaryKill(world, enemy)
   detonateMark(world, enemy, skill, source.cast)
   triggerManuals(world, enemy, { skill, amount, crit: hit.crit })
   triggerGear(world, enemy, { skill, amount, crit: hit.crit })

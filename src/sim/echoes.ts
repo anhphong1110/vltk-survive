@@ -3,7 +3,7 @@ import { skillById } from '../data/skills'
 import type { OwnedSkill } from '../rules/build'
 import { countdown, type Point } from './arena'
 import { announce, nearest, reach } from './behaviors/shared'
-import { newCast, type Cast } from './cast'
+import { isRepeat, newCast, type Cast } from './cast'
 import { strikeEnemy } from './combat'
 import { reverseWave } from './manuals'
 import { radiusScaleOf } from './variants'
@@ -21,7 +21,7 @@ const SKY_BOLT_REACH = 120
 
 export function queueEchoes(world: World, skill: OwnedSkill): void {
   const perk = perkValue(world, 'duAm')
-  if (!perk) return
+  if (!perk || isRepeat(skill)) return
   for (let echo = 1; echo <= perk.count; echo++) {
     world.echoes.push({ skill, delay: echo * ECHO_INTERVAL, scale: perk.scale })
   }
@@ -37,7 +37,7 @@ export function stepEchoes(world: World): void {
 
 export function callSkyBolts(world: World, skill: OwnedSkill, from: Point, cast: Cast): void {
   const perk = perkValue(world, 'danLoi')
-  if (!perk) return
+  if (!perk || isRepeat(skill)) return
   const targets = nearest(world, from, SKY_BOLT_REACH).filter((enemy) => !enemy.dead)
   for (const enemy of targets.slice(0, perk.count)) {
     world.events.push({ type: 'skyBolt', x: enemy.x, y: enemy.y, kind: enemy.kind })

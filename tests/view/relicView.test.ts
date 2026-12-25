@@ -8,7 +8,17 @@ const cleared = (wave: number) => Object.assign(quietWorld(wave), { status: 'cle
 
 describe('bảo vật trên giao diện', () => {
   test('thông báo hạ boss ghi món nhận được', () => {
-    expect(battleMessage(cleared(5))).toBe('Qua màn 5!\nNhận được Hổ Phù Hắc Lâm\nNhấn Enter hoặc bấm chuột để xem kết quả')
+    expect(battleMessage(cleared(5))).toBe(
+      'Qua màn 5!\nNhận được Hổ Phù Hắc Lâm\nCứ 12 giây gọi hai lâu la đánh giúp\nNhấn Enter hoặc bấm chuột để xem kết quả',
+    )
+  })
+
+  test('mỗi trùm sau nói cách dùng, Mặt Nạ cuối ván là kỷ vật', () => {
+    expect(battleMessage(cleared(10))).toContain('Nhận được Đèn Hồng Châm\nĐòn chiêu hạ quái có 20% cơ hội bắn ra một vòng kim')
+    expect(battleMessage(cleared(15))).toContain('Nhận được Song Đao Khuyết\nMỗi lần ra chiêu đánh có 15% cơ hội ra thêm lần nữa')
+    expect(battleMessage(cleared(20))).toBe(
+      'Qua màn 20!\nNhận được Mặt Nạ Vô Diện\nKỷ vật trong hành trình này\nNhấn Enter hoặc bấm chuột để xem kết quả',
+    )
   })
 
   test('màn thường không nhắc bảo vật', () => {

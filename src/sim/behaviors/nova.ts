@@ -1,6 +1,6 @@
 import type { OwnedSkill } from '../../rules/build'
 import { queueBurst } from '../blasts'
-import { newCast, type Cast } from '../cast'
+import { isRepeat, newCast, type Cast } from '../cast'
 import { hasEffect, spendHealth, strikeEnemy } from '../combat'
 import { queueEchoes } from '../echoes'
 import { queueReverseWave } from '../manuals'
@@ -21,7 +21,7 @@ export const castNova: CastFn = (world, owned, def, level) => {
   const costsBlood = def.id === 'nhienHuyet'
   if (costsBlood && targets.length === 0) return false
   announce(world, owned, radius, [world.hero])
-  if (costsBlood) spendHealth(world, BLOOD_PRICE)
+  if (costsBlood && !isRepeat(owned)) spendHealth(world, BLOOD_PRICE)
   shapeWave(world, owned, targets, radius)
   const cast = newCast()
   const struck = targets.slice(0, MAX_BURSTS)

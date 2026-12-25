@@ -26,11 +26,12 @@ export interface Shot extends Point {
   returning: boolean
   shards: number
   bursts: boolean
+  raw: boolean
   cast: Cast | null
   attacker: Attacker | null
 }
 
-type ShotOption = 'attacker' | 'cast' | 'skill' | 'pierce' | 'scale' | 'motion' | 'turnAt' | 'shards' | 'bursts'
+type ShotOption = 'attacker' | 'cast' | 'skill' | 'pierce' | 'scale' | 'motion' | 'turnAt' | 'shards' | 'bursts' | 'raw'
 
 export type ShotSpec = Omit<Shot, ShotOption | 'hitIds' | 'returning'> & Partial<Pick<Shot, ShotOption>>
 
@@ -44,6 +45,7 @@ const DEFAULTS = {
   turnAt: 0,
   shards: 0,
   bursts: false,
+  raw: false,
 } as const
 
 export function spawnShot(world: World, spec: ShotSpec): Shot {

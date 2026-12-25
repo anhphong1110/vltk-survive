@@ -5,7 +5,7 @@ import { STEP, countdown } from './arena'
 import { landStrikes } from './behaviors/landing'
 import { announce, nearest } from './behaviors/shared'
 import { queueBurst } from './blasts'
-import { newCast, type Cast } from './cast'
+import { isRepeat, newCast, type Cast } from './cast'
 import { strikeEnemy } from './combat'
 import { callSkyBolts } from './echoes'
 import { applyStatus } from './statuses'
@@ -31,9 +31,13 @@ export function placeField(world: World, spec: Pick<Field, 'kind' | 'skill' | 'x
 }
 
 export function capTraps(world: World): void {
-  const traps = world.fields.filter((field) => field.kind === 'trap')
-  const spent = new Set(traps.slice(0, Math.max(0, traps.length - VARIANT_TUNING.buaBay.maxTraps)))
+  const spent = new Set([...overflowTraps(world, false), ...overflowTraps(world, true)])
   world.fields = world.fields.filter((field) => !spent.has(field))
+}
+
+function overflowTraps(world: World, repeated: boolean): Field[] {
+  const traps = world.fields.filter((field) => field.kind === 'trap' && isRepeat(field.skill) === repeated)
+  return traps.slice(0, Math.max(0, traps.length - VARIANT_TUNING.buaBay.maxTraps))
 }
 
 export function stepFields(world: World): void {
