@@ -36,7 +36,7 @@ function spawnGroup(world: World): void {
     }
     const { x, y } = isSpawnPoint(near, view) ? near : anchor
     const enemy = spawnEnemy(world, kind, x, y)
-    if (enemy && !paysCoins(world)) enemy.coins = 0
+    if (enemy && !paysCoins(world)) enemy.coins = enemy.exp = 0
     world.spawnBudget -= 1
   }
 }

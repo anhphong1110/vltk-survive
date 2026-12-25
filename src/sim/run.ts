@@ -1,63 +1,88 @@
-import { characterById } from '../data/characters'
-import type { ModeId } from '../data/types'
+import type { BuffId } from '../data/buffs'
+import type { ModeId, RelicId } from '../data/types'
+import { STAGE } from '../data/stage'
+import { gearById } from '../data/gear'
 import { FINAL_WAVE } from '../data/waves'
-import { computeBuild, type OwnedSkill } from '../rules/build'
-import { addSkill, mergeAt } from '../rules/loadout'
+import { refundFor, type Worn } from '../rules/gear'
 import { createRng } from '../rules/rng'
-import { openShop, rerollPrice, sellPrice, type Offer, type ShopState } from '../rules/shop'
+import { openShop, rerollPrice, type Offer, type ShopState } from '../rules/shop'
+import { buffsOf, type Learned } from '../rules/tree'
+import type { BuffChoice, BuffLoadout } from '../rules/buffs'
+import { loadoutOf } from './loadout'
 import { createWorld, type World } from './world'
+
+export type Bindings = [BuffId | null, BuffId | null]
+
+export interface LearnSnapshot {
+  learned: Learned
+  exp: number
+  bindings: Bindings
+}
 
 export interface Run {
   mode: ModeId
   characterId: string
   seed: number
   wave: number
-  coins: number
-  skills: OwnedSkill[]
-  items: string[]
+  gold: number
+  exp: number
+  learned: Learned
+  bindings: Bindings
+  worn: Worn
+  relics: RelicId[]
   shop: ShopState | null
-  phase: 'battle' | 'shop' | 'won' | 'lost'
+  phase: 'battle' | 'rest' | 'won' | 'lost' | 'stageEnd'
+  undo: LearnSnapshot[]
+  training: boolean
 }
 
 export { FINAL_WAVE }
 
-export function startRun(characterId: string, mode: ModeId, seed: number): Run {
-  const skills: OwnedSkill[] = [{ skillId: characterById(characterId).starter, level: 1 }]
-  return { mode, characterId, seed, wave: 1, coins: 0, skills, items: [], shop: null, phase: 'battle' }
+export function startRun(characterId: string, mode: ModeId, seed: number, relic: RelicId | null = null): Run {
+  return {
+    mode,
+    characterId,
+    seed,
+    wave: 1,
+    gold: 0,
+    exp: 0,
+    learned: {},
+    bindings: [null, null],
+    worn: {},
+    relics: relic ? [relic] : [],
+    shop: null,
+    phase: 'battle',
+    undo: [],
+    training: false,
+  }
 }
 
 export function createBattle(run: Run): World {
-  const character = characterById(run.characterId)
-  const build = computeBuild(character, run.mode, run.skills, run.items)
-  return createWorld({ character, build, skills: run.skills, wave: run.wave, seed: deriveSeed(run.seed, run.wave, 0) })
+  const { character, tree, skills, build } = loadoutOf(run)
+  const buffs = buffsOf(tree, run.learned)
+  const bound = (id: BuffId | null): BuffChoice | null => buffs.find((buff) => buff.id === id) ?? null
+  const [left, right] = run.bindings
+  const loadout: BuffLoadout = [bound(left), bound(right)]
+  return createWorld({ character, build, skills, wave: run.wave, seed: deriveSeed(run.seed, run.wave, 0), buffs: loadout })
 }
 
 export function finishWave(run: Run, world: World): Run {
   if (run.phase !== 'battle' || world.status === 'fighting') return run
-  const paid = { ...run, coins: run.coins + world.collected }
+  const paid = { ...run, gold: run.gold + world.collected, exp: run.exp + world.expGained }
   if (world.status === 'dead') return { ...paid, phase: 'lost' }
   if (run.wave >= FINAL_WAVE) return { ...paid, phase: 'won' }
-  return { ...paid, phase: 'shop', shop: drawShop(paid, 0) }
+  if (run.wave === STAGE.lastWave) return { ...paid, phase: 'stageEnd' }
+  return { ...paid, phase: 'rest', shop: drawShop(paid, 0), undo: [] }
 }
 
 export function buy(run: Run, offerIndex: number): Run | null {
   const offer = openOffer(run, offerIndex)
-  if (!offer || run.coins < offer.price) return null
-  const gained = gain(run, offer)
-  if (!gained) return null
-  return withOffer({ ...gained, coins: run.coins - offer.price }, offerIndex, { ...offer, sold: true, locked: false })
-}
-
-export function sell(run: Run, slot: number): Run | null {
-  const skill = run.skills[slot]
-  if (run.phase !== 'shop' || !skill || run.skills.length <= 1) return null
-  return { ...run, coins: run.coins + sellPrice(skill), skills: run.skills.toSpliced(slot, 1) }
-}
-
-export function merge(run: Run, a: number, b: number): Run | null {
-  if (run.phase !== 'shop') return null
-  const skills = mergeAt(run.skills, a, b)
-  return skills && { ...run, skills }
+  if (!offer) return null
+  const { slot } = gearById(offer.gearId)
+  const gold = run.gold + refundFor(run.worn, slot) - offer.price
+  if (gold < 0) return null
+  const worn = { ...run.worn, [slot]: offer.gearId }
+  return withOffer({ ...run, gold, worn }, offerIndex, { ...offer, sold: true, locked: false })
 }
 
 export function toggleLock(run: Run, offerIndex: number): Run | null {
@@ -66,22 +91,21 @@ export function toggleLock(run: Run, offerIndex: number): Run | null {
 }
 
 export function reroll(run: Run): Run | null {
-  if (run.phase !== 'shop' || !run.shop) return null
+  if (run.phase !== 'rest' || !run.shop) return null
   const { rerolls } = run.shop
   const price = rerollPrice(run.wave, rerolls)
-  if (run.coins < price || run.shop.offers.every((offer) => offer.locked && !offer.sold)) return null
+  if (run.gold < price || run.shop.offers.every((offer) => offer.locked && !offer.sold)) return null
   const shop = { ...drawShop(run, rerolls + 1), rerolls: rerolls + 1 }
-  return { ...run, coins: run.coins - price, shop }
+  return { ...run, gold: run.gold - price, shop }
 }
 
 export function nextWave(run: Run): Run {
-  return run.phase === 'shop' ? { ...run, wave: run.wave + 1, phase: 'battle' } : run
+  return run.phase === 'rest' ? { ...run, wave: run.wave + 1, phase: 'battle', undo: [] } : run
 }
 
 function drawShop(run: Run, draw: number): ShopState {
-  const character = characterById(run.characterId)
-  const { luck } = computeBuild(character, run.mode, run.skills, run.items).stats
-  const context = { mode: run.mode, sect: character.sect, wave: run.wave, luck }
+  const { luck } = loadoutOf(run).build.stats
+  const context = { wave: run.wave, luck, worn: run.worn }
   return openShop(run.shop, context, createRng(deriveSeed(run.seed, run.wave, draw + 1)))
 }
 
@@ -93,17 +117,11 @@ function deriveSeed(seed: number, wave: number, stream: number): number {
 }
 
 function openOffer(run: Run, offerIndex: number): Offer | null {
-  const offer = run.phase === 'shop' ? run.shop?.offers[offerIndex] : undefined
+  const offer = run.phase === 'rest' ? run.shop?.offers[offerIndex] : undefined
   return offer && !offer.sold ? offer : null
 }
 
 function withOffer(run: Run, offerIndex: number, offer: Offer): Run {
   const shop = run.shop!
   return { ...run, shop: { ...shop, offers: shop.offers.with(offerIndex, offer) } }
-}
-
-function gain(run: Run, offer: Offer): Run | null {
-  if (offer.kind === 'item') return { ...run, items: [...run.items, offer.id] }
-  const skills = addSkill(run.skills, { skillId: offer.id, level: offer.level })
-  return skills && { ...run, skills }
 }

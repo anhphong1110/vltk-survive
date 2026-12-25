@@ -20,7 +20,7 @@ export interface Progress {
 export type RunEvent =
   | { type: 'kills'; count: number }
   | { type: 'waveCleared'; wave: number; mode: ModeId }
-  | { type: 'merged'; level: number }
+  | { type: 'ranked'; level: number }
   | { type: 'bossKilled'; hpRatio: number }
   | { type: 'won'; characterId: string; mode: ModeId }
 
@@ -59,8 +59,8 @@ function isMet(condition: UnlockCondition, progress: Progress, event: RunEvent):
       return progress.kills >= condition.count
     case 'wave':
       return Math.max(...Object.values(progress.bestWave)) >= condition.wave
-    case 'merge':
-      return event.type === 'merged' && event.level >= condition.level
+    case 'rank':
+      return event.type === 'ranked' && event.level >= condition.level
     case 'bossKill':
       return event.type === 'bossKilled' && event.hpRatio < condition.belowHpRatio
     case 'win':

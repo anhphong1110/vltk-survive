@@ -1,62 +1,111 @@
 import { describe, expect, test } from 'vitest'
-import { rerollPrice, sellPrice, type Offer } from '../../src/rules/shop'
-import { damageHero } from '../../src/sim/combat'
-import { buy, createBattle, finishWave, merge, nextWave, reroll, sell, startRun, toggleLock, type Run } from '../../src/sim/run'
+import { rerollPrice, type Offer } from '../../src/rules/shop'
+import { learn } from '../../src/sim/arts'
+import { damageEnemy, damageHero } from '../../src/sim/combat'
+import { spawnEnemy } from '../../src/sim/enemies'
+import { buy, createBattle, finishWave, nextWave, reroll, startRun, toggleLock, type Run } from '../../src/sim/run'
+import { stepBattle } from '../../src/sim/runEvents'
+import { spawnEnemies } from '../../src/sim/spawner'
 import { clearedWorld, inShop, offer } from './runs'
+import { IDLE } from './setup'
 
-const skill = (skillId: string, level: 1 | 2 | 3 | 4 = 1) => ({ skillId, level })
+const newRun = () => startRun('truongCo', 'chinhTong', 7)
 
 describe('ván mới', () => {
-  test('có chiêu khởi đầu, 0 bạc, đang ở màn 1', () => {
-    expect(startRun('truongCo', 'dungHop', 7)).toEqual({
-      mode: 'dungHop',
+  test('ván mới có Liên Lôi cấp 1, 0 kinh nghiệm, 0 vàng', () => {
+    const run = newRun()
+    expect(run).toEqual({
+      mode: 'chinhTong',
       characterId: 'truongCo',
       seed: 7,
       wave: 1,
-      coins: 0,
-      skills: [skill('lienLoi')],
-      items: [],
+      gold: 0,
+      exp: 0,
+      learned: {},
+      bindings: [null, null],
+      worn: {},
+      relics: [],
       shop: null,
       phase: 'battle',
+      undo: [],
+      training: false,
     })
+    expect(createBattle(run).skills).toEqual([{ skillId: 'lienLoi', level: 1 }])
+  })
+
+  test('mang theo bảo vật đã chọn', () => {
+    expect(startRun('truongCo', 'chinhTong', 7, 'denHongCham').relics).toEqual(['denHongCham'])
   })
 })
 
-describe('hết màn', () => {
-  test('qua màn thì nhận bạc và mở tiệm 4 món', () => {
-    const run = startRun('truongCo', 'dungHop', 7)
+describe('kinh nghiệm và vàng', () => {
+  test('quái chết cộng kinh nghiệm ngay, vàng phải nhặt', () => {
+    const world = createBattle(newRun())
+    const enemy = spawnEnemy(world, 'suTuDa', world.hero.x + 300, world.hero.y)!
+    damageEnemy(world, enemy, enemy.hp, false)
+    expect(world.expGained).toBe(4)
+    expect(world.collected).toBe(0)
+    expect(world.coins.length).toBeGreaterThan(0)
+  })
+
+  test('quái không trả vàng thì không trả kinh nghiệm', () => {
+    const world = createBattle({ ...newRun(), wave: 5 })
+    world.time = 61
+    world.spawnBudget = 100
+    spawnEnemies(world)
+    const late = world.enemies.filter((enemy) => enemy.kind !== world.enemies[0].kind)
+    expect(late.length).toBeGreaterThan(0)
+    for (const enemy of late) expect([enemy.coins, enemy.exp]).toEqual([0, 0])
+  })
+
+  test('qua màn thì nhận vàng, kinh nghiệm và mở tiệm 4 món', () => {
+    const run = newRun()
     const world = clearedWorld(run, 12)
+    world.expGained = 30
     const after = finishWave(run, world)
-    expect(after.phase).toBe('shop')
-    expect(after.coins).toBe(12)
-    expect(after.wave).toBe(1)
+    expect(after).toMatchObject({ phase: 'rest', gold: 12, exp: 30, wave: 1 })
     expect(after.shop?.offers).toHaveLength(4)
     expect(after.shop?.rerolls).toBe(0)
   })
 
-  test('trận chưa xong thì ván không đổi, và không cộng bạc hai lần', () => {
-    const run = startRun('truongCo', 'dungHop', 7)
+  test('kinh nghiệm dư còn nguyên sau nextWave', () => {
+    const run = learn(inShop({ exp: 100 }), 'root')!
+    expect(nextWave(run)).toMatchObject({ exp: 25, wave: 2, phase: 'battle', undo: [] })
+  })
+})
+
+describe('hết màn', () => {
+  test('trận chưa xong thì ván không đổi, và không cộng vàng hai lần', () => {
+    const run = newRun()
     expect(finishWave(run, createBattle(run))).toBe(run)
     const world = clearedWorld(run, 5)
     const after = finishWave(run, world)
     expect(finishWave(after, world)).toBe(after)
   })
 
+  test('qua màn 5 thì phase là stageEnd và không có sự kiện won', () => {
+    const run: Run = { ...newRun(), wave: 5 }
+    const world = createBattle(run)
+    for (const boss of [...world.enemies]) damageEnemy(world, boss, boss.hp, false)
+    const events = stepBattle(run, world, IDLE)
+    expect(events.map((event) => event.type)).not.toContain('won')
+    expect(finishWave(run, world)).toMatchObject({ phase: 'stageEnd', shop: null })
+  })
+
   test('xong màn 20 là thắng', () => {
-    const run: Run = { ...startRun('truongCo', 'dungHop', 7), wave: 20 }
+    const run: Run = { ...newRun(), wave: 20 }
     expect(finishWave(run, clearedWorld(run)).phase).toBe('won')
   })
 
   test('nhân vật chết là thua', () => {
-    const run = startRun('truongCo', 'dungHop', 7)
+    const run = newRun()
     const world = createBattle(run)
     damageHero(world, 100000, null)
     expect(finishWave(run, world).phase).toBe('lost')
   })
 
   test('màn mới bắt đầu đầy máu, có cả máu từ trang bị', () => {
-    const run = inShop({ items: ['boKhiHoan'] })
-    const world = createBattle(nextWave(run))
+    const world = createBattle(nextWave(inShop({ worn: { robe: 'aoBongDay' } })))
     expect(world.wave).toBe(2)
     expect(world.hero.hp).toBe(world.hero.maxHp)
     expect(world.hero.maxHp).toBe(createBattle(inShop()).hero.maxHp + 20)
@@ -64,7 +113,7 @@ describe('hết màn', () => {
 
   test('mỗi màn dùng một seed khác, cùng seed thì giống nhau', () => {
     const draws = (run: Run) => createBattle(run).rng.next()
-    const run = startRun('truongCo', 'dungHop', 7)
+    const run = newRun()
     expect(draws(run)).toBe(draws({ ...run }))
     expect(draws(run)).not.toBe(draws({ ...run, wave: 2 }))
     expect(draws(run)).not.toBe(draws({ ...run, seed: 8 }))
@@ -72,52 +121,20 @@ describe('hết màn', () => {
 })
 
 describe('mua', () => {
-  test('trừ bạc, thêm chiêu và đánh dấu đã bán, không mua lại được', () => {
-    const run = inShop({ coins: 50 }, [offer({ id: 'tranPhu', price: 22, locked: true })])
+  test('trừ vàng, mặc ngay và đánh dấu đã bán, không mua lại được', () => {
+    const run = inShop({ gold: 70 }, [offer({ gearId: 'giayCo', locked: true })])
     const after = buy(run, 0)!
-    expect(after.coins).toBe(28)
-    expect(after.skills).toEqual([skill('lienLoi'), skill('tranPhu')])
+    expect(after.gold).toBe(10)
+    expect(after.worn).toEqual({ boots: 'giayCo' })
     expect(after.shop!.offers[0]).toMatchObject({ sold: true, locked: false })
     expect(buy(after, 0)).toBeNull()
   })
 
-  test('trang bị vào danh sách trang bị', () => {
-    const run = inShop({ coins: 50 }, [offer({ kind: 'item', id: 'giayCo', price: 18 })])
-    expect(buy(run, 0)!.items).toEqual(['giayCo'])
-    expect(buy(run, 0)!.skills).toEqual(run.skills)
-  })
-
-  test('thiếu bạc, sai ô hoặc không ở tiệm thì trả null', () => {
-    const run = inShop({ coins: 17 }, [offer({ price: 18 })])
+  test('thiếu vàng, sai ô hoặc không ở tiệm thì trả null', () => {
+    const run = inShop({ gold: 59 })
     expect(buy(run, 0)).toBeNull()
     expect(buy(run, 4)).toBeNull()
-    expect(buy({ ...run, coins: 100, phase: 'battle' }, 0)).toBeNull()
-  })
-
-  test('đủ 6 ô vẫn mua được chiêu ghép được, không thì trả null', () => {
-    const skills = ['lienLoi', 'tranPhu', 'loiTrong', 'thienKiep', 'luuSa', 'saBao'].map((id) => skill(id))
-    const run = inShop({ coins: 100, skills }, [offer({ id: 'tranPhu' }), offer({ id: 'saNhan' })])
-    expect(buy(run, 0)!.skills[1]).toEqual(skill('tranPhu', 2))
-    expect(buy(run, 0)!.skills).toHaveLength(6)
-    expect(buy(run, 1)).toBeNull()
-  })
-})
-
-describe('bán và ghép', () => {
-  test('bán được nửa giá, không bán được chiêu cuối cùng', () => {
-    const run = inShop({ skills: [skill('lienLoi'), skill('tranPhu', 2)] })
-    const after = sell(run, 1)!
-    expect(after.skills).toEqual([skill('lienLoi')])
-    expect(after.coins).toBe(sellPrice(skill('tranPhu', 2)))
-    expect(sell(after, 0)).toBeNull()
-    expect(sell(run, 5)).toBeNull()
-  })
-
-  test('ghép hai chiêu giống nhau cùng cấp', () => {
-    const run = inShop({ skills: [skill('lienLoi'), skill('tranPhu'), skill('lienLoi')] })
-    expect(merge(run, 0, 2)!.skills).toEqual([skill('lienLoi', 2), skill('tranPhu')])
-    expect(merge(run, 0, 1)).toBeNull()
-    expect(merge({ ...run, phase: 'battle' }, 0, 2)).toBeNull()
+    expect(buy({ ...run, gold: 100, phase: 'battle' }, 0)).toBeNull()
   })
 })
 
@@ -131,42 +148,37 @@ describe('khóa và đổi hàng', () => {
     expect(toggleLock(run, 4)).toBeNull()
   })
 
-  test('đổi hàng trừ bạc theo giá tăng dần và giữ món khóa', () => {
-    const kept: Offer = offer({ id: 'thienKiep', locked: true })
-    const run = inShop({ coins: 100 }, [kept, offer(), offer(), offer()])
+  test('đổi hàng trừ vàng theo giá tăng dần và giữ món khóa', () => {
+    const kept: Offer = offer({ gearId: 'canLongVan', locked: true })
+    const run = inShop({ gold: 100 }, [kept, offer(), offer(), offer()])
     const once = reroll(run)!
     const twice = reroll(once)!
-    expect(once.coins).toBe(100 - rerollPrice(1, 0))
-    expect(twice.coins).toBe(once.coins - rerollPrice(1, 1))
+    expect(once.gold).toBe(100 - rerollPrice(1, 0))
+    expect(twice.gold).toBe(once.gold - rerollPrice(1, 1))
     expect(twice.shop!.rerolls).toBe(2)
     expect(twice.shop!.offers[0]).toEqual(kept)
   })
 
   test('khóa cả bốn món thì không đổi được, còn một món đã bán thì được', () => {
     const locked = offer({ locked: true })
-    expect(reroll(inShop({ coins: 100 }, [locked, locked, locked, locked]))).toBeNull()
-    expect(reroll(inShop({ coins: 100 }, [locked, locked, locked, offer({ sold: true })]))).not.toBeNull()
+    expect(reroll(inShop({ gold: 100 }, [locked, locked, locked, locked]))).toBeNull()
+    expect(reroll(inShop({ gold: 100 }, [locked, locked, locked, offer({ sold: true })]))).not.toBeNull()
   })
 
-  test('thiếu bạc thì không đổi được', () => {
-    expect(reroll(inShop({ coins: 1 }))).toBeNull()
-    expect(reroll({ ...inShop({ coins: 100 }), phase: 'battle' })).toBeNull()
-  })
-
-  test('món khóa còn nguyên ở tiệm màn sau, số lần đổi về 0', () => {
-    const run = toggleLock(reroll(inShop({ coins: 100 }))!, 2)!
-    const battle = nextWave(run)
-    expect(battle.shop).toEqual(run.shop)
-    const next = finishWave(battle, clearedWorld(battle))
-    expect(next.shop!.offers[2]).toEqual(run.shop!.offers[2])
-    expect(next.shop!.rerolls).toBe(0)
+  test('thiếu vàng hoặc đang đánh thì không đổi được', () => {
+    expect(reroll(inShop({ gold: 1 }))).toBeNull()
+    expect(reroll({ ...inShop({ gold: 100 }), phase: 'battle' })).toBeNull()
   })
 })
 
 describe('tất định và bất biến', () => {
+  const firstRest = (seed: number) => {
+    const start = startRun('truongCo', 'chinhTong', seed)
+    return finishWave(start, clearedWorld(start, 100))
+  }
+
   function play(seed: number): Run {
-    let run = finishWave(startRun('truongCo', 'loanVo', seed), clearedWorld(startRun('truongCo', 'loanVo', seed), 100))
-    run = reroll(run)!
+    let run = reroll(firstRest(seed))!
     run = buy(run, 0) ?? run
     run = nextWave(run)
     return finishWave(run, clearedWorld(run, 100))
@@ -178,7 +190,7 @@ describe('tất định và bất biến', () => {
   })
 
   test('mỗi lượt rút hàng khác nhau', () => {
-    const first = finishWave(startRun('truongCo', 'loanVo', 3), clearedWorld(startRun('truongCo', 'loanVo', 3), 100))
+    const first = firstRest(3)
     const rerolled = reroll(first)!
     const second = finishWave(nextWave(first), clearedWorld(nextWave(first)))
     expect(rerolled.shop!.offers).not.toEqual(first.shop!.offers)
@@ -186,15 +198,12 @@ describe('tất định và bất biến', () => {
   })
 
   test('không thao tác nào sửa ván cũ', () => {
-    const run = deepFreeze(
-      inShop({ coins: 100, skills: [skill('lienLoi'), skill('lienLoi')] }, [offer({ id: 'tranPhu' })]),
-    )
+    const run = deepFreeze(learn(inShop({ gold: 100, exp: 1000 }), 'root')!)
     expect(() => {
       buy(run, 0)
-      sell(run, 0)
-      merge(run, 0, 1)
       toggleLock(run, 0)
       reroll(run)
+      learn(run, 'sharedBuff')
       nextWave(run)
     }).not.toThrow()
   })

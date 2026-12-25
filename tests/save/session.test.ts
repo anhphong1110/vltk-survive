@@ -29,8 +29,8 @@ describe('createSession', () => {
   test('record trả về nhân vật vừa mở và báo đúng một lần', () => {
     const session = open(memoryStorage())
 
-    expect(session.record({ type: 'merged', level: 3 })).toEqual(['aLinh'])
-    expect(session.record({ type: 'merged', level: 3 })).toEqual([])
+    expect(session.record({ type: 'ranked', level: 10 })).toEqual(['aLinh'])
+    expect(session.record({ type: 'ranked', level: 10 })).toEqual([])
     expect(session.takeNotices()).toEqual([{ type: 'unlocked', characterId: 'aLinh' }])
     expect(session.takeNotices()).toEqual([])
   })

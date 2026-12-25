@@ -31,5 +31,6 @@ function deliver(world: World, { kind, x, y, parentId }: Birth): void {
   if (!child) return
   child.summonerId = parentId
   child.coins = 0
+  child.exp = 0
   world.events.push({ type: 'birth', x, y })
 }

@@ -29,7 +29,7 @@ describe('hitDamage', () => {
   })
 
   test('các phần cộng gộp với nhau, tương khắc nhân sau cùng', () => {
-    const build = buildFor('toYen', 'dungHop', [{ ...skill, level: 10 }, { skillId: 'luuSa', level: 1 }, { skillId: 'phaoLoi', level: 1 }], ['daMaiSac'])
+    const build = buildFor('toYen', 'dungHop', [{ ...skill, level: 10 }, { skillId: 'luuSa', level: 1 }, { skillId: 'phaoLoi', level: 1 }], ['canGoTao'])
     const target: HitContext = { ...ctx, distance: 300, targetElement: 'thuy' }
     expect(hitDamage(skill, build, target, noCrit).amount).toBeCloseTo(14 * (1 + 0.08 + 0.1 + 0.08 + 0.5) * 1.25)
   })

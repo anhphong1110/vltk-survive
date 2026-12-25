@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'vitest'
 import { CHARACTERS } from '../../src/data/characters'
-import { ITEMS } from '../../src/data/items'
-import type { Stats } from '../../src/data/types'
 import { computeBuild, type OwnedSkill } from '../../src/rules/build'
 
 const own = (...ids: string[]): OwnedSkill[] => ids.map((skillId) => ({ skillId, level: 1 }))
@@ -59,29 +57,14 @@ describe('chỉ số', () => {
     })
   })
 
-  test('trang bị cộng chỉ số và cộng dồn khi mua trùng', () => {
-    const { stats } = computeBuild(character, 'dungHop', [], ['daMaiSac', 'daMaiSac', 'aoVaiTho'])
-    expect(stats.damage).toBe(116)
+  test('trang bị cộng chỉ số', () => {
+    const { stats } = computeBuild(character, 'dungHop', [], ['canGoTao', 'aoVaiTho'])
+    expect(stats.damage).toBe(108)
     expect(stats.armor).toBe(character.base.armor + 2)
   })
 
   test('hồi khinh công không xuống dưới 1 giây', () => {
-    const feathers = Array<string>(20).fill('longHac')
-    expect(computeBuild(character, 'dungHop', [], feathers).stats.dashCooldown).toBe(1)
-  })
-
-  test('20 món, mỗi món 1-2 chỉ số, phủ hết chỉ số, giá như chiêu', () => {
-    expect(ITEMS).toHaveLength(20)
-    expect(new Set(ITEMS.map((item) => item.id)).size).toBe(20)
-    const covered = new Set<keyof Stats>()
-    for (const item of ITEMS) {
-      const keys = Object.keys(item.modifiers) as (keyof Stats)[]
-      expect(keys.length).toBeGreaterThanOrEqual(1)
-      expect(keys.length).toBeLessThanOrEqual(2)
-      expect(item.price).toBeGreaterThanOrEqual(18)
-      expect(item.price).toBeLessThanOrEqual(30)
-      for (const key of keys) covered.add(key)
-    }
-    expect(covered.size).toBe(10)
+    const boots = Array<string>(5).fill('longHacBuocGoi')
+    expect(computeBuild(character, 'dungHop', [], boots).stats.dashCooldown).toBe(1)
   })
 })

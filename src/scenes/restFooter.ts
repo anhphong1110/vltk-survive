@@ -1,0 +1,33 @@
+import type { Scene } from 'phaser'
+import { nextWave, type Run } from '../sim/run'
+import { restEvents } from '../sim/runEvents'
+import type { ButtonSpec } from '../view/menu'
+import { openOverlay } from './overlay'
+import { sessionOf } from './sessionOf'
+
+const TABS = [
+  { id: 'arts', key: 'Arts', label: 'Võ Công', x: 10 },
+  { id: 'shop', key: 'Shop', label: 'Cửa Hàng', x: 114 },
+]
+
+export function restFooter(scene: Scene, run: Run): ButtonSpec[] {
+  const tabs = TABS.map(({ id, key, label, x }) => ({
+    id,
+    box: { x, y: 328, w: 100, h: 26 },
+    label,
+    size: 11,
+    enabled: scene.scene.key !== key,
+    onPress: () => scene.scene.start(key, { run }),
+  }))
+  return [
+    ...tabs,
+    { id: 'info', box: { x: 218, y: 328, w: 98, h: 26 }, label: 'Thông tin', size: 11, onPress: () => openOverlay(scene, 'ShopInfo', { run }) },
+    { id: 'menu', box: { x: 320, y: 328, w: 98, h: 26 }, label: 'Menu (Esc)', size: 11, onPress: () => openOverlay(scene, 'RunMenu') },
+    { id: 'next', box: { x: 422, y: 328, w: 208, h: 26 }, label: `Vào màn ${run.wave + 1}`, onPress: () => startNextWave(scene, run) },
+  ]
+}
+
+function startNextWave(scene: Scene, run: Run): void {
+  for (const event of restEvents(run)) sessionOf(scene).record(event)
+  scene.scene.start('Battle', { run: nextWave(run) })
+}

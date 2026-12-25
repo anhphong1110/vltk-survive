@@ -1,7 +1,7 @@
 import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
 import { MODES } from '../data/modes'
-import { MODE_IDS } from '../data/types'
+import { STAGE } from '../data/stage'
 import { createMenu } from '../view/menu'
 import { recordText } from '../view/selectView'
 import { INK, THEME, write } from '../view/theme'
@@ -25,9 +25,9 @@ export class Menu extends Scene {
       originY: 0.5,
     })
     const { bestWave } = sessionOf(this).progress
-    MODE_IDS.forEach((mode, index) => write(this, 508, 154 + index * 54, recordText(bestWave[mode]), { color: INK.gold, originY: 0.5 }))
+    STAGE.modes.forEach((mode, index) => write(this, 508, 154 + index * 54, recordText(bestWave[mode]), { color: INK.gold, originY: 0.5 }))
     createMenu(this).show([
-      ...MODE_IDS.map((mode, index) => ({
+      ...STAGE.modes.map((mode, index) => ({
         id: mode,
         box: { x: 140, y: 130 + index * 54, w: 360, h: 48 },
         label: MODES[mode].name,

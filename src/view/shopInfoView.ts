@@ -1,47 +1,27 @@
-import { characterById } from '../data/characters'
-import { itemById } from '../data/items'
-import { ELEMENT_NAMES } from '../data/sects'
-import { skillById } from '../data/skills'
-import { COOLDOWN_SCALE } from '../data/skills/levels'
-import { ELEMENTS, type Level3Effect, type SkillDef, type SkillLevel, type Stats } from '../data/types'
-import { computeBuild } from '../rules/build'
+import { RELIC_NAMES } from '../data/relics'
+import { ELEMENT_NAMES, sectById } from '../data/sects'
+import { ELEMENTS, type Stats } from '../data/types'
+import { RESONANCE_TIERS, sectRanks, type Build, type OwnedSkill } from '../rules/build'
 import { COUNTER_MULTIPLIER } from '../rules/damage'
 import { overcomes } from '../rules/elements'
-import { FORM_RANKS } from '../rules/form'
-import { BURST_SCALE } from '../sim/blasts'
+import { loadoutOf } from '../sim/loadout'
 import type { Run } from '../sim/run'
 import { formatNumber } from './statText'
 
-export interface SkillLevelRow {
-  name: string
-  levels: [string, string, string, string]
-}
-
 export interface ShopInfoView {
   stats: string[]
-  items: string[]
+  relics: string[]
+  resonance: string[]
   counter: string[]
-  skills: SkillLevelRow[]
-  cooldownNote: string
-}
-
-const EFFECT_NAMES: Record<Level3Effect, string> = {
-  burn: 'đốt cháy',
-  poison: 'gây độc',
-  slow: 'làm chậm',
-  knockback: 'đẩy lùi',
-  leech: 'hút máu',
-  pierce: 'xuyên',
 }
 
 export function shopInfoView(run: Run): ShopInfoView {
-  const { stats } = computeBuild(characterById(run.characterId), run.mode, run.skills, run.items)
+  const { skills, build } = loadoutOf(run)
   return {
-    stats: statLines(stats),
-    items: itemLines(run.items),
+    stats: statLines(build.stats),
+    relics: run.relics.map((id) => RELIC_NAMES[id]),
+    resonance: resonanceLines(run, skills, build),
     counter: counterLines(),
-    skills: relevantSkills(run).map(levelRow),
-    cooldownNote: cooldownNote(),
   }
 }
 
@@ -60,8 +40,14 @@ function statLines(stats: Stats): string[] {
   ]
 }
 
-function itemLines(itemIds: string[]): string[] {
-  return [...new Set(itemIds)].map((id) => `${itemById(id).name} ×${itemIds.filter((other) => other === id).length}`)
+function resonanceLines(run: Run, skills: OwnedSkill[], build: Build): string[] {
+  if (run.mode === 'loanVo') return ['Loạn Võ không có cộng hưởng']
+  return [...sectRanks(skills)].map(([sect, ranks]) => {
+    const goal = RESONANCE_TIERS.find((tier) => ranks < tier.ranks)
+    const bonus = build.resonance[sect]
+    const progress = goal ? `${ranks}/${goal.ranks}` : '· tối đa'
+    return `${sectById(sect).name} ${progress} · ${bonus ? `+${Math.round(bonus * 100)}%` : 'chưa có'}`
+  })
 }
 
 function counterLines(): string[] {
@@ -76,33 +62,4 @@ function elementAfter(steps: number) {
   let element = ELEMENTS[0]
   for (let step = 0; step < steps; step += 1) element = ELEMENTS.find((other) => overcomes(element, other))!
   return element
-}
-
-function relevantSkills(run: Run): SkillDef[] {
-  const owned = run.skills.map((skill) => skill.skillId)
-  const offered = run.shop!.offers.filter((offer) => offer.kind === 'skill' && !offer.sold).map((offer) => offer.id)
-  return [...new Set([...owned, ...offered])].map(skillById)
-}
-
-function levelRow({ name, levels, level3Effect }: SkillDef): SkillLevelRow {
-  const [first, second, third, fourth] = FORM_RANKS.map((rank) => levels[rank - 1])
-  return {
-    name,
-    levels: [
-      formatNumber(first.damage),
-      `${formatNumber(second.damage)}${growth(first, second)}`,
-      `${formatNumber(third.damage)} · ${EFFECT_NAMES[level3Effect]}`,
-      `${formatNumber(fourth.damage)} · nổ thêm ${Math.round(BURST_SCALE * 100)}%`,
-    ],
-  }
-}
-
-function growth(before: SkillLevel, after: SkillLevel): string {
-  if (after.count !== before.count) return ` · số lượng ${before.count}→${after.count}`
-  return after.radius === before.radius ? '' : ` · phạm vi ${before.radius}→${after.radius}`
-}
-
-function cooldownNote(): string {
-  const cuts = COOLDOWN_SCALE.slice(1).map((scale, index) => `cấp ${FORM_RANKS[index + 1]} −${Math.round((1 - scale) * 100)}%`)
-  return `Hồi chiêu so với cấp 1: ${cuts.join(', ')}`
 }

@@ -24,6 +24,7 @@ export interface Enemy extends Point {
   speed: number
   damage: number
   coins: number
+  exp: number
   contactCooldown: number
   burnTime: number
   burnDamage: number
@@ -48,7 +49,7 @@ export interface Enemy extends Point {
 const MAX_ENEMIES = 300
 export const CONTACT_INTERVAL = 0.5
 
-type Body = Pick<Enemy, 'hp' | 'radius' | 'speed' | 'damage' | 'coins'>
+type Body = Pick<Enemy, 'hp' | 'radius' | 'speed' | 'damage' | 'coins' | 'exp'>
 
 export function hasRoom(world: World): boolean {
   return world.enemies.length < MAX_ENEMIES
@@ -67,7 +68,7 @@ export function spawnBoss(world: World, id: BossId, x: number, y: number): Enemy
 }
 
 function addEnemy(world: World, kind: ActorKind, x: number, y: number, body: Body): Enemy {
-  const { hp, radius, speed, damage, coins } = body
+  const { hp, radius, speed, damage, coins, exp } = body
   const enemy = world.pools.enemies.take({
     id: ++world.lastEnemyId,
     kind,
@@ -80,6 +81,7 @@ function addEnemy(world: World, kind: ActorKind, x: number, y: number, body: Bod
     speed,
     damage,
     coins,
+    exp,
     contactCooldown: 0,
     burnTime: 0,
     burnDamage: 0,

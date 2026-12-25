@@ -1,5 +1,6 @@
 import { waveDef } from '../data/waves'
 import type { RunEvent } from '../rules/milestones'
+import { loadoutOf } from './loadout'
 import { FINAL_WAVE, type Run } from './run'
 import { stepWorld, type Input, type World } from './world'
 
@@ -9,13 +10,9 @@ export function stepBattle(run: Run, world: World, input: Input): RunEvent[] {
   return wasFighting ? waveEndEvents(run, world) : []
 }
 
-export function mergeEvents(after: Run, a: number, b: number): RunEvent[] {
-  return [{ type: 'merged', level: after.skills[Math.min(a, b)].level }]
-}
-
-export function purchaseEvents(before: Run, after: Run): RunEvent[] {
-  const merged = after.skills.find((skill, slot) => before.skills[slot] && skill.level > before.skills[slot].level)
-  return merged ? [{ type: 'merged', level: merged.level }] : []
+export function restEvents(run: Run): RunEvent[] {
+  if (run.training) return []
+  return [{ type: 'ranked', level: Math.max(...loadoutOf(run).skills.map((skill) => skill.level)) }]
 }
 
 function waveEndEvents({ mode, characterId }: Run, world: World): RunEvent[] {

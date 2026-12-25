@@ -1,5 +1,9 @@
 import { isBoss } from '../../src/data/bosses'
-import { buy, merge, type Run } from '../../src/sim/run'
+import { gearById, gearPrice } from '../../src/data/gear'
+import { SLOT_IDS } from '../../src/data/trees/types'
+import { wornAt } from '../../src/rules/gear'
+import { learn } from '../../src/sim/arts'
+import { buy, type Run } from '../../src/sim/run'
 import { ARENA, circlesTouch, clamp, isInside, viewRect, type Point } from '../../src/sim/arena'
 import { lineTouches } from '../../src/sim/telegraphs'
 import type { Input, Telegraph, World } from '../../src/sim/world'
@@ -135,29 +139,27 @@ function isCornered(world: World, sight: Sight): boolean {
   return incoming || striking || pressing.length >= 2
 }
 
-export function shop(run: Run): Run {
+export function rest(run: Run): Run {
   for (let current = run; ; ) {
-    const next = combine(current) ?? purchase(current)
+    const next = study(current) ?? purchase(current)
     if (!next) return current
     current = next
   }
 }
 
-function combine(run: Run): Run | null {
-  for (let a = 0; a < run.skills.length; a++) {
-    for (let b = a + 1; b < run.skills.length; b++) {
-      const merged = merge(run, a, b)
-      if (merged) return merged
-    }
+function study(run: Run): Run | null {
+  for (const slot of SLOT_IDS) {
+    const learned = learn(run, slot)
+    if (learned) return learned
   }
   return null
 }
 
 function purchase(run: Run): Run | null {
-  const offers = run.shop?.offers ?? []
-  const costliest = offers.map((offer, index) => ({ offer, index })).sort((a, b) => b.offer.price - a.offer.price)
-  for (const { index } of costliest) {
-    const bought = buy(run, index)
+  for (const [index, { gearId, price }] of (run.shop?.offers ?? []).entries()) {
+    const worn = wornAt(run.worn, gearById(gearId).slot)
+    const upgrade = !worn || price > gearPrice(worn.rarity)
+    const bought = upgrade ? buy(run, index) : null
     if (bought) return bought
   }
   return null

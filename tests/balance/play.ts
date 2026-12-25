@@ -1,7 +1,7 @@
 import type { ModeId } from '../../src/data/types'
 import { createBattle, finishWave, nextWave, startRun, type Run } from '../../src/sim/run'
 import { STEP, stepWorld, type Input, type World } from '../../src/sim/world'
-import { shop, steer } from './bot'
+import { rest, steer } from './bot'
 
 export const WAVE_TIME_LIMIT = 180
 const DECISION_STEPS = 6
@@ -22,7 +22,7 @@ export function playRun(characterId: string, mode: ModeId, seed: number): Outcom
     fight(world)
     waveSeconds.push(world.time)
     run = finishWave(run, world)
-    if (run.phase === 'shop') run = nextWave(shop(run))
+    if (run.phase === 'rest') run = nextWave(rest(run))
     if (world.status === 'fighting') break
   }
   return { run, reached: run.wave, waveSeconds, longestWave: Math.max(...waveSeconds), clearedFirstWave: run.wave > 1 }

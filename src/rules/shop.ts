@@ -1,13 +1,10 @@
-import { ITEMS } from '../data/items'
-import { SKILLS, skillById } from '../data/skills'
-import type { ModeId, SectId, SkillDef } from '../data/types'
-import type { OwnedSkill } from './build'
+import { GEAR, gearById, gearPrice } from '../data/gear'
+import type { GearDef, Rarity } from '../data/types'
+import type { Worn } from './gear'
 import type { Rng } from './rng'
 
 export interface Offer {
-  kind: 'skill' | 'item'
-  id: string
-  level: OwnedSkill['level']
+  gearId: string
   price: number
   locked: boolean
   sold: boolean
@@ -19,68 +16,47 @@ export interface ShopState {
 }
 
 export interface ShopContext {
-  mode: ModeId
-  sect: SectId
   wave: number
   luck: number
+  worn: Worn
 }
 
-const OFFER_COUNT = 4
-const SKILL_CHANCE = 0.6
-const OWN_SECT_CHANCE = 0.5
-const UPGRADE_CHANCE_PER_WAVE = 0.02
-const UPGRADE_CHANCE_PER_LUCK = 0.005
-const MAX_UPGRADE_CHANCE = 0.35
-const LEVEL_3_SHARE = 0.25
-const LEVEL_3_FIRST_WAVE = 8
+export const OFFER_COUNT = 4
 
-export function openShop(prev: ShopState | null, ctx: ShopContext, rng: Rng): ShopState {
-  const offers = Array.from({ length: OFFER_COUNT }, (_, slot) => {
-    const previous = prev?.offers[slot]
-    return previous?.locked && !previous.sold ? { ...previous } : drawOffer(ctx, rng)
+export function rerollPrice(wave: number, rerolls: number): number {
+  return 10 + 3 * wave + 10 * rerolls
+}
+
+export function rarityChances(wave: number, luck: number): Record<Rarity, number> {
+  const hiem = Math.min(0.25, 0.02 * (wave - 1) + 0.003 * luck)
+  const quy = Math.min(0.5, 0.1 + 0.06 * (wave - 1) + 0.005 * luck)
+  return { hiem, quy, thuong: 1 - hiem - quy }
+}
+
+export function openShop(previous: ShopState | null, context: ShopContext, rng: Rng): ShopState {
+  const kept = previous?.offers.map((offer) => (offer.locked && !offer.sold ? offer : null)) ?? []
+  const taken = new Set<string>([...Object.values(context.worn), ...kept.flatMap((offer) => (offer ? [offer.gearId] : []))])
+  const offers = Array.from({ length: OFFER_COUNT }, (_, index) => {
+    const offer = kept[index] ?? drawOffer(context, taken, rng)
+    taken.add(offer.gearId)
+    return offer
   })
   return { offers, rerolls: 0 }
 }
 
-export function rerollPrice(wave: number, rerolls: number): number {
-  return 2 + Math.floor(wave / 2) + rerolls * 2
+function drawOffer(context: ShopContext, taken: ReadonlySet<string>, rng: Rng): Offer {
+  const free = GEAR.filter((gear) => !taken.has(gear.id))
+  const rarity = drawRarity(rarityChances(context.wave, context.luck), rng)
+  const ofRarity = free.filter((gear) => gear.rarity === rarity)
+  return offerFor(rng.pick<GearDef>(ofRarity.length > 0 ? ofRarity : free).id)
 }
 
-export function sellPrice(skill: OwnedSkill): number {
-  return Math.floor(skillPrice(skillById(skill.skillId), skill.level) / 2)
-}
-
-function skillPrice(skill: SkillDef, level: OwnedSkill['level']): number {
-  return skill.price * 2 ** (level - 1)
-}
-
-function drawOffer(ctx: ShopContext, rng: Rng): Offer {
-  return rng.next() < SKILL_CHANCE ? drawSkillOffer(ctx, rng) : drawItemOffer(rng)
-}
-
-function drawSkillOffer(ctx: ShopContext, rng: Rng): Offer {
-  const skill = rng.pick(skillPool(ctx, rng))
-  const level = drawLevel(ctx, rng)
-  return { kind: 'skill', id: skill.id, level, price: skillPrice(skill, level), locked: false, sold: false }
-}
-
-function drawItemOffer(rng: Rng): Offer {
-  const item = rng.pick(ITEMS)
-  return { kind: 'item', id: item.id, level: 1, price: item.price, locked: false, sold: false }
-}
-
-function skillPool({ mode, sect }: ShopContext, rng: Rng): readonly SkillDef[] {
-  if (mode === 'loanVo') return SKILLS
-  const fromOwnSect = mode === 'chinhTong' || rng.next() < OWN_SECT_CHANCE
-  return SKILLS.filter((skill) => (skill.sect === sect) === fromOwnSect)
-}
-
-function drawLevel({ wave, luck }: ShopContext, rng: Rng): OwnedSkill['level'] {
-  const chance = Math.min(
-    MAX_UPGRADE_CHANCE,
-    UPGRADE_CHANCE_PER_WAVE * (wave - 1) + UPGRADE_CHANCE_PER_LUCK * luck,
-  )
+function drawRarity(chances: Record<Rarity, number>, rng: Rng): Rarity {
   const roll = rng.next()
-  if (roll < chance * LEVEL_3_SHARE && wave >= LEVEL_3_FIRST_WAVE) return 3
-  return roll < chance ? 2 : 1
+  if (roll < chances.hiem) return 'hiem'
+  return roll < chances.hiem + chances.quy ? 'quy' : 'thuong'
+}
+
+function offerFor(gearId: string): Offer {
+  return { gearId, price: gearPrice(gearById(gearId).rarity), locked: false, sold: false }
 }

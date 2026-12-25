@@ -121,6 +121,7 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, crit: bo
   enemy.dead = true
   world.kills += 1
   dropCoins(world, x, y, enemy.coins)
+  world.expGained += enemy.exp
   world.events.push({ type: 'enemyDeath', x, y, kind, element })
   neigongOf(world).onEnemyDeath?.(world, enemy)
   DEATH_RATTLES[kind]?.(world, enemy)

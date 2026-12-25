@@ -2,6 +2,7 @@ import { CHARACTERS, NEIGONGS } from '../data/characters'
 import { MILESTONES, STARTING_CHARACTERS } from '../data/milestones'
 import { ELEMENT_NAMES, sectById } from '../data/sects'
 import { skillById } from '../data/skills'
+import { STAGE } from '../data/stage'
 import type { CharacterDef, CharacterId, ModeId, SectId } from '../data/types'
 
 export interface CharacterCard {
@@ -23,6 +24,10 @@ export function recordText(bestWave: number): string {
 
 export function characterCards(mode: ModeId, unlocked: readonly string[]): CharacterCard[] {
   return CHARACTERS.map((character) => characterCard(character, mode, unlocked.includes(character.id)))
+}
+
+export function playableCards(mode: ModeId, unlocked: readonly string[]): CharacterCard[] {
+  return characterCards(mode, unlocked).filter((card) => STAGE.characters.includes(card.id))
 }
 
 function characterCard(character: CharacterDef, mode: ModeId, unlocked: boolean): CharacterCard {

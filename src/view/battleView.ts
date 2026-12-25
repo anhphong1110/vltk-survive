@@ -6,7 +6,7 @@ import { drawCoins, drawEnemies, drawHero, drawShadows } from './actors'
 import { drawBirths } from './births'
 import { createDamageNumbers } from './damageNumbers'
 import { createEffects } from './effects'
-import { createHud } from './hud'
+import { createHud, type Purse } from './hud'
 import { createPainter } from './painter'
 import { createScenery } from './scenery'
 import { shakeFor } from './shake'
@@ -24,7 +24,7 @@ type Comfort = Pick<Settings, 'reduceFlash' | 'screenShake'>
 
 export interface BattleViewOptions {
   comfort: () => Comfort
-  purse: number
+  purse: Purse
 }
 
 const DEPTH = {
@@ -42,7 +42,7 @@ const DEPTH = {
 export function createBattleView(
   scene: Scene,
   character: CharacterDef,
-  { comfort = () => ({ reduceFlash: false, screenShake: true }), purse = 0 }: Partial<BattleViewOptions> = {},
+  { comfort = () => ({ reduceFlash: false, screenShake: true }), purse = { gold: 0, exp: 0 } }: Partial<BattleViewOptions> = {},
 ): BattleView {
   bakeShapes(scene)
   bakeActors(scene, character.id)

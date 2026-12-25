@@ -1,124 +1,78 @@
-import { characterById } from '../data/characters'
-import { itemById } from '../data/items'
-import { ELEMENT_NAMES, elementOfSect, sectById } from '../data/sects'
-import { skillById } from '../data/skills'
-import type { Element, SectId } from '../data/types'
-import { RESONANCE_TIERS, computeBuild, sectRanks, type Build, type OwnedSkill } from '../rules/build'
-import { generates } from '../rules/elements'
-import { rerollPrice, sellPrice, type Offer } from '../rules/shop'
-import { buy, merge, reroll, sell, toggleLock, type Run } from '../sim/run'
-import { modifierText } from './statText'
+import { gearById } from '../data/gear'
+import { GEAR_SLOTS, type GearSlot, type Rarity } from '../data/types'
+import { compareGear, refundFor, wornAt } from '../rules/gear'
+import { rerollPrice, type Offer } from '../rules/shop'
+import { buy, reroll, toggleLock, type Run } from '../sim/run'
+import { compareText, modifierText } from './statText'
 
-export const SKILL_SLOTS = 6
+export const SLOT_NAMES: Record<GearSlot, string> = {
+  weapon: 'Vũ khí',
+  robe: 'Áo',
+  hat: 'Mũ',
+  boots: 'Giày',
+  charm: 'Trang sức',
+}
+
+export const RARITY_NAMES: Record<Rarity, string> = { thuong: 'Thường', quy: 'Quý', hiem: 'Hiếm' }
 
 export interface OfferView {
   name: string
   kind: string
-  description: string
+  rarity: Rarity
+  comparison: string[]
   price: number
-  sect: SectId | null
+  refund: number
   locked: boolean
   canLock: boolean
   canBuy: boolean
   buyLabel: string
 }
 
-export interface SlotView {
-  name: string
-  kind: string
-  sect: SectId
-  sellPrice: number | null
-  mergeWith: number | null
+export interface WornView {
+  slot: string
+  name: string | null
+  description: string
 }
 
 export interface ShopView {
   wave: number
-  coins: number
-  itemCount: number
+  gold: number
   offers: OfferView[]
-  slots: (SlotView | null)[]
-  resonance: string[]
-  generation: string[]
+  worn: WornView[]
   rerollPrice: number
   canReroll: boolean
 }
 
 export function shopView(run: Run): ShopView {
-  const build = computeBuild(characterById(run.characterId), run.mode, run.skills, run.items)
   const shop = run.shop!
   return {
     wave: run.wave,
-    coins: run.coins,
-    itemCount: run.items.length,
+    gold: run.gold,
     offers: shop.offers.map((offer, index) => offerView(run, offer, index)),
-    slots: Array.from({ length: SKILL_SLOTS }, (_, slot) => slotView(run, slot)),
-    resonance: resonanceLines(run, build),
-    generation: generationLines(run, build),
+    worn: GEAR_SLOTS.map((slot) => wornView(run, slot)),
     rerollPrice: rerollPrice(run.wave, shop.rerolls),
     canReroll: reroll(run) !== null,
   }
 }
 
 function offerView(run: Run, offer: Offer, index: number): OfferView {
+  const gear = gearById(offer.gearId)
   const canBuy = buy(run, index) !== null
-  const state = {
+  return {
+    name: gear.name,
+    kind: `${SLOT_NAMES[gear.slot]} · ${RARITY_NAMES[gear.rarity]}`,
+    rarity: gear.rarity,
+    comparison: compareGear(gear, wornAt(run.worn, gear.slot)).map(compareText),
     price: offer.price,
+    refund: refundFor(run.worn, gear.slot),
     locked: offer.locked,
     canLock: toggleLock(run, index) !== null,
     canBuy,
-    buyLabel: canBuy ? 'Mua' : refusal(run, offer),
-  }
-  if (offer.kind === 'item') {
-    const item = itemById(offer.id)
-    return { ...state, name: item.name, kind: 'Trang bị', description: modifierText(item.modifiers), sect: null }
-  }
-  const skill = skillById(offer.id)
-  const kind = `${sectById(skill.sect).name} · cấp ${offer.level}`
-  return { ...state, name: skill.name, kind, description: skill.description, sect: skill.sect }
-}
-
-function refusal(run: Run, offer: Offer): string {
-  if (offer.sold) return 'Đã bán'
-  return run.coins < offer.price ? 'Thiếu bạc' : 'Đầy ô'
-}
-
-function slotView(run: Run, slot: number): SlotView | null {
-  const owned: OwnedSkill | undefined = run.skills[slot]
-  if (!owned) return null
-  const skill = skillById(owned.skillId)
-  const partner = run.skills.findIndex((_, other) => merge(run, slot, other) !== null)
-  return {
-    name: skill.name,
-    kind: `${shortSectName(skill.sect)} · cấp ${owned.level}`,
-    sect: skill.sect,
-    sellPrice: sell(run, slot) ? sellPrice(owned) : null,
-    mergeWith: partner < 0 ? null : partner,
+    buyLabel: canBuy ? 'Mua' : offer.sold ? 'Đã bán' : 'Thiếu vàng',
   }
 }
 
-function shortSectName(sect: SectId): string {
-  return sectById(sect).name.split(' ').slice(0, 2).join(' ')
+function wornView(run: Run, slot: GearSlot): WornView {
+  const gear = wornAt(run.worn, slot)
+  return { slot: SLOT_NAMES[slot], name: gear?.name ?? null, description: gear ? modifierText(gear.modifiers) : '' }
 }
-
-function resonanceLines(run: Run, build: Build): string[] {
-  if (run.mode === 'loanVo') return ['Loạn Võ không có cộng hưởng']
-  return [...sectRanks(run.skills)].map(([sect, ranks]) => {
-    const goal = RESONANCE_TIERS.find((tier) => ranks < tier.ranks) ?? RESONANCE_TIERS.at(-1)!
-    const bonus = build.resonance[sect]
-    return `${sectById(sect).name} ${ranks}/${goal.ranks} · ${bonus ? percent(bonus) : 'chưa có'}`
-  })
-}
-
-function generationLines(run: Run, build: Build): string[] {
-  if (run.mode === 'chinhTong') return ['Chính Tông không có tương sinh']
-  const carried = new Set(run.skills.map((skill) => elementOfSect(skillById(skill.skillId).sect)))
-  const pairs = GENERATION_CYCLE.flatMap((from) => {
-    const to = GENERATION_CYCLE.find((candidate) => generates(from, candidate))!
-    return carried.has(from) && carried.has(to) ? [`${ELEMENT_NAMES[from]} sinh ${ELEMENT_NAMES[to]}`] : []
-  })
-  return [...pairs, `Tổng ${percent(build.generation)} sát thương`]
-}
-
-const GENERATION_CYCLE: readonly Element[] = ['tho', 'kim', 'thuy', 'moc', 'hoa']
-
-const percent = (ratio: number) => `+${Math.round(ratio * 100)}%`

@@ -38,7 +38,7 @@ function rootPage(context: RunContext): RunMenuPage {
   const battle = context === 'battle'
   return {
     title: battle ? 'Tạm dừng' : 'Tạm nghỉ',
-    lines: [battle ? 'Esc hoặc bấm ra ngoài khung để chơi tiếp' : 'Esc để quay lại tiệm'],
+    lines: [battle ? 'Esc hoặc bấm ra ngoài khung để chơi tiếp' : 'Esc để quay lại'],
     buttons: [
       { id: 'continue', label: 'Chơi tiếp', action: { type: 'resume' } },
       { id: 'settings', label: 'Tùy chọn', action: { type: 'show', screen: 'settings' } },

@@ -90,12 +90,21 @@ export interface Stats extends BaseStats {
   luck: number
 }
 
-export interface ItemDef {
+export const GEAR_SLOTS = ['weapon', 'robe', 'hat', 'boots', 'charm'] as const
+
+export type GearSlot = (typeof GEAR_SLOTS)[number]
+
+export type Rarity = 'thuong' | 'quy' | 'hiem'
+
+export interface GearDef {
   id: string
   name: string
-  price: number
+  slot: GearSlot
+  rarity: Rarity
   modifiers: Partial<Stats>
 }
+
+export type RelicId = 'hoPhuHacLam' | 'denHongCham' | 'songDaoKhuyet' | 'matNaVoDien'
 
 export type CharacterId =
   | 'lucTranNhac'

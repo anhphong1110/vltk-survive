@@ -70,6 +70,7 @@ export interface World {
   events: SimEvent[]
   status: 'fighting' | 'cleared' | 'dead'
   collected: number
+  expGained: number
   kills: number
   clearedHpRatio: number
   rng: Rng
@@ -110,6 +111,7 @@ export function createWorld(setup: {
     events: [],
     status: 'fighting',
     collected: 0,
+    expGained: 0,
     kills: 0,
     clearedHpRatio: 0,
     rng: createRng(seed),

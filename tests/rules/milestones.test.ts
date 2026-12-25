@@ -42,9 +42,9 @@ describe('unlock conditions', () => {
     expect(unlockedBy({ type: 'waveCleared', wave, mode: 'dungHop' })).toEqual([...earlier, characterId])
   })
 
-  it('unlocks aLinh on a level 3 merge', () => {
-    expect(unlockedBy({ type: 'merged', level: 2 })).toEqual([])
-    expect(unlockedBy({ type: 'merged', level: 3 })).toEqual(['aLinh'])
+  it('unlocks aLinh on a rank 10 skill', () => {
+    expect(unlockedBy({ type: 'ranked', level: 9 })).toEqual([])
+    expect(unlockedBy({ type: 'ranked', level: 10 })).toEqual(['aLinh'])
   })
 
   it('unlocks doanLiet on a boss kill below 30% health', () => {
@@ -57,8 +57,8 @@ describe('unlock conditions', () => {
   })
 
   it('does not report an unlocked character again', () => {
-    const first = applyEvent(createProgress(), { type: 'merged', level: 3 })
-    const second = applyEvent(first.progress, { type: 'merged', level: 3 })
+    const first = applyEvent(createProgress(), { type: 'ranked', level: 10 })
+    const second = applyEvent(first.progress, { type: 'ranked', level: 10 })
     expect(second.newlyUnlocked).toEqual([])
     expect(second.progress.unlocked.filter((id) => id === 'aLinh')).toHaveLength(1)
   })

@@ -16,7 +16,12 @@ const BOSS_BAR_WIDTH = 240
 const BOSS_BAR_HEIGHT = 7
 const BOSS_BAR_TOP = 30
 
-export function createHud(scene: Scene, depth: number, purse: number): Hud {
+export interface Purse {
+  gold: number
+  exp: number
+}
+
+export function createHud(scene: Scene, depth: number, purse: Purse): Hud {
   const painter = createPainter(scene, depth, { fixed: true })
   const label = (x: number, y: number, originX: number, fontSize = 13) =>
     scene.add
@@ -27,7 +32,7 @@ export function createHud(scene: Scene, depth: number, purse: number): Hud {
   const health = label(MARGIN + BAR_WIDTH + 8, MARGIN - 3, 0)
   const dash = label(MARGIN + BAR_WIDTH + 8, MARGIN + 12, 0, 10)
   const timer = label(VIEW.w / 2, MARGIN - 4, 0.5, 18)
-  const silver = label(VIEW.w - MARGIN, MARGIN - 3, 1)
+  const earnings = label(VIEW.w - MARGIN, MARGIN - 3, 1).setAlign('right')
   const banner = label(VIEW.w / 2, VIEW.h / 2, 0.5, 18).setOrigin(0.5)
   const bossName = label(VIEW.w / 2, BOSS_BAR_TOP + BOSS_BAR_HEIGHT + 1, 0.5, 11)
 
@@ -49,7 +54,7 @@ export function createHud(scene: Scene, depth: number, purse: number): Hud {
       health.setText(`${Math.ceil(hero.hp)}/${hero.maxHp}`)
       dash.setText('Khinh công')
       timer.setText(length === null ? `Màn ${world.wave}` : `Màn ${world.wave} · ${Math.ceil(Math.max(0, length - world.time))}`)
-      silver.setText(`Bạc: ${purse + world.collected}`)
+      earnings.setText(`Vàng: ${purse.gold + world.collected}\nKinh nghiệm: ${purse.exp + world.expGained}`)
       banner.setText(message ?? '').setVisible(message !== null)
     },
   }

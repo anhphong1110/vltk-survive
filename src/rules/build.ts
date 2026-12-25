@@ -1,4 +1,4 @@
-import { itemById } from '../data/items'
+import { gearById } from '../data/gear'
 import type { PerkId } from '../data/perks'
 import { elementOfSect } from '../data/sects'
 import { skillById } from '../data/skills'
@@ -32,12 +32,12 @@ export function computeBuild(
   character: CharacterDef,
   mode: ModeId,
   skills: OwnedSkill[],
-  itemIds: string[],
+  gearIds: string[],
   perks: Build['perks'] = {},
 ): Build {
   const sects = skills.map((skill) => skillById(skill.skillId).sect)
   return {
-    stats: computeStats(character.base, itemIds),
+    stats: computeStats(character.base, gearIds),
     resonance: mode === 'loanVo' ? {} : computeResonance(skills),
     generation: mode === 'chinhTong' ? 0 : computeGeneration(sects),
     neigong: mode === 'loanVo' ? null : character.neigong,
@@ -45,10 +45,10 @@ export function computeBuild(
   }
 }
 
-function computeStats(base: BaseStats, itemIds: string[]): Stats {
+function computeStats(base: BaseStats, gearIds: string[]): Stats {
   const stats: Stats = { ...base, damage: 100, crit: 0.05, leech: 0, dashCooldown: 3, luck: 0 }
-  for (const itemId of itemIds) {
-    for (const [key, value] of Object.entries(itemById(itemId).modifiers)) {
+  for (const gearId of gearIds) {
+    for (const [key, value] of Object.entries(gearById(gearId).modifiers)) {
       stats[key as keyof Stats] += value
     }
   }

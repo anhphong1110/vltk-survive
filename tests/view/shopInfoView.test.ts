@@ -1,29 +1,18 @@
 import { describe, expect, test } from 'vitest'
 import { shopInfoView } from '../../src/view/shopInfoView'
-import { inShop, offer } from '../sim/runs'
+import { inShop } from '../sim/runs'
 
-const run = () =>
-  inShop(
-    {
-      characterId: 'haiTrieu',
-      skills: [
-        { skillId: 'noTrieu', level: 2 },
-        { skillId: 'noTrieu', level: 1 },
-      ],
-      items: ['boKhiHoan', 'aoVaiTho', 'boKhiHoan'],
-    },
-    [offer({ id: 'lacVuDao' }), offer({ id: 'noTrieu' }), offer({ kind: 'item', id: 'boKhiHoan' }), offer({ id: 'chanChungKich', sold: true })],
-  )
+const run = () => inShop({ worn: { robe: 'aoBongDay', weapon: 'canGoTao' }, relics: ['hoPhuHacLam'] })
 
 describe('bảng thông tin trong tiệm', () => {
   test('chỉ số hiện tại đã tính trang bị', () => {
     expect(shopInfoView(run()).stats).toEqual([
-      'Máu 150',
-      'Giáp 4',
-      'Sát thương 100%',
-      'Tốc đánh 95%',
-      'Tầm đánh 100%',
-      'Tốc chạy 160',
+      'Máu 115',
+      'Giáp 1',
+      'Sát thương 108%',
+      'Tốc đánh 100%',
+      'Tầm đánh 110%',
+      'Tốc chạy 165',
       'Chí mạng 5%',
       'Hút máu 0%',
       'Hồi khinh công 3 giây',
@@ -31,8 +20,9 @@ describe('bảng thông tin trong tiệm', () => {
     ])
   })
 
-  test('trang bị gộp theo tên kèm số lượng', () => {
-    expect(shopInfoView(run()).items).toEqual(['Bổ Khí Hoàn ×2', 'Áo Vải Thô ×1'])
+  test('bảo vật đang mang theo tên', () => {
+    expect(shopInfoView(run()).relics).toEqual(['Hổ Phù Hắc Lâm'])
+    expect(shopInfoView(inShop()).relics).toEqual([])
   })
 
   test('tương khắc đọc từ luật', () => {
@@ -42,22 +32,10 @@ describe('bảng thông tin trong tiệm', () => {
     ])
   })
 
-  test('cấp chiêu gồm chiêu đang có và chiêu đang bán, mỗi chiêu một dòng', () => {
-    const { skills } = shopInfoView(run())
-
-    expect(skills.map((skill) => skill.name)).toEqual(['Nộ Triều', 'Lạc Vũ Đao'])
-    expect(skills[1].levels).toEqual(['12', '16,8 · số lượng 8→12', '24 · làm chậm', '33,6 · nổ thêm 50%'])
-  })
-
-  test('cấp 4 nêu phạm vi khi chiêu lớn thêm', () => {
-    expect(shopInfoView(run()).skills[0].levels[1]).toBe('22,4 · phạm vi 120→150')
-  })
-
-  test('hồi chiêu giảm theo cấp', () => {
-    expect(shopInfoView(run()).cooldownNote).toBe('Hồi chiêu so với cấp 1: cấp 4 −5%, cấp 7 −10%, cấp 10 −15%')
-  })
-
-  test('chưa có trang bị thì danh sách rỗng', () => {
-    expect(shopInfoView(inShop()).items).toEqual([])
+  test('cộng hưởng theo cấp chiêu, quá mốc cuối thì báo tối đa', () => {
+    expect(shopInfoView(inShop()).resonance).toEqual(['Huyền Lôi Quán 1/10 · chưa có'])
+    expect(shopInfoView(inShop({ learned: { root: 10, skillA: 4 } })).resonance).toEqual(['Huyền Lôi Quán 14/20 · +10%'])
+    const maxed = { root: 10, skillA: 10, skillB: 10, ultimate: 2 }
+    expect(shopInfoView(inShop({ learned: maxed })).resonance).toEqual(['Huyền Lôi Quán · tối đa · +50%'])
   })
 })

@@ -3,6 +3,7 @@ import { audio } from '../audio/engine'
 import { trackForWave } from '../audio/music'
 import { soundFor } from '../audio/sfx'
 import { characterById } from '../data/characters'
+import { STAGE } from '../data/stage'
 import type { Side } from '../rules/buffs'
 import { FINAL_WAVE, createBattle, finishWave, type Run } from '../sim/run'
 import { stepBattle } from '../sim/runEvents'
@@ -41,7 +42,10 @@ export class Battle extends Scene {
 
   create(): void {
     const character = characterById(this.run.characterId)
-    this.view = createBattleView(this, character, { comfort: () => sessionOf(this).progress.settings, purse: this.run.coins })
+    this.view = createBattleView(this, character, {
+      comfort: () => sessionOf(this).progress.settings,
+      purse: { gold: this.run.gold, exp: this.run.exp },
+    })
     this.world = createBattle(this.run)
     audio.playTrack(trackForWave(this.world.wave))
     this.loop.resume()
@@ -72,8 +76,8 @@ export class Battle extends Scene {
     const { status, wave } = this.world
     if (status === 'dead') return 'Bạn đã gục ngã\nNhấn Enter hoặc bấm chuột để xem kết quả'
     if (status === 'cleared') {
-      const next = wave >= FINAL_WAVE ? 'xem kết quả' : 'vào tiệm'
-      return `Qua màn ${wave}!\nNhấn Enter hoặc bấm chuột để ${next}`
+      const last = wave >= FINAL_WAVE || wave === STAGE.lastWave
+      return `Qua màn ${wave}!\nNhấn Enter hoặc bấm chuột để ${last ? 'xem kết quả' : 'vào trang Võ Công'}`
     }
     return null
   }
@@ -113,7 +117,7 @@ export class Battle extends Scene {
   private leave(): void {
     this.listeners.abort()
     const run = finishWave(this.run, this.world)
-    this.scene.start(run.phase === 'shop' ? 'Shop' : 'Result', { run })
+    this.scene.start(run.phase === 'rest' ? 'Arts' : 'Result', { run })
   }
 
   private listen(): void {

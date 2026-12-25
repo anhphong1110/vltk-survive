@@ -1,5 +1,6 @@
 import { AUTO, Game, Scale } from 'phaser'
 import { audio, browserAudioHost } from './audio/engine'
+import { Arts } from './scenes/Arts'
 import { Battle } from './scenes/Battle'
 import { Boot } from './scenes/Boot'
 import { Menu } from './scenes/Menu'
@@ -23,5 +24,5 @@ new Game({
   height: VIEW.h,
   pixelArt: true,
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
-  scene: [Boot, Menu, Select, Battle, Shop, Result, Milestones, Settings, RunMenu, ShopInfo, Notices],
+  scene: [Boot, Menu, Select, Battle, Arts, Shop, Result, Milestones, Settings, RunMenu, ShopInfo, Notices],
 })

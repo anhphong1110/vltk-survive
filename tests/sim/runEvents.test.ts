@@ -1,14 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import type { SkillRank } from '../../src/rules/form'
 import { damageEnemy } from '../../src/sim/combat'
 import { spawnEnemy } from '../../src/sim/enemies'
-import { buy, createBattle, merge, startRun, type Run } from '../../src/sim/run'
-import { mergeEvents, purchaseEvents, stepBattle } from '../../src/sim/runEvents'
+import { createBattle, startRun, type Run } from '../../src/sim/run'
+import { stepBattle } from '../../src/sim/runEvents'
 import { STEP, type World } from '../../src/sim/world'
-import { inShop, offer } from './runs'
 import { IDLE } from './setup'
-
-const skill = (skillId: string, level: SkillRank = 1) => ({ skillId, level })
 
 function battle(wave: number): { run: Run; world: World } {
   const run: Run = { ...startRun('truongCo', 'dungHop', 7), wave }
@@ -100,27 +96,5 @@ describe('sự kiện hết màn', () => {
     world.time = STEP
 
     expect(stepBattle(run, world, IDLE).map((event) => event.type)).toEqual(['kills', 'waveCleared', 'bossKilled', 'won'])
-  })
-})
-
-describe('sự kiện ghép chiêu', () => {
-  test('nút ghép ghi cấp mới', () => {
-    const run = inShop({ skills: [skill('tranPhu'), skill('lienLoi', 2), skill('lienLoi', 2)] })
-
-    expect(mergeEvents(merge(run, 2, 1)!, 2, 1)).toEqual([{ type: 'merged', level: 3 }])
-  })
-
-  test('mua khi đủ 6 ô thì ghép ngay và ghi cấp mới', () => {
-    const skills = [...Array.from({ length: 5 }, () => skill('tranPhu')), skill('lienLoi', 2)]
-    const run = inShop({ coins: 100, skills }, [offer({ level: 2 })])
-
-    expect(purchaseEvents(run, buy(run, 0)!)).toEqual([{ type: 'merged', level: 3 }])
-  })
-
-  test('mua chiêu cấp 3 vào ô trống hay mua trang bị không phải là ghép', () => {
-    const run = inShop({ coins: 100 }, [offer({ level: 3 }), offer({ kind: 'item', id: 'giayCo' })])
-
-    expect(purchaseEvents(run, buy(run, 0)!)).toEqual([])
-    expect(purchaseEvents(run, buy(run, 1)!)).toEqual([])
   })
 })

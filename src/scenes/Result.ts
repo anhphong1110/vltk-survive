@@ -8,6 +8,12 @@ import { createMenu } from '../view/menu'
 import { INK, THEME, write } from '../view/theme'
 import { freshRun } from './freshRun'
 
+const TITLES: Record<'won' | 'lost' | 'stageEnd', string> = {
+  won: 'Võ nhân bất bại!',
+  lost: 'Bại trận',
+  stageEnd: 'Hết bản chơi thử',
+}
+
 export class Result extends Scene {
   private run!: Run
 
@@ -20,17 +26,20 @@ export class Result extends Scene {
   }
 
   create(): void {
-    const { phase, characterId, mode, wave, coins } = this.run
+    const { phase, characterId, mode, wave, gold } = this.run
     const center = { originX: 0.5, originY: 0.5 }
+    const summary = {
+      won: `Đã phá đảo cả ${FINAL_WAVE} màn`,
+      lost: `Gục ngã ở màn ${wave}/${FINAL_WAVE}`,
+      stageEnd: `Đã qua ${wave} màn đầu`,
+    }
+    const outcome = phase as keyof typeof TITLES
     audio.playTrack('menu')
     this.cameras.main.setBackgroundColor(THEME.night)
-    write(this, VIEW.w / 2, 80, phase === 'won' ? 'Võ nhân bất bại!' : 'Bại trận', { ...center, size: 32, color: INK.gold })
+    write(this, VIEW.w / 2, 80, TITLES[outcome], { ...center, size: 32, color: INK.gold })
     write(this, VIEW.w / 2, 130, `${characterById(characterId).name} · ${MODES[mode].name}`, { ...center, size: 15 })
-    write(this, VIEW.w / 2, 160, phase === 'won' ? `Đã phá đảo cả ${FINAL_WAVE} màn` : `Gục ngã ở màn ${wave}/${FINAL_WAVE}`, {
-      ...center,
-      size: 13,
-    })
-    write(this, VIEW.w / 2, 184, `Bạc còn lại: ${coins}`, { ...center, size: 13, color: INK.muted })
+    write(this, VIEW.w / 2, 160, summary[outcome], { ...center, size: 13 })
+    write(this, VIEW.w / 2, 184, `Vàng còn lại: ${gold}`, { ...center, size: 13, color: INK.muted })
     const menu = () => this.scene.start('Menu')
     createMenu(this, menu).show([
       {
