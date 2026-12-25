@@ -9,7 +9,7 @@ const cleared = (wave: number) => Object.assign(quietWorld(wave), { status: 'cle
 describe('bảo vật trên giao diện', () => {
   test('thông báo hạ boss ghi món nhận được', () => {
     expect(battleMessage(cleared(5))).toBe(
-      'Qua màn 5!\nNhận được Hổ Phù Hắc Lâm\nCứ 12 giây gọi hai lâu la đánh giúp\nNhấn Enter hoặc bấm chuột để xem kết quả',
+      'Qua màn 5!\nNhận được Hổ Phù Hắc Lâm\nCứ 12 giây gọi hai lâu la đánh giúp\nNhấn Enter hoặc bấm chuột để vào trang Võ Công',
     )
   })
 

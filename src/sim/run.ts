@@ -1,7 +1,6 @@
 import type { BuffId } from '../data/buffs'
 import type { ModeId, RelicId } from '../data/types'
 import type { Variants } from '../data/variants'
-import { STAGE } from '../data/stage'
 import { gearById } from '../data/gear'
 import { FINAL_WAVE } from '../data/waves'
 import { MANUAL_WAVES, type ManualId } from '../data/manuals'
@@ -37,7 +36,7 @@ export interface Run {
   manuals: ManualId[]
   manualOffer: ManualId[]
   shop: ShopState | null
-  phase: 'battle' | 'rest' | 'won' | 'lost' | 'stageEnd'
+  phase: 'battle' | 'rest' | 'won' | 'lost'
   undo: LearnSnapshot[]
   training: boolean
 }
@@ -86,8 +85,7 @@ export function finishWave(run: Run, world: World): Run {
   if (world.status === 'dead') return { ...paid, phase: 'lost' }
   const relic = bossRelic(world)
   if (relic) paid.relics = [...run.relics, relic.id]
-  if (run.wave >= FINAL_WAVE) return { ...paid, phase: 'won' }
-  if (run.wave === STAGE.lastWave) return { ...paid, phase: 'stageEnd' }
+  if (run.wave >= FINAL_WAVE) return { ...paid, phase: 'won', shop: null, undo: [], manualOffer: [] }
   const manualOffer = MANUAL_WAVES.includes(run.wave) ? drawManuals(paid) : []
   return { ...paid, phase: 'rest', shop: drawShop(paid, 0), undo: [], manualOffer }
 }

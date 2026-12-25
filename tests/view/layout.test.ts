@@ -103,8 +103,8 @@ describe('chữ nằm gọn trong khung với phông Be Vietnam Pro', () => {
     expect(problems(open({ scene: await sceneOf('Select'), data: { mode } }))).toEqual([])
   })
 
-  test.each(['won', 'lost', 'stageEnd'])('kết quả %s', async (phase) => {
-    const run = { ...startRun('truongCo', 'chinhTong', 1), phase, wave: 19, gold: 99999 }
+  test.each(['won', 'lost'])('kết quả %s', async (phase) => {
+    const run = { ...startRun('truongCo', 'chinhTong', 1), phase, wave: 19, gold: 99999, relics }
     expect(problems(open({ scene: await sceneOf('Result'), data: { run } }))).toEqual([])
   })
 

@@ -1,13 +1,16 @@
 import { isBoss } from '../../src/data/bosses'
 import { gearById, gearPrice } from '../../src/data/gear'
+import { GEAR_SETS } from '../../src/data/gearSets'
 import { SLOT_IDS, type SlotId } from '../../src/data/trees/types'
 import type { ManualId } from '../../src/data/manuals'
 import type { VariantId } from '../../src/data/variants'
+import { rerollPrice } from '../../src/rules/shop'
 import { learn } from '../../src/sim/arts'
-import { buy, chooseManual, type Run } from '../../src/sim/run'
+import { buy, chooseManual, reroll, toggleLock, type Run } from '../../src/sim/run'
 import { ARENA, circlesTouch, clamp, isInside, viewRect, type Point } from '../../src/sim/arena'
 import { lineTouches } from '../../src/sim/telegraphs'
 import type { Input, Telegraph, World } from '../../src/sim/world'
+import type { SetId } from './play'
 
 export type Lane = 'a' | 'b'
 
@@ -145,12 +148,10 @@ function isCornered(world: World, sight: Sight): boolean {
   return incoming || striking || pressing.length >= 2
 }
 
-export function rest(run: Run, lane: Lane): Run {
-  for (let current = pickManual(run, lane); ; ) {
-    const next = study(current, lane) ?? purchase(current)
-    if (!next) return current
-    current = next
-  }
+export function rest(run: Run, lane: Lane, hunt?: SetId): Run {
+  let current = pickManual(run, lane)
+  for (let next = study(current, lane); next; next = study(current, lane)) current = next
+  return hunt ? huntSet(current, hunt) : shopUpgrades(current)
 }
 
 const MANUAL_WISHES: Record<Lane, ManualId[]> = {
@@ -194,13 +195,44 @@ function cheapest(run: Run, lane: Lane): Run | null {
   return options.sort((a, b) => b.exp - a.exp)[0] ?? null
 }
 
-function purchase(run: Run): Run | null {
+function shopUpgrades(run: Run, keep: ReadonlySet<string> = new Set()): Run {
+  for (let current = run; ; ) {
+    const next = purchase(current, keep)
+    if (!next) return current
+    current = next
+  }
+}
+
+function purchase(run: Run, keep: ReadonlySet<string>): Run | null {
   const offers = [...(run.shop?.offers ?? []).entries()].sort(([, a], [, b]) => b.price - a.price)
   for (const [index, { gearId, price }] of offers) {
     const worn = run.worn[gearById(gearId).slot]
-    const upgrade = !worn || price > gearPrice(gearById(worn).rarity)
+    const upgrade = !worn || (!keep.has(worn) && price > gearPrice(gearById(worn).rarity))
     const bought = upgrade ? buy(run, index) : null
     if (bought) return bought
   }
   return null
+}
+
+const REROLL_RESERVE = 180
+
+function huntSet(run: Run, hunt: SetId): Run {
+  const pieces = new Set(GEAR_SETS.find((set) => set.id === hunt)!.pieceIds)
+  for (let current = claimPieces(run, pieces); ; current = claimPieces(current, pieces)) {
+    const complete = [...pieces].every((id) => Object.values(current.worn).includes(id))
+    const waiting = current.shop!.offers.some((offer) => offer.locked && !offer.sold)
+    const spare = current.gold - rerollPrice(current.wave, current.shop!.rerolls)
+    const next = !complete && !waiting && spare >= REROLL_RESERVE ? reroll(current) : null
+    if (!next) return complete || !waiting ? shopUpgrades(current, pieces) : current
+    current = next
+  }
+}
+
+function claimPieces(run: Run, pieces: ReadonlySet<string>): Run {
+  let current = run
+  for (const [index, { gearId, sold }] of run.shop!.offers.entries()) {
+    if (sold || !pieces.has(gearId)) continue
+    current = buy(current, index) ?? (current.shop!.offers[index].locked ? current : toggleLock(current, index)!)
+  }
+  return current
 }

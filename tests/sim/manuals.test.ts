@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { MANUAL_TUNING, MANUALS, type ManualId } from '../../src/data/manuals'
 import type { Learned } from '../../src/rules/tree'
 import { strikeEnemy } from '../../src/sim/combat'
-import { chooseManual, drawManuals, finishWave, nextWave, reroll, startRun, startTraining, type Run } from '../../src/sim/run'
+import { FINAL_WAVE, chooseManual, drawManuals, finishWave, nextWave, reroll, startRun, startTraining, type Run } from '../../src/sim/run'
 import { markEnemy } from '../../src/sim/variants'
 import { STEP, stepWorld, type SimEvent, type World } from '../../src/sim/world'
 import { armedWorld, dummy, record, type Loadout } from './arena'
@@ -27,9 +27,7 @@ describe('mời bí kíp giữa các màn', () => {
   })
 
   test('màn khác, thua, hết ải và luyện chiêu thì không mời', () => {
-    for (const wave of [1, 3]) expect(clearedAt(wave).manualOffer).toEqual([])
-    expect(clearedAt(5).phase).toBe('stageEnd')
-    expect(clearedAt(5).manualOffer).toEqual([])
+    for (const wave of [1, 3, 5, FINAL_WAVE]) expect(clearedAt(wave, { learned: EVERYTHING }).manualOffer).toEqual([])
     const lost = { ...startRun('truongCo', 'chinhTong', 7), wave: 2 }
     const world = clearedWorld(lost)
     world.status = 'dead'

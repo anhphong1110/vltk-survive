@@ -2,24 +2,20 @@
 
 Game võ hiệp chơi trên trình duyệt. Một mình chống lại bầy quái: chiêu thức tự ra đòn về phía con trỏ chuột, việc của bạn là di chuyển, né, ngắm, bật buff (phép tăng sức tạm thời) đúng lúc, và giữa các màn thì luyện võ công và sắm trang bị.
 
-## Bản chơi thử chặng 1
+## Bản hiện tại: trọn 20 màn
 
 Bản này có:
 
 - Một nhân vật: **Trương Cổ**, đạo sĩ phái Huyền Lôi.
 - Một chế độ: **Chính Tông** (chỉ dùng chiêu của phái mình, có nội công và cộng hưởng).
-- **Màn 1 đến 5** ở rừng trúc, gặp thổ phỉ, sói, cung thủ (từ màn 3) và trùm Trại Chủ Hắc Lâm ở màn 5. Qua màn 5 là hết bản chơi thử.
+- **20 màn** qua ba cảnh: Trúc Lâm (màn 1–7), Cổ Trấn (8–14), Tuyết Sơn (15–20), quái mới xuất hiện dần.
+- Bốn trùm ở màn 5, 10, 15 và 20: Trại Chủ Hắc Lâm, Hồng Đăng Nương Tử, Song Đao Huynh Đệ và Vô Diện Tông Sư. Hạ trùm cuối là thắng ván.
 - **Sân tập** để thử cả cây võ công và hai bộ trang bị.
-- Mỗi lượt một cách đánh: chọn hướng cho chiêu đánh ở cấp 4, nhận bí kíp sau màn 2 và 4, ghép đồ theo bộ và ngũ hành.
+- Mỗi lượt một cách đánh: chọn hướng cho chiêu đánh ở cấp 4, nhận bí kíp sau màn 2, 4, 8, 12 và 16, ghép đồ theo bộ và ngũ hành.
 
-Chưa có trong bản này: 9 nhân vật còn lại, chế độ Dung Hợp và Loạn Võ (nút hiện "Có ở chặng sau"), màn 6 đến 20, ba trùm sau và bảo vật của họ. Cột mốc vẫn được ghi (ví dụ qua màn 5 mở Tô Yến) nhưng nhân vật mở được chưa chọn để chơi được.
+Chưa có trong bản này: 9 nhân vật còn lại, chế độ Dung Hợp và Loạn Võ (nút hiện "Có ở chặng sau"). Cột mốc vẫn được ghi (ví dụ qua màn 5 mở Tô Yến) nhưng nhân vật mở được chưa chọn để chơi được.
 
 **Mỗi lượt bắt đầu tay trắng.** Cấp võ công, hướng chiêu, bí kíp, kinh nghiệm, vàng, trang bị và bảo vật chỉ thuộc lượt đang chơi; chơi lại (kể cả từ trang kết quả) là làm lại từ đầu. Thứ được giữ chỉ là lịch sử (nhân vật đã mở, cột mốc, kỷ lục, bộ sưu tập) và tùy chọn; lịch sử không cấp đồ hay sức mạnh.
-
-Giới hạn khi chơi thử:
-
-- Không đủ kinh nghiệm để học hết cây trong 5 màn. Muốn chọn hướng Lôi Trống trước màn 5, hãy dồn vào Liên Lôi cấp 4 rồi Lôi Trống cấp 4: máy tự chơi theo cách này chọn hướng Liên Lôi sau màn 3 và hướng Lôi Trống sau màn 4. Nâng dàn trải thì thường không kịp; Sân tập thử được mọi hướng.
-- Gần như không gom nổi trọn bộ 5 món qua 4 lần ghé cửa hàng (0 trên 80 lượt máy thử). Muốn thử mốc 5 món, mặc ở Sân tập (`B`).
 
 ### Hai lối nên chơi thử
 
@@ -31,7 +27,7 @@ Cả hai cùng nhánh Trống: chỉ học Liên Lôi và Lôi Trống, chưa h�
 | Áp sát kích ấn | Lôi Ấn + Hộ Thể | Ngắm để Liên Lôi đóng ấn, rồi áp sát trong 4 giây cho sóng trống (hẹp hơn) chạm quái mang ấn làm ấn nổ. Sóng còn phá đạn và giảm sát thương nhận. |
 
 1. **Sân tập, thử nhanh:** bấm `K`, nâng Liên Lôi và Lôi Trống lên cấp 4, chọn hướng (đổi lúc nào cũng được). Bấm `B` nếu muốn mặc đồ, và mặc giống nhau cho cả hai lối. Sân tập không có bí kíp.
-2. **Ván thật, mỗi lối ít nhất một lượt:** dồn kinh nghiệm như ở phần giới hạn. Bí kíp chỉ có ở ván thật, mời sau màn 2 và màn 4; hướng Lôi Trống thường chỉ kịp dùng ở màn 5. Ghi lại bí kíp đã nhận, vì nó cũng làm kết quả khác đi.
+2. **Ván thật, mỗi lối ít nhất một lượt:** muốn đổi hướng sớm thì dồn vào Liên Lôi cấp 4 rồi Lôi Trống cấp 4; nâng dàn trải thì hướng Lôi Trống đến muộn. Bí kíp chỉ có ở ván thật; ghi lại bí kíp đã nhận, vì nó cũng làm kết quả khác đi.
 
 Máy tự chơi di chuyển y như nhau ở mọi lối nên không đánh giá được cảm giác chơi. Bạn hãy so:
 
@@ -130,7 +126,7 @@ Cường hóa luôn có tác dụng, không cần bấm. Nút **Hoàn lại** g�
 
 ### Bí kíp
 
-Qua màn 2 và màn 4, game mời tối đa 3 bí kíp hợp với bộ chiêu đang có lúc vừa qua màn (chiêu học thêm trong lần nghỉ đó chưa được tính); chọn đúng 1 trước khi vào màn kế. Lời mời không đổi khi đổi hàng hay đổi trang. Bí kíp đã nhận giữ đến hết lượt và xem lại ở **Thông tin**. Đòn do bí kíp gây ra không kích hoạt bí kíp khác.
+Qua màn 2, 4, 8, 12 và 16, game mời tối đa 3 bí kíp hợp với bộ chiêu đang có lúc vừa qua màn (chiêu học thêm trong lần nghỉ đó chưa được tính); chọn đúng 1 trước khi vào màn kế. Lời mời không đổi khi đổi hàng hay đổi trang. Bí kíp đã nhận giữ đến hết lượt và xem lại ở **Thông tin**. Đòn do bí kíp gây ra không kích hoạt bí kíp khác.
 
 | Bí kíp | Tác dụng | Cần |
 | --- | --- | --- |
@@ -140,6 +136,12 @@ Qua màn 2 và màn 4, game mời tối đa 3 bí kíp hợp với bộ chiêu �
 | Di Hoa Tiếp Mộc | Đòn chiêu hạ địch mang ấn thì ấn chuyển sang địch gần đó | Lôi Ấn và Trấn Phù hoặc Lôi Trống |
 | Âm Dương Đảo Chuyển | Sau Lôi Trống có một sóng ngược chiều | Lôi Trống |
 | Thiên Nhân Hợp Nhất | Hai chiêu khác nhau cùng trúng một địch thì nổ lan | Ít nhất 2 chiêu |
+| Tụ Điện | Tia đầu Liên Lôi trúng cùng một địch 3 lần liền thì gây thêm đòn | Liên Lôi |
+| Lôi Cương | Sóng trống trúng 3 địch hoặc một trùm thì được khiên | Lôi Trống |
+| Phù Dẫn | Trấn Phù trúng địch thì làm chậm mọi địch quanh điểm chạm | Trấn Phù |
+| Thiên Uy | Thiên Kiếp gọi thêm một tia vào địch nhiều máu nhất trên màn hình | Thiên Kiếp |
+| Hành Vân | Lướt né xong chạy nhanh hơn trong chốc lát | |
+| Dư Lực | Bật buff thì hồi một phần máu đã mất (có thời gian hồi) | Ít nhất một buff |
 
 ### Cửa Hàng: trang bị
 
@@ -154,11 +156,22 @@ Chỉ bán trang bị, trả bằng vàng. Mỗi lần nghỉ bày 4 món trong 
 | Thiên Lôi | Chuông Gió Đồng, Áo Bông Dày, Khăn Mắt Mèo, Xà Cạp Vải, Đồng Xu Chỉ Đỏ | Chiêu Huyền Lôi và sét bộ +10% | Chiêu nảy (như Liên Lôi) thêm 1 lần | Chí mạng gọi thêm sét (1,5 giây/lần) | Cứ 8 giây sét đánh 4 địch |
 | Huyền Vũ | Cán Gỗ Táo, Giáp Da Trâu, Nón Lá Rộng, Giày Cỏ, Ngọc Huyết Dụ | Giáp +3 | Trả đòn cho kẻ đánh | Cứ 8 giây được khiên 15% máu | Bị đánh thì nổ chấn làm chậm (3 giây/lần) |
 
+Qua 20 màn có thể gom trọn một bộ: khóa món đang cần khi chưa đủ vàng, đổi hàng khi dư vàng (máy tự chơi săn bộ thường đủ 5 món trong khoảng màn 5–8).
+
 Trang **Bộ Sưu Tập** ở menu chính (thẻ Bộ trang bị) ghi ngay món bộ bạn mua được, dùng chung cho mọi nhân vật. Nó tách **đã sưu tầm đủ** (từng mua đủ 5 món qua nhiều lượt) với **đã kích hoạt trọn bộ** (mặc cả 5 cùng lúc, kèm nhân vật đầu tiên). Bán lại, gục ngã hay bỏ cuộc không xóa. Trang này chỉ để xem, không cấp đồ hay chỉ số; đồ mặc thử ở Sân tập không được tính.
 
 ## Bảo vật
 
-Hạ Trại Chủ Hắc Lâm được **Hổ Phù Hắc Lâm** (cứ 12 giây gọi hai lâu la đánh giúp). Bảo vật chỉ có sức mạnh trong lượt nhặt được nó; chơi lại là bắt đầu tay trắng. Trang **Bộ Sưu Tập** (thẻ Bảo vật) vẫn ghi những món bạn từng nhặt. Vì trùm này ở màn cuối của bản chơi thử, Hổ Phù chưa có màn sau để dùng.
+Hạ trùm được bảo vật của nó:
+
+| Trùm (màn) | Bảo vật | Tác dụng |
+| --- | --- | --- |
+| Trại Chủ Hắc Lâm (5) | Hổ Phù Hắc Lâm | Cứ 12 giây gọi hai lâu la đánh giúp |
+| Hồng Đăng Nương Tử (10) | Đèn Hồng Châm | Đòn chiêu hạ quái có 20% cơ hội bắn ra một vòng kim |
+| Song Đao Huynh Đệ (15) | Song Đao Khuyết | Mỗi lần ra chiêu đánh có 15% cơ hội ra thêm lần nữa |
+| Vô Diện Tông Sư (20) | Mặt Nạ Vô Diện | Kỷ vật khi thắng ván |
+
+Bảo vật chỉ có sức mạnh trong lượt nhặt được nó; chơi lại là bắt đầu tay trắng. Trang **Bộ Sưu Tập** (thẻ Bảo vật) vẫn ghi những món bạn từng nhặt.
 
 ## Sân tập
 
@@ -181,8 +194,8 @@ Tiến trình của bản cũ được giữ khi mở bằng bản này ở cùn
 
 ## Kiểm tra (dành cho người sửa game)
 
-- `npm test`: bộ kiểm tra thông thường.
-- `npm run test:balance`: cho máy tự chơi màn 1–5 bằng Trương Cổ, mỗi lối đánh 8 lần, để kiểm tra độ cân bằng; chạy chưa đến một phút.
+- `npm test`: toàn bộ bộ kiểm tra, gồm cả máy tự chơi; chạy khoảng một phút rưỡi.
+- `npm run test:balance`: cho máy tự chơi bằng Trương Cổ, mỗi lối (Trống, Phù) 8 ván ở màn 1–5, rồi 8 ván trọn 20 màn cho mỗi cách mua (tự do, săn bộ Thiên Lôi, săn bộ Huyền Vũ); in số ván thắng, màn thua, thời gian trùm, màn học tuyệt chiêu và tiến độ bộ. Chạy khoảng một phút rưỡi.
 
 ## Bản quyền
 

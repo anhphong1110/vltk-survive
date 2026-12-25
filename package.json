@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "test:balance": "vitest run --mode balance tests/balance"
+    "test:balance": "vitest run --mode balance tests/balance --disableConsoleIntercept"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "5.3.1",

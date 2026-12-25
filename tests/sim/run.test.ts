@@ -3,13 +3,20 @@ import { rerollPrice, type Offer } from '../../src/rules/shop'
 import { learn } from '../../src/sim/arts'
 import { damageEnemy, damageHero } from '../../src/sim/combat'
 import { spawnEnemy } from '../../src/sim/enemies'
-import { buy, chooseManual, createBattle, finishWave, nextWave, reroll, startRun, toggleLock, type Run } from '../../src/sim/run'
+import { FINAL_WAVE, buy, chooseManual, createBattle, finishWave, nextWave, reroll, startRun, toggleLock, type Run } from '../../src/sim/run'
 import { stepBattle } from '../../src/sim/runEvents'
 import { spawnEnemies } from '../../src/sim/spawner'
 import { clearedWorld, inShop, offer } from './runs'
 import { IDLE } from './setup'
 
 const newRun = () => startRun('truongCo', 'chinhTong', 7)
+
+function beat(run: Run) {
+  const world = createBattle(run)
+  if (world.enemies.length === 0) world.time = 1000
+  for (const boss of [...world.enemies]) damageEnemy(world, boss, boss.hp, false)
+  return { world, events: stepBattle(run, world, IDLE) }
+}
 
 describe('ván mới', () => {
   test('ván mới có Liên Lôi cấp 1, 0 kinh nghiệm, 0 vàng', () => {
@@ -127,18 +134,31 @@ describe('hết màn', () => {
     expect(finishWave(after, world)).toBe(after)
   })
 
-  test('qua màn 5 thì phase là stageEnd và không có sự kiện won', () => {
-    const run: Run = { ...newRun(), wave: 5 }
-    const world = createBattle(run)
-    for (const boss of [...world.enemies]) damageEnemy(world, boss, boss.hp, false)
-    const events = stepBattle(run, world, IDLE)
-    expect(events.map((event) => event.type)).not.toContain('won')
-    expect(finishWave(run, world)).toMatchObject({ phase: 'stageEnd', shop: null })
-  })
-
-  test('xong màn 20 là thắng', () => {
-    const run: Run = { ...newRun(), wave: 20 }
-    expect(finishWave(run, clearedWorld(run)).phase).toBe('won')
+  test('đi trọn 20 màn: nghỉ sau 1-19, thắng đúng một lần sau 20, không mở tiệm nữa', () => {
+    let run = newRun()
+    let wins = 0
+    const offered: number[] = []
+    for (let wave = 1; wave <= FINAL_WAVE; wave++) {
+      expect(run).toMatchObject({ phase: 'battle', wave })
+      const { world, events } = beat(run)
+      wins += events.filter((event) => event.type === 'won').length
+      expect(stepBattle(run, world, IDLE)).toEqual([])
+      const end = finishWave(run, world)
+      if (end.manualOffer.length > 0) offered.push(wave)
+      if (wave === FINAL_WAVE) {
+        expect(end).toMatchObject({ phase: 'won', shop: null, manualOffer: [], undo: [] })
+        expect(end.relics).toEqual(['hoPhuHacLam', 'denHongCham', 'songDaoKhuyet', 'matNaVoDien'])
+        expect(nextWave(end)).toBe(end)
+        expect(reroll(end)).toBeNull()
+        expect(buy(end, 0)).toBeNull()
+      } else {
+        expect(end.phase).toBe('rest')
+        expect(end.shop?.offers).toHaveLength(4)
+        run = nextWave(end.manualOffer.length > 0 ? chooseManual(end, end.manualOffer[0])! : end)
+      }
+    }
+    expect(wins).toBe(1)
+    expect(offered).toEqual([2, 4, 8, 12, 16])
   })
 
   test('nhân vật chết là thua', () => {

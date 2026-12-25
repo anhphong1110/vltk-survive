@@ -3,7 +3,7 @@ import { audio } from '../audio/engine'
 import type { SlotId } from '../data/trees/types'
 import type { Side } from '../rules/buffs'
 import { bindBuff, learn, switchVariant, undoLearn } from '../sim/arts'
-import { STAGE } from '../data/stage'
+import { FINAL_WAVE } from '../data/waves'
 import type { VariantId } from '../data/variants'
 import type { Run } from '../sim/run'
 import { artsView, type ArtsSlotView, type ArtsView } from '../view/artsView'
@@ -124,7 +124,7 @@ export class Arts extends Scene {
   }
 
   private drawHeader({ wave, exp, gold }: ArtsView): void {
-    const place = this.battle ? 'sân tập' : `sau màn ${wave}/${STAGE.lastWave}`
+    const place = this.battle ? 'sân tập' : `sau màn ${wave}/${FINAL_WAVE}`
     const purse = this.battle ? `Kinh nghiệm: ${exp}` : `Kinh nghiệm: ${exp} · Vàng: ${gold}`
     write(this, 10, 6, `Võ Công · ${place}`, { size: 14, color: INK.gold })
     write(this, 630, 6, purse, { size: 14, color: INK.gold, originX: 1 })

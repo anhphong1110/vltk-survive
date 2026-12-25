@@ -1,12 +1,17 @@
-import { STAGE } from '../../src/data/stage'
+import { GEAR_SETS, type GearSet } from '../../src/data/gearSets'
+import type { ModeId } from '../../src/data/types'
+import { FINAL_WAVE, waveDef } from '../../src/data/waves'
+import { setCounts } from '../../src/rules/gearSets'
 import { createBattle, finishWave, nextWave, startRun, type Run } from '../../src/sim/run'
 import { stepBattle } from '../../src/sim/runEvents'
 import { STEP, type Input, type World } from '../../src/sim/world'
-import type { ModeId } from '../../src/data/types'
 import { rest, steer, type Lane } from './bot'
 
 const WAVE_TIME_LIMIT = 180
 const DECISION_STEPS = 6
+const OPENING_BOSS = 5
+
+export type SetId = GearSet['id']
 
 export interface Outcome {
   run: Run
@@ -14,29 +19,55 @@ export interface Outcome {
   passed: boolean
   levelsAfterFirstWave: number
   readyForBoss: boolean
-  bossSeconds: number | null
+  bossSeconds: Partial<Record<number, number>>
+  ultimateWave: number | null
+  setPeak: Record<SetId, number>
+  fullSetWave: Partial<Record<SetId, number>>
 }
 
-export function playRun(characterId: string, mode: ModeId, seed: number, lane: Lane): Outcome {
+export function playRun(
+  characterId: string,
+  mode: ModeId,
+  seed: number,
+  lane: Lane,
+  through = FINAL_WAVE,
+  hunt?: SetId,
+): Outcome {
   let run = startRun(characterId, mode, seed)
-  let levelsAfterFirstWave = 0
-  let readyForBoss = false
-  let bossSeconds: number | null = null
+  const outcome: Omit<Outcome, 'run' | 'reached' | 'passed'> = {
+    levelsAfterFirstWave: 0,
+    readyForBoss: false,
+    bossSeconds: {},
+    ultimateWave: null,
+    setPeak: { thienLoi: 0, huyenVu: 0 },
+    fullSetWave: {},
+  }
   while (run.phase === 'battle') {
-    const boss = run.wave === STAGE.lastWave
-    if (boss) readyForBoss = hasBuffAndLaneSkill(run, lane)
+    const { wave } = run
+    if (wave === OPENING_BOSS) outcome.readyForBoss = hasBuffAndLaneSkill(run, lane)
+    recordSets(outcome, run)
     const world = createBattle(run)
     fight(run, world)
     if (world.status === 'fighting') break
-    if (boss && world.status !== 'dead') bossSeconds = world.time
+    if (waveDef(wave).boss && world.status === 'cleared') outcome.bossSeconds[wave] = world.time
     run = finishWave(run, world)
-    if (run.phase !== 'rest') continue
-    run = rest(run, lane)
-    if (run.wave === 1) levelsAfterFirstWave = Object.values(run.learned).reduce((sum, level) => sum + level, 0)
+    if (run.phase !== 'rest' || wave >= through) break
+    run = rest(run, lane, hunt)
+    if (wave === 1) outcome.levelsAfterFirstWave = Object.values(run.learned).reduce((sum, level) => sum + level, 0)
+    if (run.learned.ultimate) outcome.ultimateWave ??= wave
     run = nextWave(run)
   }
-  const passed = run.phase === 'stageEnd'
-  return { run, reached: run.wave, passed, levelsAfterFirstWave, readyForBoss, bossSeconds }
+  const passed = through >= FINAL_WAVE ? run.phase === 'won' : run.phase === 'rest' && run.wave === through
+  return { ...outcome, run, reached: run.wave, passed }
+}
+
+function recordSets({ setPeak, fullSetWave }: Pick<Outcome, 'setPeak' | 'fullSetWave'>, { worn, wave }: Run): void {
+  const counts = setCounts(worn)
+  for (const { id, pieceIds } of GEAR_SETS) {
+    const count = counts[id] ?? 0
+    setPeak[id] = Math.max(setPeak[id], count)
+    if (count === pieceIds.length) fullSetWave[id] ??= wave
+  }
 }
 
 function hasBuffAndLaneSkill(run: Run, lane: Lane): boolean {

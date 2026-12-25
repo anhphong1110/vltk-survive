@@ -1,6 +1,6 @@
 import { Scene } from 'phaser'
 import { audio } from '../audio/engine'
-import { STAGE } from '../data/stage'
+import { FINAL_WAVE } from '../data/waves'
 import type { Rarity } from '../data/types'
 import type { SlotId } from '../data/trees/types'
 import { buy, reroll, toggleLock, type Run } from '../sim/run'
@@ -70,7 +70,7 @@ export class Shop extends Scene {
   }
 
   private drawHeader({ wave, gold, sets }: ShopView): void {
-    write(this, 10, 6, `Cửa Hàng · sau màn ${wave}/${STAGE.lastWave}`, { size: 14, color: INK.gold })
+    write(this, 10, 6, `Cửa Hàng · sau màn ${wave}/${FINAL_WAVE}`, { size: 14, color: INK.gold })
     write(this, 630, 6, `Vàng: ${gold}`, { size: 14, color: INK.gold, originX: 1 })
     write(this, 320, 10, sets, { color: INK.muted, originX: 0.5 })
   }
