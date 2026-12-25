@@ -11,6 +11,7 @@ import { announce, nearest, reach, type CastFn } from './shared'
 export const castChain: CastFn = (world, owned, def, level) => {
   const hop = reach(world, level.radius)
   const bounces = def.tags.includes('nay') ? (neigongOf(world).extraBounces ?? 0) : 0
+  const maxHits = level.count + bounces
   const visited = new Set<Enemy>()
   const points: Point[] = []
   let from: Point = world.hero
@@ -19,7 +20,7 @@ export const castChain: CastFn = (world, owned, def, level) => {
     visited.add(next)
     from = { x: next.x, y: next.y }
     points.push(from)
-    next = visited.size < level.count + bounces ? nearest(world, from, hop).find((enemy) => !visited.has(enemy)) : undefined
+    next = visited.size < maxHits ? nearest(world, from, hop).find((enemy) => !visited.has(enemy)) : undefined
   }
   const missed = visited.size === 0
   announce(world, owned, hop, missed ? [ahead(world, hop)] : points)

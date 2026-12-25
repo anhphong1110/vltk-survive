@@ -29,6 +29,6 @@ export function activeBonus(slots: readonly (BuffSlot | null)[], stat: BuffDef['
   return slots.reduce((total, slot) => {
     if (!slot || slot.remaining === 0) return total
     const def = buffById(slot.id)
-    return def.stat === stat ? total + def.values[slot.level - 1] : total
+    return def.stat === stat ? total + (def.values[slot.level - 1] ?? 0) : total
   }, 0)
 }

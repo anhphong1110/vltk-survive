@@ -58,6 +58,24 @@ describe('Dư Âm', () => {
 })
 
 describe('Dẫn Lôi', () => {
+  test.each([
+    [7, 1],
+    [10, 5],
+  ])('Trấn Phù cấp %i thêm sét mạnh hơn không có, quái chỉ bị đẩy một lần', (skillLevel, perkLevel) => {
+    const strike = (perks: World['build']['perks']) => {
+      const world = armedWorld({ character: 'truongCo', skills: [['tranPhu', skillLevel]], neigong: null })
+      world.build.perks = perks
+      const enemy = dummy(world, -50, 0)
+      const start = enemy.x
+      stepWorld(world, { ...IDLE, aim: { x: world.hero.x - 100, y: world.hero.y } })
+      return { damage: damageDone([enemy]), pushed: start - enemy.x }
+    }
+    const perked = strike({ danLoi: perkLevel })
+
+    expect(perked.damage).toBeGreaterThan(strike({}).damage)
+    expect(perked.pushed).toBeCloseTo(40)
+  })
+
   test('cấp 2 đánh thêm hai quái gần nhất, không gọi thêm Dẫn Lôi', () => {
     const world = perkedWorld('tranPhu', 'danLoi', 2)
     const near = [dummy(world, 0, 100), dummy(world, 0, -105)]

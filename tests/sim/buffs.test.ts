@@ -70,6 +70,13 @@ describe('buff', () => {
     ])
   })
 
+  test('buff cấp 0 không cộng gì', () => {
+    const world = buffedWorld('tuLoi', null, 0)
+    stepWorld(world, LEFT)
+
+    expect(buffBonus(world, 'damage')).toBe(0)
+  })
+
   test('hai buff bật chồng nhau', () => {
     const world = buffedWorld('tuLoi', 'trongTran')
     stepWorld(world, LEFT)

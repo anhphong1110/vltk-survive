@@ -22,7 +22,9 @@ export const castStrike: CastFn = (world, owned, def, level) => {
       if (!view || isInside(view, enemy)) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
     }
     queueBurst(world, owned, cast, x, y)
-    if (def.id === 'tranPhu') callSkyBolts(world, owned, { x, y })
+  }
+  if (def.id === 'tranPhu') {
+    for (const point of points) callSkyBolts(world, owned, point, cast)
   }
   return true
 }

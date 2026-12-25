@@ -3,7 +3,7 @@ import { skillById } from '../data/skills'
 import type { OwnedSkill } from '../rules/build'
 import { countdown, type Point } from './arena'
 import { announce, nearest, reach } from './behaviors/shared'
-import { newCast } from './cast'
+import { newCast, type Cast } from './cast'
 import { strikeEnemy } from './combat'
 import type { World } from './world'
 
@@ -32,11 +32,10 @@ export function stepEchoes(world: World): void {
   world.echoes = world.echoes.filter((echo) => echo.delay > 0)
 }
 
-export function callSkyBolts(world: World, skill: OwnedSkill, from: Point): void {
+export function callSkyBolts(world: World, skill: OwnedSkill, from: Point, cast: Cast): void {
   const perk = perkValue(world, 'danLoi')
   if (!perk) return
   const targets = nearest(world, from, SKY_BOLT_REACH).filter((enemy) => !enemy.dead)
-  const cast = newCast()
   for (const enemy of targets.slice(0, perk.count)) {
     world.events.push({ type: 'skyBolt', x: enemy.x, y: enemy.y })
     strikeEnemy(world, enemy, { skill, cast, damage: 0, scale: perk.scale })
