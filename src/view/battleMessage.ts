@@ -1,4 +1,3 @@
-import { RELIC_GOLD } from '../data/relics'
 import { STAGE } from '../data/stage'
 import { FINAL_WAVE } from '../data/waves'
 import { bossRelic, type World } from '../sim/world'
@@ -13,8 +12,6 @@ export function battleMessage(world: World): string | null {
 }
 
 function relicLines(world: World): string[] {
-  const won = bossRelic(world)
-  if (!won) return []
-  const { name } = won.relic
-  return [won.carried ? `Đã mang ${name} · nhận ${RELIC_GOLD} vàng` : `Nhận được ${name}`]
+  const relic = bossRelic(world)
+  return relic ? [`Nhận được ${relic.name}`] : []
 }

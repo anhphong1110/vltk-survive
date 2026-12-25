@@ -29,7 +29,6 @@ export interface Run {
   bindings: Bindings
   worn: Worn
   relics: RelicId[]
-  carriedRelic: RelicId | null
   shop: ShopState | null
   phase: 'battle' | 'rest' | 'won' | 'lost' | 'stageEnd'
   undo: LearnSnapshot[]
@@ -38,7 +37,7 @@ export interface Run {
 
 export { FINAL_WAVE }
 
-export function startRun(characterId: string, mode: ModeId, seed: number, relic: RelicId | null = null): Run {
+export function startRun(characterId: string, mode: ModeId, seed: number): Run {
   return {
     mode,
     characterId,
@@ -49,8 +48,7 @@ export function startRun(characterId: string, mode: ModeId, seed: number, relic:
     learned: {},
     bindings: [null, null],
     worn: {},
-    relics: relic ? [relic] : [],
-    carriedRelic: relic,
+    relics: [],
     shop: null,
     phase: 'battle',
     undo: [],
@@ -74,8 +72,8 @@ export function finishWave(run: Run, world: World): Run {
   if (run.phase !== 'battle' || world.status === 'fighting') return run
   const paid = { ...run, gold: run.gold + world.collected, exp: run.exp + world.expGained }
   if (world.status === 'dead') return { ...paid, phase: 'lost' }
-  const won = bossRelic(world)
-  if (won && !won.carried) paid.relics = [...run.relics, won.relic.id]
+  const relic = bossRelic(world)
+  if (relic) paid.relics = [...run.relics, relic.id]
   if (run.wave >= FINAL_WAVE) return { ...paid, phase: 'won' }
   if (run.wave === STAGE.lastWave) return { ...paid, phase: 'stageEnd' }
   return { ...paid, phase: 'rest', shop: drawShop(paid, 0), undo: [] }

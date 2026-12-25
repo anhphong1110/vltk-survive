@@ -4,12 +4,12 @@ import { BAKE_SCALE } from '../art/figures/bake'
 import { frameKey } from '../art/figures/types'
 import { characterById } from '../data/characters'
 import { MODES } from '../data/modes'
-import type { ModeId, RelicId } from '../data/types'
+import type { ModeId } from '../data/types'
 import { createMenu, type ButtonSpec } from '../view/menu'
 import { applyDisplay } from '../view/display'
-import { cardDetail, playableCards, recordText, relicChoices, type CharacterCard } from '../view/selectView'
+import { cardDetail, playableCards, recordText, type CharacterCard } from '../view/selectView'
 import { bakeHero } from '../view/sprites'
-import { INK, TEXT, THEME, elementTextColor, panel, write } from '../view/theme'
+import { INK, THEME, elementTextColor, panel, write } from '../view/theme'
 import { freshRun } from './freshRun'
 import { sessionOf } from './sessionOf'
 
@@ -17,22 +17,17 @@ const DETAILS = { x: 378, y: 34, w: 252, h: 318 }
 const PORTRAIT = { x: 590, y: 34, scale: 1.25, lockedTint: 0x6a6470, lockedAlpha: 0.6 }
 const BESIDE_PORTRAIT = 165
 const CARD_PITCH = 49
-const RELICS_PER_ROW = 3
 
 export class Select extends Scene {
   private mode!: ModeId
-  private relic: RelicId | null = null
-  private focusId?: string
   private details: GameObjects.GameObject[] = []
 
   constructor() {
     super('Select')
   }
 
-  init({ mode, relic = null, focusId }: { mode: ModeId; relic?: RelicId | null; focusId?: string }): void {
+  init({ mode }: { mode: ModeId }): void {
     this.mode = mode
-    this.relic = relic
-    this.focusId = focusId
     this.details = []
   }
 
@@ -49,25 +44,7 @@ export class Select extends Scene {
     for (const card of roster) bakeHero(this, characterById(card.id))
     const cards = roster.map((card, index) => this.cardButton(card, index))
     if (roster.length > 0) this.showDetails(roster[0])
-    createMenu(this, back).show(
-      [...cards, ...this.relicButtons(), { id: 'back', box: { x: 10, y: 330, w: 100, h: 26 }, label: 'Quay lại', onPress: back }],
-      this.focusId,
-    )
-  }
-
-  private relicButtons(): ButtonSpec[] {
-    write(this, 10, 285, 'Bảo vật', { color: INK.gold })
-    return relicChoices(sessionOf(this).progress.relics).map(({ relic, label }, index) => {
-      const id = `relic-${relic}`
-      return {
-        id,
-        box: { x: 52 + (index % RELICS_PER_ROW) * 108, y: 280 + Math.floor(index / RELICS_PER_ROW) * 25, w: 104, h: 21 },
-        label: relic === this.relic ? `✓ ${label}` : label,
-        size: TEXT.body,
-        selected: relic === this.relic,
-        onPress: () => this.scene.restart({ mode: this.mode, relic, focusId: id }),
-      }
-    })
+    createMenu(this, back).show([...cards, { id: 'back', box: { x: 10, y: 330, w: 100, h: 26 }, label: 'Quay lại', onPress: back }])
   }
 
   private cardButton(card: CharacterCard, index: number): ButtonSpec {
@@ -78,7 +55,7 @@ export class Select extends Scene {
       detail: cardDetail(card),
       size: 13,
       enabled: card.unlocked,
-      onPress: () => this.scene.start('Battle', { run: freshRun(card.id, this.mode, this.relic) }),
+      onPress: () => this.scene.start('Battle', { run: freshRun(card.id, this.mode) }),
       onFocus: () => this.showDetails(card),
     }
   }

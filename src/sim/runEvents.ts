@@ -20,9 +20,11 @@ function waveEndEvents({ mode, characterId }: Run, world: World): RunEvent[] {
   const events: RunEvent[] = [{ type: 'kills', count: world.kills }]
   if (status === 'dead') return events
   events.push({ type: 'waveCleared', wave, mode })
-  const won = bossRelic(world)
-  if (won) events.push({ type: 'bossKilled', hpRatio: world.clearedHpRatio })
-  if (won && !won.carried) events.push({ type: 'relicFound', relicId: won.relic.id })
+  const relic = bossRelic(world)
+  if (relic) {
+    events.push({ type: 'bossKilled', hpRatio: world.clearedHpRatio })
+    events.push({ type: 'relicFound', relicId: relic.id })
+  }
   if (wave >= FINAL_WAVE) events.push({ type: 'won', characterId, mode })
   return events
 }

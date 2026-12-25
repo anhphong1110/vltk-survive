@@ -1,6 +1,6 @@
 import { isBoss } from '../data/bosses'
 import type { BuffId } from '../data/buffs'
-import { RELIC_GOLD, relicOf, type RelicDef } from '../data/relics'
+import { relicOf, type RelicDef } from '../data/relics'
 import type { CharacterDef, Element, RelicId } from '../data/types'
 import { waveDef } from '../data/waves'
 import { readySlot, type BuffLoadout, type BuffSlot } from '../rules/buffs'
@@ -192,15 +192,12 @@ function clearWave(world: World): void {
   world.clearedHpRatio = world.hero.hp / world.hero.maxHp
   world.hero.hp = world.hero.maxHp
   collectAllCoins(world)
-  if (bossRelic(world)?.carried) world.collected += RELIC_GOLD
   removeHazards(world)
 }
 
-export function bossRelic({ wave, relics }: World): { relic: RelicDef; carried: boolean } | null {
+export function bossRelic({ wave }: World): RelicDef | null {
   const { boss } = waveDef(wave)
-  if (!boss) return null
-  const relic = relicOf(boss)
-  return { relic, carried: relics.includes(relic.id) }
+  return boss ? relicOf(boss) : null
 }
 
 function removeHazards(world: World): void {

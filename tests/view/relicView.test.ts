@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest'
 import { createProgress } from '../../src/rules/milestones'
 import { battleMessage } from '../../src/view/battleMessage'
 import { relicSlots } from '../../src/view/milestonesView'
-import { relicChoices } from '../../src/view/selectView'
 import { quietWorld } from '../sim/setup'
 
 const cleared = (wave: number) => Object.assign(quietWorld(wave), { status: 'cleared' as const })
@@ -10,12 +9,6 @@ const cleared = (wave: number) => Object.assign(quietWorld(wave), { status: 'cle
 describe('bảo vật trên giao diện', () => {
   test('thông báo hạ boss ghi món nhận được', () => {
     expect(battleMessage(cleared(5))).toBe('Qua màn 5!\nNhận được Hổ Phù Hắc Lâm\nNhấn Enter hoặc bấm chuột để xem kết quả')
-  })
-
-  test('đã mang món đó thì ghi số vàng nhận thay', () => {
-    const world = Object.assign(cleared(5), { relics: ['hoPhuHacLam'] })
-
-    expect(battleMessage(world)).toContain('Đã mang Hổ Phù Hắc Lâm · nhận 100 vàng')
   })
 
   test('màn thường không nhắc bảo vật', () => {
@@ -30,14 +23,6 @@ describe('bảo vật trên giao diện', () => {
       { id: 'denHongCham', owned: false, title: '???', detail: 'Hồng Đăng Nương Tử giữ món này' },
       { id: 'songDaoKhuyet', owned: false, title: '???', detail: 'Song Đao Huynh Đệ giữ món này' },
       { id: 'matNaVoDien', owned: false, title: '???', detail: 'Vô Diện Tông Sư giữ món này' },
-    ])
-  })
-
-  test('chọn nhân vật: "Không mang" và các món đang có', () => {
-    expect(relicChoices([])).toEqual([{ relic: null, label: 'Không mang' }])
-    expect(relicChoices(['hoPhuHacLam'])).toEqual([
-      { relic: null, label: 'Không mang' },
-      { relic: 'hoPhuHacLam', label: 'Hổ Phù Hắc Lâm' },
     ])
   })
 })

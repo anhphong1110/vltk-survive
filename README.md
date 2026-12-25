@@ -94,7 +94,7 @@ Chỉ bán trang bị, trả bằng vàng. Mỗi lần nghỉ bày 4 món trong 
 
 ## Bảo vật
 
-Hạ Trại Chủ Hắc Lâm được **Hổ Phù Hắc Lâm** (cứ 12 giây gọi hai lâu la đánh giúp). Món này được giữ mãi trong bộ sưu tập, xem ở trang **Cột Mốc**. Vì trùm này ở màn cuối của bản chơi thử, bạn dùng nó từ lượt sau: ở trang chọn nhân vật, chọn mang theo ở hàng **Bảo vật**. Đang mang mà hạ trùm thì nhận 100 vàng, nhưng trong bản chơi thử số vàng này chưa tiêu được vì qua màn 5 là hết lượt.
+Hạ Trại Chủ Hắc Lâm được **Hổ Phù Hắc Lâm** (cứ 12 giây gọi hai lâu la đánh giúp). Bảo vật chỉ có sức mạnh trong lượt nhặt được nó; chơi lại là bắt đầu tay trắng. Trang **Cột Mốc** vẫn ghi những món bạn từng nhặt. Vì trùm này ở màn cuối của bản chơi thử, Hổ Phù chưa có màn sau để dùng.
 
 ## Sân tập
 

@@ -32,7 +32,7 @@ export class Result extends Scene {
   }
 
   create(): void {
-    const { phase, characterId, mode, wave, gold, carriedRelic } = this.run
+    const { phase, characterId, mode, wave, gold } = this.run
     const center = { originX: 0.5, originY: 0.5 }
     const summary = {
       won: `Đã phá đảo cả ${FINAL_WAVE} màn`,
@@ -53,7 +53,7 @@ export class Result extends Scene {
         box: { x: 220, y: 230, w: 200, h: 32 },
         label: 'Chơi lại',
         size: 14,
-        onPress: () => this.scene.start('Battle', { run: freshRun(characterId, mode, carriedRelic) }),
+        onPress: () => this.scene.start('Battle', { run: freshRun(characterId, mode) }),
       },
       { id: 'menu', box: { x: 220, y: 270, w: 200, h: 32 }, label: 'Về menu', size: 14, onPress: menu },
     ])

@@ -84,9 +84,7 @@ describe('chữ nằm gọn trong khung với phông Be Vietnam Pro', () => {
   })
 
   test.each(['chinhTong', 'dungHop', 'loanVo'])('chọn nhân vật, chế độ %s', async (mode) => {
-    for (const relic of [null, ...relics]) {
-      expect(problems(open({ scene: await sceneOf('Select'), data: { mode, relic } }))).toEqual([])
-    }
+    expect(problems(open({ scene: await sceneOf('Select'), data: { mode } }))).toEqual([])
   })
 
   test.each(['won', 'lost', 'stageEnd'])('kết quả %s', async (phase) => {
@@ -142,16 +140,6 @@ describe('chữ nằm gọn trong khung với phông Be Vietnam Pro', () => {
   test('thẻ nhân vật khóa vừa một dòng với mọi điều kiện mở', () => {
     for (const card of characterCards('chinhTong', [])) {
       expect(fonts['500'].width(cardDetail(card), TEXT.body)).toBeLessThanOrEqual(170)
-    }
-  })
-
-  test('nút bảo vật còn lề hai bên khi đang chọn tên dài nhất', async () => {
-    for (const relic of relics) {
-      const layout = open({ scene: await sceneOf('Select'), data: { mode: 'chinhTong', relic } })
-      const { texts, boxes } = layout.bounds(fonts)
-      const chosen = texts.find((text) => text.label.startsWith('✓'))!
-      const home = boxes.find((box) => box.right - box.left < 130 && contains(box, chosen))!
-      expect(home.right - home.left - (chosen.right - chosen.left)).toBeGreaterThanOrEqual(12)
     }
   })
 

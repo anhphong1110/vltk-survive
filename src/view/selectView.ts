@@ -1,10 +1,9 @@
 import { CHARACTERS, NEIGONGS } from '../data/characters'
 import { MILESTONES, STARTING_CHARACTERS } from '../data/milestones'
-import { relicById } from '../data/relics'
 import { ELEMENT_NAMES, sectById } from '../data/sects'
 import { skillById } from '../data/skills'
 import { STAGE } from '../data/stage'
-import type { CharacterDef, CharacterId, ModeId, RelicId, SectId } from '../data/types'
+import type { CharacterDef, CharacterId, ModeId, SectId } from '../data/types'
 
 export interface CharacterCard {
   id: CharacterId
@@ -17,10 +16,6 @@ export interface CharacterCard {
   starter: string
   unlocked: boolean
   unlock: string
-}
-
-export function relicChoices(owned: readonly RelicId[]): { relic: RelicId | null; label: string }[] {
-  return [{ relic: null, label: 'Không mang' }, ...owned.map((relic) => ({ relic, label: relicById(relic).name }))]
 }
 
 export function recordText(bestWave: number): string {

@@ -25,7 +25,6 @@ describe('ván mới', () => {
       bindings: [null, null],
       worn: {},
       relics: [],
-      carriedRelic: null,
       shop: null,
       phase: 'battle',
       undo: [],
@@ -34,8 +33,12 @@ describe('ván mới', () => {
     expect(createBattle(run).skills).toEqual([{ skillId: 'lienLoi', level: 1 }])
   })
 
-  test('mang theo bảo vật đã chọn', () => {
-    expect(startRun('truongCo', 'chinhTong', 7, 'denHongCham').relics).toEqual(['denHongCham'])
+  test('nhận ở ải 5 nhưng không mang theo khi chơi lại', () => {
+    const run = { ...newRun(), wave: 5 }
+    const end = finishWave(run, clearedWorld(run, 30))
+    expect(end.relics).toEqual(['hoPhuHacLam'])
+    expect(startRun('truongCo', 'chinhTong', 8)).not.toHaveProperty('carriedRelic')
+    expect(startRun('truongCo', 'chinhTong', 8)).toMatchObject({ wave: 1, gold: 0, exp: 0, worn: {}, learned: {}, relics: [] })
   })
 })
 
