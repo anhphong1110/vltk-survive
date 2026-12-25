@@ -1,4 +1,4 @@
-import { VARIANT_TUNING, type VariantId } from '../../data/variants'
+import { VARIANT_TUNING, huntBolts, rainBolts, stackedScale, type VariantId } from '../../data/variants'
 import { aimPoint } from '../aim'
 import { newCast } from '../cast'
 import { callSkyBolts } from '../echoes'
@@ -10,12 +10,11 @@ import { announce, reach, spreadCentres, type CastFn } from './shared'
 const aimed = (world: World) => aimPoint(world, reach(world, TARGET_REACH))
 
 const noPhu: CastFn = (world, owned, _def, level) => {
-  const { radiusScale, scalePerExtraCharge } = VARIANT_TUNING.noPhu
-  const radius = level.radius * radiusScale
+  const radius = level.radius * VARIANT_TUNING.noPhu.radiusScale
   const point = aimed(world)
   announce(world, owned, radius, [point])
   const cast = newCast()
-  landStrikes(world, owned, [point], radius, cast, 1 + scalePerExtraCharge * (level.count - 1))
+  landStrikes(world, owned, [point], radius, cast, stackedScale(level.count))
   callSkyBolts(world, owned, point, cast)
   return true
 }
@@ -44,7 +43,7 @@ const buaBay: CastFn = (world, owned, _def, level) => {
 }
 
 const muaSet: CastFn = (world, owned, _def, level) => {
-  const { view, points } = screenPoints(world, Math.ceil(level.count * VARIANT_TUNING.muaSet.countScale))
+  const { view, points } = screenPoints(world, rainBolts(level.count))
   announce(world, owned, level.radius, points)
   landStrikes(world, owned, points, level.radius, newCast(view))
   return true
@@ -53,9 +52,9 @@ const muaSet: CastFn = (world, owned, _def, level) => {
 const truyKich: CastFn = (world, owned, _def, level) => {
   const prey = seenFrom(world).seen.sort((a, b) => b.hp - a.hp)
   if (prey.length === 0) return false
-  const { countShare, boltsPerTarget, delay, stagger } = VARIANT_TUNING.truyKich
+  const { boltsPerTarget, delay, stagger } = VARIANT_TUNING.truyKich
   announce(world, owned, level.radius, [])
-  const bolts = Math.min(Math.ceil(level.count * countShare), prey.length * boltsPerTarget)
+  const bolts = Math.min(huntBolts(level.count), prey.length * boltsPerTarget)
   for (let bolt = 0; bolt < bolts; bolt++) {
     const { id, x, y } = prey[bolt % prey.length]
     const remaining = delay + bolt * stagger

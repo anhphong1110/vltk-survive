@@ -115,13 +115,15 @@ describe('chữ nằm gọn trong khung với phông Be Vietnam Pro', () => {
     const skillId = treeOf('huyenLoi').nodes[slot]
     for (const variant of [undefined, ...variantsOf(skillId)]) {
       for (const training of [false, true]) {
-        const learned = { ...mastered, [slot]: variant ? 10 : 3 }
-        const run = { ...inShop(), exp: 999999, gold: 99999, training, learned, variants: variant ? { [slot]: variant.id } : {} }
-        const scene = await sceneOf('Arts')
-        const layout = selecting(scene, slot, { run, from: 'Battle' })
-        expect(problems(layout)).toEqual([])
-        ;(scene as { openPicker(): void }).openPicker()
-        expect(problems(layout)).toEqual([])
+        for (const level of variant ? [4, 7, 10] : [3]) {
+          const learned = { ...mastered, [slot]: level }
+          const run = { ...inShop(), exp: 999999, gold: 99999, training, learned, variants: variant ? { [slot]: variant.id } : {} }
+          const scene = await sceneOf('Arts')
+          const layout = selecting(scene, slot, { run, from: 'Battle' })
+          expect(problems(layout)).toEqual([])
+          ;(scene as { openPicker(): void }).openPicker()
+          expect(problems(layout)).toEqual([])
+        }
       }
     }
   })

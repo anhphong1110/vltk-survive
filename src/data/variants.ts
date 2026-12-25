@@ -1,4 +1,6 @@
+import { skillById } from './skills'
 import type { SlotId } from './trees/types'
+import type { Level3Effect } from './types'
 
 export type VariantId =
   | 'lienHoan'
@@ -56,6 +58,20 @@ export const VARIANT_DAMAGE: Record<VariantId, number> = {
 
 export const VARIANT_COOLDOWN: Partial<Record<VariantId, number>> = { noPhu: 1.15 }
 
+export const VARIANT_EFFECT: Partial<Record<VariantId, Level3Effect>> = { dayRa: 'slow', hutVao: 'leech', phongAn: 'burn' }
+
+export const level3EffectOf = (skillId: string, variant?: VariantId): Level3Effect =>
+  (variant && VARIANT_EFFECT[variant]) || skillById(skillId).level3Effect
+
+export const returningHits = (bounces: number) =>
+  Math.max(VARIANT_TUNING.hoiLoi.minHits, Math.ceil(bounces * VARIANT_TUNING.hoiLoi.hitShare))
+
+export const stackedScale = (charges: number) => 1 + VARIANT_TUNING.noPhu.scalePerExtraCharge * (charges - 1)
+
+export const rainBolts = (count: number) => Math.ceil(count * VARIANT_TUNING.muaSet.countScale)
+
+export const huntBolts = (count: number) => Math.ceil(count * VARIANT_TUNING.truyKich.countShare)
+
 const percent = (share: number) => Math.round(Math.abs(share - 1) * 100)
 
 const define = (skillId: string, id: VariantId, name: string, benefit: string, tradeoff: string): VariantDef => ({
@@ -77,10 +93,10 @@ export const VARIANTS: readonly VariantDef[] = [
     'Đóng ấn lên quái. Trấn Phù hoặc Lôi Trống đánh trúng làm ấn nổ một lần.',
     `Sát thương giảm ${percent(VARIANT_DAMAGE.loiAn)}%. Cần chiêu khác để kích ấn.`),
   define('loiTrong', 'dayRa', 'Đẩy Ra',
-    'Sóng trống hất quái xa gấp đôi, ngay từ cấp 4.',
+    'Sóng trống hất quái xa gấp đôi. Từ cấp 7 còn làm chậm.',
     `Sát thương giảm ${percent(VARIANT_DAMAGE.dayRa)}%. Quái bị tản ra.`),
   define('loiTrong', 'hutVao', 'Hút Vào',
-    `Sóng rộng hơn ${percent(VARIANT_TUNING.hutVao.radiusScale)}%, kéo quái lại gần để đánh gom.`,
+    `Sóng rộng hơn ${percent(VARIANT_TUNING.hutVao.radiusScale)}%, kéo quái lại gần. Từ cấp 7 hút máu.`,
     `Sát thương giảm ${percent(VARIANT_DAMAGE.hutVao)}%. Không còn đẩy lùi.`),
   define('loiTrong', 'hoThe', 'Hộ Thể',
     `Phá đạn quanh mình, giảm ${Math.round(VARIANT_TUNING.hoThe.guard * 100)}% sát thương nhận trong ${String(VARIANT_TUNING.hoThe.duration).replace('.', ',')} giây.`,
@@ -89,11 +105,11 @@ export const VARIANTS: readonly VariantDef[] = [
     `Dồn mọi lá bùa nổ ngay điểm ngắm, mạnh hơn ${percent(VARIANT_DAMAGE.noPhu)}%, rộng hơn.`,
     `Chỉ một vụ nổ, hồi chiêu lâu hơn ${percent(VARIANT_COOLDOWN.noPhu!)}%.`),
   define('tranPhu', 'phongAn', 'Phong Ấn',
-    `Giữ vùng phong ấn ${String(VARIANT_TUNING.phongAn.duration).replace('.', ',')} giây, làm chậm rất mạnh.`,
+    `Giữ vùng làm chậm mạnh ${String(VARIANT_TUNING.phongAn.duration).replace('.', ',')} giây. Từ cấp 7 đốt cháy.`,
     `Sát thương giảm ${percent(VARIANT_DAMAGE.phongAn)}%. Chỉ một vùng, không đẩy lùi.`),
   define('tranPhu', 'buaBay', 'Bùa Bẫy',
     `Đặt bùa chờ quái giẫm vào, nổ mạnh hơn ${percent(VARIANT_DAMAGE.buaBay)}%.`,
-    `Tối đa ${VARIANT_TUNING.buaBay.maxTraps} lá, tự tắt sau ${VARIANT_TUNING.buaBay.duration} giây nếu không ai tới.`),
+    `Tối đa ${VARIANT_TUNING.buaBay.maxTraps} lá, đặt thêm thì lá cũ mất. Tự tắt sau ${VARIANT_TUNING.buaBay.duration} giây.`),
   define('thienKiep', 'muaSet', 'Mưa Sét',
     `Sét rơi rải khắp màn, nhiều hơn ${percent(VARIANT_TUNING.muaSet.countScale)}% số tia.`,
     `Mỗi tia yếu hơn ${percent(VARIANT_DAMAGE.muaSet)}%.`),

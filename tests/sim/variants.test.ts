@@ -106,6 +106,40 @@ describe('Liên Lôi', () => {
     expect(enemy.markTime).toBeGreaterThan(0)
   })
 
+  const sealedDrum = (drumLevel: number, drum?: VariantId) => {
+    const world = wielding('loiTrong', drumLevel, drum, [['lienLoi', 4, 'loiAn']])
+    world.cooldowns[1] = Number.POSITIVE_INFINITY
+    return world
+  }
+  const hitsPerTarget = (world: World, offsets: number[]) => {
+    const enemies = offsets.map((dx) => dummy(world, dx, 60))
+    for (const enemy of enemies) enemy.markTime = 4
+    const taken: number[] = enemies.map(() => 0)
+    for (const event of castOnce(world).concat(record(world, 0.2))) {
+      if (event.type !== 'enemyHit') continue
+      const nearestFirst = enemies.map((enemy) => Math.hypot(enemy.x - event.x, enemy.y - event.y))
+      taken[nearestFirst.indexOf(Math.min(...nearestFirst))] += 1
+    }
+    return taken
+  }
+
+  test.each([
+    ['dayRa', 4],
+    [undefined, 7],
+  ] as const)('Lôi Trống %s cấp %i đẩy quái đi mà ấn vẫn nổ trúng', (drum, level) => {
+    expect(hitsPerTarget(sealedDrum(level, drum), [0])).toEqual([2])
+  })
+
+  test('Đẩy Ra cấp 10 nổ trúng quái sau khi hất', () => {
+    const world = wielding('loiTrong', 10, 'dayRa')
+    dummy(world, 0, 60)
+    expect(hitsOn(castOnce(world))).toHaveLength(2)
+  })
+
+  test('Đẩy Ra cấp 10: ấn và nổ thêm mỗi thứ trúng đúng một lần mỗi quái', () => {
+    expect(hitsPerTarget(sealedDrum(10, 'dayRa'), [-6, 6])).toEqual([3, 3])
+  })
+
   test('ấn hết hạn', () => {
     const world = wielding('lienLoi', 4, 'loiAn')
     const enemy = dummy(world, 0, 60)
@@ -136,6 +170,16 @@ describe('Trấn Phù', () => {
     expect(late.hp).toBe(late.maxHp)
     record(world, 3)
     expect(world.fields).toEqual([])
+  })
+
+  test.each([
+    [4, 0],
+    [7, 1],
+  ])('Phong Ấn cấp %i đốt quái (%i)', (level, burning) => {
+    const world = wielding('tranPhu', level, 'phongAn')
+    const enemy = dummy(world, 0, 90)
+    castOnce(world)
+    expect(Math.sign(enemy.burnTime)).toBe(burning)
   })
 
   test('Bùa Bẫy chờ quái tới mới nổ', () => {
@@ -190,6 +234,28 @@ describe('Lôi Trống', () => {
     expect(distance(world, far)).toBeCloseTo(60)
     expect(distance(world, close)).toBeLessThanOrEqual(40)
     expect(distance(world, close)).toBeGreaterThanOrEqual(29)
+  })
+
+  test.each([
+    [4, 0],
+    [7, 1],
+  ])('Đẩy Ra cấp %i làm chậm quái bị hất (%i)', (level, slowed) => {
+    const world = wielding('loiTrong', level, 'dayRa')
+    const enemy = dummy(world, 0, 60)
+    castOnce(world)
+    expect(distance(world, enemy)).toBeCloseTo(140)
+    expect(Math.sign(enemy.slowTime)).toBe(slowed)
+  })
+
+  test.each([
+    [4, 0],
+    [7, 1],
+  ])('Hút Vào cấp %i hút máu (%i)', (level, healed) => {
+    const world = wielding('loiTrong', level, 'hutVao')
+    dummy(world, 0, 60)
+    world.hero.hp = world.hero.maxHp / 2
+    castOnce(world)
+    expect(Math.sign(world.hero.hp - world.hero.maxHp / 2)).toBe(healed)
   })
 
   test('Hộ Thể phá đạn quanh mình và giảm sát thương trong chốc lát', () => {
@@ -259,6 +325,14 @@ describe('Thiên Kiếp', () => {
     expect(inside.maxHp - inside.hp).toBeGreaterThan(0)
     expect(outside.hp).toBe(outside.maxHp)
     expect(world.fields).toEqual([])
+  })
+
+  test('Lôi Trận cấp 10 chỉ hiện vụ nổ khi nổ thật, một lần mỗi quái', () => {
+    const world = wielding('thienKiep', 10, 'loiTran')
+    dummy(world, 0, 60)
+    dummy(world, 0, -40)
+    const events = castOnce(world).concat(record(world, 4))
+    expect(events.filter((event) => event.type === 'explosion')).toHaveLength(2)
   })
 
   test('Lôi Trận giới hạn số quái mỗi nhịp', () => {

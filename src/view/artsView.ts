@@ -1,17 +1,15 @@
 import { buffById, BUFF_COOLDOWN, BUFF_DURATION, type BuffDef, type BuffId } from '../data/buffs'
 import { perkById, type PerkId } from '../data/perks'
 import { skillById } from '../data/skills'
-import type { Level3Effect } from '../data/types'
 import { SLOT_IDS, SLOT_KIND, type SlotId, type TreeDef } from '../data/trees/types'
-import { variantById, variantsOf, type VariantDef } from '../data/variants'
+import { variantById, variantsOf, type VariantDef, type VariantId } from '../data/variants'
 import type { Side } from '../rules/buffs'
-import { FORM_RANKS, VARIANT_RANK } from '../rules/form'
+import { VARIANT_RANK, type SkillRank } from '../rules/form'
 import { slotStatus, requirementsOf, type Requirement } from '../rules/tree'
 import { bindBuff, learn, undoLearn } from '../sim/arts'
-import { BURST_SCALE } from '../sim/blasts'
 import { loadoutOf } from '../sim/loadout'
 import type { Run } from '../sim/run'
-import { formatNumber } from './statText'
+import { skillText } from './skillText'
 
 export type SlotState = 'locked' | 'open' | 'learned' | 'maxed'
 
@@ -50,15 +48,6 @@ export interface ArtsView {
   slots: ArtsSlotView[]
   links: ArtsLink[]
   undo: { slot: SlotId; label: string } | null
-}
-
-const EFFECT_NAMES: Record<Level3Effect, string> = {
-  burn: 'đốt cháy',
-  poison: 'gây độc',
-  slow: 'làm chậm',
-  knockback: 'đẩy lùi',
-  leech: 'hút máu',
-  pierce: 'xuyên',
 }
 
 const BUFF_EFFECTS: Record<BuffDef['stat'], (value: number) => string> = {
@@ -104,7 +93,7 @@ function stateOf(level: number, max: number, locked: boolean): SlotState {
 function slotView(run: Run, tree: TreeDef, slot: SlotId): ArtsSlotView {
   const { level, max, cost, missing } = slotStatus(tree, slot, run.learned, run.exp)
   const id = tree.nodes[slot]
-  const effectAt = (rank: number) => effectText(slot, id, rank)
+  const effectAt = (rank: number) => effectText(slot, id, rank, run.variants[slot])
   return {
     slot,
     id,
@@ -145,11 +134,11 @@ function named({ name, description }: { name: string; description: string }) {
   return { name, description }
 }
 
-function effectText(slot: SlotId, id: string, level: number): string {
+function effectText(slot: SlotId, id: string, level: number, variant?: VariantId): string {
   const kind = SLOT_KIND[slot]
   if (kind === 'buff') return buffText(buffById(id as BuffId), level)
   if (kind === 'perk') return perkText(id as PerkId, level)
-  return skillText(id, level)
+  return skillText(id, level as SkillRank, variant)
 }
 
 function buffText({ stat, values }: BuffDef, level: number): string {
@@ -160,20 +149,6 @@ function perkText(id: PerkId, level: number): string {
   const { scale, count } = perkById(id).values[level - 1]
   const action = id === 'duAm' ? `Dội lại ${count} lần` : `Gọi ${count} tia sét`
   return `${action}, ${Math.round(scale * 100)}% sát thương`
-}
-
-function skillText(id: string, level: number): string {
-  const { levels, level3Effect } = skillById(id)
-  const { damage, cooldown, radius, count } = levels[level - 1]
-  const parts = [
-    `Sát thương ${formatNumber(damage)}`,
-    `hồi ${String(cooldown).replace('.', ',')} giây`,
-    `phạm vi ${radius}`,
-    `số lượng ${count}`,
-  ]
-  if (level >= FORM_RANKS[2]) parts.push(EFFECT_NAMES[level3Effect])
-  if (level >= FORM_RANKS[3]) parts.push(`nổ thêm ${Math.round(BURST_SCALE * 100)}%`)
-  return parts.join(' · ')
 }
 
 function requirementText(tree: TreeDef, { slots, level }: Requirement): string {

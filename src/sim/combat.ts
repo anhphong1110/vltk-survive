@@ -1,7 +1,7 @@
 import { isBoss } from '../data/bosses'
 import { skillById } from '../data/skills'
 import type { Level3Effect, Tag } from '../data/types'
-import { VARIANT_TUNING } from '../data/variants'
+import { VARIANT_TUNING, level3EffectOf } from '../data/variants'
 import type { OwnedSkill } from '../rules/build'
 import { damageTaken, hitDamage } from '../rules/damage'
 import { formOf } from '../rules/form'
@@ -40,7 +40,7 @@ const STATUS_TAGS: readonly [Tag, Level3Effect, Status][] = [
 ]
 
 export function hasEffect(skill: OwnedSkill, effect: Level3Effect): boolean {
-  return formOf(skill.level) >= 3 && skillById(skill.skillId).level3Effect === effect
+  return formOf(skill.level) >= 3 && level3EffectOf(skill.skillId, skill.variant) === effect
 }
 
 export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void {
@@ -59,19 +59,18 @@ export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void
   const hit = hitDamage(skill, world.build, context, world.rng)
   const amount = hit.amount * (source.scale ?? 1) * damageScaleOf(skill)
   const leech = source.burst ? heroLeech(world) : skillLeech(world, skill)
-  if (!source.burst && !source.secondary) detonateMark(world, enemy, skill, source.cast)
   if (!source.burst) afflict(world, enemy, skill, amount, leech)
   enemy.lastHit = amount
   healHero(world, Math.min(amount, enemy.hp) * leech)
   damageEnemy(world, enemy, amount, hit.crit)
   const push = pushDistance(skill, source.secondary)
   if (!enemy.dead && !source.burst && push > 0) knockback(world, enemy, source.cast, push)
+  if (!source.burst && !source.secondary) detonateMark(world, enemy, skill, source.cast)
 }
 
-function pushDistance({ skillId, level, variant }: OwnedSkill, secondary?: boolean): number {
-  if (variant === 'hutVao' || variant === 'phongAn') return 0
-  if (variant === 'dayRa' && !secondary) return VARIANT_TUNING.dayRa.distance
-  return PUSHING_SKILLS.includes(skillId) || hasEffect({ skillId, level }, 'knockback') ? KNOCKBACK_DISTANCE : 0
+function pushDistance(skill: OwnedSkill, secondary?: boolean): number {
+  if (skill.variant === 'dayRa' && !secondary) return VARIANT_TUNING.dayRa.distance
+  return PUSHING_SKILLS.includes(skill.skillId) || hasEffect(skill, 'knockback') ? KNOCKBACK_DISTANCE : 0
 }
 
 export function knockback(world: World, enemy: Enemy, cast?: Cast | null, push = KNOCKBACK_DISTANCE): void {

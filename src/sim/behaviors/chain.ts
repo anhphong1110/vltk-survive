@@ -1,5 +1,5 @@
 import type { OwnedSkill } from '../../rules/build'
-import { VARIANT_TUNING } from '../../data/variants'
+import { VARIANT_TUNING, returningHits } from '../../data/variants'
 import { inCone } from '../aim'
 import type { Point } from '../arena'
 import { queueBurst } from '../blasts'
@@ -40,8 +40,8 @@ export const castChain: CastFn = (world, owned, def, level) => {
 }
 
 function castReturningChain(world: World, owned: OwnedSkill, hop: number, bounces: number): boolean {
-  const { hitShare, minHits, repeatScale } = VARIANT_TUNING.hoiLoi
-  const maxHits = Math.max(minHits, Math.ceil(bounces * hitShare))
+  const { repeatScale } = VARIANT_TUNING.hoiLoi
+  const maxHits = returningHits(bounces)
   const cast = newCast()
   const visited = new Set<Enemy>()
   const points: Target[] = []

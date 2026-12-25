@@ -103,7 +103,7 @@ export function createEffects(heroFigure: Figure): Effects {
     const draw = (event.variant && WAVE_ART[event.variant]) ?? baseDraw
     const strikesBodies = behavior === 'chain'
     const origin = strikesBodies ? atChest(event) : event
-    const frame = dressFrame(frameAt(origin, event.radius, 0), event.skillId, event.level)
+    const frame = dressFrame(frameAt(origin, event.radius, 0), event.skillId, event.level, event.variant)
     frame.points = strikesBodies ? event.points.map(atChest) : event.points
     frame.missed = behavior === 'chain' && event.points.length === 1 && !event.points[0].kind
     if (strikesBodies) frame.lit = event.points.map((point) => litRadius(point, event.level))

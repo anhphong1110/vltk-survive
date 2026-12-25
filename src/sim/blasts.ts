@@ -36,6 +36,7 @@ export function queueBurst(world: World, skill: OwnedSkill, cast: Cast | null, x
 export function stepBlasts(world: World): void {
   const due = world.blasts
   world.blasts = []
+  if (due.length > 0) world.grid.rebuild(world.enemies)
   for (const blast of due) detonate(world, blast)
 }
 

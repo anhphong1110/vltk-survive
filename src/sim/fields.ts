@@ -68,7 +68,7 @@ const STEPPERS: Record<Field['kind'], (world: World, field: Field) => void> = {
       const { x, y, kind } = enemy
       world.events.push({ type: 'skyBolt', x, y, kind })
       strikeEnemy(world, enemy, { skill, cast, damage: 0 })
-      queueBurst(world, skill, cast, x, y)
+      if (!cast.burst.has(enemy.id)) queueBurst(world, skill, cast, x, y)
     }
   },
   bolt(world, field) {

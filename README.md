@@ -95,6 +95,8 @@ Chiêu đánh đổi hình ở cấp 4, thêm hiệu ứng ở cấp 7 và nổ 
 | Trấn Phù | Bạo Phù, Phong Ấn (vùng làm chậm), Bùa Bẫy |
 | Thiên Kiếp | Mưa Sét, Truy Kích, Lôi Trận |
 
+Cấp 7, Đẩy Ra thêm làm chậm, Hút Vào thêm hút máu, Phong Ấn thêm đốt cháy (thay cho đẩy lùi).
+
 Cường hóa luôn có tác dụng, không cần bấm. Nút **Hoàn lại** gỡ lần lượt từng lần nâng trong cùng lần nghỉ; đã vào màn kế thì không gỡ được nữa.
 
 ### Cửa Hàng: trang bị

@@ -72,6 +72,29 @@ describe('trang Võ Công', () => {
     expect(slot(artsView({ ...run, exp: 0 }), 'root')).toMatchObject({ canLearn: false, pick: 'view' })
   })
 
+  test.each([
+    ['root', 'lienHoan', 'Sát thương 25,2 · hồi 1,17 giây · phạm vi 230 · số lượng 7 · làm chậm'],
+    ['root', 'hoiLoi', 'Sát thương 28 · hồi 1,17 giây · phạm vi 170 · số lượng 5 · làm chậm'],
+    ['root', 'loiAn', 'Sát thương 22,4 · hồi 1,17 giây · phạm vi 170 · số lượng 7 · làm chậm'],
+    ['skillA', 'dayRa', 'Sát thương 27,2 · hồi 1,8 giây · phạm vi 165 · hất lùi 80 · làm chậm'],
+    ['skillA', 'hutVao', 'Sát thương 27,2 · hồi 1,8 giây · phạm vi 198 · hút máu'],
+    ['skillA', 'hoThe', 'Sát thương 24 · hồi 1,8 giây · phạm vi 124 · đẩy lùi'],
+    ['skillB', 'noPhu', 'Sát thương 113,4 · hồi 2,48 giây · phạm vi 90 · 1 vụ nổ · đẩy lùi'],
+    ['skillB', 'phongAn', 'Sát thương 50,4 · hồi 2,16 giây · phạm vi 94 · 1 vùng · đốt cháy'],
+    ['skillB', 'buaBay', 'Sát thương 84 · hồi 2,16 giây · phạm vi 83 · 2 lá mỗi lần (tối đa 3) · đẩy lùi'],
+    ['ultimate', 'muaSet', 'Sát thương 39,2 · hồi 3,6 giây · phạm vi 45 · số lượng 14 · đốt cháy'],
+    ['ultimate', 'truyKich', 'Sát thương 50,4 · hồi 3,6 giây · phạm vi 45 · số lượng 6 (tối đa 2 mỗi quái) · đốt cháy'],
+    ['ultimate', 'loiTran', 'Sát thương 16,8 · hồi 3,6 giây · phạm vi 110 · 6 nhịp, mỗi nhịp tối đa 16 quái · đốt cháy'],
+  ] as const)('ô %s hướng %s nêu đúng chỉ số thật', (id, variant, text) => {
+    const view = artsView(inShop({ exp: 1000, learned: { [id]: 7 }, variants: { [id]: variant } }))
+    expect(slot(view, id).current).toBe(text)
+  })
+
+  test('cấp 10 của Lôi Trận nói rõ mỗi quái chỉ nổ một lần', () => {
+    const view = artsView(inShop({ learned: { ultimate: 10 }, variants: { ultimate: 'loiTran' } }))
+    expect(slot(view, 'ultimate').current).toContain('mỗi quái nổ thêm 50% một lần')
+  })
+
   test('đã chọn hướng: ván thường chỉ xem, sân tập được đổi', () => {
     const study = (run: Run) => learn(learn(learn(run, 'root')!, 'root')!, 'root', 'hoiLoi')!
     const chosen = slot(artsView(study(inShop({ exp: 1000 }))), 'root')
