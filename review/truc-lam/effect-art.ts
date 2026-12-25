@@ -1,21 +1,19 @@
 import type { Point } from '../../src/sim/arena'
-import type { Cue, Part } from './effects'
+import type { Anchors, Cue, Part } from './effects'
 import { drawShots, drawWarnings } from './hazards'
+import { FEET_BELOW_CENTER } from './hero'
 import { drawBeats, type Beat, type Spell } from './spells'
 import type { Images } from './stage'
 
 export type Layer = 'ground' | 'air'
-export interface View extends Point {
-  w: number
-  h: number
-}
 
 export const MOTIFS = ['talisman', 'drum', 'leaf', 'dust', 'spark', 'shield', 'wave', 'charge'] as const
 export type Motif = (typeof MOTIFS)[number]
 
 const CELL = 256
 const CHEST = 20
-const HIP = 15
+const HIP = 15 + FEET_BELOW_CENTER
+const GLOW = 28
 const GOLD = '232, 184, 74'
 
 export function drawMotif(
@@ -68,7 +66,6 @@ interface Brush {
   ctx: CanvasRenderingContext2D
   images: Images
   spell: Spell
-  view: View
   time: number
 }
 
@@ -93,7 +90,8 @@ const GROUND: Record<string, Painter> = {
 
 const AIR: Record<string, Painter> = {
   cast: (brush, { from }) => beat(brush, brush.spell, 'start', from, from),
-  path: (brush, { from, to }) => beat(brush, 'lienLoi', 'bolt', from, raised(to, CHEST)),
+  path: (brush, { from, to, follow }) =>
+    beat(brush, 'lienLoi', 'bolt', follow ? from : raised(from, CHEST), raised(to, CHEST)),
   sky: (brush, { from, to }) => beat(brush, 'thienKiep', 'bolt', from, to),
   bolt: (brush, { from, to }) => {
     beat(brush, 'lienLoi', 'bolt', raised(from, CHEST), raised(to, CHEST))
@@ -129,10 +127,22 @@ const AIR: Record<string, Painter> = {
       drawMotif(ctx, images, 'leaf', at, 14, 1 - p, angle * 2)
     }
   },
-  flash: ({ ctx, view }) => {
-    ctx.fillStyle = 'rgba(255, 226, 150, 0.14)'
-    ctx.fillRect(view.x, view.y, view.w, view.h)
+  flash: ({ ctx, spell }, { to, follow }) => {
+    const at = follow || spell === 'thienKiep' ? to : raised(to, CHEST)
+    const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, GLOW)
+    glow.addColorStop(0, 'rgba(255, 226, 150, 0.5)')
+    glow.addColorStop(1, 'rgba(255, 226, 150, 0)')
+    ctx.fillStyle = glow
+    ctx.beginPath()
+    ctx.arc(at.x, at.y, GLOW, 0, Math.PI * 2)
+    ctx.fill()
   },
+}
+
+function anchored(part: Part, live: Anchors | undefined): Part {
+  if (!part.follow || !live) return part
+  const from = live[part.follow]
+  return { ...part, from, to: part.from === part.to ? from : part.to }
 }
 
 export function drawEffect(
@@ -142,11 +152,12 @@ export function drawEffect(
   parts: readonly Part[],
   time: number,
   layer: Layer,
-  view: View,
+  live?: Anchors,
 ) {
-  const brush: Brush = { ctx, images, view, time, spell: cue.id === 'thienKiep' ? 'thienKiep' : 'lienLoi' }
+  const brush: Brush = { ctx, images, time, spell: cue.id === 'thienKiep' ? 'thienKiep' : 'lienLoi' }
   const painters = layer === 'ground' ? GROUND : AIR
-  for (const part of parts) {
+  for (const planned of parts) {
+    const part = anchored(planned, live)
     if (layer === 'air' && part.key === 'arrow') drawShots(ctx, cue.hazards?.shots ?? [])
     if (layer === 'air' && part.key === 'warning') drawWarnings(ctx, cue.hazards?.warnings ?? [])
     const age = time - part.delay

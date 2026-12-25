@@ -4,17 +4,20 @@ import { viewRect, type Point } from '../../../src/sim/arena'
 import { drawEffect } from '../effect-art'
 import { effectTargets, plan, planLength, type Cue, type EffectId, type Part } from '../effects'
 import { ALLY_SCARF, drawFigure, foeCell, foeKey, RUN_FRAMES, type Figure } from '../foes'
-import { drawHero, FEET_BELOW_CENTER, type Pose } from '../hero'
+import { drawHero, FEET_BELOW_CENTER, feetOf, type Pose } from '../hero'
 import { cast, hipOf, poseOf, type State } from '../player'
 import { behindHero, drawTrail, type Camera } from '../scene'
 import { ALLY_OFFSETS, drawGround, FOE_FPS, type Stage } from '../stage'
-import { encounter, population, type Actor, type Encounter } from './encounter'
+import { encounter, population, type Actor, type Aims, type Encounter } from './encounter'
 import { nameOf, type Config, type Gallery } from './store'
 
 const ATTACKS: ReadonlySet<EffectId> = new Set(['lienLoi', 'thienKiep', 'loiTrong', 'tranPhu'])
 const SCARVES = Object.values(SCARF_COLORS)
 const RELIC_FROM = { hoPhuHacLam: 6, denHongCham: 11, songDaoKhuyet: 16 }
 const REPEAT_DELAY = 0.35
+const UNREPEATED: ReadonlySet<string> = new Set(['arrow', 'warning', 'flash'])
+const POPULATION: readonly (keyof Config)[] = ['stage', 'count']
+const RECAST: readonly (keyof Config)[] = [...POPULATION, 'skill', 'rank', 'variant', 'reduceFlash']
 
 export const relicActive = (config: Config, relic: keyof typeof RELIC_FROM) =>
   config.relics && (config.stage === 'practice' || config.stage >= RELIC_FROM[relic])
@@ -41,24 +44,39 @@ export function createShow(state: State, { config }: Gallery) {
   let shown: Shown | null = null
   let seen = Number.NaN
   let tip = hipOf(state.hero)
+  let applied: Config | null = null
+  let resets = state.resets
+  const aims: Aims = new Map()
   config.watch(next => {
-    foes = population(next.stage, next.count)
-    state.stage = next.stage
-    shown = null
-    cast(state, false)
-    seen = Number.NaN
+    const changed = (keys: readonly (keyof Config)[]) => keys.some(key => applied?.[key] !== next[key])
+    if (changed(POPULATION)) {
+      foes = population(next.stage, next.count)
+      aims.clear()
+    }
+    if (changed(RECAST)) {
+      state.stage = next.stage
+      shown = null
+      cast(state, false)
+      seen = Number.NaN
+    }
+    applied = next
   })
 
   function start(scene: Encounter): Shown {
     const { skill, rank, variant, reduceFlash } = config.get()
     const spots = scene.actors.map(actor => actor.at)
-    const targets = effectTargets(skill, rank, variant, spots, hipOf(state.hero))
+    const feet = feetOf(state.hero)
+    const targets = effectTargets(skill, rank, variant, spots, feet)
     const cue: Cue = { id: skill, rank, variant, targets, reduceFlash, lean: state.lean }
-    return { cue, parts: plan(cue, tip), at: state.castAt }
+    return { cue, parts: plan(cue, { feet, tip }), at: state.castAt }
   }
 
   function moment(): Moment {
-    const scene = encounter(foes, state.time, state.hero)
+    if (state.resets !== resets) {
+      aims.clear()
+      resets = state.resets
+    }
+    const scene = encounter(foes, state.time, state.hero, aims)
     const finished = !shown || state.castAt < shown.at || state.castAt - shown.at >= planLength(shown.parts)
     if (state.castAt !== seen && (finished || state.posed)) shown = start(scene)
     seen = state.castAt
@@ -87,7 +105,11 @@ export function createShow(state: State, { config }: Gallery) {
     drawAuras(ctx, scene)
     const hazards = state.threats ? scene : { warnings: [], shots: [] }
     const cue = { ...effect.cue, hazards }
-    drawEffect(ctx, images, cue, effect.parts, since, 'ground', camera)
+    const live = () => ({ feet: feetOf(hero), tip })
+    const echoing = ATTACKS.has(effect.cue.id) && relicActive(at.config, 'songDaoKhuyet')
+    const repeated = echoing ? effect.parts.filter(p => !UNREPEATED.has(p.key)) : []
+    drawEffect(ctx, images, cue, effect.parts, since, 'ground', live())
+    drawEffect(ctx, images, cue, repeated, since - REPEAT_DELAY, 'ground', live())
     const figures = figuresOf(at)
     const draw = (behind: boolean) => {
       for (const figure of figures) if (behindHero(figure.at, hero) === behind) drawFigure(ctx, images, figure, hero)
@@ -100,11 +122,8 @@ export function createShow(state: State, { config }: Gallery) {
     tip = drawHero(ctx, images, at.pose, hero)
     draw(false)
     if (relicActive(at.config, 'denHongCham')) drawNeedles(ctx, foes, time)
-    if (ATTACKS.has(effect.cue.id) && relicActive(at.config, 'songDaoKhuyet')) {
-      const repeated = effect.parts.filter(p => p.key !== 'arrow' && p.key !== 'warning' && p.key !== 'flash')
-      drawEffect(ctx, images, cue, repeated, since - REPEAT_DELAY, 'air', camera)
-    }
-    drawEffect(ctx, images, cue, effect.parts, since, 'air', camera)
+    drawEffect(ctx, images, cue, repeated, since - REPEAT_DELAY, 'air', live())
+    drawEffect(ctx, images, cue, effect.parts, since, 'air', live())
     if (state.labels) drawLabels(ctx, at, camera)
   }
 

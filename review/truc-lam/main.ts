@@ -28,7 +28,18 @@ const START: Config = {
   reduceFlash: false,
   relics: true,
 }
-const EMPTY: Journey = { worn: {}, relics: [], manuals: [], claimed: [], coins: 600, found: [], activated: [] }
+const EMPTY: Journey = {
+  worn: {},
+  relics: [],
+  manuals: [],
+  claimed: [],
+  learned: ['loiTrong'],
+  marked: false,
+  run: 0,
+  coins: 600,
+  found: [],
+  activated: [],
+}
 
 export async function mount(root: HTMLElement): Promise<void> {
   const { images, missing } = await loadImages()

@@ -12,6 +12,9 @@ export interface Journey {
   relics: string[]
   manuals: string[]
   claimed: number[]
+  learned: string[]
+  marked: boolean
+  run: number
   coins: number
   found: string[]
   activated: string[]
@@ -93,8 +96,18 @@ export function previewSwap(worn: Worn, id: string) {
   }
 }
 
-export const replay = (journey: Journey): Journey =>
-  ({ ...journey, worn: {}, relics: [], manuals: [], claimed: [], coins: 0 })
+export const replay = ({ found, activated, run }: Journey): Journey => ({
+  worn: {},
+  relics: [],
+  manuals: [],
+  claimed: [],
+  learned: [],
+  marked: false,
+  coins: 0,
+  run: run + 1,
+  found,
+  activated,
+})
 
 export function claimManual(journey: Journey, wave: number, id: string): Journey {
   if (journey.claimed.includes(wave)) return journey

@@ -19,6 +19,7 @@ const FRAMES = frames as unknown as Record<string, SheetFrame>
 const SCALE = 0.5
 const HIP_ABOVE_CENTER = 15
 export const FEET_BELOW_CENTER = 9
+export const feetOf = (at: Point): Point => ({ x: at.x, y: at.y + FEET_BELOW_CENTER })
 const STAFF_BEHIND: ReadonlySet<Dir> = new Set<Dir>([4, 5, 6, 7])
 
 function legs({ motion, step }: Pose, index: number): string {

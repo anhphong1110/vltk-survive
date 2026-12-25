@@ -19,6 +19,11 @@ export interface Cue {
   hazards?: { warnings: readonly Warning[]; shots: readonly Shot[] }
 }
 
+export interface Anchors {
+  feet: Point
+  tip: Point
+}
+
 export interface Part {
   key: string
   from: Point
@@ -26,12 +31,14 @@ export interface Part {
   delay: number
   length: number
   size: number
+  follow?: keyof Anchors
 }
 
 export const RANKS: readonly Rank[] = [1, 4, 7, 10]
 
 const PERK_LEVEL: Record<Rank, number> = { 1: 0, 4: 1, 7: 2, 10: 4 }
 const ORIGIN: Point = { x: 0, y: 0 }
+const UNANCHORED: Anchors = { feet: ORIGIN, tip: ORIGIN }
 const BODY_SPAN = 0.9
 const SKY_HEIGHT = 190
 const SPREAD = 36
@@ -124,18 +131,20 @@ export function effectTargets(
 const part = (key: string, from: Point, to: Point, delay: number, length: number, size = 0): Part =>
   ({ key, from, to, delay, length, size })
 const on = (key: string, at: Point, delay: number, length: number, size = 0) => part(key, at, at, delay, length, size)
+const followed = (follow: keyof Anchors, planned: Part): Part => ({ ...planned, follow })
 const step = (gap: number, count: number) => Math.min(gap, BODY_SPAN / Math.max(1, count))
 
-function lienLoi(c: Cue, from: Point): Part[] {
+function lienLoi(c: Cue, { tip }: Anchors): Part[] {
   const gap = step(0.07, c.targets.length)
   return c.targets.flatMap((to, i) => {
     const at = 0.1 + i * gap
-    const hit = [part('path', c.targets[i - 1] ?? from, to, at, 0.16), on('hit', to, at, 0.22)]
+    const hop = part('path', c.targets[i - 1] ?? tip, to, at, 0.16)
+    const hit = [i ? hop : followed('tip', hop), on('hit', to, at, 0.22)]
     return c.variant === 'loiAn' ? [...hit, on('mark', to, at + 0.1, 1.2)] : hit
   })
 }
 
-function thienKiep(c: Cue, from: Point): Part[] {
+function thienKiep(c: Cue, { feet }: Anchors): Part[] {
   const gap = step(0.11, c.targets.length)
   const zone = c.variant === 'loiTran'
   const { duration, interval, radius } = VARIANT_TUNING.loiTran
@@ -147,7 +156,7 @@ function thienKiep(c: Cue, from: Point): Part[] {
       return [part('sky', sky, to, at, 0.1), on('hit', to, at, 0.3)]
     }),
   ).flat()
-  return zone ? [on('zone', c.targets[0] ?? from, 0, duration, radius), ...strikes] : strikes
+  return zone ? [on('zone', c.targets[0] ?? feet, 0, duration, radius), ...strikes] : strikes
 }
 
 function tranPhu(c: Cue): Part[] {
@@ -173,33 +182,37 @@ function shifted(from: Point, foe: Point, travel: number): Point {
   return { x: foe.x + ((foe.x - from.x) / gap) * travel, y: foe.y + ((foe.y - from.y) / gap) * travel }
 }
 
-function drumWave(c: Cue, from: Point, variant: VariantId | undefined): Part[] {
+const onBody = (key: string, { feet }: Anchors, delay: number, length: number, size = 0) =>
+  followed('feet', on(key, feet, delay, length, size))
+
+function drumWave(c: Cue, anchors: Anchors, variant: VariantId | undefined): Part[] {
+  const { feet } = anchors
   const radius = ringRadius(c.rank, variant)
   const hits = c.targets.map(to => on('hit', to, 0.2, 0.25))
-  const wave = [on(`ring/${radius}`, from, 0.1, 0.45, radius), ...hits]
-  if (variant === 'hoThe') return [...wave, on('shield', from, 0.1, VARIANT_TUNING.hoThe.duration)]
+  const wave = [on(`ring/${radius}`, feet, 0.1, 0.45, radius), ...hits]
+  if (variant === 'hoThe') return [...wave, onBody('shield', anchors, 0.1, VARIANT_TUNING.hoThe.duration)]
   if (variant === 'dayRa') {
     const { distance: push } = VARIANT_TUNING.dayRa
-    return [...wave, ...c.targets.map(foe => part('push', foe, shifted(from, foe, push), 0.2, 0.4))]
+    return [...wave, ...c.targets.map(foe => part('push', foe, shifted(feet, foe, push), 0.2, 0.4))]
   }
   if (variant === 'hutVao') {
     const { distance: pull, keep } = VARIANT_TUNING.hutVao
-    const drawn = (foe: Point) => shifted(from, foe, -Math.max(0, Math.min(pull, distance(from, foe) - keep)))
+    const drawn = (foe: Point) => shifted(feet, foe, -Math.max(0, Math.min(pull, distance(feet, foe) - keep)))
     return [...wave, ...c.targets.map(foe => part('pull', foe, drawn(foe), 0.2, 0.4))]
   }
   return wave
 }
 
-function duAm(c: Cue, from: Point): Part[] {
+function duAm(c: Cue, anchors: Anchors): Part[] {
   const radius = ringRadius(c.rank)
   const echoes = Array.from({ length: perkValue('duAm', c.rank).count }, (_, i) =>
-    on('echo', from, 0.55 + i * 0.3, 0.45, radius),
+    onBody('echo', anchors, 0.55 + i * 0.3, 0.45, radius),
   )
-  return [...drumWave(c, from, undefined), ...echoes]
+  return [...drumWave(c, anchors, undefined), ...echoes]
 }
 
-function danLoi(c: Cue, from: Point): Part[] {
-  const blast = c.targets[0] ?? from
+function danLoi(c: Cue, { feet }: Anchors): Part[] {
+  const blast = c.targets[0] ?? feet
   const bolts = Array.from({ length: perkValue('danLoi', c.rank).count }, (_, i) => {
     const to = c.targets[i + 1] ?? { x: blast.x + (i - 1) * 28, y: blast.y + 12 }
     return part('bolt', blast, to, 0.4 + i * 0.12, 0.2)
@@ -207,35 +220,42 @@ function danLoi(c: Cue, from: Point): Part[] {
   return [on('talisman', blast, 0, 0.4), ...bolts]
 }
 
-const BODIES: Record<EffectId, (c: Cue, from: Point) => Part[]> = {
+const BODIES: Record<EffectId, (c: Cue, anchors: Anchors) => Part[]> = {
   lienLoi,
   thienKiep,
   tranPhu,
-  loiTrong: (c, from) => drumWave(c, from, c.variant),
+  loiTrong: (c, anchors) => drumWave(c, anchors, c.variant),
   duAm,
   danLoi,
-  tuLoi: (_, from) => [on('charge', from, 0, 1)],
-  trongTran: (_, from) => [on('drum', from, 0, 1.2)],
-  hoThanPhu: (_, from) => [on('shield', from, 0, 1.2)],
+  tuLoi: (_, anchors) => [onBody('charge', anchors, 0, 1)],
+  trongTran: (_, anchors) => [onBody('drum', anchors, 0, 1.2)],
+  hoThanPhu: (_, anchors) => [onBody('shield', anchors, 0, 1.2)],
 }
 
-function layers(c: Cue, from: Point): Part[] {
-  const spots = c.targets.length ? c.targets : [from]
+function layers(c: Cue, anchors: Anchors): Part[] {
+  const onFoe = (key: string, foe: Point | undefined, delay: number, length: number) =>
+    foe ? on(key, foe, delay, length) : onBody(key, anchors, delay, length)
   const added: Part[] = []
-  if (c.rank >= 7) added.push(on('trait', spots[0]!, 0.2, 0.6))
-  if (c.rank >= 10) added.push(on('burst', spots[spots.length - 1]!, 0.45, 0.5))
-  if (!c.lean) added.push(on('leaf', from, 0, 0.9), on('spark', spots[0]!, 0.25, 0.3))
-  if (!c.reduceFlash) added.push(on('flash', from, 0.18, 0.1))
+  if (c.rank >= 7) added.push(onFoe('trait', c.targets[0], 0.2, 0.6))
+  if (c.rank >= 10) added.push(onFoe('burst', c.targets.at(-1), 0.45, 0.5))
+  if (!c.lean) added.push(onBody('leaf', anchors, 0, 0.9), onFoe('spark', c.targets[0], 0.25, 0.3))
   return added
 }
 
-export function plan(c: Cue, from: Point = ORIGIN): Part[] {
+function flashes(body: readonly Part[], tip: Point): Part[] {
+  const struck = body.filter(p => p.key === 'hit').map(p => on('flash', p.to, p.delay, 0.1))
+  return [followed('tip', on('flash', tip, 0.1, 0.1)), ...struck]
+}
+
+export function plan(c: Cue, anchors: Anchors = UNANCHORED): Part[] {
+  const body = BODIES[c.id](c, anchors)
   return [
-    on('cast', from, 0, 0.18),
-    ...BODIES[c.id](c, from),
-    ...layers(c, from),
-    on('arrow', from, 0, 0),
-    on('warning', from, 0, 0),
+    followed('tip', on('cast', anchors.tip, 0, 0.18)),
+    ...body,
+    ...layers(c, anchors),
+    ...(c.reduceFlash ? [] : flashes(body, anchors.tip)),
+    on('arrow', anchors.feet, 0, 0),
+    on('warning', anchors.feet, 0, 0),
   ]
 }
 

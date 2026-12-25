@@ -22,6 +22,9 @@ export interface Encounter {
   auras: { at: Point; radius: number }[]
 }
 
+export type Aims = Map<number, { cycle: number; hero: Point }>
+type Aim = (cycle: number) => Point
+
 const PRACTICE_WAVE = 20
 const ATTACKERS_SHOWN = 6
 const BELL_PERIOD = 4
@@ -83,25 +86,41 @@ function broodBoss(scene: Encounter, boss: Actor, time: number) {
   }
 }
 
-function lanternBoss(scene: Encounter, boss: Actor, time: number, hero: Point) {
-  scene.shots.push(...ring(boss.at, towards(boss.at, hero), HOA_DANG_RING, time % HOA_DANG.interval))
+function aimer(aims: Aims, actor: number, hero: Point): Aim {
+  return cycle => {
+    const latched = aims.get(actor)
+    if (latched?.cycle === cycle) return latched.hero
+    const fresh = { cycle, hero: { ...hero } }
+    aims.set(actor, fresh)
+    return fresh.hero
+  }
 }
 
-function twinBoss(scene: Encounter, twin: Actor, time: number, hero: Point) {
+function lanternBoss(scene: Encounter, boss: Actor, time: number, aimed: Aim) {
+  const cycle = Math.floor(time / HOA_DANG.interval)
+  const swing = (((cycle + 1) * 0.618034) % 1) * 2 - 1
+  const gapAt = towards(boss.at, aimed(cycle)) + swing * HOA_DANG_RING.aimSpread
+  scene.shots.push(...ring(boss.at, gapAt, HOA_DANG_RING, time % HOA_DANG.interval))
+}
+
+function twinBoss(scene: Encounter, twin: Actor, time: number, aimed: Aim) {
   const age = (time % SONG_SU.period) - SONG_SU.gather
-  const angle = towards(twin.at, hero)
-  if (age >= 0 && age < SONG_SU.warning) {
+  if (age < 0) return
+  const angle = towards(twin.at, aimed(Math.floor(time / SONG_SU.period)))
+  if (age < SONG_SU.warning) {
     scene.warnings.push(line(twin.at, angle, SONG_SU.chargeLength, age / SONG_SU.warning))
   }
   const charged = (age - SONG_SU.warning) * SONG_SU.chargeSpeed
   if (charged > 0 && charged < SONG_SU.chargeLength) twin.at = offset(twin.at, angle, charged)
 }
 
-function masterBoss(scene: Encounter, master: Actor, time: number, hero: Point) {
+function masterBoss(scene: Encounter, master: Actor, time: number, aimed: Aim) {
   const turn = Math.floor(time / VO_DIEN.interval)
   const age = time - turn * VO_DIEN.interval
   const element = ELEMENTS[turn % ELEMENTS.length]!
+  const hero = aimed(turn)
   const aim = towards(master.at, hero)
+  const aroundHero = (count: number, reach: number) => [hero, ...scatter(hero, count - 1, reach)]
   master.element = element
   if (element === 'thuy') {
     scene.shots.push(...ring(master.at, aim, VO_DIEN.thuy, age))
@@ -117,26 +136,33 @@ function masterBoss(scene: Encounter, master: Actor, time: number, hero: Point) 
     }
   } else if (element === 'moc') {
     const { fields, scatter: reach, size } = VO_DIEN.moc
-    scene.warnings.push(...scatter(hero, fields, reach).map(at => circle(at, size, progress)))
+    scene.warnings.push(...aroundHero(fields, reach).map(at => circle(at, size, progress)))
   } else if (element === 'hoa') {
     const { meteors, scatter: reach, size } = VO_DIEN.hoa
-    scene.warnings.push(...scatter(hero, meteors, reach).map(at => circle(at, size, progress)))
+    scene.warnings.push(...aroundHero(meteors, reach).map(at => circle(at, size, progress)))
   } else scene.warnings.push(circle(master.at, VO_DIEN.tho.size, progress))
 }
 
-function enemyAttack(scene: Encounter, foe: Actor, nth: number, time: number, hero: Point) {
-  const angle = towards(foe.at, hero)
+function enemyAttack(scene: Encounter, foe: Actor, nth: number, time: number, aimed: Aim) {
   if (foe.kind === 'moGo') scene.auras.push({ at: foe.at, radius: DRUM.reach })
   if (foe.kind === 'cungThu') {
-    const flown = ((time + nth * 0.5) % ARCHER.interval) * ARCHER.shotSpeed
-    if (flown < Math.hypot(hero.x - foe.at.x, hero.y - foe.at.y)) {
+    const clock = time + nth * 0.5
+    const target = aimed(Math.floor(clock / ARCHER.interval))
+    const angle = towards(foe.at, target)
+    const flown = (clock % ARCHER.interval) * ARCHER.shotSpeed
+    if (flown < Math.hypot(target.x - foe.at.x, target.y - foe.at.y)) {
       scene.shots.push({ at: offset(foe.at, angle, flown), angle, style: 'arrow' })
     }
   }
   if (nth >= ATTACKERS_SHOWN) return
   if (foe.kind === 'suTuDa') {
-    const age = (time + nth * 1.3) % (LION.warning + LION.cooldown)
-    if (age < LION.warning) scene.warnings.push(line(foe.at, angle, LION.chargeLength, age / LION.warning))
+    const period = LION.warning + LION.cooldown
+    const clock = time + nth * 1.3
+    const age = clock % period
+    if (age < LION.warning) {
+      const angle = towards(foe.at, aimed(Math.floor(clock / period)))
+      scene.warnings.push(line(foe.at, angle, LION.chargeLength, age / LION.warning))
+    }
   }
   if (foe.kind === 'chuongNut') {
     const age = (time + nth * 1.7) % BELL_PERIOD
@@ -144,17 +170,23 @@ function enemyAttack(scene: Encounter, foe: Actor, nth: number, time: number, he
   }
 }
 
-export function encounter(population: readonly Actor[], time: number, hero: Point): Encounter {
+export function encounter(
+  population: readonly Actor[],
+  time: number,
+  hero: Point,
+  aims: Aims = new Map(),
+): Encounter {
   const scene: Encounter = { actors: population.map(actor => ({ ...actor })), warnings: [], shots: [], auras: [] }
   const seen = new Map<ActorKind, number>()
-  for (const actor of scene.actors) {
+  for (const [index, actor] of scene.actors.entries()) {
     const nth = seen.get(actor.kind) ?? 0
     seen.set(actor.kind, nth + 1)
-    if (!isBoss(actor.kind)) enemyAttack(scene, actor, nth, time, hero)
+    const aimed = aimer(aims, index, hero)
+    if (!isBoss(actor.kind)) enemyAttack(scene, actor, nth, time, aimed)
     else if (actor.kind === 'traiChu') broodBoss(scene, actor, time)
-    else if (actor.kind === 'hoaDangNuong') lanternBoss(scene, actor, time, hero)
-    else if (actor.kind === 'songSu') twinBoss(scene, actor, time, hero)
-    else masterBoss(scene, actor, time, hero)
+    else if (actor.kind === 'hoaDangNuong') lanternBoss(scene, actor, time, aimed)
+    else if (actor.kind === 'songSu') twinBoss(scene, actor, time, aimed)
+    else masterBoss(scene, actor, time, aimed)
   }
   return scene
 }

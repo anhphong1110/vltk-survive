@@ -5,7 +5,8 @@ import { GEAR_SLOTS, type GearSlot } from '../../../../src/data/types'
 import { refundFor, type Worn } from '../../../../src/rules/gear'
 import { evaluateGear } from '../../../../src/rules/gearSets'
 import { button, el } from '../../dom'
-import { previewSwap, relicUse, replay, restock, setStatus, wear, type Journey, type SetStatus } from '../journey'
+import { previewSwap, relicUse, restock, setStatus, wear, type Journey, type SetStatus } from '../journey'
+import { replayRun } from '../replay'
 import { iconCanvas, nameOf, type Gallery } from '../store'
 
 const SLOT_NAMES: Record<GearSlot, string> = {
@@ -32,13 +33,14 @@ const SAMPLES: readonly { title: string; build: (journey: Journey) => Journey }[
     title: 'Tìm đủ Huyền Vũ, mặc lẻ',
     build: j => ({ ...HUYEN_VU.reduce((next, id) => wear({ ...next, worn: {} }, id), j), worn: j.worn }),
   },
-  { title: 'Chơi lại (mất hết sức mạnh)', build: replay },
 ]
+const openingShelf = () => ({ stock: [0, 1, 2, 3].map(i => GEAR[i * 6 + 3]!.id), cursor: 0 })
 
 export function renderShop(gallery: Gallery, host: HTMLElement) {
-  let shelf = { stock: [0, 1, 2, 3].map(i => GEAR[i * 6 + 3]!.id), cursor: 0 }
+  let shelf = openingShelf()
   const locked = new Set<string>()
   let previewing: string | null = null
+  let run = gallery.journey.get().run
 
   const reroll = () => {
     shelf = restock(shelf.stock, locked, shelf.cursor)
@@ -102,9 +104,16 @@ export function renderShop(gallery: Gallery, host: HTMLElement) {
 
   const draw = () => {
     const journey = gallery.journey.get()
+    if (journey.run !== run) {
+      run = journey.run
+      shelf = openingShelf()
+      locked.clear()
+      previewing = null
+    }
     host.replaceChildren(
       el('div', { className: 'bar' },
         ...SAMPLES.map(sample => button(sample.title, () => gallery.journey.set(sample.build(gallery.journey.get())))),
+        button('Chơi lại (mất hết sức mạnh)', () => replayRun(gallery)),
       ),
       el('div', { className: 'bar' },
         el('strong', {}, `${journey.coins} xu (minh họa)`),

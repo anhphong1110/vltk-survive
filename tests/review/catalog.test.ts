@@ -1,12 +1,74 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { iconCell } from '../../review/truc-lam/catalog'
+import { renderCampaign } from '../../review/truc-lam/gallery/panels/campaign'
+import { renderCollection, renderShop } from '../../review/truc-lam/gallery/panels/gear'
+import { bindScene } from '../../review/truc-lam/gallery/pickers'
+import { galleryWith, JOURNEY, stubDom } from './fakes'
 import { claimManual, manualOffer, previewSwap, relicUse, replay, restock, setStatus, wear, type Journey } from '../../review/truc-lam/gallery/journey'
 import { GEAR } from '../../src/data/gear'
 import { RELICS } from '../../src/data/relics'
 import { HUYEN_LOI_TREE } from '../../src/data/trees/huyenLoi'
 
-const fresh: Journey = { worn: {}, relics: [], manuals: [], claimed: [], coins: 0, found: [], activated: [] }
+const fresh: Journey = JOURNEY
 const thienLoi = ['chuongGioDong', 'aoBongDay', 'khanMatMeo', 'xaCapVai', 'dongXuChiDo']
+
+const spent: Partial<Journey> = {
+  worn: thienLoi.reduce(wear, JOURNEY).worn,
+  relics: ['hoPhuHacLam', 'denHongCham', 'songDaoKhuyet'],
+  manuals: ['nguLoi', 'liemTuc'],
+  claimed: [2, 4],
+  learned: ['loiTrong', 'thienKiep', 'tuLoi'],
+  marked: true,
+  coins: 90,
+  found: thienLoi,
+  activated: ['thienLoi'],
+}
+
+function panels() {
+  const dom = stubDom()
+  const gallery = galleryWith({ stage: 16, skill: 'thienKiep', rank: 10, variant: 'muaSet' }, spent)
+  const [campaign, shop, collection] = [dom.host(), dom.host(), dom.host()]
+  bindScene(gallery)
+  renderCampaign(gallery, dom.asElement(campaign))
+  renderShop(gallery, dom.asElement(shop))
+  renderCollection(gallery, dom.asElement(collection))
+  return { dom, gallery, campaign, shop, collection }
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('chơi lại từ hai bảng', () => {
+  const buttons = [
+    { name: 'kết quả hành trình', press: (p: ReturnType<typeof panels>) => {
+      p.campaign.press('Kết quả')
+      p.campaign.press('Chơi lại (mô phỏng)')
+    } },
+    { name: 'tiệm và trang bị', press: (p: ReturnType<typeof panels>) => p.shop.press('Chơi lại (mất hết sức mạnh)') },
+  ]
+
+  it.each(buttons)('nút ở $name bỏ hết sức mạnh, giữ lịch sử, vẽ lại mọi bảng', ({ press }) => {
+    const all = panels()
+    const { dom, gallery, campaign, shop, collection } = all
+    shop.press('Khóa')
+    shop.press('Đổi hàng')
+    collection.press('Bảo vật')
+    expect(collection.text).toContain('Đang mang')
+    press(all)
+    expect(gallery.config.get()).toMatchObject({
+      stage: 1, skill: 'lienLoi', rank: 1, variant: undefined, relics: false,
+    })
+    expect(gallery.journey.get()).toEqual({ ...JOURNEY, run: 1, found: thienLoi, activated: ['thienLoi'] })
+    expect(dom.byId('relics').checked).toBe(false)
+    campaign.press('HUD')
+    expect(campaign.text).toContain('Ải 1/20')
+    expect(campaign.all().filter(n => n.tag === 'input' && n.checked)).toEqual([])
+    expect(shop.text).toContain('0 xu')
+    expect(shop.text).not.toContain('Đã khóa')
+    expect(collection.text).not.toContain('Đang mang')
+    campaign.press('Sau ải 2')
+    expect(campaign.text).toContain('Chọn một bí kíp')
+  })
+})
 
 describe('biểu tượng và hành trang', () => {
   it('ghép đúng ô theo ID kể cả khi cửa hàng đảo thứ tự', () => {
@@ -36,7 +98,7 @@ describe('biểu tượng và hành trang', () => {
   it('chơi lại bỏ hết sức mạnh kể cả Hổ Phù, giữ lịch sử', () => {
     const played = { ...thienLoi.reduce(wear, fresh), relics: ['hoPhuHacLam'], manuals: ['nguLoi'], coins: 90 }
     const again = replay(played)
-    expect(again).toEqual({ ...fresh, found: played.found, activated: ['thienLoi'] })
+    expect(again).toEqual({ ...fresh, run: 1, found: played.found, activated: ['thienLoi'] })
     expect(setStatus('thienLoi', again)).toBe('activated')
   })
 

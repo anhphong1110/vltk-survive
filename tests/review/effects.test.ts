@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { effectTargets, sequence, type Cue } from '../../review/truc-lam/effects'
+import { drawEffect } from '../../review/truc-lam/effect-art'
+import { effectTargets, plan, sequence, type Cue } from '../../review/truc-lam/effects'
+import { recorder } from './fakes'
 
 const cue = (patch: Partial<Cue>): Cue => ({
   id: 'lienLoi', rank: 1, targets: [], lean: false, reduceFlash: false, ...patch,
@@ -46,6 +48,23 @@ describe('hiệu ứng Huyền Lôi', () => {
     expect(effectTargets('tranPhu', 4, undefined, field, origin)).toHaveLength(2)
     expect(effectTargets('tranPhu', 4, 'noPhu', field, origin)).toHaveLength(1)
     expect(effectTargets('tranPhu', 4, 'buaBay', field, origin)).toHaveLength(3)
+  })
+
+  it('chớp chỉ ở đầu trượng và điểm trúng, không phủ cả màn', () => {
+    const anchors = { feet: { x: 100, y: 200 }, tip: { x: 115, y: 170 } }
+    const strike = cue({ id: 'thienKiep', targets: nine.slice(0, 3) })
+    const parts = plan(strike, anchors)
+    const flashes = parts.filter(p => p.key === 'flash')
+    expect(flashes.map(p => p.to)).toEqual([anchors.tip, ...nine.slice(0, 3)])
+    for (const flash of flashes) {
+      const { ctx, calls } = recorder()
+      drawEffect(ctx, {}, strike, [flash], flash.delay + 0.01, 'air', anchors)
+      expect(calls.filter(c => c.name === 'fillRect')).toEqual([])
+      const [x, y, radius] = calls.find(c => c.name === 'arc')!.args as number[]
+      expect([x, y]).toEqual([flash.to.x, flash.to.y])
+      expect(radius).toBeLessThanOrEqual(40)
+    }
+    expect(sequence({ ...strike, reduceFlash: true })).not.toContain('flash')
   })
 
   it('Lôi Ấn đóng dấu từng điểm, biến thể trống đổi bán kính', () => {

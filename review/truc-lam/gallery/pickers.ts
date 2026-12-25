@@ -43,7 +43,9 @@ function render(gallery: Gallery, config: Config) {
 
 function toggle(gallery: Gallery, id: 'reduceFlash' | 'relics') {
   const box = document.getElementById(id) as HTMLInputElement
-  box.checked = gallery.config.get()[id]
+  gallery.config.watch(config => {
+    box.checked = config[id]
+  })
   box.addEventListener('change', () => gallery.config.set({ [id]: box.checked }))
 }
 

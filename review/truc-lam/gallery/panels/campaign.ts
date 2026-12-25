@@ -5,7 +5,8 @@ import { GEAR_SETS } from '../../../../src/data/gearSets'
 import { evaluateGear, reachedTiers } from '../../../../src/rules/gearSets'
 import { HUYEN_LOI_TREE } from '../../../../src/data/trees/huyenLoi'
 import { button, el } from '../../dom'
-import { ALL_MANUALS, CAMPAIGN_MANUAL_WAVES, claimManual, manualOffer, relicUse, replay, type Journey, type Known } from '../journey'
+import { ALL_MANUALS, CAMPAIGN_MANUAL_WAVES, claimManual, manualOffer, relicUse, type Journey, type Known } from '../journey'
+import { replayRun } from '../replay'
 import { iconCanvas, nameOf, type Gallery } from '../store'
 
 const BOSS_WAVES = [5, 10, 15, 20]
@@ -21,30 +22,29 @@ const card = (title: string, ...body: (Node | string)[]) =>
   el('article', { className: 'card' }, el('strong', {}, title), ...body)
 
 export function renderCampaign(gallery: Gallery, host: HTMLElement) {
-  const learned = new Set(['lienLoi', 'loiTrong'])
-  let marked = false
   let screen: Screen = 'Nghỉ'
   let wave = 2
+  let run = gallery.journey.get().run
 
-  const known = (): Known => ({
-    skills: [...learned].filter(id => !BUFF_IDS.includes(id)),
-    buffs: BUFF_IDS.filter(id => learned.has(id)).length,
+  const known = ({ learned, marked }: Journey): Known => ({
+    skills: ['lienLoi', ...learned].filter(id => !BUFF_IDS.includes(id)),
+    buffs: BUFF_IDS.filter(id => learned.includes(id)).length,
     variants: marked ? ['loiAn'] : [],
   })
 
   const check = (text: string, on: boolean, change: (on: boolean) => void) => {
     const box = el('input', { type: 'checkbox', checked: on })
-    box.addEventListener('change', () => {
-      change(box.checked)
-      draw()
-    })
+    box.addEventListener('change', () => change(box.checked))
     return el('label', {}, box, ` ${text}`)
   }
+
+  const learn = ({ learned }: Journey, id: string) => (on: boolean) =>
+    gallery.journey.set({ learned: on ? [...learned, id] : learned.filter(other => other !== id) })
 
   const offers = (journey: Journey) => {
     if (!CAMPAIGN_MANUAL_WAVES.includes(wave)) return []
     if (journey.claimed.includes(wave)) return [el('p', {}, `Đã chốt bí kíp sau ải ${wave}.`)]
-    const list = manualOffer(wave, journey.manuals, known())
+    const list = manualOffer(wave, journey.manuals, known(journey))
     if (!list.length) return [el('p', {}, 'Không có bí kíp hợp lệ, bỏ qua.')]
     const take = (id: string) => () => gallery.journey.set(claimManual(journey, wave, id))
     return [
@@ -118,10 +118,7 @@ export function renderCampaign(gallery: Gallery, host: HTMLElement) {
     el('p', {}, 'Vô Diện Tông Sư đã gục. Không mở tiệm, không mời bí kíp.'),
     reward('voDienTongSu', journey),
     el('p', {}, 'Mặt Nạ Vô Diện vào bộ sưu tập. Chơi lại bắt đầu từ ải 1 tay trắng.'),
-    button('Chơi lại (mô phỏng)', () => {
-      wave = 2
-      gallery.journey.set(replay(journey))
-    }),
+    button('Chơi lại (mô phỏng)', () => replayRun(gallery)),
   ]
 
   const body = (journey: Journey): (Node | string)[] => {
@@ -136,13 +133,17 @@ export function renderCampaign(gallery: Gallery, host: HTMLElement) {
 
   const draw = () => {
     const journey = gallery.journey.get()
+    if (journey.run !== run) {
+      run = journey.run
+      wave = 2
+    }
     const waves = [...new Set([...CAMPAIGN_MANUAL_WAVES, ...BOSS_WAVES])].sort((a, b) => a - b)
     host.replaceChildren(
       el('div', { className: 'bar' }, ...SCREENS.map(name => button(name, () => { screen = name; draw() }, { ariaPressed: String(name === screen) }))),
       el('div', { className: 'bar' },
         'Đã học ngoài Liên Lôi:',
-        ...OPTIONAL.map(id => check(nameOf(id), learned.has(id), on => (on ? learned.add(id) : learned.delete(id)))),
-        check('Lôi Ấn', marked, on => (marked = on)),
+        ...OPTIONAL.map(id => check(nameOf(id), journey.learned.includes(id), learn(journey, id))),
+        check('Lôi Ấn', journey.marked, marked => gallery.journey.set({ marked })),
       ),
       el('div', { className: 'bar' }, 'Mốc nghỉ:', ...waves.map(n => button(`Sau ải ${n}`, () => { wave = n; screen = 'Nghỉ'; draw() }, { ariaPressed: String(n === wave) }))),
       el('div', { className: 'screen' }, ...body(journey)),

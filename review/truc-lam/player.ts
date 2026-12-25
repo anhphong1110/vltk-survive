@@ -23,6 +23,7 @@ export interface State {
   time: number
   castAt: number
   posed: boolean
+  resets: number
   hero: Point
   pointer: Point | null
   step: Dir | null
@@ -78,6 +79,7 @@ export function createState(): State {
     time: 0,
     castAt: 0,
     posed: false,
+    resets: 0,
     hero: { ...HOME },
     pointer: null,
     step: null,
@@ -104,6 +106,7 @@ export function cast(state: State, posed = true) {
 
 export function reset(state: State) {
   rewind(state)
+  state.resets++
   state.hero = { ...HOME }
   refreshStep(state)
 }

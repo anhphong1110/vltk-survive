@@ -4,7 +4,7 @@ import { el, sizeCanvas } from '../dom'
 import { drawEffect } from '../effect-art'
 import { effectTargets, plan, type Cue, type Part } from '../effects'
 import { drawFigure } from '../foes'
-import { drawHero } from '../hero'
+import { drawHero, feetOf } from '../hero'
 import { HOME, hipOf } from '../player'
 import { cameraAround } from '../scene'
 import { drawGround } from '../stage'
@@ -37,11 +37,12 @@ function detonation(targets: readonly Point[]): Part[] {
 }
 
 export function createComparisons(gallery: Gallery, host: HTMLElement) {
+  const feet = feetOf(HOME)
   const panes = CHOICES.map(variant => {
     const canvas = el('canvas')
-    const targets = effectTargets('lienLoi', 4, variant, PACK, hipOf(HOME))
+    const targets = effectTargets('lienLoi', 4, variant, PACK, feet)
     const cue: Cue = { id: 'lienLoi', rank: 4, variant, targets, lean: true, reduceFlash: true }
-    const parts = plan(cue, { x: HOME.x + 14, y: HOME.y - 24 })
+    const parts = plan(cue, { feet, tip: hipOf(HOME) })
     if (variant === 'loiAn') parts.push(...detonation(targets))
     const title = variant ? `${variantById(variant).name} · ${targets.length} lần trúng` : `Gốc · ${targets.length} lần trúng`
     const caption = el('figcaption', {}, iconCanvas(gallery.images, 'lienLoi', 32, variant && BADGES[variant]), title)
@@ -56,13 +57,13 @@ export function createComparisons(gallery: Gallery, host: HTMLElement) {
       const scale = ctx.canvas.width / camera.w
       ctx.setTransform(scale, 0, 0, scale, -camera.x * scale, -camera.y * scale)
       drawGround(ctx, gallery.images, 1, time, true)
-      drawEffect(ctx, gallery.images, cue, parts, since, 'ground', camera)
+      drawEffect(ctx, gallery.images, cue, parts, since, 'ground')
       for (const at of PACK) {
         drawFigure(ctx, gallery.images, { at, key: 'thoPhi', frame: 0, scarf: '#4fbf5a' }, HOME)
       }
       const pose = { aim: 0, step: null, motion: since < 0.2 ? 'cast' : 'idle', seconds: since, tier: 2 } as const
-      drawHero(ctx, gallery.images, pose, HOME)
-      drawEffect(ctx, gallery.images, cue, parts, since, 'air', camera)
+      const tip = drawHero(ctx, gallery.images, pose, HOME)
+      drawEffect(ctx, gallery.images, cue, parts, since, 'air', { feet, tip })
     }
   }
 }
