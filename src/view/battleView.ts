@@ -1,4 +1,6 @@
 import type { Scene } from 'phaser'
+import { drawBuffAuras } from '../art/effects/buffAura'
+import { densityOf, dimmed } from '../art/effects/density'
 import type { CharacterDef } from '../data/types'
 import type { Worn } from '../rules/gear'
 import type { Settings } from '../rules/milestones'
@@ -33,6 +35,7 @@ const DEPTH = {
   floor: 0,
   corpses: 1,
   enemies: 2,
+  auras: 2.5,
   hero: 3,
   skills: 4,
   numbers: 5,
@@ -52,11 +55,12 @@ export function createBattleView(
   const scenery = createScenery(scene, DEPTH.floor)
   const corpses = createPainter(scene, DEPTH.corpses)
   const enemies = createPainter(scene, DEPTH.enemies)
+  const auras = createPainter(scene, DEPTH.auras, { glow: true })
   const hero = createPainter(scene, DEPTH.hero)
   const skills = createPainter(scene, DEPTH.skills, { glow: true })
   const enemyAttacks = createPainter(scene, DEPTH.enemyAttacks)
   const telegraphs = createPainter(scene, DEPTH.telegraphs)
-  const layers = [corpses, enemies, hero, skills, enemyAttacks, telegraphs]
+  const layers = [corpses, enemies, auras, hero, skills, enemyAttacks, telegraphs]
   const effects = createEffects(heroFigure(character.id))
   const numbers = createDamageNumbers(scene, DEPTH.numbers, heroFigure(character.id))
   const hud = createHud(scene, DEPTH.hud, purse)
@@ -93,9 +97,14 @@ export function createBattleView(
       drawEnemies(enemies, world)
       drawAllies(hero, world)
       turn = heroTurn(world.hero.aim.dir, turn)
+      const feet = { x: world.hero.x, y: world.hero.y + world.hero.radius - 1 }
+      const buffs = world.buffs.flatMap((slot) => (slot && slot.remaining > 0 ? [slot.id] : []))
+      drawBuffAuras(auras, feet, world.hero.radius, buffs, world.time, reduceFlash)
       drawHero(hero, world, character, { moving, castAt, turn })
-      drawSkills(skills, world, reduceFlash)
-      effects.draw(skills, view, reduceFlash, lean)
+      const density = densityOf(world.enemies.length, lean)
+      const faded = dimmed(skills, density.alpha)
+      drawSkills(faded, world, reduceFlash)
+      effects.draw(faded, view, reduceFlash, lean, density.particles)
       effects.drawHostile(enemyAttacks, reduceFlash)
       drawEnemyAttacks(enemyAttacks, world)
       drawTelegraphs(telegraphs, world.telegraphs)

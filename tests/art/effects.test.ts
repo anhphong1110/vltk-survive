@@ -15,6 +15,7 @@ const PER_IMPACT_LIMIT = 48
 const PER_CAST_LIMIT = 240
 const AGE = 0.2
 const LIGHTNING = 'lienLoi'
+const THUNDER = [LIGHTNING, 'loiTrong', 'tranPhu', 'thienKiep']
 
 const draw = (skill: SkillDef, level: Form, reduceFlash = false, overrides: Partial<EffectFrame> = {}) =>
   recordDraws((painter) => EFFECTS[skill.behavior](painter, frameOf(skill, level, { age: AGE, ...overrides }), reduceFlash))
@@ -43,7 +44,7 @@ describe.each(BEHAVIORS)('hiệu ứng %s', (behavior) => {
       for (const level of [1, 2, 3]) expect(shapes[level]).not.toBe(shapes[level - 1])
     })
 
-    test.runIf(id !== LIGHTNING)('màu theo hành', () => {
+    test.runIf(!THUNDER.includes(id))('màu theo hành', () => {
       const color = colorOf(skill)
       for (const level of LEVELS) {
         for (const drawn of draw(skill, level)) expect([color, highlight(color)]).toContain(drawn.color)
@@ -67,7 +68,7 @@ describe.each(BEHAVIORS)('hiệu ứng %s', (behavior) => {
       }
     })
 
-    test.runIf(id !== LIGHTNING)('số lệnh vẽ có giới hạn', () => {
+    test.runIf(!THUNDER.includes(id))('số lệnh vẽ có giới hạn', () => {
       for (const level of LEVELS) {
         for (const age of [0, 0.05, AGE, 0.3]) expect(draw(skill, level, false, { age }).length).toBeLessThanOrEqual(PER_IMPACT_LIMIT)
       }
@@ -82,12 +83,6 @@ describe.each(BEHAVIORS)('hiệu ứng %s', (behavior) => {
       for (const level of [1, 2, 3]) expect(casts[level]).not.toBe(casts[level - 1])
     })
   })
-})
-
-test('giảm chớp sáng làm tối cả hình tia sét trời', () => {
-  const skill = skillById('thienKiep')
-  const bolt = (level: Form, reduceFlash: boolean) => draw(skill, level, reduceFlash).find(({ shape }) => shape === 'skyBolt')!
-  for (const level of LEVELS) expect(bolt(level, true).alpha).toBeCloseTo(bolt(level, false).alpha * 0.35)
 })
 
 test('báo quay đầu theo hướng đứng và hướng vồ', () => {

@@ -1,10 +1,12 @@
 import { BLAST_LIFE, MARK_LIFE, drawCastMark, drawExplosion, drawFlashRing, drawSlash } from '../art/effects/blast'
+import { AURA_COLORS } from '../art/effects/buffAura'
 import { CAST_ART, drawBlock, drawPounce } from '../art/effects'
 import { emptyFrame, type EffectArt, type EffectFrame } from '../art/effects/frame'
 import { BLOCK_LIFE } from '../art/effects/guard'
 import type { EffectPainter } from '../art/effects/painter'
 import { drawFall, FALL_LIFE, type Fall } from '../art/effects/fall'
 import { POUNCE_LIFE } from '../art/effects/summon'
+import { drawSkyStrike, SKY_STRIKE_LIFE } from '../art/effects/talisman'
 import { feetBelow, type Figure } from '../art/figures/types'
 import { BOSS_STATS, isBoss } from '../data/bosses'
 import { ENEMIES } from '../data/enemies'
@@ -34,7 +36,7 @@ export interface Effects {
   add(event: SimEvent, hero: Point): void
   tick(): void
   drawCorpses(painter: EffectPainter, reduceFlash: boolean, lean?: boolean): void
-  draw(painter: EffectPainter, view: Rect, reduceFlash: boolean, lean?: boolean): void
+  draw(painter: EffectPainter, view: Rect, reduceFlash: boolean, lean?: boolean, particles?: number): void
   drawHostile(painter: EffectPainter, reduceFlash: boolean): void
 }
 
@@ -90,6 +92,7 @@ export function createEffects(heroFigure: Figure): Effects {
     const origin = strikesBodies ? atChest(event) : event
     const frame = dressFrame(frameAt(origin, event.radius, 0), event.skillId, event.level)
     frame.points = strikesBodies ? event.points.map(atChest) : event.points
+    frame.missed = behavior === 'chain' && event.points.length === 1 && !event.points[0].kind
     if (strikesBodies && frame.glyph === 'skyBolt') play(lightnings, MAX_STRIKES, draw, frame, life)
     else if (draw === drawCastMark) play(marks, MAX_MARKS, draw, frame, life)
     else play(casts, MAX_CASTS, draw, frame, life)
@@ -115,9 +118,8 @@ export function createEffects(heroFigure: Figure): Effects {
   const skyBolt = (target: Target) => {
     const { x, y } = atChest(target)
     const frame = frameAt({ x, y: y - SKY_BOLT_HEIGHT }, 0, 0)
-    frame.glyph = 'skyBolt'
     frame.points = [{ x, y }]
-    play(skyBolts, MAX_STRIKES, CAST_ART.chain.draw, frame, CAST_ART.chain.life)
+    play(skyBolts, MAX_STRIKES, drawSkyStrike, frame, SKY_STRIKE_LIFE)
   }
 
   const lineStrike = ({ x, y, angle, length }: LineStrike) => {
@@ -177,7 +179,7 @@ export function createEffects(heroFigure: Figure): Effects {
           death(event, hero)
           break
         case 'buff':
-          flashRing(event, BUFF_RADIUS, COLORS.dash)
+          flashRing(event, BUFF_RADIUS, AURA_COLORS[event.id])
           break
         case 'skyBolt':
           skyBolt(event)
@@ -193,12 +195,9 @@ export function createEffects(heroFigure: Figure): Effects {
     drawCorpses(painter, reduceFlash, lean) {
       for (const fall of falls) drawFall(painter, fall, reduceFlash, lean)
     },
-    draw(painter, view, reduceFlash, lean = false) {
-      paint(painter, casts, reduceFlash)
-      paint(painter, blasts, reduceFlash)
-      paint(painter, marks, reduceFlash)
-      for (const list of [lightnings, skyBolts]) {
-        for (const { frame } of list) Object.assign(frame, { view, lean })
+    draw(painter, view, reduceFlash, lean = false, particles = 1) {
+      for (const list of [casts, blasts, marks, lightnings, skyBolts]) {
+        for (const { frame } of list) Object.assign(frame, { view, lean, particles })
         paint(painter, list, reduceFlash)
       }
     },

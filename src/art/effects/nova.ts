@@ -1,11 +1,14 @@
+import { drawDrumWave, NOVA_LIFE } from './drumWave'
 import { TURN, circle, glow, highlight, orbiting, type EffectArt } from './frame'
 import { drawLevelLayers } from './layers'
 import { flashAlpha } from './painter'
 
-export const NOVA_LIFE = 0.4
+export { NOVA_LIFE }
+
 const SPREAD_TIME = 0.12
 
 export const drawNova: EffectArt = (painter, frame, reduceFlash) => {
+  if (frame.glyph === 'drum') return drawDrumWave(painter, frame, reduceFlash)
   const { x, y, radius, form, color, glyph, age } = frame
   const fade = Math.max(0, 1 - age / NOVA_LIFE)
   const reach = radius * (0.35 + 0.65 * Math.min(1, age / SPREAD_TIME))

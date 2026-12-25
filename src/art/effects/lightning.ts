@@ -1,7 +1,9 @@
 import type { Form } from '../../rules/form'
 import type { Point, Rect } from '../../sim/arena'
 import { BOLT } from '../palette'
+import { thinned } from './density'
 import { flashAlpha, noise, type EffectPainter } from './painter'
+import { within } from './within'
 
 export type { EffectPainter }
 
@@ -12,6 +14,8 @@ export interface Strike {
   age: number
   seed: number
   lean?: boolean
+  particles?: number
+  reach?: number
 }
 
 export const STRIKE_LIFE = 0.45
@@ -40,10 +44,10 @@ const BOLT_LIFE = 0.3
 const SKY_HEIGHT = 230
 const SCREEN_LIFE = 0.12
 
-export function jaggedPath(from: Point, to: Point, seed: number): Point[] {
+export function jaggedPath(from: Point, to: Point, seed: number, maxSpread = 22): Point[] {
   const length = Math.hypot(to.x - from.x, to.y - from.y)
   let path = [from, to]
-  let spread = Math.min(length * 0.22, 22)
+  let spread = Math.min(length * 0.22, maxSpread)
   let draw = 0
   for (let split = 0; split < (length > 70 ? 4 : 3); split++) {
     const next = [path[0]]
@@ -68,21 +72,32 @@ function trimmed(power: Power): Power {
   return { ...power, forks: 0, sparks: Math.ceil(power.sparks / 4), skyEvery: 0, strands: 1 }
 }
 
+function powerOf({ form, lean, particles = 1 }: Strike): Power {
+  const power = lean ? trimmed(POWER[form]) : POWER[form]
+  return { ...power, forks: thinned(power.forks, particles), sparks: thinned(power.sparks, particles) }
+}
+
+export const flickerSeed = (seed: number, age: number, reduceFlash: boolean) =>
+  reduceFlash ? seed : seed + Math.floor(age / FLICKER) * 7919
+
 export function drawStrike(painter: EffectPainter, strike: Strike, view: Rect, reduceFlash: boolean): void {
-  const power = strike.lean ? trimmed(POWER[strike.form]) : POWER[strike.form]
-  drawScreenFlash(painter, strike.age, power, view, reduceFlash)
-  drawDischarge(painter, strike, power, reduceFlash)
+  const power = powerOf(strike)
+  const { reach } = strike
+  if (reach === undefined) drawScreenFlash(painter, strike.age, power, view, reduceFlash)
+  const target = reach === undefined ? painter : within(painter, strike.from, reach)
+  const skyEvery = reach === undefined ? power.skyEvery : 0
+  drawDischarge(target, strike, power, reduceFlash)
   strike.points.forEach((point, index) => {
     const age = strike.age - index * HOP_DELAY
     if (age < 0) return
     const seed = strike.seed + index * 97
     const from = strike.points[index - 1] ?? strike.from
-    drawBolt(painter, from, point, age, seed, power, reduceFlash)
-    if (power.skyEvery && index % power.skyEvery === 0) {
+    drawBolt(target, from, point, age, seed, power, reduceFlash)
+    if (skyEvery && index % skyEvery === 0) {
       const sky = { x: point.x + (noise(seed, 3) - 0.5) * 70, y: point.y - SKY_HEIGHT }
-      drawBolt(painter, sky, point, age, seed + 41, power, reduceFlash)
+      drawBolt(target, sky, point, age, seed + 41, power, reduceFlash)
     }
-    drawImpact(painter, point, age, seed, power, reduceFlash)
+    drawImpact(target, point, age, seed, power, reduceFlash)
   })
 }
 
@@ -110,19 +125,52 @@ function drawBolt(painter: EffectPainter, from: Point, to: Point, age: number, s
   if (age >= BOLT_LIFE) return
   const fade = 1 - (age / BOLT_LIFE) ** 2
   const dimmed = flashAlpha(fade, reduceFlash)
-  const frame = reduceFlash ? seed : seed + Math.floor(age / FLICKER) * 7919
+  const frame = flickerSeed(seed, age, reduceFlash)
   for (let strand = 0; strand < power.strands; strand++) {
     const path = jaggedPath(from, to, frame + strand * 613)
     const weight = strand === 0 ? 1 : 0.55
-    const glowAlpha = flashAlpha(0.6 * fade * weight, reduceFlash)
-    for (let index = 1; index < path.length; index += 2) {
-      strokeGlow(painter, path[index - 1], path[Math.min(index + 1, path.length - 1)], power.glow * weight, glowAlpha)
-    }
-    strokePath(painter, path, power.core * 2.6 * weight, BOLT.edge, 0.55 * dimmed)
-    strokePath(painter, path, power.core * 1.6 * weight, BOLT.mid, 0.9 * dimmed)
-    strokePath(painter, path, power.core * weight, BOLT.core, strand === 0 ? fade : dimmed)
+    strokeBolt(painter, path, power.core * weight, power.glow * weight, dimmed, strand === 0 ? fade : dimmed, weight)
     if (strand === 0) drawForks(painter, path, frame, power, dimmed)
   }
+}
+
+export function strokeBolt(
+  painter: EffectPainter,
+  path: Point[],
+  core: number,
+  glowWidth: number,
+  alpha: number,
+  coreAlpha = alpha,
+  glowWeight = 1,
+): void {
+  for (let index = 1; index < path.length; index += 2) {
+    strokeGlow(painter, path[index - 1], path[Math.min(index + 1, path.length - 1)], glowWidth, 0.6 * alpha * glowWeight)
+  }
+  strokePath(painter, path, core * 2, BOLT.mid, 0.9 * alpha)
+  strokePath(painter, path, core, BOLT.core, coreAlpha)
+}
+
+export function thunderArc(
+  painter: EffectPainter,
+  from: Point,
+  to: Point,
+  seed: number,
+  bend: number,
+  width: number,
+  alpha: number,
+): void {
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1
+  const kink = (share: number, side: number, index: number) => {
+    const offset = side * bend * (0.4 + 0.6 * noise(seed, index))
+    return {
+      x: from.x + (to.x - from.x) * share - ((to.y - from.y) / length) * offset,
+      y: from.y + (to.y - from.y) * share + ((to.x - from.x) / length) * offset,
+    }
+  }
+  const path = [from, kink(0.33, 1, 0), kink(0.66, -1, 1), to]
+  strokeGlow(painter, from, to, width * 6, 0.6 * alpha)
+  strokePath(painter, path, width * 2, BOLT.mid, 0.9 * alpha)
+  strokePath(painter, path, width, BOLT.core, alpha)
 }
 
 function drawForks(painter: EffectPainter, path: Point[], seed: number, power: Power, fade: number): void {
@@ -134,7 +182,7 @@ function drawForks(painter: EffectPainter, path: Point[], seed: number, power: P
     const reach = 10 + noise(seed, fork + 80) * power.glow * 1.4
     const tip = { x: root.x + Math.cos(angle) * reach, y: root.y + Math.sin(angle) * reach }
     const branch = jaggedPath(root, tip, seed + fork * 31)
-    strokePath(painter, branch, power.core * 1.4, BOLT.edge, 0.6 * fade)
+    strokePath(painter, branch, power.core * 1.4, BOLT.glow, 0.6 * fade)
     strokePath(painter, branch, power.core * 0.6, BOLT.core, 0.85 * fade)
   }
 }

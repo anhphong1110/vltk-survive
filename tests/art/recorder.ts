@@ -24,7 +24,7 @@ export interface Drawn {
 export function recordDraws(paint: (painter: EffectPainter) => void): Drawn[] {
   const drawn: Drawn[] = []
   paint({
-    draw: (shape, x, y, width, height, color, alpha = 1) => drawn.push({ shape, x, y, width, height, color, alpha }),
+    draw: (shape, x, y, width, height, color, alpha = 1, angle = 0) => drawn.push({ shape, x, y, width, height, color, alpha, angle }),
     line: (from, to, width, color, alpha = 1) =>
       drawn.push({ shape: 'line', x: from.x, y: from.y, width, height: width, color, alpha, ends: [{ ...from }, { ...to }] }),
     sprite: (key, _frame, x, y, options) => {
@@ -58,6 +58,8 @@ export function frameOf(skill: SkillDef, form: Form, overrides: Partial<EffectFr
     points: [{ x: CENTRE.x + (skill.behavior === 'chain' ? radius * 0.85 : 0), y: CENTRE.y }],
     view: { x: 180, y: 220, w: 640, h: 360 },
     lean: false,
+    particles: 1,
+    missed: false,
     ...overrides,
   }
 }

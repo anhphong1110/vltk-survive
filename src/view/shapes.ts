@@ -30,6 +30,12 @@ export function bakeShapes(scene: Scene): void {
   }
   bakeGradient(scene, 'glow', (context) => context.createRadialGradient(SIZE / 2, SIZE / 2, 0, SIZE / 2, SIZE / 2, SIZE / 2), [1, 0.55, 0.16, 0])
   bakeGradient(scene, 'soft', (context) => context.createLinearGradient(0, 0, 0, SIZE), [0, 0.3, 1, 0.3, 0])
+  bakeGradient(
+    scene,
+    'halo',
+    (context) => context.createRadialGradient(SIZE / 2, SIZE / 2, 0, SIZE / 2, SIZE / 2, SIZE / 2),
+    [0, 0, 0, 0, 0, 0.1, 0.45, 1, 0],
+  )
 }
 
 function bakeGradient(scene: Scene, key: ShapeKey, create: (context: CanvasRenderingContext2D) => CanvasGradient, alphas: number[]): void {

@@ -18,7 +18,6 @@ export const SCARF_COLORS: Record<Element, string> = {
 
 export const BOLT = {
   core: 0xfffbe6,
-  mid: 0xffd45e,
-  edge: 0xe0901f,
-  glow: 0xffa42a,
+  mid: 0xffd76a,
+  glow: 0xffb02e,
 } as const

@@ -1,7 +1,7 @@
 import type { Point } from '../../sim/arena'
 import type { Glyph } from './glyphs'
 
-export type EffectShape = 'disc' | 'ring' | 'square' | 'diamond' | 'glow' | 'soft' | Glyph
+export type EffectShape = 'disc' | 'ring' | 'square' | 'diamond' | 'glow' | 'soft' | 'halo' | Glyph
 
 export interface SpriteOptions {
   alpha?: number
