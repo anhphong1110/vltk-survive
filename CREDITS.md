@@ -2,7 +2,7 @@
 
 ## Hình
 
-Toàn bộ hình trong game là bản gốc, được tạo bằng mã trong `src/art`:
+Toàn bộ hình trong game là bản gốc, được tạo bằng mã của dự án (chủ yếu ở `src/art`):
 
 - Người và thú vẽ bằng nét vector: Trương Cổ, thổ phỉ, sói, cung thủ và Trại Chủ Hắc Lâm.
 - Cảnh Trúc Lâm: nền đất, đường lát đá, bụi tre, lá rụng, cỏ, sỏi và bóng lá.

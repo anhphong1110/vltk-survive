@@ -1,6 +1,6 @@
 # Võ Nhân
 
-Game võ hiệp chơi trên trình duyệt. Một mình chống lại bầy quái: chiêu thức tự ra đòn về phía con trỏ chuột, việc của bạn là di chuyển, né, ngắm, bật buff đúng lúc, và giữa các màn thì luyện võ công và sắm trang bị.
+Game võ hiệp chơi trên trình duyệt. Một mình chống lại bầy quái: chiêu thức tự ra đòn về phía con trỏ chuột, việc của bạn là di chuyển, né, ngắm, bật buff (phép tăng sức tạm thời) đúng lúc, và giữa các màn thì luyện võ công và sắm trang bị.
 
 ## Bản chơi thử chặng 1
 
@@ -60,9 +60,9 @@ Mọi chiêu đã học tự ra liên tục, kể cả khi chưa có quái.
 
 Buff bật lên kéo dài 6 giây, sau 15 giây kể từ lúc bật thì dùng lại được; đầu mỗi màn luôn sẵn sàng. Buff học được đầu tiên tự vào chuột trái, buff thứ hai vào chuột phải; buff thứ ba phải tự gắn ở trang Võ Công.
 
-Hạ quái được kinh nghiệm ngay, còn vàng rơi trên sân, lại gần là tự hút (hết màn thì thu hết). Hết màn máu đầy lại.
+Hạ quái được kinh nghiệm ngay, còn vàng rơi trên sân, lại gần là tự hút (hết màn thì thu hết). Hết màn máu đầy lại. Riêng màn trùm: lâu la do trùm gọi, và quái xuất hiện sau giây thứ 60, không cho vàng hay kinh nghiệm.
 
-**Tương khắc:** chiêu đánh quái thuộc hành bị khắc gây thêm 25% sát thương, theo vòng Kim → Mộc → Thổ → Thủy → Hỏa → Kim. Trương Cổ hành Thổ nên đánh đau hơn lên quái hành Thủy (dây, khăn màu xanh dương).
+**Tương khắc:** chiêu đánh quái thuộc hành bị khắc gây thêm 25% sát thương, theo vòng Kim → Mộc → Thổ → Thủy → Hỏa → Kim. Trương Cổ hành Thổ nên đánh đau hơn lên quái hành Thủy (khăn, đai hoặc vòng cổ màu xanh dương).
 
 **Nội công** của Trương Cổ: Liên Lôi nảy thêm 3 mục tiêu. **Cộng hưởng:** tổng cấp các chiêu đánh đạt 10, 20, 30 thì sát thương tăng 10%, 25%, 50%.
 
@@ -94,11 +94,11 @@ Chỉ bán trang bị, trả bằng vàng. Mỗi lần nghỉ bày 4 món trong 
 
 ## Bảo vật
 
-Hạ Trại Chủ Hắc Lâm được **Hổ Phù Hắc Lâm** (cứ 12 giây gọi hai lâu la đánh giúp). Món này được giữ mãi trong bộ sưu tập, xem ở trang **Cột Mốc**. Vì trùm này ở màn cuối của bản chơi thử, bạn dùng nó từ lượt sau: ở trang chọn nhân vật, chọn mang theo ở hàng **Bảo vật**. Đang mang mà hạ trùm thì nhận 100 vàng.
+Hạ Trại Chủ Hắc Lâm được **Hổ Phù Hắc Lâm** (cứ 12 giây gọi hai lâu la đánh giúp). Món này được giữ mãi trong bộ sưu tập, xem ở trang **Cột Mốc**. Vì trùm này ở màn cuối của bản chơi thử, bạn dùng nó từ lượt sau: ở trang chọn nhân vật, chọn mang theo ở hàng **Bảo vật**. Đang mang mà hạ trùm thì nhận 100 vàng, nhưng trong bản chơi thử số vàng này chưa tiêu được vì qua màn 5 là hết lượt.
 
 ## Sân tập
 
-Bấm **Sân tập** ở menu chính. Bạn được cho sẵn đủ kinh nghiệm để học cả cây, nâng hoặc hoàn lại lúc nào cũng được (`K`). Có 5 hình nộm đứng yên và 5 hình nộm đuổi theo; hết máu thì tự đầy lại. Sân tập không có cửa hàng, không cho vàng và không ghi kỷ lục hay cột mốc.
+Bấm **Sân tập** ở menu chính. Bạn được cho sẵn đủ kinh nghiệm để học cả cây, nâng hoặc hoàn lại lúc nào cũng được (`K`). Có 5 hình nộm đứng yên và 5 hình nộm đuổi theo; bạn hết máu thì được đầy lại ngay; hình nộm bị hạ sẽ mọc lại. Sân tập không có cửa hàng, không cho vàng và không ghi kỷ lục hay cột mốc.
 
 ## Đưa game lên mạng
 
