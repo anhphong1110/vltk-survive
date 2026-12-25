@@ -1,4 +1,5 @@
 import type { OwnedSkill } from '../rules/build'
+import { MANUAL_TUNING } from '../data/manuals'
 import { VARIANT_TUNING } from '../data/variants'
 import { STEP, countdown } from './arena'
 import { landStrikes } from './behaviors/landing'
@@ -11,7 +12,7 @@ import { applyStatus } from './statuses'
 import type { World } from './world'
 
 export interface Field {
-  kind: 'seal' | 'trap' | 'storm' | 'bolt'
+  kind: 'seal' | 'trap' | 'storm' | 'bolt' | 'spark'
   skill: OwnedSkill
   x: number
   y: number
@@ -80,5 +81,13 @@ const STEPPERS: Record<Field['kind'], (world: World, field: Field) => void> = {
     const { skill, radius, cast, x, y } = field
     announce(world, skill, radius, [{ x, y, kind: target?.kind }])
     landStrikes(world, skill, [field], radius, cast)
+  },
+  spark(world, { x, y, radius, skill, cast }) {
+    const { scale } = MANUAL_TUNING.phongLoiBo
+    for (const enemy of world.grid.inCircle(x, y, radius)) {
+      if (cast.burst.has(enemy.id)) continue
+      cast.burst.add(enemy.id)
+      strikeEnemy(world, enemy, { skill, cast, damage: 0, scale, secondary: true })
+    }
   },
 }

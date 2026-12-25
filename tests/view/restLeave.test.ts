@@ -141,6 +141,42 @@ describe('bấm chuột vào nút', () => {
 })
 
 describe('rời quãng nghỉ', () => {
+  const offered = () => ({ ...inShop({ wave: 2 }), manualOffer: ['nguLoi' as const, 'vanQuan' as const] })
+
+  async function openManuals() {
+    const { Manuals } = await import('../../src/scenes/Manuals')
+    const { parts, press, labels } = fakeScene('Manuals')
+    const scene = Object.assign(new Manuals(), parts)
+    scene.init({ run: offered() })
+    scene.create()
+    return { parts, press, labels }
+  }
+
+  test('còn lời mời thì nút vào màn đổi thành chọn bí kíp', async () => {
+    const { Arts } = await import('../../src/scenes/Arts')
+    const { parts, press, labels } = fakeScene('Arts')
+    const scene = Object.assign(new Arts(), parts)
+    scene.init({ run: offered() })
+    scene.create()
+
+    expect(labels()).not.toContain('Vào màn 3')
+    press('Chọn bí kíp')
+    expect(parts.scene.start).toHaveBeenCalledWith('Manuals', expect.objectContaining({ run: offered() }))
+    expect(record).not.toHaveBeenCalled()
+  })
+
+  test('chọn một bí kíp rồi về trang Võ Công', async () => {
+    const { parts, press } = await openManuals()
+    press('Lôi Đình Vạn Quân')
+    expect(parts.scene.start).toHaveBeenCalledWith('Arts', expect.objectContaining({ run: expect.objectContaining({ manuals: ['vanQuan'], manualOffer: [] }) }))
+  })
+
+  test('chưa chọn thì không vào được màn kế', async () => {
+    const { parts, press } = await openManuals()
+    press('Chọn một bí kíp')
+    expect(parts.scene.start).not.toHaveBeenCalled()
+  })
+
   test('vào màn tiếp ghi cấp chiêu đúng một lần', async () => {
     const { press } = await openArts()
     press('Vào màn 2')

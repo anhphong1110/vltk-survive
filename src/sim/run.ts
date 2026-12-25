@@ -4,7 +4,9 @@ import type { Variants } from '../data/variants'
 import { STAGE } from '../data/stage'
 import { gearById } from '../data/gear'
 import { FINAL_WAVE } from '../data/waves'
+import { MANUAL_WAVES, type ManualId } from '../data/manuals'
 import { refundFor, type Worn } from '../rules/gear'
+import { isEligible, offerManuals } from '../rules/manuals'
 import { createRng } from '../rules/rng'
 import { openShop, rerollPrice, type Offer, type ShopState } from '../rules/shop'
 import { treeCost, type Learned } from '../rules/tree'
@@ -32,6 +34,8 @@ export interface Run {
   bindings: Bindings
   worn: Worn
   relics: RelicId[]
+  manuals: ManualId[]
+  manualOffer: ManualId[]
   shop: ShopState | null
   phase: 'battle' | 'rest' | 'won' | 'lost' | 'stageEnd'
   undo: LearnSnapshot[]
@@ -39,6 +43,8 @@ export interface Run {
 }
 
 export { FINAL_WAVE }
+
+const MANUAL_STREAM = -2
 
 export function startRun(characterId: string, mode: ModeId, seed: number): Run {
   return {
@@ -53,6 +59,8 @@ export function startRun(characterId: string, mode: ModeId, seed: number): Run {
     bindings: [null, null],
     worn: {},
     relics: [],
+    manuals: [],
+    manualOffer: [],
     shop: null,
     phase: 'battle',
     undo: [],
@@ -80,7 +88,18 @@ export function finishWave(run: Run, world: World): Run {
   if (relic) paid.relics = [...run.relics, relic.id]
   if (run.wave >= FINAL_WAVE) return { ...paid, phase: 'won' }
   if (run.wave === STAGE.lastWave) return { ...paid, phase: 'stageEnd' }
-  return { ...paid, phase: 'rest', shop: drawShop(paid, 0), undo: [] }
+  const manualOffer = MANUAL_WAVES.includes(run.wave) ? drawManuals(paid) : []
+  return { ...paid, phase: 'rest', shop: drawShop(paid, 0), undo: [], manualOffer }
+}
+
+export function drawManuals(run: Run): ManualId[] {
+  const rng = createRng(deriveSeed(run.seed, run.wave, MANUAL_STREAM))
+  return offerManuals(loadoutOf(run).skills, run.manuals, rng)
+}
+
+export function chooseManual(run: Run, id: ManualId): Run | null {
+  if (run.phase !== 'rest' || !run.manualOffer.includes(id) || !isEligible(id, loadoutOf(run).skills)) return null
+  return { ...run, manuals: [...run.manuals, id], manualOffer: [] }
 }
 
 export function buy(run: Run, offerIndex: number): Run | null {
@@ -108,7 +127,8 @@ export function reroll(run: Run): Run | null {
 }
 
 export function nextWave(run: Run): Run {
-  return run.phase === 'rest' ? { ...run, wave: run.wave + 1, phase: 'battle', undo: [] } : run
+  if (run.phase !== 'rest' || run.manualOffer.length > 0) return run
+  return { ...run, wave: run.wave + 1, phase: 'battle', undo: [] }
 }
 
 function drawShop(run: Run, draw: number): ShopState {

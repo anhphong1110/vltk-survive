@@ -1,4 +1,5 @@
 import { gearById } from '../data/gear'
+import type { ManualId } from '../data/manuals'
 import type { PerkId } from '../data/perks'
 import { elementOfSect } from '../data/sects'
 import { skillById } from '../data/skills'
@@ -19,6 +20,7 @@ export interface Build {
   generation: number
   neigong: NeigongId | null
   perks: Partial<Record<PerkId, number>>
+  manuals: readonly ManualId[]
 }
 
 export const RESONANCE_TIERS = [
@@ -36,6 +38,7 @@ export function computeBuild(
   skills: OwnedSkill[],
   gearIds: string[],
   perks: Build['perks'] = {},
+  manuals: Build['manuals'] = [],
 ): Build {
   const sects = skills.map((skill) => skillById(skill.skillId).sect)
   return {
@@ -44,6 +47,7 @@ export function computeBuild(
     generation: mode === 'chinhTong' ? 0 : computeGeneration(sects),
     neigong: mode === 'loanVo' ? null : character.neigong,
     perks,
+    manuals,
   }
 }
 

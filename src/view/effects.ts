@@ -5,6 +5,7 @@ import { emptyFrame, type EffectArt, type EffectFrame } from '../art/effects/fra
 import { BLOCK_LIFE } from '../art/effects/guard'
 import type { EffectPainter } from '../art/effects/painter'
 import { drawFall, FALL_LIFE, type Fall } from '../art/effects/fall'
+import { ARC_LIFE, drawArc } from '../art/effects/sparks'
 import { POUNCE_LIFE } from '../art/effects/summon'
 import { drawSkyStrike, SKY_STRIKE_LIFE, TALISMAN_FALL } from '../art/effects/talisman'
 import { WAVE_ART } from '../art/effects/waves'
@@ -27,6 +28,7 @@ type Death = Extract<SimEvent, { type: 'enemyDeath' }>
 type Explosion = Extract<SimEvent, { type: 'explosion' }>
 type Block = Extract<SimEvent, { type: 'block' }>
 type LineStrike = Extract<SimEvent, { type: 'lineStrike' }>
+type Arc = Extract<SimEvent, { type: 'arc' }>
 
 interface Playing {
   draw: EffectArt
@@ -138,6 +140,12 @@ export function createEffects(heroFigure: Figure): Effects {
     play(skyBolts, MAX_STRIKES, drawSkyStrike, frame, SKY_STRIKE_LIFE)
   }
 
+  const arc = (event: Arc) => {
+    const frame = frameAt(atChest(event), 0, 0)
+    frame.points = event.points.map(atChest)
+    play(marks, MAX_MARKS, drawArc, frame, ARC_LIFE)
+  }
+
   const lineStrike = ({ x, y, angle, length }: LineStrike) => {
     const from = { x, y }
     const to = { x: x + Math.cos(angle) * length, y: y + Math.sin(angle) * length }
@@ -199,6 +207,9 @@ export function createEffects(heroFigure: Figure): Effects {
           break
         case 'skyBolt':
           skyBolt(event)
+          break
+        case 'arc':
+          arc(event)
           break
       }
     },

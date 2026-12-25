@@ -5,6 +5,7 @@ import { countdown, type Point } from './arena'
 import { announce, nearest, reach } from './behaviors/shared'
 import { newCast, type Cast } from './cast'
 import { strikeEnemy } from './combat'
+import { reverseWave } from './manuals'
 import { radiusScaleOf } from './variants'
 import type { World } from './world'
 
@@ -12,6 +13,7 @@ export interface Echo {
   skill: OwnedSkill
   delay: number
   scale: number
+  reverse?: boolean
 }
 
 const ECHO_INTERVAL = 0.35
@@ -43,7 +45,8 @@ export function callSkyBolts(world: World, skill: OwnedSkill, from: Point, cast:
   }
 }
 
-function resound(world: World, { skill, scale }: Echo): void {
+function resound(world: World, { skill, scale, reverse }: Echo): void {
+  if (reverse) return reverseWave(world, skill, scale)
   const radius = reach(world, skillById(skill.skillId).levels[skill.level - 1].radius) * radiusScaleOf(skill)
   announce(world, skill, radius, [world.hero])
   const cast = newCast()

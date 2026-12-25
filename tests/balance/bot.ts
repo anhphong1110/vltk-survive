@@ -1,9 +1,10 @@
 import { isBoss } from '../../src/data/bosses'
 import { gearById, gearPrice } from '../../src/data/gear'
 import { SLOT_IDS, type SlotId } from '../../src/data/trees/types'
+import type { ManualId } from '../../src/data/manuals'
 import type { VariantId } from '../../src/data/variants'
 import { learn } from '../../src/sim/arts'
-import { buy, type Run } from '../../src/sim/run'
+import { buy, chooseManual, type Run } from '../../src/sim/run'
 import { ARENA, circlesTouch, clamp, isInside, viewRect, type Point } from '../../src/sim/arena'
 import { lineTouches } from '../../src/sim/telegraphs'
 import type { Input, Telegraph, World } from '../../src/sim/world'
@@ -145,11 +146,21 @@ function isCornered(world: World, sight: Sight): boolean {
 }
 
 export function rest(run: Run, lane: Lane): Run {
-  for (let current = run; ; ) {
+  for (let current = pickManual(run, lane); ; ) {
     const next = study(current, lane) ?? purchase(current)
     if (!next) return current
     current = next
   }
+}
+
+const MANUAL_WISHES: Record<Lane, ManualId[]> = {
+  a: ['nguLoi', 'amDuong', 'thienNhan', 'phongLoiBo', 'vanQuan', 'diHoa'],
+  b: ['diHoa', 'thienNhan', 'vanQuan', 'nguLoi', 'phongLoiBo', 'amDuong'],
+}
+
+function pickManual(run: Run, lane: Lane): Run {
+  const wanted = MANUAL_WISHES[lane].find((id) => run.manualOffer.includes(id))
+  return (wanted && chooseManual(run, wanted)) || run
 }
 
 function goalsOf(lane: Lane): [SlotId, number][] {

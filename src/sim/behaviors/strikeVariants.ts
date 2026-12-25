@@ -35,8 +35,9 @@ const buaBay: CastFn = (world, owned, _def, level) => {
   const { radiusScale, duration } = VARIANT_TUNING.buaBay
   const radius = level.radius * radiusScale
   announce(world, owned, radius, [])
+  const cast = { ...newCast(), struck: new Set<number>() }
   for (const point of spreadCentres([aimed(world)], level.count, level.radius)) {
-    placeField(world, { kind: 'trap', skill: owned, ...point, radius, remaining: duration })
+    placeField(world, { kind: 'trap', skill: owned, ...point, radius, remaining: duration, cast })
   }
   capTraps(world)
   return true

@@ -5,6 +5,7 @@ export interface Cast {
   burst: Set<number>
   bounds: Rect | null
   seal?: Cast
+  struck?: Set<number>
 }
 
 export function newCast(bounds: Rect | null = null): Cast {

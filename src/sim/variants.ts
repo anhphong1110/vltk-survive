@@ -1,5 +1,5 @@
 import { isBoss } from '../data/bosses'
-import { VARIANT_COOLDOWN, VARIANT_DAMAGE, VARIANT_TUNING } from '../data/variants'
+import { MARK_TRIGGERS, VARIANT_COOLDOWN, VARIANT_DAMAGE, VARIANT_TUNING } from '../data/variants'
 import type { OwnedSkill } from '../rules/build'
 import { ARENA, clamp } from './arena'
 import { nearest } from './behaviors/shared'
@@ -8,8 +8,6 @@ import { newCast, type Cast } from './cast'
 import type { Enemy } from './enemies'
 import { releaseWhere } from './pool'
 import type { World } from './world'
-
-const MARK_TRIGGERS = ['tranPhu', 'loiTrong']
 
 export const damageScaleOf = ({ variant }: OwnedSkill) => (variant ? VARIANT_DAMAGE[variant] : 1)
 
@@ -39,7 +37,7 @@ export function shapeWave(world: World, owned: OwnedSkill, targets: readonly Ene
   if (owned.variant === 'hoThe') brace(world, radius)
 }
 
-function pullIn(world: World, targets: readonly Enemy[]): void {
+export function pullIn(world: World, targets: readonly Enemy[]): void {
   const { hero } = world
   const { distance, keep } = VARIANT_TUNING.hutVao
   for (const enemy of targets) {

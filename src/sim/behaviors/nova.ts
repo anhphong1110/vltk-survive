@@ -3,6 +3,7 @@ import { queueBurst } from '../blasts'
 import { newCast, type Cast } from '../cast'
 import { hasEffect, spendHealth, strikeEnemy } from '../combat'
 import { queueEchoes } from '../echoes'
+import { queueReverseWave } from '../manuals'
 import { spawnShot } from '../shots'
 import { radiusScaleOf, shapeWave } from '../variants'
 import type { World } from '../world'
@@ -28,7 +29,10 @@ export const castNova: CastFn = (world, owned, def, level) => {
   for (const enemy of targets) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0 })
   for (const { x, y } of burstPoints) queueBurst(world, owned, cast, x, y)
   if (hasEffect(owned, 'pierce')) releaseSwordWave(world, owned, cast)
-  if (def.id === 'loiTrong') queueEchoes(world, owned)
+  if (def.id === 'loiTrong') {
+    queueEchoes(world, owned)
+    queueReverseWave(world, owned)
+  }
   return true
 }
 

@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../../src/data/characters'
+import type { ManualId } from '../../src/data/manuals'
 import type { CharacterDef, NeigongId } from '../../src/data/types'
 import type { VariantId } from '../../src/data/variants'
 import { computeBuild, type OwnedSkill } from '../../src/rules/build'
@@ -11,12 +12,13 @@ export interface Loadout {
   skills?: [string, number?, VariantId?][]
   neigong?: NeigongId | null
   seed?: number
+  manuals?: ManualId[]
 }
 
-export function armedWorld({ character = 'lucTranNhac', skills = [], neigong, seed = 1 }: Loadout = {}): World {
+export function armedWorld({ character = 'lucTranNhac', skills = [], neigong, seed = 1, manuals }: Loadout = {}): World {
   const hero = CHARACTERS.find((candidate) => candidate.id === character) as CharacterDef
   const owned = skills.map(([skillId, level = 1, variant]) => ({ skillId, level: level as OwnedSkill['level'], variant }))
-  const build = computeBuild(hero, 'chinhTong', owned, [])
+  const build = computeBuild(hero, 'chinhTong', owned, [], {}, manuals)
   build.stats.crit = 0
   build.resonance = {}
   if (neigong !== undefined) build.neigong = neigong

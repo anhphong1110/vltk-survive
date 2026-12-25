@@ -1,3 +1,4 @@
+import { manualById } from '../data/manuals'
 import { relicById } from '../data/relics'
 import { ELEMENT_NAMES, sectById } from '../data/sects'
 import { ELEMENTS, type Stats } from '../data/types'
@@ -11,6 +12,7 @@ import { formatNumber } from './statText'
 export interface ShopInfoView {
   stats: string[]
   relics: string[]
+  manuals: string[]
   resonance: string[]
   counter: string[]
 }
@@ -20,6 +22,7 @@ export function shopInfoView(run: Run): ShopInfoView {
   return {
     stats: statLines(build.stats),
     relics: run.relics.map((id) => relicById(id).name),
+    manuals: run.manuals.map((id) => manualById(id).name),
     resonance: resonanceLines(run, skills, build),
     counter: counterLines(),
   }

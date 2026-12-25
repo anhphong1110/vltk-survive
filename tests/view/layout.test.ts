@@ -2,6 +2,7 @@ import type { Scene } from 'phaser'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { characterById } from '../../src/data/characters'
 import { GEAR } from '../../src/data/gear'
+import { MANUALS } from '../../src/data/manuals'
 import { GEAR_SLOTS } from '../../src/data/types'
 import { characterCards, cardDetail } from '../../src/view/selectView'
 import { TEXT } from '../../src/view/theme'
@@ -166,6 +167,20 @@ describe('chữ nằm gọn trong khung với phông Be Vietnam Pro', () => {
   test('thông tin lượt chơi', async () => {
     const run = inShop({ relics, learned: { root: 10, skillA: 10, skillB: 10, ultimate: 10 } })
     expect(problems(open({ scene: await sceneOf('ShopInfo'), data: { run, from: 'Shop' } }))).toEqual([])
+  })
+
+  test.each(MANUALS.map(({ id }) => id))('thông tin lượt chơi có bí kíp %s', async (first) => {
+    const second = MANUALS.find(({ id }) => id !== first)!.id
+    const run = inShop({ relics, manuals: [first, second], learned: { root: 10, skillA: 10, skillB: 10, ultimate: 10 } })
+    expect(problems(open({ scene: await sceneOf('ShopInfo'), data: { run, from: 'Shop' } }))).toEqual([])
+  })
+
+  test.each([1, 2, 3])('chọn bí kíp, %i lựa chọn', async (count) => {
+    for (let start = 0; start < MANUALS.length; start++) {
+      const manualOffer = Array.from({ length: count }, (_, step) => MANUALS[(start + step) % MANUALS.length].id)
+      const run = inShop({ wave: 4, gold: 99999, manualOffer })
+      expect(problems(open({ scene: await sceneOf('Manuals'), data: { run } }))).toEqual([])
+    }
   })
 
   test.each([{ from: 'Battle' }, { from: 'Shop' }, { from: 'Battle', training: startTraining('truongCo', 1) }])(

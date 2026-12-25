@@ -13,6 +13,7 @@ import type { Enemy } from './enemies'
 import { DEATH_RATTLES } from './enemyBrains'
 import { blockWithGuard } from './guards'
 import { isDashing, type Hero } from './hero'
+import { triggerManuals } from './manuals'
 import { neigongOf } from './neigong'
 import { absorbWithShield } from './shield'
 import { SLOW_POWER, applyStatus, type Status } from './statuses'
@@ -65,7 +66,9 @@ export function strikeEnemy(world: World, enemy: Enemy, source: HitSource): void
   damageEnemy(world, enemy, amount, hit.crit)
   const push = pushDistance(skill, source.secondary)
   if (!enemy.dead && !source.burst && push > 0) knockback(world, enemy, source.cast, push)
-  if (!source.burst && !source.secondary) detonateMark(world, enemy, skill, source.cast)
+  if (source.burst || source.secondary) return
+  detonateMark(world, enemy, skill, source.cast)
+  triggerManuals(world, enemy, { skill, amount, crit: hit.crit })
 }
 
 function pushDistance(skill: OwnedSkill, secondary?: boolean): number {

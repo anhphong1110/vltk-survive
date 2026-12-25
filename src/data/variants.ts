@@ -26,6 +26,8 @@ export interface VariantDef {
   tradeoff: string
 }
 
+export const MARK_TRIGGERS: readonly string[] = ['tranPhu', 'loiTrong']
+
 export const VARIANT_TUNING = {
   lienHoan: { hopScale: 1.35 },
   hoiLoi: { hitShare: 0.6, minHits: 3, repeatScale: 0.15 },
@@ -109,7 +111,7 @@ export const VARIANTS: readonly VariantDef[] = [
     `Sát thương giảm ${percent(VARIANT_DAMAGE.phongAn)}%. Chỉ một vùng, không đẩy lùi.`),
   define('tranPhu', 'buaBay', 'Bùa Bẫy',
     `Đặt bùa chờ quái giẫm vào, nổ mạnh hơn ${percent(VARIANT_DAMAGE.buaBay)}%.`,
-    `Tối đa ${VARIANT_TUNING.buaBay.maxTraps} lá, đặt thêm thì lá cũ mất. Tự tắt sau ${VARIANT_TUNING.buaBay.duration} giây.`),
+    `Tối đa ${VARIANT_TUNING.buaBay.maxTraps} lá, tự tắt sau ${VARIANT_TUNING.buaBay.duration} giây. Lá cùng lượt không cộng dồn.`),
   define('thienKiep', 'muaSet', 'Mưa Sét',
     `Sét rơi rải khắp màn, nhiều hơn ${percent(VARIANT_TUNING.muaSet.countScale)}% số tia.`,
     `Mỗi tia yếu hơn ${percent(VARIANT_DAMAGE.muaSet)}%.`),

@@ -4,6 +4,7 @@ import { BOLT } from '../palette'
 import { TURN, circle, glow } from './frame'
 import { flickerSeed, thunderArc } from './lightning'
 import { flashAlpha, noise, type EffectPainter } from './painter'
+import { drawSpark } from './sparks'
 
 type FieldArt = (painter: EffectPainter, field: Field, reduceFlash: boolean) => void
 
@@ -66,7 +67,13 @@ const drawBoltMark: FieldArt = (painter, { x, y, remaining }, reduceFlash) => {
   painter.draw('diamond', x, y - 34 - 14 * waiting, 16, 9, BOLT.core, alpha, Math.PI / 2)
 }
 
-const FIELD_ART: Record<Field['kind'], FieldArt> = { seal: drawSeal, trap: drawTrap, storm: drawStorm, bolt: drawBoltMark }
+const FIELD_ART: Record<Field['kind'], FieldArt> = {
+  seal: drawSeal,
+  trap: drawTrap,
+  storm: drawStorm,
+  bolt: drawBoltMark,
+  spark: drawSpark,
+}
 
 export function drawField(painter: EffectPainter, field: Field, reduceFlash: boolean): void {
   FIELD_ART[field.kind](painter, field, reduceFlash)

@@ -24,6 +24,7 @@ import { stepFields, type Field } from './fields'
 import { createGrid, type Grid } from './grid'
 import { stepGuards, type Guard } from './guards'
 import { createHero, stepHero, type Hero } from './hero'
+import { createManualState, passMarks, stepDashTrail, type ManualState } from './manuals'
 import { createPool, releaseWhere, type Pool } from './pool'
 import { separateEnemies } from './separation'
 import { shieldCapacity, stepShield } from './shield'
@@ -65,6 +66,7 @@ export type SimEvent =
   | { type: 'birth'; x: number; y: number }
   | { type: 'buff'; x: number; y: number; id: BuffId }
   | ({ type: 'skyBolt' } & Target)
+  | ({ type: 'arc'; points: Target[] } & Target)
 
 export interface World {
   time: number
@@ -100,6 +102,7 @@ export interface World {
   spawnBudget: number
   lastEnemyId: number
   training: TrainingPost[] | null
+  manual: ManualState
 }
 
 export function createWorld(setup: {
@@ -147,6 +150,7 @@ export function createWorld(setup: {
     spawnBudget: OPENING_SPAWN_BUDGET,
     lastEnemyId: 0,
     training: training ? trainingPosts() : null,
+    manual: createManualState(),
   }
   world.hero.shield = shieldCapacity(world)
   const { boss } = waveDef(wave)
@@ -177,10 +181,12 @@ export function stepWorld(world: World, input: Input): void {
   stepGuards(world)
   stepShots(world)
   stepAreas(world)
+  stepDashTrail(world)
   stepFields(world)
   stepBlasts(world)
   stepTelegraphs(world)
   stepCoins(world)
+  passMarks(world)
   releaseWhere(world.enemies, world.pools.enemies, (enemy) => enemy.dead)
   if (world.training) stepTraining(world)
   else if (isWaveOver(world)) clearWave(world)

@@ -194,6 +194,19 @@ describe('Trấn Phù', () => {
     expect(world.fields).not.toContain(trap)
   })
 
+  test('hai lá Bùa Bẫy cùng lượt không cộng dồn lên một quái', () => {
+    const world = wielding('tranPhu', 4, 'buaBay')
+    castOnce(world)
+    const [first, second] = world.fields
+    const caught = dummy(world, first.x - world.hero.x, first.y - world.hero.y)
+    record(world, 0.6)
+    const afterFirst = caught.hp
+    const late = dummy(world, second.x - world.hero.x, second.y - world.hero.y)
+    record(world, 0.2)
+    expect(late.hp).toBeLessThan(late.maxHp)
+    expect(caught.hp).toBe(afterFirst)
+  })
+
   test('Bùa Bẫy hết hạn và không quá ba lá', () => {
     const world = wielding('tranPhu', 7, 'buaBay')
     for (let cast = 0; cast < 3; cast++) {

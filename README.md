@@ -99,6 +99,19 @@ Cấp 7, Đẩy Ra thêm làm chậm, Hút Vào thêm hút máu, Phong Ấn thê
 
 Cường hóa luôn có tác dụng, không cần bấm. Nút **Hoàn lại** gỡ lần lượt từng lần nâng trong cùng lần nghỉ; đã vào màn kế thì không gỡ được nữa.
 
+### Bí kíp
+
+Qua màn 2 và màn 4, game mời tối đa 3 bí kíp hợp với bộ chiêu đang có; chọn đúng 1 trước khi vào màn kế. Lời mời không đổi khi đổi hàng hay đổi trang. Bí kíp đã nhận giữ đến hết lượt và xem lại ở **Thông tin**. Đòn do bí kíp gây ra không kích hoạt bí kíp khác.
+
+| Bí kíp | Tác dụng | Cần |
+| --- | --- | --- |
+| Ngũ Lôi Oanh Đỉnh | Cứ 5 lần chiêu trúng địch thì gọi thêm một tia sét | |
+| Lôi Đình Vạn Quân | Đòn chí mạng phân tia sang 2 địch gần đó | |
+| Phong Lôi Bộ | Lướt né để lại vệt điện | |
+| Di Hoa Tiếp Mộc | Hạ địch mang ấn thì ấn chuyển sang địch gần đó | Lôi Ấn và Trấn Phù hoặc Lôi Trống |
+| Âm Dương Đảo Chuyển | Sau Lôi Trống có một sóng ngược chiều | Lôi Trống |
+| Thiên Nhân Hợp Nhất | Hai chiêu khác nhau cùng trúng một địch thì nổ lan | Ít nhất 2 chiêu |
+
 ### Cửa Hàng: trang bị
 
 Chỉ bán trang bị, trả bằng vàng. Mỗi lần nghỉ bày 4 món trong số 25 món, mặc ở 5 chỗ: vũ khí, áo, mũ, giày, trang sức. Mỗi món ghi so sánh với món đang mặc. Mua món mới cho chỗ đã mặc thì món cũ tự bán lại nửa giá. Có thể **Khóa** món để giữ lại cho lần sau, hoặc trả vàng để **Đổi hàng**.

@@ -26,8 +26,15 @@ export function restFooter(scene: Scene, run: Run, slot?: SlotId): ButtonSpec[] 
     ...tabs,
     { id: 'info', box: { x: 218, y: 328, w: 98, h: 26 }, label: 'Thông tin', size: TEXT.body, onPress: () => openOverlay(scene, 'ShopInfo', { run }) },
     { id: 'menu', box: { x: 320, y: 328, w: 98, h: 26 }, label: 'Menu (Esc)', size: TEXT.body, onPress: () => openOverlay(scene, 'RunMenu', { run }) },
-    { id: 'next', box: { x: 422, y: 328, w: 208, h: 26 }, label: `Vào màn ${run.wave + 1}`, onPress: () => startNextWave(scene, run) },
+    nextButton(scene, run, slot),
   ]
+}
+
+function nextButton(scene: Scene, run: Run, slot?: SlotId): ButtonSpec {
+  const next = { id: 'next', box: { x: 422, y: 328, w: 208, h: 26 } }
+  if (run.manualOffer.length === 0) return { ...next, label: `Vào màn ${run.wave + 1}`, onPress: () => startNextWave(scene, run) }
+  if (scene.scene.key === 'Manuals') return { ...next, label: 'Chọn một bí kíp', enabled: false, onPress: () => {} }
+  return { ...next, label: 'Chọn bí kíp', onPress: () => scene.scene.start('Manuals', { run, slot }) }
 }
 
 export function recordRest(scene: Scene, run: Run): void {

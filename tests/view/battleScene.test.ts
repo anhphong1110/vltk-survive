@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.stubGlobal('MouseEvent', class {})
 })
 
-async function openBattle() {
+async function openBattle(wave = 1) {
   const { Battle } = await import('../../src/scenes/Battle')
   const canvas = { addEventListener: listen, getBoundingClientRect: () => ({ x: 0, y: 0, width: 640, height: 360 }) }
   const parts = {
@@ -29,7 +29,7 @@ async function openBattle() {
     scene: { key: 'Battle', start: vi.fn(), pause: () => {}, launch: () => {} },
   }
   const scene = Object.assign(new Battle(), parts)
-  scene.init({ run: startRun('truongCo', 'chinhTong', 1) })
+  scene.init({ run: { ...startRun('truongCo', 'chinhTong', 1), wave } })
   scene.create()
   const world = (scene as unknown as { world: World }).world
   const tick = (milliseconds = STEP * 1000) => scene.update(0, milliseconds)
@@ -51,10 +51,11 @@ describe('cảnh trận', () => {
   })
 
   test.each([
-    ['cleared', 'Arts'],
-    ['dead', 'Result'],
-  ] as const)('rời trận (%s) sang %s thì báo là trang mở từ trận', async (status, page) => {
-    const { parts, world, tick } = await openBattle()
+    ['cleared', 'Arts', 1],
+    ['cleared', 'Manuals', 2],
+    ['dead', 'Result', 1],
+  ] as const)('rời trận (%s) sang %s thì báo là trang mở từ trận', async (status, page, wave) => {
+    const { parts, world, tick } = await openBattle(wave)
     world.status = status
     tick(2000)
 

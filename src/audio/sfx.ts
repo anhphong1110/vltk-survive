@@ -63,6 +63,7 @@ export function soundFor(event: SimEvent): SoundId {
     case 'buff':
       return 'heal'
     case 'skyBolt':
+    case 'arc':
       return 'strike'
     default:
       return event.type

@@ -11,7 +11,9 @@ export const TARGET_REACH = 220
 export function landStrikes(world: World, owned: OwnedSkill, points: readonly Point[], radius: number, cast: Cast, scale = 1): void {
   for (const { x, y } of points) {
     for (const enemy of world.grid.inCircle(x, y, radius)) {
-      if (!cast.bounds || isInside(cast.bounds, enemy)) strikeEnemy(world, enemy, { skill: owned, cast, damage: 0, scale })
+      if (cast.struck?.has(enemy.id) || (cast.bounds && !isInside(cast.bounds, enemy))) continue
+      cast.struck?.add(enemy.id)
+      strikeEnemy(world, enemy, { skill: owned, cast, damage: 0, scale })
     }
     queueBurst(world, owned, cast, x, y)
   }

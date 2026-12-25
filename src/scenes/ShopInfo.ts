@@ -33,12 +33,14 @@ export class ShopInfo extends Scene {
     write(this, x, y, text, { size: 13, color: INK.gold })
   }
 
-  private draw({ stats, relics, resonance, counter }: ShopInfoView): void {
+  private draw({ stats, relics, manuals, resonance, counter }: ShopInfoView): void {
     this.heading(20, 16, 'Chỉ số')
     stats.forEach((line, index) => write(this, 20, 38 + index * 19, line))
     this.heading(210, 16, 'Bảo vật')
     this.list(210, 38, relics, 'Chưa có bảo vật', 20)
     this.run.relics.forEach((id, index) => drawIcon(this, id, 218, 44 + index * 19, 16))
+    this.heading(440, 16, 'Bí kíp')
+    this.list(440, 38, manuals, 'Chưa có bí kíp')
     this.heading(210, 140, 'Cộng hưởng phái · cấp 10/20/30: +10/25/50%')
     this.list(210, 162, resonance, '')
     this.heading(20, 246, 'Tương khắc')
