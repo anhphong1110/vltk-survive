@@ -1,6 +1,7 @@
 import { ENEMY_ART } from '../art/enemies'
 import { elementOfSect } from '../data/sects'
 import type { CharacterDef } from '../data/types'
+import type { Ally } from '../sim/allies'
 import { isDashing } from '../sim/hero'
 import type { Coin, Enemy, World } from '../sim/world'
 import { COLORS, ELEMENT_COLORS } from './colors'
@@ -30,6 +31,15 @@ function drawStatuses(painter: Painter, enemy: Enemy): void {
   if (enemy.slowTime > 0) painter.ring(x, y + radius / 2, radius + 3, ELEMENT_COLORS.thuy)
   if (enemy.burnTime > 0) painter.draw('diamond', x - 4, above, 6, 9, ELEMENT_COLORS.hoa)
   if (enemy.poisonStacks > 0) painter.disc(x + 4, above, 3, ELEMENT_COLORS.moc)
+}
+
+export function drawAllies(painter: Painter, allies: readonly Ally[]): void {
+  for (const { x, y, radius } of allies) {
+    painter.draw('disc', x, y + radius, radius * 2.2, radius * 0.8, COLORS.black, 0.45)
+    painter.disc(x, y, radius, COLORS.clay)
+    painter.disc(x, y - radius, radius * 0.65, COLORS.white)
+    painter.ring(x, y, radius + 3, COLORS.heal, 0.9)
+  }
 }
 
 export function drawHero(painter: Painter, world: World, character: CharacterDef, moving: boolean): void {

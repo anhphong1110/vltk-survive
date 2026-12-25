@@ -1,4 +1,4 @@
-import { RELIC_NAMES } from '../data/relics'
+import { relicById } from '../data/relics'
 import { ELEMENT_NAMES, sectById } from '../data/sects'
 import { ELEMENTS, type Stats } from '../data/types'
 import { RESONANCE_TIERS, sectRanks, type Build, type OwnedSkill } from '../rules/build'
@@ -19,7 +19,7 @@ export function shopInfoView(run: Run): ShopInfoView {
   const { skills, build } = loadoutOf(run)
   return {
     stats: statLines(build.stats),
-    relics: run.relics.map((id) => RELIC_NAMES[id]),
+    relics: run.relics.map((id) => relicById(id).name),
     resonance: resonanceLines(run, skills, build),
     counter: counterLines(),
   }

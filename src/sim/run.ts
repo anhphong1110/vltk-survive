@@ -9,7 +9,7 @@ import { openShop, rerollPrice, type Offer, type ShopState } from '../rules/shop
 import { buffsOf, type Learned } from '../rules/tree'
 import type { BuffChoice, BuffLoadout } from '../rules/buffs'
 import { loadoutOf } from './loadout'
-import { createWorld, type World } from './world'
+import { bossRelic, createWorld, type World } from './world'
 
 export type Bindings = [BuffId | null, BuffId | null]
 
@@ -30,6 +30,7 @@ export interface Run {
   bindings: Bindings
   worn: Worn
   relics: RelicId[]
+  carriedRelic: RelicId | null
   shop: ShopState | null
   phase: 'battle' | 'rest' | 'won' | 'lost' | 'stageEnd'
   undo: LearnSnapshot[]
@@ -50,6 +51,7 @@ export function startRun(characterId: string, mode: ModeId, seed: number, relic:
     bindings: [null, null],
     worn: {},
     relics: relic ? [relic] : [],
+    carriedRelic: relic,
     shop: null,
     phase: 'battle',
     undo: [],
@@ -63,13 +65,16 @@ export function createBattle(run: Run): World {
   const bound = (id: BuffId | null): BuffChoice | null => buffs.find((buff) => buff.id === id) ?? null
   const [left, right] = run.bindings
   const loadout: BuffLoadout = [bound(left), bound(right)]
-  return createWorld({ character, build, skills, wave: run.wave, seed: deriveSeed(run.seed, run.wave, 0), buffs: loadout })
+  const seed = deriveSeed(run.seed, run.wave, 0)
+  return createWorld({ character, build, skills, wave: run.wave, seed, buffs: loadout, relics: run.relics })
 }
 
 export function finishWave(run: Run, world: World): Run {
   if (run.phase !== 'battle' || world.status === 'fighting') return run
   const paid = { ...run, gold: run.gold + world.collected, exp: run.exp + world.expGained }
   if (world.status === 'dead') return { ...paid, phase: 'lost' }
+  const won = bossRelic(world)
+  if (won && !won.carried) paid.relics = [...run.relics, won.relic.id]
   if (run.wave >= FINAL_WAVE) return { ...paid, phase: 'won' }
   if (run.wave === STAGE.lastWave) return { ...paid, phase: 'stageEnd' }
   return { ...paid, phase: 'rest', shop: drawShop(paid, 0), undo: [] }

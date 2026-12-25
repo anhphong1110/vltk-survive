@@ -1,11 +1,13 @@
 import { isBoss } from '../data/bosses'
 import type { BuffId } from '../data/buffs'
-import type { CharacterDef, Element } from '../data/types'
+import { RELIC_GOLD, relicOf, type RelicDef } from '../data/relics'
+import type { CharacterDef, Element, RelicId } from '../data/types'
 import { waveDef } from '../data/waves'
 import { readySlot, type BuffLoadout, type BuffSlot } from '../rules/buffs'
 import type { Build, OwnedSkill } from '../rules/build'
 import type { SkillRank } from '../rules/form'
 import { createRng, type Rng } from '../rules/rng'
+import { stepAllies, type Ally } from './allies'
 import { STEP, type Point } from './arena'
 import { stepAreas, type Area } from './areas'
 import { stepOrbits, type Orbit } from './behaviors/orbit'
@@ -81,6 +83,8 @@ export interface World {
   guards: Guard[]
   blasts: Blast[]
   echoes: Echo[]
+  allies: Ally[]
+  relics: RelicId[]
   buffs: [BuffSlot | null, BuffSlot | null]
   build: Build
   pools: { enemies: Pool<Enemy>; shots: Pool<Shot>; areas: Pool<Area>; coins: Pool<Coin> }
@@ -96,8 +100,9 @@ export function createWorld(setup: {
   wave: number
   seed: number
   buffs?: BuffLoadout
+  relics?: readonly RelicId[]
 }): World {
-  const { build, skills, wave, seed, buffs: [left, right] = [null, null] } = setup
+  const { build, skills, wave, seed, buffs: [left, right] = [null, null], relics = [] } = setup
   const world: World = {
     time: 0,
     wave,
@@ -122,6 +127,8 @@ export function createWorld(setup: {
     guards: [],
     blasts: [],
     echoes: [],
+    allies: [],
+    relics: [...relics],
     buffs: [left && readySlot(left), right && readySlot(right)],
     build,
     pools: { enemies: createPool(), shots: createPool(), areas: createPool(), coins: createPool() },
@@ -152,6 +159,7 @@ export function stepWorld(world: World, input: Input): void {
   stepEchoes(world)
   stepSkills(world)
   stepSummons(world)
+  stepAllies(world)
   stepOrbits(world)
   stepGuards(world)
   stepShots(world)
@@ -174,7 +182,15 @@ function clearWave(world: World): void {
   world.clearedHpRatio = world.hero.hp / world.hero.maxHp
   world.hero.hp = world.hero.maxHp
   collectAllCoins(world)
+  if (bossRelic(world)?.carried) world.collected += RELIC_GOLD
   removeHazards(world)
+}
+
+export function bossRelic({ wave, relics }: World): { relic: RelicDef; carried: boolean } | null {
+  const { boss } = waveDef(wave)
+  if (!boss) return null
+  const relic = relicOf(boss)
+  return { relic, carried: relics.includes(relic.id) }
 }
 
 function removeHazards(world: World): void {

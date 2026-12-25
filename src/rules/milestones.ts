@@ -1,5 +1,5 @@
 import { MILESTONES, STARTING_CHARACTERS, type UnlockCondition } from '../data/milestones'
-import type { ModeId } from '../data/types'
+import type { ModeId, RelicId } from '../data/types'
 
 export interface Settings {
   reduceFlash: boolean
@@ -9,7 +9,8 @@ export interface Settings {
 }
 
 export interface Progress {
-  version: 1
+  version: 2
+  relics: RelicId[]
   kills: number
   bestWave: Record<ModeId, number>
   wins: Record<string, ModeId[]>
@@ -23,10 +24,12 @@ export type RunEvent =
   | { type: 'ranked'; level: number }
   | { type: 'bossKilled'; hpRatio: number }
   | { type: 'won'; characterId: string; mode: ModeId }
+  | { type: 'relicFound'; relicId: RelicId }
 
 export function createProgress(): Progress {
   return {
-    version: 1,
+    version: 2,
+    relics: [],
     kills: 0,
     bestWave: { chinhTong: 0, dungHop: 0, loanVo: 0 },
     wins: {},
@@ -48,6 +51,9 @@ function record(progress: Progress, event: RunEvent): Progress {
       if (won.includes(event.mode)) return progress
       return { ...progress, wins: { ...progress.wins, [event.characterId]: [...won, event.mode] } }
     }
+    case 'relicFound':
+      if (progress.relics.includes(event.relicId)) return progress
+      return { ...progress, relics: [...progress.relics, event.relicId] }
     default:
       return progress
   }

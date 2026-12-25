@@ -3,6 +3,7 @@ import { STARTING_CHARACTERS } from '../data/milestones'
 import { MODE_IDS, type ModeId } from '../data/types'
 import { FINAL_WAVE } from '../data/waves'
 import { createProgress, type Progress, type Settings } from '../rules/milestones'
+import { isRecord, migrate } from './migrate'
 
 const SAVE_KEY = 'docBoGiangHo'
 
@@ -13,10 +14,6 @@ export type LoadWarning = 'corrupt' | 'unavailable' | null
 export interface Store {
   load(): { progress: Progress; warning: LoadWarning }
   save(progress: Progress): boolean
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isWonModes(value: unknown): boolean {
@@ -51,9 +48,10 @@ function isSettings(value: unknown): value is Settings {
 
 function isProgress(value: unknown): value is Progress {
   if (!isRecord(value)) return false
-  const { version, kills, bestWave, wins, unlocked, settings } = value
+  const { version, kills, bestWave, wins, unlocked, settings, relics } = value
   return (
-    version === 1 &&
+    version === 2 &&
+    Array.isArray(relics) &&
     isCount(kills) &&
     isRecord(bestWave) &&
     MODE_IDS.every((mode) => isCount(bestWave[mode], FINAL_WAVE)) &&
@@ -66,7 +64,7 @@ function isProgress(value: unknown): value is Progress {
 
 function parseProgress(text: string): Progress | null {
   try {
-    const value: unknown = JSON.parse(text)
+    const value = migrate(JSON.parse(text))
     return isProgress(value) ? value : null
   } catch {
     return null

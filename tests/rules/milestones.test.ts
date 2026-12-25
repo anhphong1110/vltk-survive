@@ -8,7 +8,8 @@ const unlockedBy = (event: RunEvent) => applyEvent(createProgress(), event).newl
 describe('createProgress', () => {
   it('starts with the three starting characters and default settings', () => {
     expect(createProgress()).toEqual({
-      version: 1,
+      version: 2,
+      relics: [],
       kills: 0,
       bestWave: { chinhTong: 0, dungHop: 0, loanVo: 0 },
       wins: {},

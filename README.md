@@ -51,7 +51,7 @@ Bấm đúp vào `dist/index.html` sẽ không chạy được, game cần đư�
 
 ## Tiến trình được lưu ở đâu
 
-Nhân vật đã mở, cột mốc và tùy chọn được lưu ngay trong trình duyệt (localStorage, mục `docBoGiangHo`), không gửi đi đâu. Mỗi trình duyệt và mỗi địa chỉ web có bản lưu riêng; xóa dữ liệu trang web là mất. Lượt chơi đang dở không được lưu: đóng hoặc tải lại trang là phải bắt đầu lượt mới. Đừng chơi ở hai thẻ cùng lúc: thẻ này có thể ghi đè tiến trình thẻ kia vừa lưu.
+Nhân vật đã mở, cột mốc, bảo vật và tùy chọn được lưu ngay trong trình duyệt (localStorage, mục `docBoGiangHo`), không gửi đi đâu. Mỗi trình duyệt và mỗi địa chỉ web có bản lưu riêng; xóa dữ liệu trang web là mất. Lượt chơi đang dở không được lưu: đóng hoặc tải lại trang là phải bắt đầu lượt mới. Đừng chơi ở hai thẻ cùng lúc: thẻ này có thể ghi đè tiến trình thẻ kia vừa lưu.
 
 ## Kiểm tra (dành cho người sửa game)
 

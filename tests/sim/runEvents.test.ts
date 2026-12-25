@@ -95,6 +95,6 @@ describe('sự kiện hết màn', () => {
     killBoss(world)
     world.time = STEP
 
-    expect(stepBattle(run, world, IDLE).map((event) => event.type)).toEqual(['kills', 'waveCleared', 'bossKilled', 'won'])
+    expect(stepBattle(run, world, IDLE).map((event) => event.type)).toEqual(['kills', 'waveCleared', 'bossKilled', 'relicFound', 'won'])
   })
 })

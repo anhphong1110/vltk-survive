@@ -25,6 +25,7 @@ describe('ván mới', () => {
       bindings: [null, null],
       worn: {},
       relics: [],
+      carriedRelic: null,
       shop: null,
       phase: 'battle',
       undo: [],

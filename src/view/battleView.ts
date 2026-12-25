@@ -2,7 +2,7 @@ import type { Scene } from 'phaser'
 import type { CharacterDef } from '../data/types'
 import type { Settings } from '../rules/milestones'
 import { viewRect, waveDef, type World } from '../sim/world'
-import { drawCoins, drawEnemies, drawHero, drawShadows } from './actors'
+import { drawAllies, drawCoins, drawEnemies, drawHero, drawShadows } from './actors'
 import { drawBirths } from './births'
 import { createDamageNumbers } from './damageNumbers'
 import { createEffects } from './effects'
@@ -84,6 +84,7 @@ export function createBattleView(
       drawCoins(corpses, world.coins)
       drawShadows(corpses, world.enemies)
       drawEnemies(enemies, world)
+      drawAllies(hero, world.allies)
       drawHero(hero, world, character, moving)
       drawSkills(skills, world, reduceFlash)
       effects.draw(skills, view, reduceFlash, lean)

@@ -1,8 +1,7 @@
-import { waveDef } from '../data/waves'
 import type { RunEvent } from '../rules/milestones'
 import { loadoutOf } from './loadout'
 import { FINAL_WAVE, type Run } from './run'
-import { stepWorld, type Input, type World } from './world'
+import { bossRelic, stepWorld, type Input, type World } from './world'
 
 export function stepBattle(run: Run, world: World, input: Input): RunEvent[] {
   const wasFighting = world.status === 'fighting'
@@ -21,7 +20,9 @@ function waveEndEvents({ mode, characterId }: Run, world: World): RunEvent[] {
   const events: RunEvent[] = [{ type: 'kills', count: world.kills }]
   if (status === 'dead') return events
   events.push({ type: 'waveCleared', wave, mode })
-  if (waveDef(wave).boss) events.push({ type: 'bossKilled', hpRatio: world.clearedHpRatio })
+  const won = bossRelic(world)
+  if (won) events.push({ type: 'bossKilled', hpRatio: world.clearedHpRatio })
+  if (won && !won.carried) events.push({ type: 'relicFound', relicId: won.relic.id })
   if (wave >= FINAL_WAVE) events.push({ type: 'won', characterId, mode })
   return events
 }

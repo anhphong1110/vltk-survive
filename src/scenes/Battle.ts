@@ -3,12 +3,12 @@ import { audio } from '../audio/engine'
 import { trackForWave } from '../audio/music'
 import { soundFor } from '../audio/sfx'
 import { characterById } from '../data/characters'
-import { STAGE } from '../data/stage'
 import type { Side } from '../rules/buffs'
-import { FINAL_WAVE, createBattle, finishWave, type Run } from '../sim/run'
+import { createBattle, finishWave, type Run } from '../sim/run'
 import { stepBattle } from '../sim/runEvents'
 import type { World } from '../sim/world'
 import { battleClick, battleKey, type BattleCommand, type BattleState } from '../view/battleKeys'
+import { battleMessage } from '../view/battleMessage'
 import { createBattleView, type BattleView } from '../view/battleView'
 import { createFrameBudget } from '../view/frameBudget'
 import { createInputState } from '../view/input'
@@ -58,7 +58,7 @@ export class Battle extends Scene {
     if (!this.loop.paused) this.budget.record(this.game.loop.rawDelta)
     this.trackPointer()
     this.loop.advance(delta)
-    this.view.draw(this.world, this.message(), this.budget.lean)
+    this.view.draw(this.world, battleMessage(this.world), this.budget.lean)
   }
 
   private trackPointer(): void {
@@ -70,16 +70,6 @@ export class Battle extends Scene {
 
   private get state(): BattleState {
     return { over: this.world.status !== 'fighting', paused: this.loop.paused }
-  }
-
-  private message(): string | null {
-    const { status, wave } = this.world
-    if (status === 'dead') return 'Bạn đã gục ngã\nNhấn Enter hoặc bấm chuột để xem kết quả'
-    if (status === 'cleared') {
-      const last = wave >= FINAL_WAVE || wave === STAGE.lastWave
-      return `Qua màn ${wave}!\nNhấn Enter hoặc bấm chuột để ${last ? 'xem kết quả' : 'vào trang Võ Công'}`
-    }
-    return null
   }
 
   private pause(): void {

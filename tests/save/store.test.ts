@@ -23,7 +23,8 @@ describe('createStore', () => {
   it('loads what it saved under the docBoGiangHo key', () => {
     const storage = memoryStorage()
     const progress: Progress = {
-      version: 1,
+      version: 2,
+      relics: ['hoPhuHacLam'],
       kills: 1234,
       bestWave: { chinhTong: 20, dungHop: 7, loanVo: 0 },
       wins: { bachSuong: ['chinhTong'] },
@@ -43,7 +44,7 @@ describe('createStore', () => {
 
   it.each([
     ['broken JSON', '{hỏng'],
-    ['another version', JSON.stringify({ ...valid, version: 2 })],
+    ['another version', JSON.stringify({ ...valid, version: 3 })],
     ['null', 'null'],
     ['a missing field', JSON.stringify({ version: 1 })],
     ['text kills', JSON.stringify({ ...valid, kills: '10' })],
