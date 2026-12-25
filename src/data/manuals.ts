@@ -39,7 +39,7 @@ export const MANUALS: readonly ManualDef[] = [
     `Lướt né để lại vệt điện ${seconds(phongLoiBo.duration)}, mỗi cú lướt đánh mỗi địch một lần.`,
     'Bấm Space để lướt.'),
   define('diHoa', 'Di Hoa Tiếp Mộc',
-    'Hạ địch đang mang ấn thì ấn chuyển sang địch gần đó.',
+    'Đòn chiêu hạ địch đang mang ấn thì ấn chuyển sang địch gần đó.',
     'Cần Lôi Ấn cùng Trấn Phù hoặc Lôi Trống.'),
   define('amDuong', 'Âm Dương Đảo Chuyển',
     `Sau Lôi Trống ${seconds(amDuong.delay)} có sóng ngược ${percent(amDuong.scale)}: kéo vào, Hút Vào thì đẩy ra.`,

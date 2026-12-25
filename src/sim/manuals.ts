@@ -35,6 +35,7 @@ export function triggerManuals(world: World, enemy: Enemy, hit: PrimaryHit): voi
   if (manuals.includes('nguLoi')) countThunder(world, enemy, hit.amount)
   if (manuals.includes('vanQuan') && hit.crit) splitBolt(world, enemy, hit.amount)
   if (manuals.includes('thienNhan')) uniteSkills(world, enemy, hit)
+  if (manuals.includes('diHoa')) passMark(world, enemy)
 }
 
 function zap(world: World, enemy: Enemy, amount: number): void {
@@ -81,16 +82,13 @@ function uniteSkills(world: World, enemy: Enemy, { skill, amount }: PrimaryHit):
   for (const target of world.grid.inCircle(x, y, radius)) zap(world, target, amount * scale)
 }
 
-export function passMarks(world: World): void {
-  if (!world.build.manuals.includes('diHoa')) return
-  for (const enemy of world.enemies) {
-    if (!enemy.dead || enemy.markTime === 0) continue
-    enemy.markTime = 0
-    const heir = living(world, enemy, MANUAL_TUNING.diHoa.reach).find((other) => other.markTime === 0)
-    if (!heir) continue
-    markEnemy(heir)
-    pushArc(world, enemy, [heir])
-  }
+function passMark(world: World, victim: Enemy): void {
+  if (!victim.dead || victim.markTime === 0) return
+  victim.markTime = 0
+  const heir = living(world, victim, MANUAL_TUNING.diHoa.reach).find((other) => other.markTime === 0)
+  if (!heir) return
+  markEnemy(heir)
+  pushArc(world, victim, [heir])
 }
 
 export function stepDashTrail(world: World): void {

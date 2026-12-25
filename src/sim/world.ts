@@ -24,7 +24,7 @@ import { stepFields, type Field } from './fields'
 import { createGrid, type Grid } from './grid'
 import { stepGuards, type Guard } from './guards'
 import { createHero, stepHero, type Hero } from './hero'
-import { createManualState, passMarks, stepDashTrail, type ManualState } from './manuals'
+import { createManualState, stepDashTrail, type ManualState } from './manuals'
 import { createPool, releaseWhere, type Pool } from './pool'
 import { separateEnemies } from './separation'
 import { shieldCapacity, stepShield } from './shield'
@@ -186,7 +186,6 @@ export function stepWorld(world: World, input: Input): void {
   stepBlasts(world)
   stepTelegraphs(world)
   stepCoins(world)
-  passMarks(world)
   releaseWhere(world.enemies, world.pools.enemies, (enemy) => enemy.dead)
   if (world.training) stepTraining(world)
   else if (isWaveOver(world)) clearWave(world)

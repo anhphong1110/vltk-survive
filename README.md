@@ -108,7 +108,7 @@ Qua màn 2 và màn 4, game mời tối đa 3 bí kíp hợp với bộ chiêu �
 | Ngũ Lôi Oanh Đỉnh | Cứ 5 lần chiêu trúng địch thì gọi thêm một tia sét | |
 | Lôi Đình Vạn Quân | Đòn chí mạng phân tia sang 2 địch gần đó | |
 | Phong Lôi Bộ | Lướt né để lại vệt điện | |
-| Di Hoa Tiếp Mộc | Hạ địch mang ấn thì ấn chuyển sang địch gần đó | Lôi Ấn và Trấn Phù hoặc Lôi Trống |
+| Di Hoa Tiếp Mộc | Đòn chiêu hạ địch mang ấn thì ấn chuyển sang địch gần đó | Lôi Ấn và Trấn Phù hoặc Lôi Trống |
 | Âm Dương Đảo Chuyển | Sau Lôi Trống có một sóng ngược chiều | Lôi Trống |
 | Thiên Nhân Hợp Nhất | Hai chiêu khác nhau cùng trúng một địch thì nổ lan | Ít nhất 2 chiêu |
 

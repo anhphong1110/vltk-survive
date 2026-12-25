@@ -195,16 +195,27 @@ describe('Di Hoa Tiếp Mộc', () => {
     return enemy
   }
 
-  test('hạ địch mang ấn thì ấn chuyển sang một địch gần đó', () => {
+  test('đòn chính hạ địch mang ấn thì ấn chuyển sang một địch gần đó', () => {
     const world = armed('diHoa', { skills: [['lienLoi', 4, 'loiAn']] })
     world.cooldowns = [999]
     const victim = marked(world, 0, 1)
     const near = dummy(world, 40, 60)
     const far = dummy(world, 400, 60)
-    strike(world, victim, 0, { secondary: true })
+    strike(world, victim)
     stepWorld(world, IDLE)
     expect(near.markTime).toBeGreaterThan(0)
     expect(far.markTime).toBe(0)
+  })
+
+  test.each([{ secondary: true }, { burst: true }])('đòn phụ hoặc vụ nổ hạ địch thì không chuyển ấn %o', (extra) => {
+    const world = armed('diHoa', { skills: [['lienLoi', 4, 'loiAn']] })
+    world.cooldowns = [999]
+    const victim = marked(world, 0, 1)
+    const near = dummy(world, 40, 60)
+    strike(world, victim, 0, extra)
+    stepWorld(world, IDLE)
+    expect(victim.dead).toBe(true)
+    expect(near.markTime).toBe(0)
   })
 
   test('ấn đã kích nổ thì không chuyển', () => {
