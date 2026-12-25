@@ -8,16 +8,16 @@ const HALO_FROM_TIER = 2
 const FRAME = { width: 56, height: 64, feetY: 58 }
 const FEET_BELOW_HERO = 9
 
-function drum(pen: Pen, accent: string): void {
+function drum(pen: Pen): void {
   oval(pen, -9, 0, 19, 25, { fill: '#6e3b1c' })
   shape(pen, 'M-9,-25 L2,-25 Q21,-23 21,0 Q21,23 2,25 L-9,25 Z', { fill: '#a5341f' })
   oval(pen, -9, 0, 17, 23, { fill: '#ead9ae' })
-  oval(pen, -9, 0, 12, 17, { line: accent, width: 2 })
+  oval(pen, -9, 0, 12, 17, { line: '#b98d3c', width: 2 })
   shape(pen, 'M-14,-4 L-6,-8 L-9,0 L-3,0 L-12,10 L-10,3 L-16,3 Z', { fill: '#b8452c', line: null })
   for (const [x, y] of [[4, -17], [8, -6], [8, 6], [4, 17]]) circle(pen, x, y, 1.8, { fill: '#f0cf78', line: null })
 }
 
-function drumOnBack(pen: Pen, { facing, chest }: Rig, accent: string): void {
+function drumOnBack(pen: Pen, { facing, chest }: Rig): void {
   pen.save()
   if (facing === 'front') {
     pen.translate(chest.x - 27, chest.y - 2)
@@ -25,7 +25,7 @@ function drumOnBack(pen: Pen, { facing, chest }: Rig, accent: string): void {
   } else {
     pen.translate(chest.x + 9, chest.y)
   }
-  drum(pen, accent)
+  drum(pen)
   pen.restore()
 }
 
@@ -33,10 +33,10 @@ function mallet(pen: Pen, { x, y, angle }: Hand, { tier }: Look): void {
   pen.save()
   pen.translate(x, y)
   pen.rotate(((-42 - angle) * Math.PI) / 180)
-  stroke(pen, 'M-9,11 L13,-16', OUTLINE, 7)
-  stroke(pen, 'M-9,11 L13,-16', SHAFT_BY_TIER[tier], 4)
-  circle(pen, -11, 13, 7, { fill: '#b8452c' })
-  if (tier >= HALO_FROM_TIER) halo(pen, -11, 13, 18, SHAFT_BY_TIER[tier])
+  stroke(pen, 'M-8,8 L14,-18', OUTLINE, 7)
+  stroke(pen, 'M-8,8 L14,-18', SHAFT_BY_TIER[tier], 4)
+  circle(pen, -10, 10, 6, { fill: '#b8452c' })
+  if (tier >= HALO_FROM_TIER) halo(pen, -10, 10, 18, SHAFT_BY_TIER[tier])
   pen.restore()
 }
 
@@ -58,11 +58,13 @@ function outfitOf(look: Look): Outfit {
     trousers: '#4a3640',
     boots: '#2c2029',
     behind(pen, rig) {
-      if (rig.facing === 'front') drumOnBack(pen, rig, look.accent)
+      if (rig.facing === 'front') drumOnBack(pen, rig)
+    },
+    backGrip(pen, rig) {
       mallet(pen, rig.backHand, look)
     },
     front(pen, rig) {
-      if (rig.facing === 'back') drumOnBack(pen, rig, look.accent)
+      if (rig.facing === 'back') drumOnBack(pen, rig)
       topknot(pen)
     },
   }
@@ -73,7 +75,7 @@ export const TRUONG_CO: Figure = {
   height: FRAME.height,
   originY: (FRAME.feetY - FEET_BELOW_HERO) / FRAME.height,
   facings: ['front', 'back'],
-  motions: ['idle', 'run', 'dash', 'cast'],
+  motions: ['idle', 'run', 'dash', 'cast', 'runCast'],
   paint(pen, frame, look) {
     const { motion, facing, index } = parseFrame(frame)
     pen.save()

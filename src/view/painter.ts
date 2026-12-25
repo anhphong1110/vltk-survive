@@ -34,6 +34,7 @@ export function createPainter(scene: Scene, depth: number, { glow = false, fixed
       const texture = glyph ? GLYPH_ATLAS : shape
       nextImage(texture)
         .setTexture(texture, glyph ? shape : undefined)
+        .setFlipX(false)
         .setOrigin(0.5)
         .setPosition(x, y)
         .setDisplaySize(width, height)

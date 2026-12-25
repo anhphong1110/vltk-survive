@@ -1,10 +1,10 @@
 import type { Pen } from '../pen'
 
-export type Motion = 'idle' | 'run' | 'dash' | 'cast'
+export type Motion = 'idle' | 'run' | 'dash' | 'cast' | 'runCast'
 export type Facing = 'front' | 'back'
 export type FrameKey = `${Motion}-${Facing}/${number}`
 
-export const MOTION_FRAMES: Record<Motion, number> = { idle: 4, run: 8, dash: 1, cast: 3 }
+export const MOTION_FRAMES: Record<Motion, number> = { idle: 4, run: 8, dash: 1, cast: 3, runCast: 8 }
 
 export interface Look {
   accent: string

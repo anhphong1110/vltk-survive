@@ -7,7 +7,7 @@ import { isDashing } from '../sim/hero'
 import type { Coin, Enemy, World } from '../sim/world'
 import { COLORS, ELEMENT_COLORS } from './colors'
 import type { Painter } from './painter'
-import { enemyFrame, heroFigure, heroFrame, heroMotion } from './sprites'
+import { enemyFrame, heroFigure, heroFrame, heroMotion, type Turn } from './sprites'
 
 export function drawCoins(painter: Painter, coins: readonly Coin[]): void {
   for (const { x, y } of coins) painter.draw('diamond', x, y, 6, 8, COLORS.silver)
@@ -47,14 +47,14 @@ export function drawHero(
   painter: Painter,
   world: World,
   character: CharacterDef,
-  { moving, castAt }: { moving: boolean; castAt: number },
+  { moving, castAt, turn }: { moving: boolean; castAt: number; turn: Turn },
 ): void {
-  const { x, y, radius, heading, aim, shield } = world.hero
+  const { x, y, radius, heading, shield } = world.hero
   const color = ELEMENT_COLORS[elementOfSect(character.sect)]
   const dashing = isDashing(world.hero)
   const sinceCast = world.time - castAt
   const motion = heroMotion({ dashing, moving, sinceCast })
-  const { frame, flip } = heroFrame(aim.dir, motion, motion === 'cast' ? sinceCast : world.time)
+  const { frame, flip } = heroFrame(turn, motion, motion === 'cast' ? sinceCast : world.time)
   const look = { originY: heroFigure(character.id).originY, scale: 1 / BAKE_SCALE, flip }
   painter.draw('glow', x, y + radius - 1, 52, 24, color, 0.4)
   painter.draw('disc', x, y + radius - 1, 24, 9, COLORS.black, 0.5)

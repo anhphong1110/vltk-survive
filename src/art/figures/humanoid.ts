@@ -30,6 +30,7 @@ export interface Outfit {
   trousers: string
   boots: string
   behind(pen: Pen, rig: Rig): void
+  backGrip(pen: Pen, rig: Rig): void
   front(pen: Pen, rig: Rig): void
 }
 
@@ -85,9 +86,9 @@ function armJoints(shoulder: Point, { upper, lower }: Limb): { elbow: Point; wri
 
 function arm(pen: Pen, shoulder: Point, pose: Limb, outfit: Outfit, sleeve: string | CanvasGradient, skin: string): void {
   const { elbow, wrist, hand } = armJoints(shoulder, pose)
-  tube(pen, [shoulder, elbow, wrist], [9, 9, 11], sleeve)
-  tube(pen, [reach(wrist, -5, pose.lower), reach(wrist, 1, pose.lower)], [11.5, 11.5], outfit.trim)
-  circle(pen, hand.x, hand.y, 7, { fill: skin })
+  tube(pen, [shoulder, elbow, wrist], [10, 13.5, 11], sleeve)
+  tube(pen, [reach(wrist, -5, pose.lower), reach(wrist, 1, pose.lower)], [12.5, 12.5], outfit.trim)
+  circle(pen, hand.x, hand.y, 6.5, { fill: skin })
 }
 
 function leg(pen: Pen, hip: Point, pose: Limb, outfit: Outfit, toe: 1 | -1): void {
@@ -115,7 +116,10 @@ function skirt(pen: Pen, pose: Pose, outfit: Outfit): void {
   })
   stroke(pen, `M${-32 + rear},33 Q${-16 + rear / 2},40 -4,35`, outfit.trim, 3)
   stroke(pen, `M13,35 Q26,36 ${36 + fore},25`, outfit.trim, 3)
+  pen.save()
+  pen.globalAlpha = 0.8
   stroke(pen, `M-13,0 Q-15,14 ${-21 + rear / 2},30 M17,2 Q20,12 ${26 + fore / 2},25`, dark, 2)
+  pen.restore()
 }
 
 function torso(pen: Pen, facing: Facing, outfit: Outfit): void {
@@ -200,6 +204,7 @@ export function drawHumanoid(pen: Pen, pose: Pose, facing: Facing, outfit: Outfi
   onTorso(() => {
     outfit.behind(pen, rig)
     arm(pen, SHOULDERS.back, pose.backArm, outfit, outfit.robe.dark, outfit.skin.dark)
+    outfit.backGrip(pen, rig)
   })
   leg(pen, { x: HIPS.back, y: hipY }, pose.back, outfit, pose.heelTurned ? -1 : 1)
   leg(pen, { x: HIPS.front, y: hipY }, pose.front, outfit, 1)

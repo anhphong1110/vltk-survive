@@ -6,16 +6,13 @@ export interface Mark {
   points: Point[]
   style: string
   alpha: number
+  round: boolean
 }
 
 type Matrix = [number, number, number, number, number, number]
 
-const CORNERS = [
-  [-1, 0],
-  [1, 0],
-  [0, -1],
-  [0, 1],
-]
+const RIM = Array.from({ length: 16 }, (_, step) => [Math.cos((step / 8) * Math.PI), Math.sin((step / 8) * Math.PI)])
+const SAMPLES_PER_UNIT = 3
 
 function gradient(type: 'linear' | 'radial') {
   const stops: string[] = []
@@ -26,6 +23,7 @@ export function recordPen(draw: (pen: Pen) => void): Mark[] {
   const marks: Mark[] = []
   let matrix: Matrix = [1, 0, 0, 1, 0, 0]
   let path: Point[] = []
+  let round = false
   const saved: { matrix: Matrix; alpha: number }[] = []
 
   const place = (x: number, y: number): Point => {
@@ -40,7 +38,7 @@ export function recordPen(draw: (pen: Pen) => void): Mark[] {
     matrix = [p * a + r * b, q * a + s * b, p * c + r * d, q * c + s * d, p * e + r * f + t, q * e + s * f + u]
   }
   const mark = (kind: Mark['kind'], style: unknown) =>
-    marks.push({ kind, points: [...path], style: String(style), alpha: pen.globalAlpha })
+    marks.push({ kind, points: [...path], style: String(style), alpha: pen.globalAlpha, round })
 
   const pen: Pen = {
     fillStyle: '#000000',
@@ -60,13 +58,15 @@ export function recordPen(draw: (pen: Pen) => void): Mark[] {
     rotate: (angle) => transform(Math.cos(angle), Math.sin(angle), -Math.sin(angle), Math.cos(angle), 0, 0),
     beginPath: () => {
       path = []
+      round = false
     },
     closePath: () => {},
     moveTo: add,
     lineTo: add,
     quadraticCurveTo: add,
     ellipse: (x: number, y: number, rx: number, ry: number) => {
-      for (const [dx, dy] of CORNERS) add(x + dx * rx, y + dy * ry)
+      round = true
+      for (const [dx, dy] of RIM) add(x + dx * rx, y + dy * ry)
     },
     fill: () => void mark('fill', pen.fillStyle),
     stroke: () => void mark('stroke', pen.strokeStyle),
@@ -75,6 +75,42 @@ export function recordPen(draw: (pen: Pen) => void): Mark[] {
   }
   draw(pen)
   return marks
+}
+
+function covers(points: readonly Point[], x: number, y: number): boolean {
+  let inside = false
+  for (let index = 0, last = points.length - 1; index < points.length; last = index++) {
+    const a = points[index]
+    const b = points[last]
+    if (a.y > y !== b.y > y && x < a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x)) inside = !inside
+  }
+  return inside
+}
+
+export function visibleSamples(marks: readonly Mark[], width: number, height: number): (Mark | undefined)[] {
+  const solid = marks.filter((mark) => mark.kind === 'fill' && !mark.style.startsWith('radial'))
+  const samples = new Array<Mark | undefined>(width * height * SAMPLES_PER_UNIT ** 2)
+  const columns = width * SAMPLES_PER_UNIT
+  for (const mark of solid) {
+    const { left, right, top, bottom } = boundsOf([mark])
+    for (let row = Math.floor(top * SAMPLES_PER_UNIT); row < bottom * SAMPLES_PER_UNIT; row++) {
+      for (let column = Math.floor(left * SAMPLES_PER_UNIT); column < right * SAMPLES_PER_UNIT; column++) {
+        const x = (column + 0.5) / SAMPLES_PER_UNIT
+        const y = (row + 0.5) / SAMPLES_PER_UNIT
+        if (covers(mark.points, x, y)) samples[row * columns + column] = mark
+      }
+    }
+  }
+  return samples
+}
+
+export function luminanceOf(style: string): number {
+  const colors = style.match(/#[0-9a-f]{6}/gi)!
+  const total = colors.reduce((sum, color) => {
+    const value = Number.parseInt(color.slice(1), 16)
+    return sum + 0.299 * (value >> 16) + 0.587 * ((value >> 8) & 255) + 0.114 * (value & 255)
+  }, 0)
+  return total / colors.length
 }
 
 export function boundsOf(marks: readonly Mark[]) {

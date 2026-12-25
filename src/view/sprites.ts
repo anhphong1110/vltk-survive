@@ -4,7 +4,7 @@ import { shardKey } from '../art/effects/shatter'
 import { ENEMY_ART } from '../art/enemies'
 import { HERO_FIGURES } from '../art/figures'
 import { bakeFigure } from '../art/figures/bake'
-import { frameKey, MOTION_FRAMES, type Figure, type FrameKey, type Look, type Motion } from '../art/figures/types'
+import { frameKey, MOTION_FRAMES, type Facing, type Figure, type FrameKey, type Look, type Motion } from '../art/figures/types'
 import { ELEMENT_COLORS, ELEMENT_EYES } from '../art/palette'
 import type { AnimKey, Side } from '../art/pixels'
 import { gearById } from '../data/gear'
@@ -15,8 +15,10 @@ import type { Point } from '../sim/arena'
 import type { Enemy } from '../sim/enemies'
 
 const ENEMY_FPS = 8
-const FPS: Record<Motion, number> = { idle: 5, run: 14, dash: 1, cast: 15 }
+const RUN_FPS = 14
+const FPS: Record<Motion, number> = { idle: 5, run: RUN_FPS, dash: 1, cast: 15, runCast: RUN_FPS }
 export const CAST_SECONDS = MOTION_FRAMES.cast / FPS.cast
+const TURN_MARGIN = 0.1
 const TIERS: Record<Rarity, Look['tier']> = { thuong: 1, quy: 2, hiem: 3 }
 
 export function heroFigure(id: CharacterId): Figure {
@@ -45,22 +47,29 @@ export function bakeEnemies(scene: Scene): void {
   }
 }
 
-export function sideOf({ x, y }: Point): Side {
-  if (Math.abs(x) >= Math.abs(y)) return x < 0 ? 'left' : 'right'
-  return y < 0 ? 'up' : 'down'
+export interface Turn {
+  facing: Facing
+  flip: boolean
+}
+
+export const FRONT_TURN: Turn = { facing: 'front', flip: false }
+
+export function heroTurn({ x, y }: Point, previous: Turn): Turn {
+  const backMargin = previous.facing === 'back' ? -TURN_MARGIN : TURN_MARGIN
+  const flipMargin = previous.flip ? -TURN_MARGIN : TURN_MARGIN
+  return { facing: -y - Math.abs(x) > backMargin ? 'back' : 'front', flip: -x > flipMargin }
 }
 
 export function heroMotion({ dashing, moving, sinceCast }: { dashing: boolean; moving: boolean; sinceCast: number }): Motion {
   if (dashing) return 'dash'
-  if (sinceCast < CAST_SECONDS) return 'cast'
+  if (sinceCast < CAST_SECONDS) return moving ? 'runCast' : 'cast'
   return moving ? 'run' : 'idle'
 }
 
-export function heroFrame(aim: Point, motion: Motion, time: number): { frame: FrameKey; flip: boolean } {
-  const facing = sideOf(aim) === 'up' ? 'back' : 'front'
+export function heroFrame({ facing, flip }: Turn, motion: Motion, time: number): { frame: FrameKey; flip: boolean } {
   const elapsed = Math.floor(time * FPS[motion])
   const index = motion === 'cast' ? Math.min(elapsed, MOTION_FRAMES.cast - 1) : elapsed % MOTION_FRAMES[motion]
-  return { frame: frameKey(motion, facing, index), flip: aim.x < 0 }
+  return { frame: frameKey(motion, facing, index), flip }
 }
 
 export function enemyFrame(enemy: Enemy, target: Point, time: number): string {

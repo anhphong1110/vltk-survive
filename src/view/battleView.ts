@@ -13,7 +13,7 @@ import { createScenery } from './scenery'
 import { shakeFor } from './shake'
 import { bakeShapes } from './shapes'
 import { drawEnemyAttacks, drawSkills } from './skills'
-import { bakeEnemies, bakeHero } from './sprites'
+import { bakeEnemies, bakeHero, FRONT_TURN, heroTurn } from './sprites'
 import { drawTelegraphs } from './telegraphs'
 
 export interface BattleView {
@@ -63,6 +63,7 @@ export function createBattleView(
   let previous = { x: 0, y: 0 }
   let moving = false
   let castAt = -Infinity
+  let turn = FRONT_TURN
 
   return {
     step(world) {
@@ -90,7 +91,8 @@ export function createBattleView(
       drawShadows(corpses, world.enemies)
       drawEnemies(enemies, world)
       drawAllies(hero, world.allies)
-      drawHero(hero, world, character, { moving, castAt })
+      turn = heroTurn(world.hero.aim.dir, turn)
+      drawHero(hero, world, character, { moving, castAt, turn })
       drawSkills(skills, world, reduceFlash)
       effects.draw(skills, view, reduceFlash, lean)
       effects.drawHostile(enemyAttacks, reduceFlash)

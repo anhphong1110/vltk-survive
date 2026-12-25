@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { ENEMY_ART } from '../../src/art/enemies'
+import { HERO_FIGURES } from '../../src/art/figures'
+import { luminanceOf, recordPen, visibleSamples } from './penRecorder'
 import { ELEMENT_EYES } from '../../src/art/palette'
 import { ANIM_KEYS, ANIM_LENGTHS, CLEAR, INK, type PixelSprite } from '../../src/art/pixels'
 import { SCENERY_ART } from '../../src/art/scenery'
@@ -235,7 +237,7 @@ describe.each(SCENES)('cảnh %s', (id) => {
     expect(again.data.every((value, index) => value === first[index])).toBe(true)
   })
 
-  test('nền tối hơn hẳn quái', () => {
+  test('nền tối hơn hẳn nhân vật và quái', () => {
     const { data } = paintedScene(id)
     let ground = 0
     for (let index = 0; index < data.length; index += 4) {
@@ -246,6 +248,12 @@ describe.each(SCENES)('cảnh %s', (id) => {
       const lit = [...sprite.frames['idle-down'][0].join('')].map((pixel) => sprite.palette[pixel]).filter((color) => color.startsWith('#'))
       const actor = lit.reduce((sum, color) => sum + luminance(color), 0) / lit.length
       expect(ground, actorId).toBeLessThan(actor * 0.7)
+    }
+    for (const [heroId, figure] of Object.entries(HERO_FIGURES)) {
+      const marks = recordPen((pen) => figure.paint(pen, 'idle-front/0', { accent: '#d99a2b', tier: 0 }))
+      const lit = visibleSamples(marks, figure.width, figure.height).flatMap((mark) => (mark ? [luminanceOf(mark.style)] : []))
+      const actor = lit.reduce((sum, value) => sum + value, 0) / lit.length
+      expect(ground, heroId).toBeLessThan(actor * 0.7)
     }
   })
 })
