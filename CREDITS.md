@@ -11,6 +11,7 @@ Toàn bộ hình trong game là bản gốc của dự án, không dùng bộ h�
 
 - [Bamboo Forest Basic Tiles](https://momongaa.itch.io/bamboo-forest-basic-tiles) của MOMONGA, CC0 1.0: hình nhìn ngang.
 - [[LPC] bamboo, cave rocks, misc. objects](https://opengameart.org/content/lpc-bamboo-cave-rocks-misc-objects) của tapatilorenzo, CC0: chủ yếu là vật trong hang, tre quá ít.
+- Hiệu ứng chiêu Huyền Lôi trong `public/assets/art/con-lon` vẽ lại bằng mã ở `tools/con-lon-art`, mô phỏng dáng chiêu phái Côn Lôn của Võ Lâm Truyền Kỳ. Game không kèm hình gốc nào. Chữ và nét bùa dùng phông Droid Sans Fallback (Apache 2.0).
 
 ## Nhạc
 

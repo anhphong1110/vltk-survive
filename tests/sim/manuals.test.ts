@@ -262,7 +262,7 @@ describe('Âm Dương Đảo Chuyển', () => {
     return { world, enemy }
   }
 
-  test('sau sóng trống có một sóng ngược kéo địch vào, sát thương nhỏ hơn', () => {
+  test('sau cuồng phong có một sóng ngược kéo địch vào, sát thương nhỏ hơn', () => {
     const { world, enemy } = drum('amDuong')
     const first = lost(enemy)
     const gap = enemy.y - world.hero.y
@@ -273,7 +273,7 @@ describe('Âm Dương Đảo Chuyển', () => {
     expect(record(world, 1).filter((event) => event.type === 'cast')).toEqual([])
   })
 
-  test('sóng Hút Vào thì sóng ngược đẩy ra', () => {
+  test('sóng Cửu Thiên Cương Phong thì sóng ngược đẩy ra', () => {
     const { world, enemy } = drum('amDuong', 'hutVao')
     const gap = enemy.y - world.hero.y
     record(world, 1)

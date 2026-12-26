@@ -3,7 +3,7 @@ import type { Point } from '../../src/sim/arena'
 export type Spell = 'lienLoi' | 'thienKiep'
 
 export const SPELLS: readonly Spell[] = ['lienLoi', 'thienKiep']
-export const SPELL_NAMES: Record<Spell, string> = { lienLoi: 'Liên Lôi', thienKiep: 'Thiên Kiếp' }
+export const SPELL_NAMES: Record<Spell, string> = { lienLoi: 'Thiên Tế Tấn Lôi', thienKiep: 'Lôi Động Cửu Thiên' }
 export const SPELL_LENGTH = 1.1
 
 export interface Beat {

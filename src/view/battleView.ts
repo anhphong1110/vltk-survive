@@ -8,6 +8,8 @@ import type { Settings } from '../rules/milestones'
 import { viewRect, type World } from '../sim/world'
 import { drawAllies, drawCoins, drawEnemies, drawHero, drawShadows } from './actors'
 import { drawBirths } from './births'
+import { dimmedLayers } from './clips'
+import { drawConLonStates } from './conLonStates'
 import { createDamageNumbers } from './damageNumbers'
 import { createEffects } from './effects'
 import { createHeroPose } from './heroPose'
@@ -40,10 +42,12 @@ const DEPTH = {
   floor: 0,
   corpses: 1,
   groundSpells: 1.5,
+  groundGlow: 1.6,
   enemies: 2,
   auras: 2.5,
   hero: 3,
   airSpells: 3.5,
+  airGlow: 3.6,
   skills: 4,
   numbers: 5,
   enemyAttacks: 6,
@@ -73,14 +77,16 @@ export function createBattleView(
   const scenery = createScenery(scene, DEPTH.floor)
   const corpses = createPainter(scene, DEPTH.corpses)
   const groundSpells = createPainter(scene, DEPTH.groundSpells)
+  const groundGlow = createPainter(scene, DEPTH.groundGlow, { glow: true })
   const enemies = createPainter(scene, DEPTH.enemies)
   const auras = createPainter(scene, DEPTH.auras, { glow: true })
   const hero = createPainter(scene, DEPTH.hero)
   const airSpells = createPainter(scene, DEPTH.airSpells)
+  const airGlow = createPainter(scene, DEPTH.airGlow, { glow: true })
   const skills = createPainter(scene, DEPTH.skills, { glow: true })
   const enemyAttacks = createPainter(scene, DEPTH.enemyAttacks)
   const telegraphs = createPainter(scene, DEPTH.telegraphs)
-  const layers = [corpses, groundSpells, enemies, auras, hero, airSpells, skills, enemyAttacks, telegraphs]
+  const layers = [corpses, groundSpells, groundGlow, enemies, auras, hero, airSpells, airGlow, skills, enemyAttacks, telegraphs]
   const effects = createEffects(figure)
   const spells = createSpellArt(figure)
   const numbers = createDamageNumbers(scene, DEPTH.numbers, figure)
@@ -94,7 +100,7 @@ export function createBattleView(
     step(world) {
       heroPose.step(world)
       effects.tick()
-      spells.tick(world.hero)
+      spells.tick()
       numbers.tick()
       const tip = staffTip(heroPose.pose(world, tier), world.hero)
       const delays = repeatDelays(world)
@@ -125,7 +131,9 @@ export function createBattleView(
       const density = densityAt(densityOf(world.enemies.length, lean), world.time)
       drawBuffAuras(dimmed(auras, density.alpha), feet, world.hero.radius, buffs, world.time, reduceFlash, density.particles)
       drawHero(hero, world, character, heroPose.pose(world, tier))
-      spells.draw(dimmed(groundSpells, density.alpha), dimmed(airSpells, density.alpha), reduceFlash, lean)
+      const spellLayers = dimmedLayers({ ground: groundSpells, air: airSpells, groundGlow, airGlow }, density.alpha)
+      drawConLonStates(spellLayers, world, figure, reduceFlash, lean)
+      spells.draw(spellLayers, world.hero, reduceFlash, lean)
       const faded = dimmed(skills, density.alpha)
       drawSkills(faded, world, reduceFlash)
       effects.draw(faded, view, reduceFlash, lean, density.particles)

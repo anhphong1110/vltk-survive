@@ -141,9 +141,9 @@ export function renderCampaign(gallery: Gallery, host: HTMLElement) {
     host.replaceChildren(
       el('div', { className: 'bar' }, ...SCREENS.map(name => button(name, () => { screen = name; draw() }, { ariaPressed: String(name === screen) }))),
       el('div', { className: 'bar' },
-        'Đã học ngoài Liên Lôi:',
+        'Đã học ngoài Thiên Tế Tấn Lôi:',
         ...OPTIONAL.map(id => check(nameOf(id), journey.learned.includes(id), learn(journey, id))),
-        check('Lôi Ấn', journey.marked, marked => gallery.journey.set({ marked })),
+        check('Túy Tiên Tá Cốt', journey.marked, marked => gallery.journey.set({ marked })),
       ),
       el('div', { className: 'bar' }, 'Mốc nghỉ:', ...waves.map(n => button(`Sau ải ${n}`, () => { wave = n; screen = 'Nghỉ'; draw() }, { ariaPressed: String(n === wave) }))),
       el('div', { className: 'screen' }, ...body(journey)),

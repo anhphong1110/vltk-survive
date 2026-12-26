@@ -1,7 +1,8 @@
 import type { Scene } from 'phaser'
 import { describe, expect, test, vi } from 'vitest'
 import frames from '../../public/assets/art/hero/frames.json'
-import { heroCell, layers, staffTip, useHeroFrames, type Pose } from '../../src/art/figures/hero'
+import { BOOKS } from '../../src/art/effects/flipbook'
+import { heroCell, HIP_ABOVE_CENTER, layers, staffTip, useHeroFrames, type Pose } from '../../src/art/figures/hero'
 import { DIRS } from '../../src/art/figures/motion'
 import { loadArt } from '../../src/art/load'
 import { SCARF_COLORS } from '../../src/art/palette'
@@ -25,13 +26,14 @@ import { recordDraws } from '../art/recorder'
 import { armedWorld, dummy } from '../sim/arena'
 import { IDLE } from '../sim/setup'
 import { layoutScene } from './layoutScene'
+import { layersOf } from './spellLayers'
 
 vi.mock('phaser', () => ({ BlendModes: { ADD: 1 } }))
 
 useHeroFrames(frames)
 
 const TRUONG_CO = CHARACTERS.find(({ id }) => id === 'truongCo')!
-const CASTS = 'pilot/casts.png'
+const isConLon = ({ texture }: Placed) => texture.startsWith('con-lon/')
 const ROOT = '../../public/assets/art/'
 const shipped = new Set(
   Object.keys(import.meta.glob('../../public/assets/art/**/*.{png,webp,json}')).map((path) => path.slice(ROOT.length)),
@@ -256,19 +258,22 @@ function firstCast(skillId: string) {
   throw new Error('không ra chiêu')
 }
 
-describe.each(['lienLoi', 'thienKiep'])('phép %s', (skillId) => {
-  test('tia mở đầu phát từ đầu trượng, cảnh báo nằm trên phép', () => {
+describe.each(['lienLoi', 'tranPhu', 'loiTrong', 'thienKiep'])('phép %s', (skillId) => {
+  test('hào quang tụ quanh người, tia sét phát từ đầu trượng, cảnh báo nằm trên phép', () => {
     const { world, view, shown } = firstCast(skillId)
     spawnTelegraph(world, {
       shape: 'circle', x: world.hero.x, y: world.hero.y, size: 40, duration: 5, damage: 5, attacker: world.enemies[0],
     })
     view.draw(world, null, false)
-    const spells = shown().filter(({ texture }) => texture === CASTS)
-    const row = skillId === 'lienLoi' ? 0 : 3
-    const start = spells.find(({ frame }) => frame === row)!
-    const pose: Pose = { aim: 0, step: null, motion: 'cast', seconds: 0, tier: 0 }
-    const tip = staffTip(pose, world.hero)
-    expect([start.x, start.y]).toEqual([tip.x, tip.y])
+    const spells = shown().filter(isConLon)
+    const aura = spells.find(({ texture }) => texture === BOOKS.cast.key)!
+    expect([aura.x, aura.y]).toEqual([world.hero.x, world.hero.y - HIP_ABOVE_CENTER])
+    if (skillId === 'lienLoi') {
+      const pose: Pose = { aim: 0, step: null, motion: 'cast', seconds: 0, tier: 0 }
+      const tip = staffTip(pose, world.hero)
+      const spark = spells.find(({ texture }) => texture === BOOKS.burst.key)!
+      expect([spark.x, spark.y]).toEqual([tip.x, tip.y])
+    }
     const warnings = shown().filter(({ tint, depth }) => tint === COLORS.danger && depth > 0)
     expect(warnings.length).toBeGreaterThan(0)
     expect(Math.min(...warnings.map(({ depth }) => depth))).toBeGreaterThan(Math.max(...spells.map(({ depth }) => depth)))
@@ -278,8 +283,8 @@ describe.each(['lienLoi', 'thienKiep'])('phép %s', (skillId) => {
 test('vòng hộ thể đi theo nhân vật', () => {
   const spells = createSpellArt(heroFigure('truongCo'))
   spells.add({ type: 'buff', x: 0, y: 0, id: 'hoThanPhu' }, { x: 0, y: 0 }, { x: 0, y: 0 })
-  spells.tick({ x: 50, y: 0 })
-  const drawn = recordDraws((painter) => spells.draw(painter, painter, false, false))
+  spells.tick()
+  const drawn = recordDraws((painter) => spells.draw(layersOf(painter), { x: 50, y: 0 }, false, false))
   expect(drawn.map(({ x }) => x)).toContain(50)
 })
 
@@ -294,7 +299,7 @@ test('chiêu lặp của Song Đao Khuyết hiện sau đòn gốc một nhịp'
     world.events = []
     for (let step = 0; step < steps; step++) view.step(world)
     view.draw(world, null, false)
-    return shown().filter(({ texture }) => texture === CASTS).length
+    return shown().filter(isConLon).length
   }
   expect(strikes([cast, cast], 0)).toBe(strikes([cast], 0))
   expect(strikes([cast, cast], 12)).toBeGreaterThan(strikes([cast], 12))

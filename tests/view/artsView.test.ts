@@ -11,7 +11,7 @@ describe('trang Võ Công', () => {
     const view = artsView(inShop({ exp: 100 }))
     expect(view.slots).toHaveLength(9)
     expect(slot(view, 'root')).toMatchObject({
-      name: 'Liên Lôi',
+      name: 'Thiên Tế Tấn Lôi',
       kind: 'Chiêu gốc',
       rank: '1/10',
       current: 'Sát thương 14 · hồi 1,3 giây · phạm vi 170 · số lượng 5',
@@ -25,7 +25,7 @@ describe('trang Võ Công', () => {
 
   test('câu điều kiện thiếu', () => {
     const view = artsView(inShop())
-    expect(slot(view, 'skillA').missing).toBe('Cần Liên Lôi cấp 4')
+    expect(slot(view, 'skillA').missing).toBe('Cần Thiên Tế Tấn Lôi cấp 4')
     expect(slot(view, 'ultimate').missing).toBe('Cần Dư Âm hoặc Dẫn Lôi cấp 2')
   })
 
@@ -55,7 +55,7 @@ describe('trang Võ Công', () => {
 
   test('nút hoàn lại nêu đúng ô và cấp sẽ bị bỏ', () => {
     const run = learn(learn(inShop({ exp: 1000 }), 'root')!, 'root')!
-    expect(artsView(run).undo).toEqual({ slot: 'root', label: 'Hoàn lại Liên Lôi cấp 3' })
+    expect(artsView(run).undo).toEqual({ slot: 'root', label: 'Hoàn lại Thiên Tế Tấn Lôi cấp 3' })
     expect(artsView(inShop()).undo).toBeNull()
   })
 
@@ -64,9 +64,9 @@ describe('trang Võ Công', () => {
     const root = slot(artsView(run), 'root')
     expect(root).toMatchObject({ canLearn: true, pick: 'learn', variant: null })
     expect(root.options.map((option) => [option.name, option.chosen])).toEqual([
-      ['Liên Hoàn', false],
+      ['Cuồng Lôi Chấn Địa', false],
       ['Hồi Lôi', false],
-      ['Lôi Ấn', false],
+      ['Túy Tiên Tá Cốt', false],
     ])
     expect(slot(artsView(run), 'sharedBuff')).toMatchObject({ pick: null, options: [] })
     expect(slot(artsView({ ...run, exp: 0 }), 'root')).toMatchObject({ canLearn: false, pick: 'view' })

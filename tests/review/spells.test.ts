@@ -12,7 +12,7 @@ const bolts = (spell: Spell, time: number) =>
   beats(spell, tip, pickTargets(spell, foes, tip), time).filter(b => b.kind === 'bolt')
 
 describe('hai chiêu mẫu', () => {
-  it('Liên Lôi nối lần lượt từ trượng qua mục tiêu gần nhất trong tầm', () => {
+  it('Thiên Tế Tấn Lôi nối lần lượt từ trượng qua mục tiêu gần nhất trong tầm', () => {
     expect(pickTargets('lienLoi', foes, tip)).toEqual([foes[0], foes[2], foes[1]])
     const first = bolts('lienLoi', 0.02)
     const second = bolts('lienLoi', 0.09)
@@ -20,7 +20,7 @@ describe('hai chiêu mẫu', () => {
     expect(second[1]?.from).toEqual(second[0]?.to)
   })
 
-  it('Thiên Kiếp đánh từng cột dọc tách rời, không nối mục tiêu', () => {
+  it('Lôi Động Cửu Thiên đánh từng cột dọc tách rời, không nối mục tiêu', () => {
     const seen = [0.16, 0.27, 0.38].map(t => bolts('thienKiep', t))
     expect(seen.map(b => b.length)).toEqual([1, 1, 1])
     for (const [b] of seen) {

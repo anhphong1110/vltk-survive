@@ -9,7 +9,7 @@ export interface PerkDef {
 
 export const PERKS: readonly PerkDef[] = [
   {
-    id: 'duAm', name: 'Dư Âm', description: 'Lôi Trống dội lại',
+    id: 'duAm', name: 'Dư Âm', description: 'Cuồng Phong Sậu Điện dội lại',
     values: [
       { scale: 0.4, count: 1 },
       { scale: 0.5, count: 1 },
@@ -19,7 +19,7 @@ export const PERKS: readonly PerkDef[] = [
     ],
   },
   {
-    id: 'danLoi', name: 'Dẫn Lôi', description: 'Trấn Phù nổ gọi sét',
+    id: 'danLoi', name: 'Dẫn Lôi', description: 'Thiên Lôi Chấn Nhạc nổ gọi sét',
     values: [
       { scale: 0.4, count: 1 },
       { scale: 0.45, count: 2 },

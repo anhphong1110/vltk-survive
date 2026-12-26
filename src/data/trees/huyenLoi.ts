@@ -2,7 +2,7 @@ import type { TreeDef } from './types'
 
 export const HUYEN_LOI_TREE: TreeDef = {
   sect: 'huyenLoi',
-  lanes: { a: 'Trống', b: 'Phù' },
+  lanes: { a: 'Phong', b: 'Phù' },
   nodes: {
     root: 'lienLoi',
     sharedBuff: 'tuLoi',

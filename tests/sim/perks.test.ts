@@ -61,7 +61,7 @@ describe('Dẫn Lôi', () => {
   test.each([
     [7, 1],
     [10, 5],
-  ])('Trấn Phù cấp %i thêm sét mạnh hơn không có, quái chỉ bị đẩy một lần', (skillLevel, perkLevel) => {
+  ])('Thiên Lôi Chấn Nhạc cấp %i thêm sét mạnh hơn không có, quái chỉ bị đẩy một lần', (skillLevel, perkLevel) => {
     const strike = (perks: World['build']['perks']) => {
       const world = armedWorld({ character: 'truongCo', skills: [['tranPhu', skillLevel]], neigong: null })
       world.build.perks = perks

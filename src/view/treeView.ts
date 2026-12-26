@@ -32,16 +32,23 @@ export function treeNode(slot: ArtsSlotView, selected: boolean, onPress: () => v
     onPress,
     face: (scene, { x, y, w, h }) => {
       const center = x + w / 2
-      drawNodeIcon(scene, slot, center, y + 19)
-      write(scene, center, y + 37, slot.name, { originX: 0.5 })
-      write(scene, center, y + 50, stateText(slot), { size: TEXT.small, color: stateColor(slot), originX: 0.5 })
+      const name = twoLines(slot.name)
+      const long = name !== slot.name
+      drawNodeIcon(scene, slot, center, y + 18)
+      write(scene, center, y + (long ? 34 : 39), name, { size: long ? TEXT.small : TEXT.body, originX: 0.5 })
+      write(scene, center, y + 57, stateText(slot), { size: TEXT.small, color: stateColor(slot), originX: 0.5 })
       if (slot.bound !== null) {
-        write(scene, center, y + 61, BOUND_LABELS[slot.bound], { size: TEXT.small, color: INK.gold, originX: 0.5 })
+        write(scene, center, y + 68, BOUND_LABELS[slot.bound], { size: TEXT.small, color: INK.gold, originX: 0.5 })
       }
       if (slot.canLearn) write(scene, x + 6, y + 3, '+', { size: TEXT.heading, color: INK.gold })
       if (slot.state === 'locked') markLocked(scene, { x, y, w, h })
     },
   }
+}
+
+function twoLines(name: string): string {
+  const words = name.split(' ')
+  return words.length > 3 ? `${words.slice(0, 2).join(' ')}\n${words.slice(2).join(' ')}` : name
 }
 
 function drawNodeIcon(scene: Scene, { slot, id, state }: ArtsSlotView, x: number, y: number): void {

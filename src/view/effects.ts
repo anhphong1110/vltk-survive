@@ -1,6 +1,7 @@
 import { BLAST_LIFE, MARK_LIFE, drawCastMark, drawExplosion, drawFlashRing, drawSlash } from '../art/effects/blast'
 import { AURA_COLORS } from '../art/effects/buffAura'
 import { CAST_ART, drawBlock, drawPounce } from '../art/effects'
+import { dimmed } from '../art/effects/density'
 import { emptyFrame, type EffectArt, type EffectFrame } from '../art/effects/frame'
 import { BLOCK_LIFE } from '../art/effects/guard'
 import type { EffectPainter } from '../art/effects/painter'
@@ -36,6 +37,7 @@ interface Playing {
   draw: EffectArt
   frame: EffectFrame
   life: number
+  share: number
   particles?: number
 }
 
@@ -62,6 +64,8 @@ const MAX_STRIKES = 6
 const BLOCK_RADIUS = 34
 const BUFF_RADIUS = 30
 const SKY_BOLT_HEIGHT = 200
+const UNDERLAY = 0.2
+const PAINTED_BY_SHEETS: readonly string[] = ['skyBolt', 'talisman', 'drum']
 
 function push<T>(list: T[], limit: number, item: T): void {
   if (list.length >= limit) list.shift()
@@ -77,8 +81,8 @@ function advance<T>(list: T[], alive: (item: T) => boolean): void {
 }
 
 function paint(painter: EffectPainter, list: Playing[], reduceFlash: boolean): void {
-  for (const { draw, frame } of list) {
-    if (frame.age >= 0) draw(painter, frame, reduceFlash)
+  for (const { draw, frame, share } of list) {
+    if (frame.age >= 0) draw(dimmed(painter, share), frame, reduceFlash)
   }
 }
 
@@ -103,7 +107,7 @@ export function createEffects(heroFigure: Figure): Effects {
     Object.assign(emptyFrame(), { x, y, radius, color, seed: ++seeds * 1009 })
 
   const play = (list: Playing[], limit: number, draw: EffectArt, frame: EffectFrame, life: number) =>
-    push(list, limit, { draw, frame, life })
+    push(list, limit, { draw, frame, life, share: PAINTED_BY_SHEETS.includes(frame.glyph) ? UNDERLAY : 1 })
 
   const atChest = (target: Target): Point => chestOf(target, heroFigure)
 
@@ -145,6 +149,7 @@ export function createEffects(heroFigure: Figure): Effects {
   const skyBolt = (target: Target) => {
     const { x, y } = atChest(target)
     const frame = frameAt({ x, y: y - SKY_BOLT_HEIGHT }, 0, 0)
+    frame.glyph = 'skyBolt'
     frame.points = [{ x, y }]
     frame.age = -TALISMAN_FALL
     play(skyBolts, MAX_STRIKES, drawSkyStrike, frame, SKY_STRIKE_LIFE)

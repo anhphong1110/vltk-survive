@@ -14,7 +14,7 @@ describe('cấp chiêu và hình dạng', () => {
     }
   })
 
-  test('Liên Lôi: mốc cấp 1, 4, 7, 10', () => {
+  test('Thiên Tế Tấn Lôi: mốc cấp 1, 4, 7, 10', () => {
     const { levels } = skillById('lienLoi')
     expect([0, 3, 6, 9].map((i) => levels[i].damage)).toEqual([14, 19.6, 28, 39.2])
     expect([0, 2, 3, 9].map((i) => levels[i].count)).toEqual([5, 5, 7, 7])
