@@ -1,6 +1,6 @@
 import type { Scene } from 'phaser'
 import { GEAR } from '../../data/gear'
-import { ICON_SHEET } from '../load'
+import { ICON_SHEET } from '../sheets'
 
 const ICON_IDS: readonly string[] = [
   'lienLoi', 'tuLoi', 'thienKiep',
