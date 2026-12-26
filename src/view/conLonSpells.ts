@@ -20,7 +20,7 @@ export interface Caster {
 }
 
 const FORM_SCALE = [1, 1.1, 1.2, 1.32]
-const TINTS = { molten: 0xffdf9c, azure: 0x9fe6ff, jade: 0xa4ffb8, dim: 0xe8ddc4 }
+export const TINTS = { molten: 0xffdf9c, azure: 0x9fe6ff, jade: 0xa4ffb8, dim: 0xe8ddc4 }
 const HOP_DELAY = 0.03
 const BOLT_REACH = 512 / 492
 const ARRAY_REACH = 384 / 364
@@ -62,7 +62,7 @@ function chain(event: Cast, { hero, tip, figure }: Caster): Clip[] {
   const scale = growth(event.level)
   const fromHero = event.x === hero.x && event.y === hero.y
   const thickness = variant === 'lienHoan' ? 1.35 : variant === 'loiAn' ? 0.75 : 1
-  const tint = variant === 'lienHoan' ? TINTS.molten : undefined
+  const tint = variant === 'lienHoan' ? TINTS.molten : variant === 'loiAn' ? TINTS.azure : undefined
   const clips: Clip[] = fromHero ? [castAura(scale), { ...sized(BOOKS.burst, 40 * scale), at: tip, life: 0.22 }] : []
   const seen = new Set<string>()
   let from = fromHero ? tip : chestOf(event, figure)
@@ -91,7 +91,7 @@ function chain(event: Cast, { hero, tip, figure }: Caster): Clip[] {
           scorchAt(feetOf(point), 62 * scale, delay),
         )
       }
-      if (variant === 'loiAn') clips.push({ ...sized(BOOKS.cast, 76 * scale), at: to, life: 0.5, delay })
+      if (variant === 'loiAn') clips.push({ ...sized(BOOKS.cast, 76 * scale), at: to, life: 0.5, delay, tint })
       if (variant === 'hoiLoi' && seen.has(spot)) {
         clips.push({ ...sized(BOOKS.slant, 62 * scale), at: to, life: 0.3, delay }, { ...sized(BOOKS.orb, 66 * scale), at: to, life: 0.5, delay })
       }

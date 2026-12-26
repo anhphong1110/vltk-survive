@@ -4,7 +4,7 @@ import { VARIANT_TUNING } from '../data/variants'
 import type { Field } from '../sim/fields'
 import type { World } from '../sim/world'
 import { chestOf } from './anchors'
-import { arrayOf } from './conLonSpells'
+import { arrayOf, TINTS } from './conLonSpells'
 import { paintClip, sized, type Clip, type SpellLayers } from './clips'
 
 const LASTING = Number.POSITIVE_INFINITY
@@ -75,7 +75,7 @@ function drawMarks(layers: SpellLayers, { enemies, time }: World, figure: Figure
   const marked = enemies.filter(({ markTime }) => markTime > 0).slice(0, MAX_MARKS)
   for (const enemy of marked) {
     const size = 34 + enemy.radius * 1.4
-    paintClip(layers, { ...sized(book, size), at: chestOf(enemy, figure), life: LASTING, fps, alpha: 0.8, glow: 0.3 }, time + enemy.id * 0.13, reduceFlash)
+    paintClip(layers, { ...sized(book, size), at: chestOf(enemy, figure), life: LASTING, fps, alpha: 0.8, glow: 0.3, tint: TINTS.azure }, time + enemy.id * 0.13, reduceFlash)
   }
 }
 
