@@ -52,7 +52,7 @@ describe('điểm phát chiêu', () => {
     }
   })
 
-  it('sóng trống ở lại dưới chân lúc ra chiêu và chọn địch theo đúng tâm đó', () => {
+  it('cuồng phong ở lại dưới chân lúc ra chiêu và chọn địch theo đúng tâm đó', () => {
     const { walk, painted } = staged({ skill: 'loiTrong', rank: 1, count: 300 })
     walk(0.2)
     const { calls, moment } = painted()
@@ -69,7 +69,7 @@ describe('điểm phát chiêu', () => {
     expect(centres).toContainEqual(feet(state.hero))
   })
 
-  it('Liên Lôi rời đầu trượng đang vẽ rồi nối ngực sang ngực', () => {
+  it('Thiên Tế Tấn Lôi rời đầu trượng đang vẽ rồi nối ngực sang ngực', () => {
     const { state, walk, painted } = staged({ skill: 'lienLoi' })
     walk(0.2)
     const { calls, moment } = painted()
@@ -80,7 +80,7 @@ describe('điểm phát chiêu', () => {
     expect(second!.length).toBeCloseTo(gap(chest(a!), chest(b!)))
   })
 
-  it('bảng so sánh Liên Lôi cũng rời đầu trượng và nối ngực sang ngực', () => {
+  it('bảng so sánh Thiên Tế Tấn Lôi cũng rời đầu trượng và nối ngực sang ngực', () => {
     const dom = stubDom()
     const host = dom.host()
     createComparisons(galleryWith(), dom.asElement(host))(0.19)

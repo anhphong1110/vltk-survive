@@ -60,7 +60,7 @@ describe('hướng ngắm', () => {
   })
 })
 
-describe('Liên Lôi', () => {
+describe('Thiên Tế Tấn Lôi', () => {
   const chain = () => armedWorld({ skills: [['lienLoi']], neigong: null })
 
   test('không đánh quái sau lưng dù đứng gần hơn', () => {
@@ -137,7 +137,7 @@ describe('Liên Lôi', () => {
   })
 })
 
-describe('Trấn Phù', () => {
+describe('Thiên Lôi Chấn Nhạc', () => {
   const talisman = (level = 1) => armedWorld({ skills: [['tranPhu', level]], neigong: null })
 
   test('rơi đúng con trỏ trong tầm', () => {

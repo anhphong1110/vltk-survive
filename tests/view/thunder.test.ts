@@ -122,7 +122,7 @@ describe.each([
   })
 })
 
-describe.each([1, 10] as SkillRank[])('Liên Lôi cấp %i', (level) => {
+describe.each([1, 10] as SkillRank[])('Thiên Tế Tấn Lôi cấp %i', (level) => {
   test.each([
     ['trái', -100, 0],
     ['lên', 0, -100],
@@ -152,7 +152,7 @@ describe.each([1, 10] as SkillRank[])('Liên Lôi cấp %i', (level) => {
   })
 })
 
-test('Trấn Phù cấp 10: bùa rơi xong rồi mọi hình nổ mới hiện', () => {
+test('Thiên Lôi Chấn Nhạc cấp 10: bùa rơi xong rồi mọi hình nổ mới hiện', () => {
   const world = armedWorld({ character: 'truongCo', skills: [['tranPhu', 10]] })
   world.build.perks = { danLoi: 5 }
   surround(world, 6)
@@ -169,7 +169,7 @@ test('Trấn Phù cấp 10: bùa rơi xong rồi mọi hình nổ mới hiện',
   expect(landed).toBeLessThanOrEqual(FALL + 1e-9)
 })
 
-describe.each([1, 10] as SkillRank[])('Liên Lôi cấp %i trúng ở rìa tầm', (level) => {
+describe.each([1, 10] as SkillRank[])('Thiên Tế Tấn Lôi cấp %i trúng ở rìa tầm', (level) => {
   test.each([
     ['phải', 1, 0],
     ['chéo lên', 0.6, -0.8],

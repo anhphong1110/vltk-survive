@@ -25,7 +25,7 @@ describe('hiệu ứng Huyền Lôi', () => {
     expect(keys.map(k => k.includes('burst'))).toEqual([false, false, false, true])
   })
 
-  it('Dư Âm đi kèm sóng trống, Dẫn Lôi đi kèm phù nổ', () => {
+  it('Dư Âm đi kèm cuồng phong, Dẫn Lôi đi kèm phù nổ', () => {
     const echo = sequence(cue({ id: 'duAm', rank: 10 }))
     expect(echo.filter(k => k === 'echo')).toHaveLength(2)
     expect(echo).toContain('ring/165')
@@ -67,7 +67,7 @@ describe('hiệu ứng Huyền Lôi', () => {
     expect(sequence({ ...strike, reduceFlash: true })).not.toContain('flash')
   })
 
-  it('Lôi Ấn đóng dấu từng điểm, biến thể trống đổi bán kính', () => {
+  it('Túy Tiên Tá Cốt đóng dấu từng điểm, biến thể trống đổi bán kính', () => {
     const marked = sequence(cue({ rank: 4, variant: 'loiAn', targets: nine.slice(0, 3) }))
     expect(marked.filter(k => k === 'mark')).toHaveLength(3)
     const ring = (variant: Cue['variant']) =>

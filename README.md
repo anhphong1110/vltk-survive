@@ -19,15 +19,15 @@ Chưa có trong bản này: 9 nhân vật còn lại, chế độ Dung Hợp và
 
 ### Hai lối nên chơi thử
 
-Cả hai cùng nhánh Trống: chỉ học Liên Lôi và Lôi Trống, chưa học Trấn Phù. Chiêu tự ra đòn, nên khác biệt nằm ở cách bạn di chuyển (`W` `A` `S` `D`, `Space`) và rê chuột ngắm.
+Cả hai cùng nhánh Phong: chỉ học Thiên Tế Tấn Lôi và Cuồng Phong Sậu Điện, chưa học Thiên Lôi Chấn Nhạc. Chiêu tự ra đòn, nên khác biệt nằm ở cách bạn di chuyển (`W` `A` `S` `D`, `Space`) và rê chuột ngắm.
 
-| Lối | Hướng của Liên Lôi + Lôi Trống | Cách chơi |
+| Lối | Hướng của Thiên Tế Tấn Lôi + Cuồng Phong Sậu Điện | Cách chơi |
 | --- | --- | --- |
-| Gom đàn | Liên Hoàn + Hút Vào | Chạy vòng cho quái dồn lại, để sóng trống kéo chúng vào, ngắm vào đám để sét nảy xa. Hút Vào không kéo được trùm. |
-| Áp sát kích ấn | Lôi Ấn + Hộ Thể | Ngắm để Liên Lôi đóng ấn, rồi áp sát trong 4 giây cho sóng trống (hẹp hơn) chạm quái mang ấn làm ấn nổ. Sóng còn phá đạn và giảm sát thương nhận. |
+| Gom đàn | Cuồng Lôi Chấn Địa + Cửu Thiên Cương Phong | Chạy vòng cho quái dồn lại, để cuồng phong kéo chúng vào, ngắm vào đám để sét nảy xa. Cửu Thiên Cương Phong không kéo được trùm. |
+| Áp sát kích ấn | Túy Tiên Tá Cốt + Thiên Thanh Địa Trọc | Ngắm để Thiên Tế Tấn Lôi đóng ấn, rồi áp sát trong 4 giây cho cuồng phong (hẹp hơn) chạm quái mang ấn làm ấn nổ. Gió còn phá đạn và giảm sát thương nhận. |
 
-1. **Sân tập, thử nhanh:** bấm `K`, nâng Liên Lôi và Lôi Trống lên cấp 4, chọn hướng (đổi lúc nào cũng được). Bấm `B` nếu muốn mặc đồ, và mặc giống nhau cho cả hai lối. Sân tập không có bí kíp.
-2. **Ván thật, mỗi lối ít nhất một lượt:** muốn đổi hướng sớm thì dồn vào Liên Lôi cấp 4 rồi Lôi Trống cấp 4; nâng dàn trải thì hướng Lôi Trống đến muộn. Bí kíp chỉ có ở ván thật; ghi lại bí kíp đã nhận, vì nó cũng làm kết quả khác đi.
+1. **Sân tập, thử nhanh:** bấm `K`, nâng Thiên Tế Tấn Lôi và Cuồng Phong Sậu Điện lên cấp 4, chọn hướng (đổi lúc nào cũng được). Bấm `B` nếu muốn mặc đồ, và mặc giống nhau cho cả hai lối. Sân tập không có bí kíp.
+2. **Ván thật, mỗi lối ít nhất một lượt:** muốn đổi hướng sớm thì dồn vào Thiên Tế Tấn Lôi cấp 4 rồi Cuồng Phong Sậu Điện cấp 4; nâng dàn trải thì hướng Cuồng Phong Sậu Điện đến muộn. Bí kíp chỉ có ở ván thật; ghi lại bí kíp đã nhận, vì nó cũng làm kết quả khác đi.
 
 Máy tự chơi di chuyển y như nhau ở mọi lối nên không đánh giá được cảm giác chơi. Bạn hãy so:
 
@@ -78,10 +78,10 @@ Mọi chiêu đã học tự ra liên tục, kể cả khi chưa có quái.
 
 | Chiêu | Cách ngắm |
 | --- | --- |
-| Liên Lôi (chiêu gốc) | Trúng quái gần nhất trong góc hẹp quanh hướng ngắm (20 độ mỗi bên) rồi nảy sang quái khác |
-| Trấn Phù | Giáng xuống chỗ con trỏ, xa nhất đến hết tầm |
-| Lôi Trống | Sóng trống quanh người, không cần ngắm |
-| Thiên Kiếp | Sét đánh khắp màn hình, không cần ngắm |
+| Thiên Tế Tấn Lôi (chiêu gốc) | Trúng quái gần nhất trong góc hẹp quanh hướng ngắm (20 độ mỗi bên) rồi nảy sang quái khác |
+| Thiên Lôi Chấn Nhạc | Giáng xuống chỗ con trỏ, xa nhất đến hết tầm |
+| Cuồng Phong Sậu Điện | Cuồng phong quanh người, không cần ngắm |
+| Lôi Động Cửu Thiên | Sét đánh khắp màn hình, không cần ngắm |
 
 Buff bật lên kéo dài 6 giây, sau 15 giây kể từ lúc bật thì dùng lại được; đầu mỗi màn luôn sẵn sàng. Buff học được đầu tiên tự vào chuột trái, buff thứ hai vào chuột phải; buff thứ ba phải tự gắn ở trang Võ Công.
 
@@ -89,7 +89,7 @@ Hạ quái được kinh nghiệm ngay, còn vàng rơi trên sân, lại gần 
 
 **Tương khắc:** chiêu đánh quái thuộc hành bị khắc gây thêm 25% sát thương, theo vòng Kim → Mộc → Thổ → Thủy → Hỏa → Kim. Trương Cổ hành Thổ nên đánh đau hơn lên quái hành Thủy (khăn, đai hoặc vòng cổ màu xanh dương).
 
-**Nội công** của Trương Cổ: Liên Lôi nảy thêm 3 mục tiêu. **Cộng hưởng:** tổng cấp các chiêu đánh đạt 10, 20, 30 thì sát thương tăng 10%, 25%, 50%.
+**Nội công** của Trương Cổ: Thiên Tế Tấn Lôi nảy thêm 3 mục tiêu. **Cộng hưởng:** tổng cấp các chiêu đánh đạt 10, 20, 30 thì sát thương tăng 10%, 25%, 50%.
 
 ## Giữa hai màn
 
@@ -101,26 +101,26 @@ Dùng kinh nghiệm để học và nâng cấp. Cây làm lại từ đầu m�
 
 | Ô | Cấp tối đa | Mở khi |
 | --- | --- | --- |
-| Liên Lôi | 10 | Có sẵn cấp 1 |
-| Tụ Lôi (buff: tăng sát thương) | 5 | Liên Lôi cấp 2 |
-| **Lối Trống:** Lôi Trống | 10 | Liên Lôi cấp 4 |
-| Trống Trận (buff: ra chiêu nhanh hơn) | 5 | Lôi Trống cấp 4 |
-| Dư Âm (cường hóa: sóng trống dội lại) | 5 | Trống Trận cấp 2 |
-| **Lối Phù:** Trấn Phù | 10 | Liên Lôi cấp 4 |
-| Hộ Thân Phù (buff: giảm sát thương nhận vào) | 5 | Trấn Phù cấp 4 |
+| Thiên Tế Tấn Lôi | 10 | Có sẵn cấp 1 |
+| Tụ Lôi (buff: tăng sát thương) | 5 | Thiên Tế Tấn Lôi cấp 2 |
+| **Lối Phong:** Cuồng Phong Sậu Điện | 10 | Thiên Tế Tấn Lôi cấp 4 |
+| Trống Trận (buff: ra chiêu nhanh hơn) | 5 | Cuồng Phong Sậu Điện cấp 4 |
+| Dư Âm (cường hóa: cuồng phong dội lại) | 5 | Trống Trận cấp 2 |
+| **Lối Phù:** Thiên Lôi Chấn Nhạc | 10 | Thiên Tế Tấn Lôi cấp 4 |
+| Hộ Thân Phù (buff: giảm sát thương nhận vào) | 5 | Thiên Lôi Chấn Nhạc cấp 4 |
 | Dẫn Lôi (cường hóa: bùa nổ gọi thêm sét) | 5 | Hộ Thân Phù cấp 2 |
-| Thiên Kiếp (tuyệt chiêu) | 10 | Dư Âm hoặc Dẫn Lôi cấp 2 |
+| Lôi Động Cửu Thiên (tuyệt chiêu) | 10 | Dư Âm hoặc Dẫn Lôi cấp 2 |
 
-Chiêu đánh đổi hình ở cấp 4, thêm hiệu ứng ở cấp 7 và nổ thêm ở cấp 10. Riêng Liên Lôi, Lôi Trống, Trấn Phù và Thiên Kiếp phải chọn 1 trong 3 hướng khi lên cấp 4 (Hoàn lại được; chỉ Sân tập đổi hướng tự do):
+Chiêu đánh đổi hình ở cấp 4, thêm hiệu ứng ở cấp 7 và nổ thêm ở cấp 10. Riêng Thiên Tế Tấn Lôi, Cuồng Phong Sậu Điện, Thiên Lôi Chấn Nhạc và Lôi Động Cửu Thiên phải chọn 1 trong 3 hướng khi lên cấp 4 (Hoàn lại được; chỉ Sân tập đổi hướng tự do):
 
 | Chiêu | Ba hướng |
 | --- | --- |
-| Liên Lôi | Liên Hoàn (nảy xa), Hồi Lôi (quay lại đánh trùm), Lôi Ấn (đóng ấn để Phù hoặc Trống kích nổ) |
-| Lôi Trống | Đẩy Ra, Hút Vào, Hộ Thể (phá đạn, giảm sát thương nhận) |
-| Trấn Phù | Bạo Phù, Phong Ấn (vùng làm chậm), Bùa Bẫy |
-| Thiên Kiếp | Mưa Sét, Truy Kích, Lôi Trận |
+| Thiên Tế Tấn Lôi | Cuồng Lôi Chấn Địa (nảy xa), Hồi Lôi (quay lại đánh trùm), Túy Tiên Tá Cốt (đóng ấn để Phù hoặc Phong kích nổ) |
+| Cuồng Phong Sậu Điện | Hô Phong Pháp, Cửu Thiên Cương Phong, Thiên Thanh Địa Trọc (phá đạn, giảm sát thương nhận) |
+| Thiên Lôi Chấn Nhạc | Khí Tâm Phù, Ki Bán Phù (vùng làm chậm), Thúc Phược Chú |
+| Lôi Động Cửu Thiên | Ngũ Lôi Chánh Pháp, Truy Kích, Lôi Trận |
 
-Cấp 7, Đẩy Ra thêm làm chậm, Hút Vào thêm hút máu, Phong Ấn thêm đốt cháy (thay cho đẩy lùi).
+Cấp 7, Hô Phong Pháp thêm làm chậm, Cửu Thiên Cương Phong thêm hút máu, Ki Bán Phù thêm đốt cháy (thay cho đẩy lùi).
 
 Cường hóa luôn có tác dụng, không cần bấm. Nút **Hoàn lại** gỡ lần lượt từng lần nâng trong cùng lần nghỉ; đã vào màn kế thì không gỡ được nữa.
 
@@ -133,13 +133,13 @@ Qua màn 2, 4, 8, 12 và 16, game mời tối đa 3 bí kíp hợp với bộ ch
 | Ngũ Lôi Oanh Đỉnh | Cứ 5 lần chiêu trúng địch thì gọi thêm một tia sét | |
 | Lôi Đình Vạn Quân | Đòn chí mạng phân tia sang 2 địch gần đó | |
 | Phong Lôi Bộ | Lướt né để lại vệt điện | |
-| Di Hoa Tiếp Mộc | Đòn chiêu hạ địch mang ấn thì ấn chuyển sang địch gần đó | Lôi Ấn và Trấn Phù hoặc Lôi Trống |
-| Âm Dương Đảo Chuyển | Sau Lôi Trống có một sóng ngược chiều | Lôi Trống |
+| Di Hoa Tiếp Mộc | Đòn chiêu hạ địch mang ấn thì ấn chuyển sang địch gần đó | Túy Tiên Tá Cốt và Thiên Lôi Chấn Nhạc hoặc Cuồng Phong Sậu Điện |
+| Âm Dương Đảo Chuyển | Sau Cuồng Phong Sậu Điện có một sóng ngược chiều | Cuồng Phong Sậu Điện |
 | Thiên Nhân Hợp Nhất | Hai chiêu khác nhau cùng trúng một địch thì nổ lan | Ít nhất 2 chiêu |
-| Tụ Điện | Tia đầu Liên Lôi trúng cùng một địch 3 lần liền thì gây thêm đòn | Liên Lôi |
-| Lôi Cương | Sóng trống trúng 3 địch hoặc một trùm thì được khiên | Lôi Trống |
-| Phù Dẫn | Trấn Phù trúng địch thì làm chậm mọi địch quanh điểm chạm | Trấn Phù |
-| Thiên Uy | Thiên Kiếp gọi thêm một tia vào địch nhiều máu nhất trên màn hình | Thiên Kiếp |
+| Tụ Điện | Tia đầu Thiên Tế Tấn Lôi trúng cùng một địch 3 lần liền thì gây thêm đòn | Thiên Tế Tấn Lôi |
+| Lôi Cương | Cuồng phong trúng 3 địch hoặc một trùm thì được khiên | Cuồng Phong Sậu Điện |
+| Phù Dẫn | Thiên Lôi Chấn Nhạc trúng địch thì làm chậm mọi địch quanh điểm chạm | Thiên Lôi Chấn Nhạc |
+| Thiên Uy | Lôi Động Cửu Thiên gọi thêm một tia vào địch nhiều máu nhất trên màn hình | Lôi Động Cửu Thiên |
 | Hành Vân | Lướt né xong chạy nhanh hơn trong chốc lát | |
 | Dư Lực | Bật buff thì hồi một phần máu đã mất (có thời gian hồi) | Ít nhất một buff |
 
@@ -153,7 +153,7 @@ Chỉ bán trang bị, trả bằng vàng. Mỗi lần nghỉ bày 4 món trong 
 
 | Bộ | Gồm | 2 món | 3 món | 4 món | 5 món |
 | --- | --- | --- | --- | --- | --- |
-| Thiên Lôi | Chuông Gió Đồng, Áo Bông Dày, Khăn Mắt Mèo, Xà Cạp Vải, Đồng Xu Chỉ Đỏ | Chiêu Huyền Lôi và sét bộ +10% | Chiêu nảy (như Liên Lôi) thêm 1 lần | Chí mạng gọi thêm sét (1,5 giây/lần) | Cứ 8 giây sét đánh 4 địch |
+| Thiên Lôi | Chuông Gió Đồng, Áo Bông Dày, Khăn Mắt Mèo, Xà Cạp Vải, Đồng Xu Chỉ Đỏ | Chiêu Huyền Lôi và sét bộ +10% | Chiêu nảy (như Thiên Tế Tấn Lôi) thêm 1 lần | Chí mạng gọi thêm sét (1,5 giây/lần) | Cứ 8 giây sét đánh 4 địch |
 | Huyền Vũ | Cán Gỗ Táo, Giáp Da Trâu, Nón Lá Rộng, Giày Cỏ, Ngọc Huyết Dụ | Giáp +3 | Trả đòn cho kẻ đánh | Cứ 8 giây được khiên 15% máu | Bị đánh thì nổ chấn làm chậm (3 giây/lần) |
 
 Qua 20 màn có thể gom trọn một bộ: khóa món đang cần khi chưa đủ vàng, đổi hàng khi dư vàng (máy tự chơi săn bộ thường đủ 5 món trong khoảng màn 5–8).
@@ -195,7 +195,7 @@ Tiến trình của bản cũ được giữ khi mở bằng bản này ở cùn
 ## Kiểm tra (dành cho người sửa game)
 
 - `npm test`: toàn bộ bộ kiểm tra, gồm cả máy tự chơi; chạy khoảng một phút rưỡi.
-- `npm run test:balance`: cho máy tự chơi bằng Trương Cổ, mỗi lối (Trống, Phù) 8 ván ở màn 1–5, rồi 8 ván trọn 20 màn cho mỗi cách mua (tự do, săn bộ Thiên Lôi, săn bộ Huyền Vũ); in số ván thắng, màn thua, thời gian trùm, số hành trùm cuối kịp đánh, màn học tuyệt chiêu và tiến độ bộ. Chạy khoảng một phút rưỡi.
+- `npm run test:balance`: cho máy tự chơi bằng Trương Cổ, mỗi lối (Phong, Phù) 8 ván ở màn 1–5, rồi 8 ván trọn 20 màn cho mỗi cách mua (tự do, săn bộ Thiên Lôi, săn bộ Huyền Vũ); in số ván thắng, màn thua, thời gian trùm, số hành trùm cuối kịp đánh, màn học tuyệt chiêu và tiến độ bộ. Chạy khoảng một phút rưỡi.
 
 ## Bản quyền
 

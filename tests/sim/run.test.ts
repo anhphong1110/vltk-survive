@@ -19,7 +19,7 @@ function beat(run: Run) {
 }
 
 describe('ván mới', () => {
-  test('ván mới có Liên Lôi cấp 1, 0 kinh nghiệm, 0 vàng', () => {
+  test('ván mới có Thiên Tế Tấn Lôi cấp 1, 0 kinh nghiệm, 0 vàng', () => {
     const run = newRun()
     expect(run).toEqual({
       mode: 'chinhTong',

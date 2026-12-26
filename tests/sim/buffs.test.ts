@@ -85,7 +85,7 @@ describe('buff', () => {
     expect([buffBonus(world, 'damage'), buffBonus(world, 'attackSpeed')]).toEqual([20, 25])
   })
 
-  test('Tụ Lôi cấp 1: Liên Lôi 14 thành 16.8', () => {
+  test('Tụ Lôi cấp 1: Thiên Tế Tấn Lôi 14 thành 16.8', () => {
     const world = buffedWorld('tuLoi', null, 1, { skills: [['lienLoi']] })
     const enemy = dummy(world, 0, 100)
     stepWorld(world, LEFT)

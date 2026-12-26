@@ -218,7 +218,7 @@ test('bùa bẫy đang nạp mờ hơn bùa đã sẵn sàng', () => {
   expect(strongest(fieldDraws('trap', 0.1))).toBeLessThan(strongest(fieldDraws('trap', 1)))
 })
 
-test.each(['dayRa', 'hutVao', 'hoThe'] as const)('sóng trống hướng %s có hình riêng', (variant) => {
+test.each(['dayRa', 'hutVao', 'hoThe'] as const)('cuồng phong hướng %s có hình riêng', (variant) => {
   const wave: SimEvent = { type: 'cast', skillId: 'loiTrong', level: 4, x: 0, y: 0, radius: 100, points: [] }
   const art = (event: SimEvent) => {
     const effects = effectsFor(event)

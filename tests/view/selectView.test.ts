@@ -40,7 +40,7 @@ describe('chọn nhân vật', () => {
     expect(truongCo.sect).toBe('Huyền Lôi Quán · Thổ')
     expect(truongCo.neigong).toBe('Chiêu nảy trúng thêm 3 mục tiêu')
     expect(truongCo.stats).toEqual(['Máu 95', 'Giáp 1', 'Tốc chạy 165', 'Tầm đánh 110', 'Tốc đánh 100'])
-    expect(truongCo.starter).toBe('Liên Lôi')
+    expect(truongCo.starter).toBe('Thiên Tế Tấn Lôi')
   })
 
   test('Loạn Võ không dùng nội công', () => {

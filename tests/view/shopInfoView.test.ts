@@ -30,7 +30,7 @@ describe('bảng thông tin trong tiệm', () => {
   test('bí kíp đã chọn kèm tác dụng', () => {
     const [first] = shopInfoView(inShop({ manuals: ['tuDien'] })).manuals
     expect(first.name).toBe('Tụ Điện')
-    expect(first.effect).toContain('Liên Lôi')
+    expect(first.effect).toContain('Thiên Tế Tấn Lôi')
     expect(shopInfoView(inShop()).manuals).toEqual([])
   })
 

@@ -80,7 +80,7 @@ describe('Tụ Điện', () => {
     return { world, target, strikes }
   }
 
-  test.each([undefined, 'hoiLoi' as const])('lần Liên Lôi thứ ba vào cùng địch gây thêm sát thương %s', (variant) => {
+  test.each([undefined, 'hoiLoi' as const])('lần Thiên Tế Tấn Lôi thứ ba vào cùng địch gây thêm sát thương %s', (variant) => {
     const { strikes } = setup(variant)
     const plain = strikes()
     expect(strikes()).toBeCloseTo(plain)
@@ -248,7 +248,7 @@ describe('Thiên Uy', () => {
     return { world, weak, strong }
   }
 
-  test.each([undefined, 'muaSet', 'truyKich', 'loiTran'] as const)('Thiên Kiếp gọi một tia vào địch nhiều máu nhất %s', (variant) => {
+  test.each([undefined, 'muaSet', 'truyKich', 'loiTran'] as const)('Lôi Động Cửu Thiên gọi một tia vào địch nhiều máu nhất %s', (variant) => {
     const { world, strong } = setup(variant)
     const bolts = skyBolts(world)
     expect(bolts).toMatchObject([{ x: strong.x, y: strong.y }])

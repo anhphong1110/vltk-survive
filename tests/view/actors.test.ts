@@ -32,12 +32,12 @@ test('quái đứng trên bóng, biểu tượng trạng thái trên đầu, vò
   ])
 })
 
-test('quái mang Lôi Ấn có vòng ấn trên người', () => {
+test('quái mang Túy Tiên Tá Cốt có vòng ấn trên người', () => {
   const calls = recordPainter((painter) => drawEnemies(painter, worldOf(enemy({ markTime: 2 }))))
   expect(calls.map(({ shape }) => shape)).toEqual(['stage/foes.png', 'stage/accents.png', 'ring', 'diamond'])
 })
 
-test('Hộ Thể đang vững thân có thêm một vòng quanh nhân vật', () => {
+test('Thiên Thanh Địa Trọc đang vững thân có thêm một vòng quanh nhân vật', () => {
   const world = armedWorld({ character: 'truongCo' })
   const before = heroRings(world)
   world.hero.braceTime = 1

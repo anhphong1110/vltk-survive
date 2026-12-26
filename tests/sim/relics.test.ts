@@ -143,7 +143,7 @@ describe('Song Đao Khuyết', () => {
     expect(geared.gear.boltReadyAt).toBe(0)
   })
 
-  test('lặp Lôi Trống không thêm Dư Âm hay sóng ngược', () => {
+  test('lặp Cuồng Phong Sậu Điện không thêm Dư Âm hay sóng ngược', () => {
     const world = wielding(['songDaoKhuyet'], { skills: [['loiTrong']], manuals: ['amDuong'] })
     world.build.perks = { duAm: 1 }
     dummy(world, 0, 60)
@@ -156,7 +156,7 @@ describe('Song Đao Khuyết', () => {
     expect(world.echoes).toHaveLength(0)
   })
 
-  test('lặp Trấn Phù không gọi thêm Dẫn Lôi', () => {
+  test('lặp Thiên Lôi Chấn Nhạc không gọi thêm Dẫn Lôi', () => {
     const bolts = (relics: RelicId[]) => {
       const world = wielding(relics, { skills: [['tranPhu']] })
       world.build.perks = { danLoi: 1 }

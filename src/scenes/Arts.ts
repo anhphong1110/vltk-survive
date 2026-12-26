@@ -138,9 +138,9 @@ export class Arts extends Scene {
     write(this, x, 34, slot.name, { size: 14, color: INK.gold })
     write(this, x, 54, `${slot.kind} · cấp ${slot.rank}`, { color: INK.muted })
     const description = slot.variant ? `${slot.description} · Hướng: ${slot.variant.name}` : slot.description
-    write(this, x, 70, description, { width, color: slot.variant ? INK.gold : INK.paper })
-    write(this, x, 90, 'Hiện tại', { color: INK.gold })
-    write(this, x, 104, slot.current ?? 'Chưa học', { width })
+    write(this, x, 66, description, { width, color: slot.variant ? INK.gold : INK.paper })
+    write(this, x, 93, 'Hiện tại', { color: INK.gold })
+    write(this, x, 106, slot.current ?? 'Chưa học', { width })
     write(this, x, 146, 'Cấp sau', { color: INK.gold })
     write(this, x, 160, slot.next ?? 'Đã tối đa', { width })
     write(this, x, 200, slot.cost === null ? '' : `Giá: ${slot.cost} kinh nghiệm`)

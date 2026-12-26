@@ -1,9 +1,9 @@
 import type { SlotId } from '../data/trees/types'
 import type { Box } from './focus'
 
-const NODE = { w: 72, h: 76 }
+const NODE = { w: 72, h: 80 }
 const COLUMNS = [8, 90, 172, 254, 336]
-const LANES = { top: 40, middle: 126, bottom: 212, under: 246 }
+const LANES = { top: 40, middle: 126, bottom: 212, under: 242 }
 const GOLD_EDGE = { open: 4, closed: 1.5 }
 
 const node = (column: number, lane: keyof typeof LANES): Box => ({ x: COLUMNS[column], y: LANES[lane], ...NODE })

@@ -27,8 +27,8 @@ function learnEverything(exp: number) {
 }
 
 describe('cây Huyền Lôi', () => {
-  test('hai lối Trống và Phù, mỗi ô một mã', () => {
-    expect(tree.lanes).toEqual({ a: 'Trống', b: 'Phù' })
+  test('hai lối Phong và Phù, mỗi ô một mã', () => {
+    expect(tree.lanes).toEqual({ a: 'Phong', b: 'Phù' })
     expect(tree.nodes).toEqual({
       root: 'lienLoi',
       sharedBuff: 'tuLoi',

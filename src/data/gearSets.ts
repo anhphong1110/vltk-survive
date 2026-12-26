@@ -37,7 +37,7 @@ export const GEAR_SETS: readonly GearSet[] = [
     pieceIds: ['chuongGioDong', 'aoBongDay', 'khanMatMeo', 'xaCapVai', 'dongXuChiDo'],
     tiers: [
       { pieces: 2, effect: 'dienManh', text: `Chiêu Huyền Lôi và sét bộ +${percent(dienManh.bonus)}` },
-      { pieces: 3, effect: 'sietNay', text: `Chiêu nảy (như Liên Lôi) thêm ${sietNay.bounces} lần` },
+      { pieces: 3, effect: 'sietNay', text: `Chiêu nảy (như Thiên Tế Tấn Lôi) thêm ${sietNay.bounces} lần` },
       { pieces: 4, effect: 'loiKich', text: `Chí mạng gọi sét ${percent(loiKich.share)}, ${loiKich.cooldown} giây/lần` },
       { pieces: 5, effect: 'giangThe', text: `Thiên Lôi Giáng Thế: ${giangThe.every} giây sét ${giangThe.targets} địch` },
     ],
