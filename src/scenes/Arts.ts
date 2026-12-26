@@ -135,7 +135,7 @@ export class Arts extends Scene {
     const x = DETAIL.x + 8
     const width = DETAIL.w - 16
     drawIcon(this, slot.id, DETAIL.x + DETAIL.w - 24, 48, 32)
-    write(this, x, 32, slot.name, { size: 14, color: INK.gold })
+    write(this, x, 31, slot.name, { size: 14, color: INK.gold })
     write(this, x, 51, `${slot.kind} · cấp ${slot.rank}`, { color: INK.muted })
     const description = slot.variant ? `${slot.description} · Hướng: ${slot.variant.name}` : slot.description
     write(this, x, 64, description, { width, color: slot.variant ? INK.gold : INK.paper })

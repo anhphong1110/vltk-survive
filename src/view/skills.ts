@@ -1,4 +1,5 @@
 import { EFFECTS } from '../art/effects'
+import { dimmed } from '../art/effects/density'
 import { drawField } from '../art/effects/fields'
 import { emptyFrame, type EffectFrame } from '../art/effects/frame'
 import type { EffectPainter } from '../art/effects/painter'
@@ -13,6 +14,7 @@ import { COLORS } from './colors'
 import { dressFrame, headingFrom } from './effectFrame'
 import type { Painter } from './painter'
 
+const FIELD_OUTLINE = 0.45
 const PULL_PERIOD = 0.5
 const GUARD_GAP = 14
 const GUARD_SPACING = 5
@@ -27,7 +29,7 @@ export function drawSkills(painter: EffectPainter, world: World, reduceFlash: bo
   for (const area of world.areas) {
     if (area.owner === 'hero' && area.skill) drawArea(painter, world.time, area, frame, reduceFlash)
   }
-  for (const field of world.fields) drawField(painter, field, reduceFlash)
+  for (const field of world.fields) drawField(field.kind === 'spark' ? painter : dimmed(painter, FIELD_OUTLINE), field, reduceFlash)
   for (const orbit of world.orbits) drawOrbit(painter, world, orbit, frame, reduceFlash)
   world.summons.forEach((summon, index) => drawSummon(painter, world, summon, index, frame, reduceFlash))
   for (const shot of world.shots) {

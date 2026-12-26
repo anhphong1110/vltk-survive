@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest'
 import { bakeIcons, ICONS, ICON_SIZE, iconKey } from '../../src/art/icons'
-import { ICON_SHEET } from '../../src/art/load'
+import { ICON_SHEET } from '../../src/art/sheets'
 import { GEAR } from '../../src/data/gear'
 import { RELICS } from '../../src/data/relics'
 import { HUYEN_LOI_TREE } from '../../src/data/trees/huyenLoi'
