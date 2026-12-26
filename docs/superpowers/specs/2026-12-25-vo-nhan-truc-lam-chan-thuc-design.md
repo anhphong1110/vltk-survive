@@ -1,12 +1,14 @@
 # Võ Nhân — Trúc Lâm chân thực, chặng 1
 
-**Trạng thái:** Chờ duyệt thiết kế. Đã chọn ánh sáng, tám hướng quay và bước chân độc lập, chưa duyệt bộ hình chuyển động hay cho phép thay hình trong game.
+**Trạng thái:** Đã duyệt thiết kế ngày 25/12/2026 để lập kế hoạch bản HTML chuyển động. Chưa duyệt bộ hình chuyển động hay cho phép thay hình trong game.
 
 ## Mục tiêu
 
 Người chơi muốn cảm giác võ hiệp chân thật nhất có thể và được xem hình chọn cho game trước khi sửa mã. Dáng người, sức nặng vũ khí, chất vải, nền đá và ánh sáng phải thuyết phục cả khi thu nhỏ. Khi đông quái, vẫn phải nhận ra Trương Cổ, phân biệt địch và đồng minh, thấy mũi tên và vùng cần né. Không biến một cảnh minh họa đẹp thành nền có sẵn người hoặc chiêu đứng yên.
 
 Áp dụng cho bản chơi thử Chính Tông, Trương Cổ, màn 1–5 và sân tập. Giữ luật chơi, tên, chỉ số, nhịp đánh, phạm vi chiêu, vùng va chạm, ngắm chuột, camera, điều khiển, âm thanh và bản lưu. Không mở chặng mới, thêm thời tiết ngẫu nhiên, đổi góc máy hay chuyển sang game 3D.
+
+**Bổ sung khi duyệt kế hoạch:** Người chơi muốn nhìn ô chiêu và lúc thi triển nhớ tới Côn Lôn trong Võ Lâm 1 trên PC. Giữ người và cảnh chân thực, nhưng không lấy độ giống ảnh chụp làm thước đo cho kỹ năng. Giữ tên Trương Cổ, phái Huyền Lôi, trượng và lối Trống. Các liên hệ với Côn Lôn dưới đây là gợi ý mỹ thuật để duyệt, không phải đổi phái hay chuyển nguyên chiêu.
 
 ## Các phương án đã cân nhắc
 
@@ -36,6 +38,19 @@ Bản HTML 01 trên máy làm việc: `.superpowers/brainstorm/30879-1798195344/
 - `vo-cong.png`: chín ô theo thứ tự từng hàng: Liên Lôi, Tụ Lôi, Thiên Kiếp / Lôi Trống, Trống Trận, Dư Âm / Trấn Phù, Hộ Thân Phù, Dẫn Lôi. Đây là thứ tự trên bảng ảnh, không phải bố cục cây mới. Phân biệt ba buff bằng điện tụ, nhịp trống và màn phù bảo vệ; Dư Âm lặp sóng, Dẫn Lôi gọi sét tại điểm nổ.
 - `trang-bi.png`: năm hàng vũ khí, áo, mũ, giày, trang sức; mỗi hàng năm món theo thứ tự `GEAR` trong `src/data/gear.ts` tại thời điểm thiết kế. Ghép theo ID ổn định, không lấy vị trí cửa hàng làm khóa. Hổ Phù Hắc Lâm là hổ đồng đúc riêng. Không dùng lại ảnh trống hay bùa làm đồ bán.
 - Tông giao diện: nền xanh đen mờ, viền đồng, chữ ngà. Áp dụng cho khung, biểu tượng, tiền rơi, thanh trong trận và các màn hiện có từ menu, chọn nhân vật đến Võ Công, Cửa Hàng, cột mốc và kết quả. Giữ chữ tiếng Việt, vị trí nút, trạng thái khóa, lựa chọn bàn phím, hồi chiêu và so sánh chỉ số. Không đổi bố cục để giống trang duyệt.
+
+### Ký ức Côn Lôn: phần cần so sánh trong bản 02
+
+Tra cứu [Võ Lâm 1 VNG → Côn Lôn](https://admin.jxdocs.com/resource-monitor/vltk) và [cách phân lớp kỹ năng](https://admin.jxdocs.com/bai-viet/158). Chỉ dùng tên và ID dưới đây để tìm ví dụ tham khảo. Cột cuối là cách thể hiện mới đề xuất cho Võ Nhân, không phải mô tả chính xác hình gốc.
+
+| Võ Nhân | Mốc tham khảo | Biểu tượng → lúc thi triển |
+| --- | --- | --- |
+| Liên Lôi | Thiên Tế Tấn Lôi · 172 | Nét sét gãy trên nền chàm → đầu trượng lóe nhỏ, tia bật từng chặng, điểm trúng tắt nhanh. |
+| Thiên Kiếp | Ngũ Lôi Chánh Pháp · 182, Lôi Động Cửu Thiên · 375 | Mây nén trên cụm lôi dọc → từng cột sét đánh xuống tách bạch, vệt điện ngắn dưới chân. |
+| Trấn Phù, Hộ Thân Phù, Dẫn Lôi | Khí Tâm Phù · 181, Thanh Phong Phù · 171 | Ấn son trên giấy vàng, phân biệt bằng mũi giáng, vòng che và nét rạn → phù hiện, đóng ấn hoặc xoay quanh người, tan theo tác dụng. |
+| Tụ Lôi, Lôi Trống, Trống Trận, Dư Âm | Cuồng Lôi Chấn Địa · 179 gợi ý cho lôi lan mặt đất | Điện tụ, mặt trống, dùi chéo, vòng đôi → nhấn nhịp bằng nét sáng ở chân thay vì phủ sương sáng lên người. Trống là dấu riêng của Huyền Lôi. |
+
+Đề xuất vẽ mới với ít mảng màu, nét sáng dứt khoát, nền tối có khoảng trống và một dấu chính đọc được ở 22 px. So với hình chi tiết của bản 01 ngay cạnh nhau. Duyệt trước hai cặp biểu tượng và chuyển động Liên Lôi, Thiên Kiếp ở tốc độ thật, cả trên nắng lẫn mưa, rồi mới nhân phong cách ra bảy ô còn lại. Người chơi đánh giá độ thân thuộc; không lấy tỷ lệ giống hình gốc làm tiêu chí. Không sao lại bố cục đặc trưng, đường nét, khung chuyển động hoặc tệp của trò chơi tham khảo.
 
 ## Bản duyệt tiếp theo, trước khi sửa game
 
