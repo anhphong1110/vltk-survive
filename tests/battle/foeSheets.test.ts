@@ -53,6 +53,13 @@ describe('foe sheets', () => {
     }
   })
 
+  test('keep the standing heights the art tool would write back', () => {
+    for (const [name, { standingHeight }] of Object.entries(FRAMES)) {
+      const settings = JSON.parse(readFileSync(`tools/figure-art/${name}.json`, 'utf8'))
+      expect(settings.standingHeight, name).toBe(standingHeight)
+    }
+  })
+
   test('are all listed in a loading group', () => {
     const listed = new Set(GROUPS.flatMap(filesOf))
 
@@ -199,10 +206,21 @@ describe('foe art still loading', () => {
     expect(winding!.options.scale! * FRAMES.thoPhi.standingHeight).toBeCloseTo(foeArt('enemy:thietGiac', 'thuy').heightSu)
   })
 
-  test('keeps an older figure running on the sheets already loaded', () => {
-    const boss = { kind: 'traiChuHacLam', flags: 0 } as const
+  test('holds an older figure in its own standing run cell while its windup loads', () => {
+    const boss = { kind: 'traiChuHacLam', flags: windup, movedX: 5 } as const
+    const [art, mask] = foeSprites(foeWorld([boss]), ONLY_COMMON)
 
-    expect(foeBodies(foeWorld([boss]), ONLY_COMMON)[0]!.frame).toBe(3 * 6)
-    expect(foeBodies(foeWorld([{ ...boss, flags: windup }]), ONLY_COMMON)[0]!.key).toBe('foes/thoPhi-windup.webp')
+    expect(art).toMatchObject({ key: 'stage/foes.png', frame: 3 * 6 })
+    expect(mask).toMatchObject({ key: 'stage/accents.png', frame: 3 * 6 })
+    expect(art!.options.scale! * 135).toBeCloseTo(foeArt('traiChuHacLam', 'kim').heightSu)
+  })
+
+  test('draws every foe from sheets of the common group', () => {
+    const common = new Set(filesOf('common'))
+    const foes = [...ALL_ENEMIES, ...ALL_BOSSES].flatMap(({ id }) => ELEMENTS.flatMap((element) =>
+      [0, windup, recentlyHit].map((flags) => ({ kind: id, element, flags, movedX: 5 }))))
+    const drawn = foes.flatMap((foe) => foeSprites(foeWorld([foe]), ONLY_COMMON).map(({ key }) => key))
+
+    expect([...new Set(drawn.filter((file) => !common.has(file)))]).toEqual([])
   })
 })

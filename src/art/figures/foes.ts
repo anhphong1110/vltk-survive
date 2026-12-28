@@ -1,6 +1,6 @@
 import type { EffectPainter, SpriteOptions } from '../effects/painter.ts'
 import frames from '../foes/frames.json'
-import type { FoeName } from '../foes/sheetFiles.ts'
+import { STAND_IN_FOE, type FoeName } from '../foes/sheetFiles.ts'
 import type { Point } from '../point.ts'
 import { ownSheetFrames, windupFrames, type FoeFrame } from './newFoes.ts'
 
@@ -60,6 +60,11 @@ export function foeFrame(figure: FoeName, motion: FoeMotion, strideIndex: number
   const { run, windup: raised } = FIGURES[figure]
   if (motion === 'windup') return raised[windup % raised.length]!
   return run[motion === 'run' ? strideIndex % run.length : 0]!
+}
+
+export function unloadedFoeFrame(figure: FoeName, motion: FoeMotion, strideIndex: number, windup: number): FoeFrame {
+  if (STAGE_ROWS[figure]) return foeFrame(figure, 'idle', 0, 0)
+  return foeFrame(STAND_IN_FOE, motion, strideIndex, windup)
 }
 
 export interface FoeLook extends Pick<SpriteOptions, 'flip' | 'alpha' | 'angle'> {

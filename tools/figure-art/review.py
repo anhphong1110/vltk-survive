@@ -27,7 +27,7 @@ def full_row(key):
     sprites = [frame.crop(frame.getbbox()) for frame in runs]
     meta = FIGURES[key]
     side = meta["cell"]
-    target = meta["standingHeight"] * (1.15 if key == "soi" else 1)
+    target = meta["standingHeight"]
     scale = min(target / median(s.height for s in sprites), (side - 8) / max(s.width for s in sprites))
     result = Image.new("RGBA", (6 * side + windups.width, side))
     for index, sprite in enumerate(sprites):

@@ -3,7 +3,7 @@ import type { HostileKindId } from '../contracts/enemies.ts'
 import { zoneOfWave } from '../contracts/waves.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../data/roster.ts'
 import { WAVE_TABLES_01_30 } from '../data/waves/w11_30.ts'
-import { foeSheetFiles } from './foes/sheetFiles.ts'
+import { foeSheetFiles, STAND_IN_FOE } from './foes/sheetFiles.ts'
 import { ICON_IDS, iconFile } from './iconIndex.ts'
 import { artFiles, foeArt } from './manifest.ts'
 import { ZONE_SCENERY } from './scenery/zones.ts'
@@ -47,18 +47,17 @@ function foeScenes(): Map<string, Set<ZoneSceneId>> {
 
 const FOE_SCENES = foeScenes()
 
+const STAND_IN_SHEETS = foeSheetFiles(STAND_IN_FOE)
+
 const ZONE_ONLY_GROUPS: ReadonlyMap<string, ArtGroup> = new Map(
   [...FOE_SCENES]
-    .filter(([, scenes]) => scenes.size === 1)
+    .filter(([file, scenes]) => scenes.size === 1 && !STAND_IN_SHEETS.includes(file))
     .map(([file, scenes]) => [file, `zone:${[...scenes][0]!}`]),
 )
 
 export const groupOf = (file: string): ArtGroup => ZONE_ONLY_GROUPS.get(file) ?? 'common'
 
-const foeFilesOnlyIn = (scene: ZoneSceneId) =>
-  [...FOE_SCENES].filter(([, scenes]) => scenes.size === 1 && scenes.has(scene)).map(([file]) => file)
-
-const sharedFoeFiles = () => [...FOE_SCENES].filter(([, scenes]) => scenes.size > 1).map(([file]) => file)
+const foeFilesIn = (group: ArtGroup) => [...FOE_SCENES.keys()].filter((file) => groupOf(file) === group)
 
 const zoneFiles = (scene: ZoneSceneId) => {
   const { floor, border, props } = ZONE_SCENERY[scene]
@@ -68,13 +67,13 @@ const zoneFiles = (scene: ZoneSceneId) => {
 const commonFiles = () => [
   ...artFiles(),
   ...ICON_IDS.affix.map((id) => iconFile({ group: 'affix', id })),
-  ...sharedFoeFiles(),
+  ...foeFilesIn('common'),
 ]
 
 export function filesOf(group: ArtGroup): readonly string[] {
   if (group === 'common') return commonFiles()
   const scene = group.slice('zone:'.length) as ZoneSceneId
-  return [...zoneFiles(scene), ...foeFilesOnlyIn(scene)]
+  return [...zoneFiles(scene), ...foeFilesIn(group)]
 }
 
 export function groupsForWave(wave: number): { readonly now: readonly ArtGroup[]; readonly next: readonly ArtGroup[] } {

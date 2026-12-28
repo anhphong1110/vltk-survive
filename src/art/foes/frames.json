@@ -101,7 +101,7 @@
     "windup": 2,
     "feetY": 243,
     "centerX": 128,
-    "standingHeight": 119
+    "standingHeight": 144
   },
   "cungThu": {
     "cell": 256,
@@ -149,6 +149,6 @@
     "windup": 4,
     "feetY": 365,
     "centerX": 192,
-    "standingHeight": 246
+    "standingHeight": 266
   }
 }

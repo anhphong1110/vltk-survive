@@ -1,5 +1,7 @@
 import { groupOf } from '../../art/artGroups.ts'
-import { FOE_FPS, foeFrame, hasTwoWindups, paintFoe, type FoeLook, type FoeMotion } from '../../art/figures/foes.ts'
+import {
+  FOE_FPS, foeFrame, hasTwoWindups, paintFoe, unloadedFoeFrame, type FoeLook, type FoeMotion,
+} from '../../art/figures/foes.ts'
 import { foeArt } from '../../art/manifest.ts'
 import { SCARF_COLORS, tintOf } from '../../art/palette.ts'
 import type { Point } from '../../art/point.ts'
@@ -13,7 +15,6 @@ import type { ArtLoader } from '../phaser/artLoader.ts'
 import { STILL_SU } from './interpolate.ts'
 import { windupCell } from './windupPose.ts'
 
-const STAND_IN = 'thoPhi'
 const HIT_LEAN = (14 * Math.PI) / 180
 const SPLIT_SCALE = 0.75
 const SPLIT_BELOW_BASE_RADIUS = 0.9
@@ -57,7 +58,7 @@ export function drawFoe(
     motion === 'run' ? Math.floor((nowMs / 1000) * FOE_FPS + enemies.uid[slot]! * RUN_PHASE_PER_UID) : 0
   const windup = motion === 'windup' ? windupCell(world, slot, hasTwoWindups(figure)) : 0
   let pose = foeFrame(figure, motion, stride, windup)
-  if (!art.has(groupOf(pose.sheet))) pose = foeFrame(STAND_IN, motion, stride, windup)
+  if (!art.has(groupOf(pose.sheet))) pose = unloadedFoeFrame(figure, motion, stride, windup)
   look.scarf = SCARF_TINTS[elementIndex]!
   look.height = foeHeightSu(world, slot)
   look.flip = Math.cos(enemies.facingRadians[slot]!) < 0
