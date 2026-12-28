@@ -21,6 +21,7 @@ export interface EffectPlayer {
       warnings: readonly Bounds[]
       lean: boolean
       reducedMotion: boolean
+      reduceFlash: boolean
     },
   ): void
 }
@@ -43,7 +44,8 @@ function withinCap(playing: Playing[]): Playing[] {
 function calmed(effect: BattleEffect): BattleEffect | null {
   if (effect.kind === 'cue') return { ...effect, lifeMs: Math.min(effect.lifeMs, CALM_LIFE_MS) }
   if (effect.clip.delay) return null
-  return { kind: 'clip', clip: { ...effect.clip, life: Math.min(effect.clip.life, CALM_LIFE_MS / 1000) } }
+  const life = Math.min(effect.clip.life, CALM_LIFE_MS / 1000)
+  return { kind: 'clip', clip: { ...effect.clip, life, glow: 0 } }
 }
 
 const lifeMsOf = (effect: BattleEffect) =>
@@ -74,7 +76,7 @@ function paint(layers: BattleLayers, effect: BattleEffect, elapsedMs: number, fr
     return
   }
   const age = elapsedMs / 1000 - (effect.clip.delay ?? 0)
-  paintBattleClip(layers, onStage(effect.clip, frame), age, warnings, reducedMotion)
+  paintBattleClip(layers, onStage(effect.clip, frame), age, warnings, frame.reduceFlash)
 }
 
 export function createEffectPlayer(): EffectPlayer {

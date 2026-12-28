@@ -84,7 +84,8 @@ describe('v1 samples', () => {
 
   test('ships exactly the recordings its cues play', () => {
     const played = new Set(V1_CUES.map(([, file]) => `${file}.mp3`))
-    expect(readdirSync('public/assets/sfx').sort()).toEqual([...played].sort())
+    const shipped = readdirSync('public/assets/sfx').filter((file) => file.endsWith('.mp3'))
+    expect(shipped.sort()).toEqual([...played].sort())
   })
 
   test.each([

@@ -176,7 +176,6 @@ export class GameShell {
 
   private watchArt(): void {
     if (this.options.engine.artState === this.shownArtState) return;
-    this.syncInput();
     this.publish();
   }
 
@@ -294,6 +293,7 @@ export class GameShell {
 
   private show(vm: Readonly<AppVm>): void {
     const state = this.options.engine.artState;
+    if (state !== this.shownArtState) this.syncInput();
     this.shownArtState = state;
     this.options.ui.update(vm, { state, inBattle: this.model.simulating });
   }

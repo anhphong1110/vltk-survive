@@ -18,7 +18,14 @@ export function drawHeroAuras(
   layers: BattleLayers,
   world: Readonly<WorldSnapshot>,
   buffSkills: HeroBuild['buffSkills'],
-  frame: { nowMs: number; alpha: number; warnings: readonly Bounds[]; lean: boolean; reducedMotion: boolean },
+  frame: {
+    nowMs: number
+    alpha: number
+    warnings: readonly Bounds[]
+    lean: boolean
+    reducedMotion: boolean
+    reduceFlash: boolean
+  },
 ): void {
   const slot = buffSkills.findIndex(({ skillId }) => skillId === 'hoTheLoiCuong')
   const { hero } = world
@@ -38,8 +45,8 @@ export function drawHeroAuras(
       life: Number.POSITIVE_INFINITY,
       fps: GUARD_FPS,
       alpha: Math.min(1, remaining / FADE_OUT_SECONDS),
-      glow: frame.lean ? 0 : GUARD_GLOW,
+      glow: frame.lean || frame.reducedMotion ? 0 : GUARD_GLOW,
     }
-    paintBattleClip(layers, clip, frame.nowMs / 1000, frame.warnings, frame.reducedMotion)
+    paintBattleClip(layers, clip, frame.nowMs / 1000, frame.warnings, frame.reduceFlash)
   }
 }

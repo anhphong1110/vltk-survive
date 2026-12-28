@@ -6,7 +6,7 @@ import type { PerfMonitor } from './perfMonitor.ts'
 
 export type HeroBuild = Pick<HeroState, 'activeSkills' | 'buffSkills'>
 
-export type MotionSettings = Pick<SettingsSave, 'graphicsQuality' | 'reducedMotion'>
+export type MotionSettings = Pick<SettingsSave, 'graphicsQuality' | 'reducedMotion' | 'reduceFlash'>
 
 export type ArtState = 'loading' | 'ready' | 'failed'
 

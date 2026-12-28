@@ -149,6 +149,35 @@ describe('battle renderer', () => {
     expect(guards().every((count) => count > 0)).toBe(true)
   })
 
+  test('lets each comfort option change only its own part of the guard and the effects', () => {
+    const drawnWith = (options: { reducedMotion?: boolean; reduceFlash?: boolean }) => {
+      const renderer = createRenderer()
+      renderer.applyMotionSettings({ graphicsQuality: 'high', ...options })
+      const world = createWorldSnapshot()
+      show(renderer, world, thunder(300))
+      world.hero.buffRemainingSeconds[0] = 2
+      world.elapsedSeconds = 1
+      const drawn = render(renderer, world)
+      const alphaOf = (key: string) =>
+        drawn('air').flatMap((item) => (item.kind === 'sprite' && item.key === key ? [item.options.alpha!] : []))[0]!
+      return {
+        guard: alphaOf(BOOKS.guardFront.key),
+        strike: alphaOf(BOOKS.pillar.key),
+        glows: drawn('airGlow').length,
+      }
+    }
+    const plain = drawnWith({})
+    const calm = drawnWith({ reducedMotion: true })
+    const dim = drawnWith({ reduceFlash: true })
+
+    expect(plain.glows).toBeGreaterThan(0)
+    expect(plain.guard).toBeGreaterThan(0)
+    expect(calm).toEqual({ guard: plain.guard, strike: plain.strike, glows: 0 })
+    expect(dim.guard).toBeCloseTo(plain.guard * 0.35)
+    expect(dim.strike).toBeCloseTo(plain.strike * 0.35)
+    expect(dim.glows).toBe(0)
+  })
+
   test('keeps the guard on the hero between two sim steps', () => {
     const renderer = createRenderer()
     const world = createWorldSnapshot()

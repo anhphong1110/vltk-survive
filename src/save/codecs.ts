@@ -98,6 +98,7 @@ const settingsFields: Shape<SettingsSave> = {
   gamepadAutoAim: optional(isBoolean),
   screenShake: isBoolean,
   reducedMotion: optional(isBoolean),
+  reduceFlash: optional(isBoolean),
   showPerf: optional(isBoolean),
   muted: optional(isBoolean),
 };

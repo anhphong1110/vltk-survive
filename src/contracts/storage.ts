@@ -43,6 +43,7 @@ export interface SettingsSave {
   readonly gamepadAutoAim?: boolean;
   readonly screenShake: boolean;
   readonly reducedMotion?: boolean;
+  readonly reduceFlash?: boolean;
   readonly showPerf?: boolean;
   readonly muted?: boolean;
 }

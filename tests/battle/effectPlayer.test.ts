@@ -20,6 +20,7 @@ const frame = (overrides: Partial<Frame> = {}): Frame => ({
   warnings: [],
   lean: false,
   reducedMotion: false,
+  reduceFlash: false,
   ...overrides,
 })
 
@@ -100,6 +101,35 @@ describe('effect player', () => {
     expect(player.size).toBe(2)
     drawOnce(player, { nowMs: 250, reducedMotion: true })
     expect(player.size).toBe(0)
+  })
+
+  const airSpritesAt = (value: Partial<Frame>) => {
+    const player = createEffectPlayer()
+    player.add([clip({ life: 2, glow: 0.8 })], 0)
+    return drawOnce(player, { nowMs: 100, ...value })('air') as Sprite[]
+  }
+
+  test('does not dim clips with reduced motion alone', () => {
+    const [plain] = airSpritesAt({})
+    const [calm] = airSpritesAt({ reducedMotion: true })
+
+    expect(calm!.options.alpha).toBe(plain!.options.alpha)
+  })
+
+  test('dims clips and drops their glow when reducing flashes, keeping their timing', () => {
+    const [plain] = airSpritesAt({})
+    const player = createEffectPlayer()
+    player.add([clip({ life: 2, glow: 0.8 }), clip({ life: 2, delay: 0.5 })], 0)
+
+    const drawn = drawOnce(player, { nowMs: 100, reduceFlash: true })
+
+    expect((drawn('air') as Sprite[])[0]!.options.alpha).toBeCloseTo(plain!.options.alpha! * 0.35)
+    expect(GLOWS.flatMap((layer) => drawn(layer))).toEqual([])
+    drawOnce(player, { nowMs: 1999, reduceFlash: true })
+    expect(player.size).toBe(2)
+    const later = drawOnce(player, { nowMs: 2100, reduceFlash: true })
+    expect(later('air')).not.toEqual([])
+    expect(player.size).toBe(1)
   })
 
   test('drops extra clips when frames run lean', () => {

@@ -37,6 +37,7 @@ export function createPhaserBattleRenderer(
   let buffSkills: HeroBuild['buffSkills'] = []
   let lowQuality = false
   let reducedMotion = false
+  let reduceFlash = false
 
   const enterBattle = (world: Readonly<WorldSnapshot>) => {
     if (world === battle) return
@@ -57,7 +58,7 @@ export function createPhaserBattleRenderer(
     const fall = heroFall(world.hero, nowMs, reducedMotion)
     drawFigures(layers, world, heroAnimator.update(world.hero, battleMs), alpha, battleMs, fall)
     drawProjectiles(layers, world, alpha, battleMs)
-    const effectFrame = { alpha, warnings, lean, reducedMotion }
+    const effectFrame = { alpha, warnings, lean, reducedMotion, reduceFlash }
     if (fall === 0) drawHeroAuras(layers, world, buffSkills, { ...effectFrame, nowMs: battleMs })
     effects.draw(layers, { ...effectFrame, nowMs, world })
     drawStatusMarks(layers, world, alpha, lienKetPairs)
@@ -73,6 +74,7 @@ export function createPhaserBattleRenderer(
     applyMotionSettings(settings) {
       lowQuality = settings.graphicsQuality === 'low'
       reducedMotion = settings.reducedMotion ?? false
+      reduceFlash = settings.reduceFlash ?? false
     },
     showEvent(event, world, build, nowMs, quality) {
       enterBattle(world)

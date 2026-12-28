@@ -343,4 +343,15 @@ describe("GameShell before the battle art is ready", () => {
     playFrames(frame, 200, 2000);
     expect(tick()).toBe(0);
   });
+
+  test("hands the pad back when a refresh notices the failure first", () => {
+    const { shell, engine, frame, active } = createShell();
+    engine.artState = "loading";
+    startStage(shell);
+    frame(0);
+    engine.artState = "failed";
+    shell.refresh();
+    frame(100);
+    expect(active()).toBe(false);
+  });
 });

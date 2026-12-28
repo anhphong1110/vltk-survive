@@ -73,6 +73,31 @@ async function playBuild(browser, url, viewport, sizes) {
   await page.close()
 }
 
+async function carryOverV1Options(browser, url) {
+  const page = await openPage(browser, DESKTOP)
+  const v1 = JSON.stringify({ version: 3, settings: { music: 0.2, sfx: 0.4, reduceFlash: true, screenShake: false } })
+  await page.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1')
+      localStorage.setItem('docBoGiangHo', ${JSON.stringify(v1)})
+    }`,
+  })
+  await page.goto(url)
+  await page.click('Cài đặt')
+  await page.waitFor(`document.querySelector('.screen-settings') !== null`, 'the settings screen')
+  const shown = await page.evaluate(`[...document.querySelectorAll('.setting')].map((row) =>
+    row.querySelector('input[type="checkbox"]')
+      ? row.textContent + ': ' + row.querySelector('input').checked
+      : row.querySelector('span').textContent)`)
+  for (const expected of ['Nhạc 20%', 'Hiệu ứng âm thanh 40%', 'Rung màn: false', 'Giảm chớp sáng: true']) {
+    assert.ok(shown.includes(expected), `${expected} missing from ${shown.join(', ')}`)
+  }
+  assert.equal(shown.indexOf('Giảm chớp sáng: true'), shown.indexOf('Giảm chuyển động: false') + 1)
+  assert.equal(await page.evaluate(`localStorage.getItem('docBoGiangHo')`), v1, 'docBoGiangHo changed')
+  assert.deepEqual(page.problems, [])
+  await page.close()
+}
+
 const pressKey = async (page, code, key, holdMs) => {
   const event = { code, key, windowsVirtualKeyCode: key.toUpperCase().charCodeAt(0) }
   await page.send('Input.dispatchKeyEvent', { type: 'keyDown', ...event })
@@ -323,6 +348,7 @@ async function run() {
     await check('4c build, corrupt backdrop: reload offered', () => playWithBrokenImage(browser, built.url))
     await check('5 no WebGL: WebGL error shown', () => openWithoutWebgl(built.url))
     await check('6 dist has no debug code and all art', inspectDist)
+    await check('9 v1 options carried over, docBoGiangHo untouched', () => carryOverV1Options(browser, built.url))
     for (const viewport of [PHONE, DESKTOP]) {
       const size = `${viewport.width}x${viewport.height}`
       await check(`7 menus at ${size}: fit, 44px buttons, v1 font`, () => checkMenuLayout(browser, built.url, viewport))

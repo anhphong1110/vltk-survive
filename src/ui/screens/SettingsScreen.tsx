@@ -171,6 +171,11 @@ export function SettingsScreen({
           onChange={(reducedMotion) => change(dispatch, { reducedMotion })}
         />
         <Toggle
+          label="Giảm chớp sáng"
+          checked={settings.reduceFlash ?? false}
+          onChange={(reduceFlash) => change(dispatch, { reduceFlash })}
+        />
+        <Toggle
           label="Hiện FPS / draw call"
           checked={settings.showPerf ?? false}
           onChange={(showPerf) => change(dispatch, { showPerf })}

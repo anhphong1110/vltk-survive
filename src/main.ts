@@ -6,6 +6,7 @@ import type { StorageAdapter } from "./contracts/storage.ts";
 import { MemoryStorageAdapter } from "./save/memoryStorage.ts";
 import { createSaveStore } from "./save/store.ts";
 import { GameShell } from "./shell/gameShell.ts";
+import { importV1Settings } from "./shell/v1Settings.ts";
 import {
   WEBGL_ERROR,
   createOrExplainWebgl,
@@ -85,11 +86,14 @@ function bootGame(root: HTMLElement): () => void {
     },
     controls.inputMode,
   );
+  const storage = browserStorage();
+  const saves = createSaveStore(storage);
+  importV1Settings(storage, saves, touch);
   const shell = new GameShell({
     engine: renderer,
     controls,
     ui,
-    store: createSaveStore(browserStorage()),
+    store: saves,
     touch,
     nextSeed: randomSeed,
     audio,
