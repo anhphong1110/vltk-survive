@@ -72,13 +72,14 @@ export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera)
     step(nowMs, shake) {
       if (!game.isRunning) return
       if (game.loop.running) game.loop.stop()
-      const painters = scene.painters && Object.values(scene.painters)
-      if (painters) {
+      const layers = scene.painters
+      const painters = layers && Object.values(layers)
+      if (layers && painters) {
         takeDrawCalls ??= countDrawCalls((game.renderer as Renderer.WebGL.WebGLRenderer).gl as unknown as DrawingContext)
         visibleImages = painters.reduce((total, painter) => total + painter.end(), 0)
         aim(scene.cameras.main, camera, canvas, css, shake)
-        scene.painters!.weather.nudge(shake.x, shake.y)
-        scene.painters!.status.nudge(shake.x, shake.y)
+        layers.weather.nudge(shake.x, shake.y)
+        layers.status.nudge(shake.x, shake.y)
       }
       game.step(nowMs, Math.min(nowMs - previousMs || FIRST_STEP_MS, LONGEST_STEP_MS))
       drawCalls = takeDrawCalls?.() ?? 0

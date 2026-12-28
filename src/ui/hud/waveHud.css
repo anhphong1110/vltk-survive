@@ -54,7 +54,7 @@
   padding: 2px 8px;
   border-block: 1px solid var(--line);
   background: var(--panel-scrim);
-  color: var(--focus);
+  color: var(--text);
   font: 700 14px/20px var(--title-font);
   text-align: center;
   animation:

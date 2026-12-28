@@ -277,7 +277,9 @@
   }
 }
 
-.app-ui.reduced-motion .hud-legendaries li.triggered {
+.app-ui.reduced-motion .hud-legendaries li.triggered,
+.app-ui.reduce-flash .hud-legendaries li.triggered {
+  animation: none;
   box-shadow: 0 0 0 2px var(--legend-glint);
 }
 

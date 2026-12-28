@@ -15,8 +15,14 @@ function token(name: string): string {
 
 const tokensWithValue = (value: string) => [...tokens.keys()].filter((name) => token(name) === value)
 
-function rule(sheet: 'screens' | 'skillTree', selector: string): string {
-  const source = readFileSync(`src/ui/screens/${sheet}.css`, 'utf8')
+const SHEETS = {
+  screens: 'src/ui/screens/screens.css',
+  skillTree: 'src/ui/screens/skillTree.css',
+  forge: 'src/ui/styles/forge.css',
+}
+
+function rule(sheet: keyof typeof SHEETS, selector: string): string {
+  const source = readFileSync(SHEETS[sheet], 'utf8')
   const blocks = [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   return blocks
     .filter(([, selectors]) => selectors!.split(',').some((part) => part.trim() === selector))
@@ -71,6 +77,14 @@ describe('theme', () => {
     const surface = /background:\s*var\((--[\w-]+)\)/.exec(rule('screens', '.level-glyph'))?.[1]
     expect(surface).toBeDefined()
     expect(contrast(token(ink), token(surface!))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  test.each(
+    ['--kim', '--moc', '--thuy', '--hoa', '--tho'].flatMap((ink) => ['hover', 'active'].map((state) => [ink, state])),
+  )('an element name keeps %s readable on %s', (ink, state) => {
+    const picker = rule('forge', `.app-ui .element-picker button:${state}:not(:disabled)`)
+    const surface = /background:\s*var\((--[\w-]+)\)/.exec(picker)?.[1] ?? '--lacquer-lit'
+    expect(contrast(token(ink!), token(surface))).toBeGreaterThanOrEqual(4.5)
   })
 
   test.each(['.skill-seal', '.skill-legendary'])('%s wears the legendary colour', (selector) => {

@@ -118,6 +118,21 @@
   font-weight: 700;
 }
 
+@media (hover: hover) {
+  .app-ui .element-picker button:hover:not(:disabled) {
+    background: var(--card);
+  }
+
+  .app-ui .element-picker button:hover:not(:disabled):not([aria-pressed="true"]) {
+    border-color: var(--element);
+  }
+}
+
+.app-ui .element-picker button:active:not(:disabled) {
+  background: var(--card);
+  translate: 0 1px;
+}
+
 .ring-preview {
   margin-top: 12px;
   border-top: 1px solid var(--line);

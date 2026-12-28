@@ -113,7 +113,7 @@ export class GameShell {
   }
 
   dispatch(action: AppAction): void {
-    if (this.resultHold.active) return;
+    if (this.resultHold.active && action.type !== "toggleMute") return;
     const serial = this.model.runSerial;
     const wasPaused = this.paused;
     this.model.dispatch(action);
