@@ -1,4 +1,6 @@
+import type { ManualId } from "../../contracts/gear.ts";
 import type { SkillId, SkillVariantId } from "../../contracts/skills.ts";
+import { manualEffects } from "../../data/gear/aggregate.ts";
 import {
   buffWardRadius,
   deliveryAoeRadius,
@@ -113,6 +115,31 @@ const SPECS_BY_ID = new Map<SkillId, SkillSpec>(
 export function skillWindupSeconds(skillId: SkillId): number | undefined {
   const spec = SPECS_BY_ID.get(skillId);
   return spec && spec.kind !== "buff" ? spec.phases.windup : undefined;
+}
+
+export function skillActiveSeconds(skillId: SkillId): number | undefined {
+  const spec = SPECS_BY_ID.get(skillId);
+  return spec && spec.kind !== "buff" ? spec.phases.active : undefined;
+}
+
+export function skillDurationScale(
+  skillId: SkillId,
+  variantId: SkillVariantId | null,
+  manualIds: readonly ManualId[],
+): number {
+  const spec = SPECS_BY_ID.get(skillId);
+  if (!spec || spec.kind === "buff") return 1;
+  const variant = spec.variants.find((entry) => entry.id === variantId);
+  const tags = variant?.tags ?? spec.tags;
+  return manualEffects(manualIds).reduce(
+    (scale, effect) =>
+      effect.kind === "tagParam" &&
+      effect.param === "durationPct" &&
+      tags.includes(effect.tag)
+        ? scale + effect.value
+        : scale,
+    1,
+  );
 }
 
 export function skillDelivery(

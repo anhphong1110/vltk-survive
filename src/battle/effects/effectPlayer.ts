@@ -38,10 +38,26 @@ interface Playing {
 
 const isExtra = ({ effect }: Playing) => effect.kind === 'clip' && effect.clip.extra === true
 
+const channelOf = (effect: BattleEffect) => (effect.kind === 'clip' ? effect.clip.channel : undefined)
+
+function latestPerChannel(playing: Playing[]): Playing[] {
+  const latest = new Map(playing.flatMap((item) => {
+    const channel = channelOf(item.effect)
+    return channel === undefined ? [] : [[channel, item] as const]
+  }))
+  return playing.filter((item) => {
+    const channel = channelOf(item.effect)
+    return channel === undefined || latest.get(channel) === item
+  })
+}
+
 function withinCap(playing: Playing[]): Playing[] {
   if (playing.length <= MAX_EFFECTS) return playing
   const spare = new Set(playing.filter(isExtra).slice(0, playing.length - MAX_EFFECTS))
-  return playing.filter((item) => !spare.has(item)).slice(-MAX_EFFECTS)
+  const kept = playing.filter((item) => !spare.has(item))
+  const passing = kept.filter((item) => channelOf(item.effect) === undefined)
+  const evicted = new Set(passing.slice(0, Math.max(0, kept.length - MAX_EFFECTS)))
+  return kept.filter((item) => !evicted.has(item))
 }
 
 function calmed(effect: BattleEffect): BattleEffect | null {
@@ -55,6 +71,9 @@ function calmed(effect: BattleEffect): BattleEffect | null {
 
 const lifeMsOf = (effect: BattleEffect) =>
   effect.kind === 'cue' ? effect.lifeMs : ((effect.clip.delay ?? 0) + effect.clip.life) * 1000
+
+const released = (effect: BattleEffect, { world }: Frame) =>
+  effect.kind === 'clip' && effect.clip.holds?.(world) === false
 
 function enemyOnGround(uid: number, { world: { enemies }, alpha }: Frame): GroundPoint | undefined {
   const index = enemies.uid.subarray(0, enemies.count).indexOf(uid)
@@ -104,12 +123,13 @@ export function createEffectPlayer(): EffectPlayer {
       return playing.length
     },
     add(effects, nowMs) {
-      playing = withinCap([...playing, ...effects.map((effect) => ({ effect, startMs: nowMs }))])
+      const added = effects.map((effect) => ({ effect, startMs: nowMs }))
+      playing = withinCap(latestPerChannel([...playing, ...added]))
     },
     draw(layers, frame) {
       playing = playing.flatMap((item) => {
         const effect = frame.reducedMotion ? calmed(item.effect) : item.effect
-        if (!effect || (frame.lean && isExtra(item))) return []
+        if (!effect || (frame.lean && isExtra(item)) || released(effect, frame)) return []
         const elapsedMs = frame.nowMs - item.startMs
         if (elapsedMs >= lifeMsOf(effect)) return []
         paint(layers, item, effect, elapsedMs, frame)

@@ -3,6 +3,7 @@ import { HIP_ABOVE_FEET } from '../../art/figures/hero.ts'
 import type { Point } from '../../art/point.ts'
 import type { BuffSkillId } from '../../contracts/skills.ts'
 import type { WorldSnapshot } from '../../contracts/snapshot.ts'
+import { LEGENDARY_SPECS_BY_ID } from '../../data/gear/legendaries.ts'
 import type { HeroBuild } from '../../shell/battleRenderer.ts'
 import { toStage } from '../../shell/groundProjection.ts'
 import { interpolate } from '../draw/interpolate.ts'
@@ -10,6 +11,7 @@ import type { Bounds } from '../geometry/telegraphShape.ts'
 import type { BattleLayers } from '../layers.ts'
 import { paintBattleClip, sized, type Clip } from './clips.ts'
 import { sheetClip } from './sheetClips.ts'
+import type { FrostPatch } from './skillMemory.ts'
 
 const GUARD_WIDTH = 132
 const GUARD_BELOW_HIP = 6
@@ -92,6 +94,40 @@ const AURAS: Partial<Record<BuffSkillId, Aura>> = {
   hoTheLoiCuong: guard,
   danLoiQuyNguyen: orbs,
   banThachLoiGiap: armor,
+}
+
+const PATCH_SPACING_SU = 22
+const MAX_PATCHES = 64
+const PATCH_ALPHA = 0.55
+
+export function drawFrostTrail(
+  layers: BattleLayers,
+  { hero, elapsedSeconds }: Readonly<WorldSnapshot>,
+  build: HeroBuild,
+  trail: FrostPatch[],
+  { warnings, lean, reducedMotion, reduceFlash }: AuraFrame,
+): void {
+  const { trailRadius, trailSeconds } = LEGENDARY_SPECS_BY_ID.hanBangLy.params
+  const worn = build.gear?.legendaryEffectIds.includes('hanBangLy')
+  if (worn && (hero.x !== hero.previousX || hero.z !== hero.previousZ)) {
+    const latest = trail.at(-1)
+    if (latest && Math.hypot(hero.x - latest.x, hero.z - latest.z) < PATCH_SPACING_SU) latest.born = elapsedSeconds
+    else trail.push({ x: hero.x, z: hero.z, born: elapsedSeconds })
+  }
+  const live = trail.filter(({ born }) => elapsedSeconds - born < trailSeconds).slice(-MAX_PATCHES)
+  trail.splice(0, trail.length, ...live)
+  for (const { x, z, born } of trail) {
+    const cue = {
+      sheet: 'thunder/frost',
+      at: toStage(x, z),
+      radius: trailRadius,
+      alpha: PATCH_ALPHA,
+      lifeMs: trailSeconds * 1000,
+      ground: true,
+    } as const
+    const clip = { ...sheetClip(cue), still: reducedMotion || lean }
+    paintBattleClip(layers, clip, elapsedSeconds - born, warnings, reduceFlash)
+  }
 }
 
 export function drawHeroAuras(

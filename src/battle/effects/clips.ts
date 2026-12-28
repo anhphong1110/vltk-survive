@@ -2,6 +2,7 @@ import { BOOKS, type Flipbook } from '../../art/effects/flipbook.ts'
 import { flashAlpha, type EffectPainter } from '../../art/effects/painter.ts'
 import type { BookName } from '../../art/manifest.ts'
 import type { Point } from '../../art/point.ts'
+import type { WorldSnapshot } from '../../contracts/snapshot.ts'
 import { DEPTH_SCALE, toStage } from '../../shell/groundProjection.ts'
 import type { Bounds } from '../geometry/telegraphShape.ts'
 import { rectBounds, turned } from '../geometry/rectBounds.ts'
@@ -29,6 +30,8 @@ export interface Clip {
   alpha?: number
   tint?: number
   flip?: boolean
+  channel?: string
+  holds?: (world: Readonly<WorldSnapshot>) => boolean
 }
 
 interface ClipPainters {

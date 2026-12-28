@@ -56,11 +56,13 @@ const thienLoiVong: SkillLook = {
   },
   damaged: (event, context) => {
     const { world, build, memory } = context
+    if (pointsAt(memory.bolts, world.tick).some(({ x, z }) => x === event.x && z === event.z)) return []
     const field = fieldAt('thienLoiVong', event, context)
     const variant = field?.variant ?? recordOf(memory, build, 'thienLoiVong').variant
     if (variant !== 'thienLoiVong-b') return reverseGust('thienLoiVong', field, context)
-    const fromBolt = pointsAt(memory.bolts, world.tick).some(({ x, z }) => x === event.x && z === event.z)
-    return !fromBolt && isStrong(event.enemyUid, context) ? [thunderHit(event, NET_HIT_WIDTH)] : []
+    if (!isStrong(event.enemyUid, context)) return []
+    if (!firstThisTick(memory, `netBurst:${event.enemyUid}`, world.tick)) return []
+    return [thunderHit(event, NET_HIT_WIDTH)]
   },
 }
 

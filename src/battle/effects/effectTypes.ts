@@ -31,3 +31,5 @@ export interface EffectContext {
 
 export const isCalm = ({ quality, reducedMotion }: Pick<EffectContext, 'quality' | 'reducedMotion'>) =>
   reducedMotion || quality === 'low'
+
+export const asEffects = (clips: readonly Clip[]): BattleEffect[] => clips.map((clip) => ({ kind: 'clip', clip }))

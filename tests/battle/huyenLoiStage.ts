@@ -53,6 +53,7 @@ export function stage(build: HeroBuild, foes: readonly Foe[] = FOES) {
   const arena = createGearArena({
     actives: build.activeSkills,
     buffs: build.buffSkills.map(({ skillId }) => skillId),
+    manuals: build.manualIds,
   })
   const hero = arena.sim.snapshot.hero
   const enemies = foes.map(({ dx, dz, hp, boss }) => {

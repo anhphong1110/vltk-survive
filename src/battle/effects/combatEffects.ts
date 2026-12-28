@@ -1,9 +1,10 @@
 import type { ElementId } from '../../contracts/elements.ts'
+import { FIXED_DT_SECONDS } from '../../contracts/constants.ts'
 import type { SimEvent } from '../../contracts/simEvents.ts'
 import type { SkillId } from '../../contracts/skills.ts'
 import type { GroundPoint } from '../../shell/groundProjection.ts'
-import type { Clip } from './clips.ts'
 import {
+  asEffects,
   CALM_LIFE_MS,
   isCalm,
   type BattleEffect,
@@ -11,12 +12,14 @@ import {
   type EffectContext,
   type GroundArea,
 } from './effectTypes.ts'
+import { gearClips } from './gearEffects.ts'
 import { huyenLoiClips, huyenLoiDamage, huyenLoiKill, huyenLoiWindup } from './huyenLoi/index.ts'
-import { recordCast, recordOf, variantOf } from './skillMemory.ts'
+import { recordCast, recordOf, variantOf, type CastRecord } from './skillMemory.ts'
 import {
   M30_SWAP_CUE_MS,
   SHIELD_BREAK_PULSE_SU,
   SKILL_VFX_SPECS,
+  skillActiveSeconds,
   skillNovaRadiusSu,
   skillRadiusSu,
 } from './skillVfxCatalog.ts'
@@ -93,8 +96,6 @@ function swapEffects({ bossId, enemyUid, element }: EventOf<'bossPhaseChanged'>,
   return [cue(context, 'swap', area, element, M30_SWAP_CUE_MS, enemyUid)]
 }
 
-const asEffects = (clips: readonly Clip[]): BattleEffect[] => clips.map((clip) => ({ kind: 'clip', clip }))
-
 const areaCue = (skillId: SkillId, area: GroundArea, context: EffectContext) => {
   const { element, lifetimeMs } = SKILL_VFX_SPECS[skillId]
   return cue(context, 'area', area, element, lifetimeMs)
@@ -110,9 +111,20 @@ function circleEffects(skillId: SkillId, { x, z }: GroundPoint, radiusScale: num
   return skillEffects(skillId, { x, z, radius: radius * radiusScale }, context)
 }
 
-function castEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext): BattleEffect[] {
+function noteImpact(skillId: SkillId, radiusScale: number, { build, memory }: EffectContext): void {
+  const radius = skillRadiusSu(skillId, variantOf(build, skillId))
+  if (radius !== undefined) memory.lastImpactRadius = radius * radiusScale
+}
+
+function castStillPlaying({ memory, world }: EffectContext, skillId: SkillId): CastRecord | undefined {
+  const record = memory.casts.get(skillId)
+  if (!record || record.tick < 0) return undefined
+  const elapsed = (world.tick - record.tick) * FIXED_DT_SECONDS
+  return elapsed <= (skillActiveSeconds(skillId) ?? 0) ? record : undefined
+}
+
+function castShape(event: EventOf<'skillPhaseStarted'>, context: EffectContext): BattleEffect[] {
   const { skillId, radiusScale, x, z } = event
-  recordCast(context.memory, context.build, event, context.world.tick)
   if (event.coneHalfAngleRadians > 0) {
     const sector = { x, z, radius: event.range, facing: event.facingRadians, halfAngle: event.coneHalfAngleRadians }
     return skillEffects(skillId, sector, context)
@@ -123,6 +135,17 @@ function castEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext
   const nova = skillNovaRadiusSu(skillId, variantOf(context.build, skillId))
   if (nova === undefined) return effects
   return [...effects, areaCue(skillId, { ...center, radius: nova * radiusScale }, context)]
+}
+
+function castEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext): BattleEffect[] {
+  const { memory, build, world } = context
+  const castBeforeEcho = memory.echoing ? castStillPlaying(context, event.skillId) : undefined
+  memory.echoing = false
+  noteImpact(event.skillId, event.radiusScale, context)
+  recordCast(memory, build, event, world.tick)
+  const effects = castShape(event, context)
+  if (castBeforeEcho) memory.casts.set(event.skillId, castBeforeEcho)
+  return effects
 }
 
 function phaseEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext): BattleEffect[] {
@@ -156,9 +179,15 @@ export function effectsOf(event: SimEvent, context: EffectContext): BattleEffect
       return phaseEffects(event, context)
     case 'skillStrikeLanded':
       recordOf(context.memory, context.build, event.skillId).beat += 1
+      noteImpact(event.skillId, event.radiusScale, context)
       return circleEffects(event.skillId, event, event.radiusScale, context)
     case 'buffStarted':
       return buffEffects(event, context)
+    case 'legendaryTriggered':
+      if (event.effectId === 'ngocBoiSongNgu') context.memory.echoing = true
+      return asEffects(gearClips(event, context))
+    case 'setTriggered':
+      return asEffects(gearClips(event, context))
     default:
       return []
   }

@@ -13,6 +13,7 @@ import {
   learned,
   radiusDrawn,
   sheetKey,
+  stage,
   type Frame,
 } from './huyenLoiStage.ts'
 import { recordLayers } from './recorder.ts'
@@ -204,6 +205,39 @@ describe('the sword array', () => {
     expect(frames.at(-1)!.events.map(({ type }) => type)).toContain('waveCleared')
     expect(frames.at(-1)!.events.map(({ type }) => type)).toContain('enemyDamaged')
     expect(playedBy(frames, sheetKey('thunder/loiKiemTran'))).toEqual([])
+  })
+
+  test('waits out the swords that Kiếm Luân Kinh keeps longer', () => {
+    const manualled = () => {
+      const scene = stage(
+        { activeSkills: [learned('loiKiemTran', 'loiKiemTran-b')], buffSkills: [], manualIds: ['manual:kiemLuanKinh'] },
+        [{ dx: 90, dz: 0 }],
+      )
+      scene.runUntil(() => scene.arena.sim.snapshot.projectiles.count > 0)
+      return scene
+    }
+    const cleared = manualled()
+    cleared.run(seconds(4.1))
+    endWaveWithNextHit(cleared)
+    const full = manualled()
+
+    const early = cleared.runUntil(() => cleared.arena.sim.snapshot.projectiles.count === 0)
+    const late = full.runUntil(() => full.arena.sim.snapshot.projectiles.count === 0)
+
+    expect(early.at(-1)!.events.map(({ type }) => type)).toContain('waveCleared')
+    expect(playedBy(early, sheetKey('thunder/loiKiemTran'))).toEqual([])
+    expect(playedBy(late, sheetKey('thunder/loiKiemTran'))).toHaveLength(4)
+  })
+
+  test('forgets the elites that have left the field', () => {
+    const scene = activeStage('thienLoiVong', 'thienLoiVong-b', [{ dx: 60, dz: 0, boss: true }])
+    scene.runUntil(fieldIsUp(scene))
+    expect(scene.context.memory.elites.size).toBe(1)
+
+    scene.arena.rt.enemies.hp[scene.enemies[0]!.slot] = 0
+    scene.run(2)
+
+    expect(scene.context.memory.elites.size).toBe(0)
   })
 })
 

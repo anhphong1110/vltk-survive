@@ -165,6 +165,21 @@ describe('following a body', () => {
     expect(sprites(playing(onFoe()), { nowMs: 10 })).toEqual([])
   })
 
+  test('falls back to the given feet for a foe it has never seen', () => {
+    const clip = nova({ follow: 4, at: { x: 0, y: -48 }, fallback: { x: 70, y: 90 } })
+
+    const [drawn] = sprites(playing(clip), { nowMs: 10 })
+
+    expect([drawn!.x, drawn!.y]).toEqual([70, 42])
+  })
+
+  test('starts a looping sheet partway through its cycle when asked', () => {
+    const feather = (phaseMs: number) =>
+      sheetClip({ sheet: 'thunder/feather', at: { x: 0, y: 0 }, radius: 42, lifeMs: 2000, phaseMs })
+
+    expect([drawOnce(feather(0)).frame, drawOnce(feather(400)).frame]).toEqual([0, 4])
+  })
+
   test('keeps a hero clip on the hero between two sim steps', () => {
     const world = createWorldSnapshot()
     world.hero.previousX = 100

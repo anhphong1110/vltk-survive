@@ -12,11 +12,11 @@ import { interpolate } from '../draw/interpolate.ts'
 import { shapePatches, type Bounds } from '../geometry/telegraphShape.ts'
 import type { BattleLayers } from '../layers.ts'
 import { groundClip, paintBattleClip, sized, type Clip } from './clips.ts'
-import type { BattleEffect, GroundArea } from './effectTypes.ts'
+import { asEffects, type BattleEffect, type GroundArea } from './effectTypes.ts'
 import { chestAt } from './huyenLoi/shared.ts'
 import { paintSheetClip, sheetClip } from './sheetClips.ts'
 import { recordOf, type BladeSighting, type FieldSighting, type SkillMemory } from './skillMemory.ts'
-import { SKILL_VFX_SPECS, skillDelivery, skillExplosionRadiusSu } from './skillVfxCatalog.ts'
+import { SKILL_VFX_SPECS, skillDelivery, skillDurationScale, skillExplosionRadiusSu } from './skillVfxCatalog.ts'
 
 const ARRAY_FPS = 14
 const ARRAY_ALPHA = 0.77
@@ -54,6 +54,7 @@ function drawFieldArt(layers: BattleLayers, frame: EntityFrame, drawn: Set<numbe
   const { world, build, memory } = frame
   const { fields } = world
   const seen = new Set<number>()
+  memory.elites.clear()
   for (let slot = 0; slot < fields.count; slot++) {
     const skillId = world.effectKinds[fields.kindIndex[slot]!]
     if (fields.hostile[slot] || (skillId !== 'tranPhu' && skillId !== 'thienLoiVong')) continue
@@ -116,8 +117,6 @@ function burstClips(skillId: SkillId, variant: SkillVariantId | null, at: Point,
   return [{ ...sized(BOOKS.burst, width), at, life: BURST_SECONDS, glow: calm ? 0 : undefined }]
 }
 
-const asEffects = (clips: readonly Clip[]): BattleEffect[] => clips.map((clip) => ({ kind: 'clip', clip }))
-
 function burstExpired(frame: EntityFrame, { skillId, variant, x, z, radius, remainingRatio }: FieldSighting): void {
   if (remainingRatio >= EXPIRY_RATIO) return
   const delivery = skillDelivery(skillId, variant)
@@ -139,10 +138,11 @@ function lifted({ x, z }: GroundPoint): Point {
   return { x: stage.x, y: stage.y - BLADE_LIFT }
 }
 
-function ranFullCourse({ variant, born }: BladeSighting, tick: number): boolean {
+function ranFullCourse({ variant, born }: BladeSighting, { world, build }: EntityFrame): boolean {
   const delivery = skillDelivery('loiKiemTran', variant)
   if (delivery?.kind !== 'orbit') return false
-  return (tick - born) * FIXED_DT_SECONDS >= delivery.durationSeconds - delivery.tickSeconds / 2
+  const seconds = delivery.durationSeconds * skillDurationScale('loiKiemTran', variant, build.manualIds ?? [])
+  return (world.tick - born) * FIXED_DT_SECONDS >= seconds - delivery.tickSeconds / 2
 }
 
 function drawBladeArt(layers: BattleLayers, frame: EntityFrame, drawn: Set<number>): void {
@@ -179,7 +179,7 @@ function drawBladeArt(layers: BattleLayers, frame: EntityFrame, drawn: Set<numbe
   for (const [uid, sighting] of memory.blades) {
     if (seen.has(uid)) continue
     memory.blades.delete(uid)
-    if (sighting.variant === 'loiKiemTran-b' && ranFullCourse(sighting, world.tick)) expired.push(sighting)
+    if (sighting.variant === 'loiKiemTran-b' && ranFullCourse(sighting, frame)) expired.push(sighting)
   }
   if (expired.length) dive(frame, expired, hits)
 }

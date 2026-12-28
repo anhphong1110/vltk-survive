@@ -99,6 +99,13 @@ const BLANK_EVENTS: {
     x: 0,
     z: 0,
   }),
+  setTriggered: () => ({
+    type: "setTriggered",
+    setId: "thienLoi",
+    trigger: "hit",
+    x: 0,
+    z: 0,
+  }),
   heroDashed: () => ({ type: "heroDashed", x: 0, z: 0 }),
   heroDamaged: () => ({
     type: "heroDamaged",

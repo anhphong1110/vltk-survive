@@ -22,6 +22,8 @@ export interface SheetCue {
   ground?: boolean
   matrix?: GroundMatrix
   follow?: 'hero' | number
+  fallback?: Point
+  phaseMs?: number
   extra?: boolean
 }
 
@@ -31,6 +33,7 @@ export interface SheetClip extends Clip {
   originX: number
   matrix?: GroundMatrix
   still?: boolean
+  phase?: number
 }
 
 export const isSheetClip = (clip: Clip): clip is SheetClip => 'sheet' in clip
@@ -69,6 +72,8 @@ export function sheetClip(cue: SheetCue): SheetClip {
     tint: cue.tint,
     matrix: cue.matrix,
     follow: follow === 'hero' ? true : follow,
+    fallback: cue.fallback,
+    phase: cue.phaseMs ? cue.phaseMs / 1000 : undefined,
     extra: cue.extra,
   }
 }
@@ -92,10 +97,10 @@ export function sheetBounds(clip: SheetClip, age: number): Bounds {
 }
 
 export function paintSheetClip(painter: EffectPainter, clip: SheetClip, age: number, reduceFlash: boolean): void {
-  const { sheet, book, life, scale, originX, angle, alpha = 1, tint, flip, matrix, still } = clip
+  const { sheet, book, life, scale, originX, angle, alpha = 1, tint, flip, matrix, still, phase = 0 } = clip
   const at = movedAt(clip, age)
   const { loop, soft, frames } = VFX_SHEETS[sheet]
-  const position = still ? Math.floor(frames / 2) : sheetPosition(sheet, age * 1000, life * 1000)
+  const position = still ? Math.floor(frames / 2) : sheetPosition(sheet, (age + phase) * 1000, life * 1000)
   const frame = Math.floor(position)
   const fadeSeconds = Math.min(LOOP_FADE_SECONDS, life * LOOP_FADE_LIFE_SHARE)
   const strength = flashAlpha(loop ? alpha * Math.min(1, (life - age) / fadeSeconds) : alpha, reduceFlash)

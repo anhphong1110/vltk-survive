@@ -6,14 +6,15 @@ import type { Clip } from '../../src/battle/effects/clips.ts'
 import { effectsOf } from '../../src/battle/effects/combatEffects.ts'
 import type { EffectContext } from '../../src/battle/effects/effectTypes.ts'
 import { drawHeroAuras } from '../../src/battle/effects/heroAuras.ts'
-import { createSkillMemory } from '../../src/battle/effects/skillMemory.ts'
+import { createSkillMemory, firstThisTick } from '../../src/battle/effects/skillMemory.ts'
+import { SKILL_VFX_SPECS } from '../../src/battle/effects/skillVfxCatalog.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import type { ActiveSkillId, BuffSkillId, SkillVariantId } from '../../src/contracts/skills.ts'
-import { createWorldSnapshot } from '../../src/contracts/snapshot.ts'
+import { createWorldSnapshot, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { ALL_SKILL_SPECS } from '../../src/data/skills/catalog.ts'
 import { toStage } from '../../src/shell/groundProjection.ts'
 import { seconds } from '../unit/legendary.harness.ts'
-import { activeStage, clipsOf, FOES, sheetKey, silhouette, type Foe, type Frame } from './huyenLoiStage.ts'
+import { activeStage, clipsOf, FOES, learned, sheetKey, silhouette, type Foe, type Frame } from './huyenLoiStage.ts'
 import { recordLayers } from './recorder.ts'
 
 const ACTIVES = ALL_SKILL_SPECS.flatMap((spec) =>
@@ -394,5 +395,70 @@ describe('buffs worn by the hero', () => {
 
     expect(sprites[0]).toMatchObject({ key: sheetKey('thunder/banThachLoiGiap'), x: feet.x, y: feet.y - 42 })
     expect(sprites[0]!.options.alpha).toBeCloseTo(0.8)
+  })
+})
+
+describe('cues that must not repeat or run ahead', () => {
+  const damaged = (skillId: ActiveSkillId, enemyUid: number, x: number): SimEvent => ({
+    type: 'enemyDamaged', skillId, enemyUid, x, z: 0, amount: 1, critical: false,
+    element: SKILL_VFX_SPECS[skillId].element,
+  })
+
+  const netOf = (variantId: SkillVariantId) => {
+    const shared = context({ build: { activeSkills: [learned('thienLoiVong', variantId)], buffSkills: [] } })
+    const sighting = { skillId: 'thienLoiVong', variant: variantId, x: 0, z: 0, radius: 120, remainingRatio: 1 } as const
+    shared.memory.fields.set(1, sighting)
+    return shared
+  }
+
+  test('bursts once on an elite the storm net hits twice in one tick', () => {
+    const shared = netOf('thienLoiVong-b')
+    shared.memory.elites.add(7)
+
+    const clips = [damaged('thienLoiVong', 7, 40), damaged('thienLoiVong', 7, 40)]
+      .flatMap((event) => clipsOf(effectsOf(event, shared)))
+
+    expect(clips.filter(({ width }) => width === 47)).toHaveLength(1)
+  })
+
+  test('does not mistake a death bolt for a beat of the pulling net', () => {
+    const shared = netOf('thienLoiVong-a')
+    shared.memory.bolts = { tick: shared.world.tick, points: [{ x: 40, z: 0 }] }
+
+    const gusts = (enemyUid: number, x: number) =>
+      clipsOf(effectsOf(damaged('thienLoiVong', enemyUid, x), shared)).filter(({ book }) => book === BOOKS.gust)
+
+    expect(gusts(7, 40)).toEqual([])
+    expect(gusts(8, 60)).toHaveLength(1)
+  })
+
+  test('holds the return slant until its bolt arrives', () => {
+    const shared = context()
+    const hits = [damaged('lienLoi', 1, 100), damaged('lienLoi', 2, 160), damaged('lienLoi', 1, 100)]
+
+    const clips = hits.flatMap((event) => clipsOf(effectsOf(event, shared)))
+
+    expect(clips.find(({ book }) => book === BOOKS.slant)!.delay).toBeCloseTo(0.06)
+  })
+
+  test('leaves the running cast alone when a free echo of it goes off', () => {
+    const shared = context()
+    effectsOf(phase('loiTrong', 'active'), shared)
+    shared.memory.casts.get('loiTrong')!.beat = 2
+    ;(shared.world as WorldSnapshot).tick = 10
+
+    effectsOf({ type: 'legendaryTriggered', effectId: 'ngocBoiSongNgu', x: 0, z: 0 }, shared)
+    const echoed = effectsOf({ ...phase('loiTrong', 'active'), radiusScale: 1.5 } as SimEvent, shared)
+
+    expect(echoed).not.toEqual([])
+    expect(shared.memory.casts.get('loiTrong')).toMatchObject({ beat: 2, tick: 0, radiusScale: 1 })
+  })
+
+  test('forgets the beats of earlier ticks', () => {
+    const shared = createSkillMemory()
+
+    for (let tick = 0; tick < 100; tick++) firstThisTick(shared, `gust:${tick}`, tick)
+
+    expect(shared.beatTicks.size).toBe(1)
   })
 })

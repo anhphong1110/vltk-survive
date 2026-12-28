@@ -7,7 +7,7 @@ import { groundMatrix } from '../../geometry/groundTransform.ts'
 import { sized, type Clip } from '../clips.ts'
 import { isCalm, type EffectContext } from '../effectTypes.ts'
 import { sheetClip } from '../sheetClips.ts'
-import { firstThisTick, recordOf, type CastRecord } from '../skillMemory.ts'
+import { firstThisTick, markedThisTick, markThisTick, recordOf, type CastRecord } from '../skillMemory.ts'
 import { skillDelivery, skillNovaRadiusSu, SKILL_VFX_SPECS } from '../skillVfxCatalog.ts'
 import { accentHit, boltBetween, novaRing, pillar, slant, type DamageEvent, type KillEvent, type SkillLook } from './shared.ts'
 
@@ -30,7 +30,7 @@ function chainHit(event: DamageEvent, context: EffectContext): Clip[] {
   const delay = isCalm(context) ? 0 : chain.hops * HOP_SECONDS
   const returning = chain.struck.has(event.enemyUid)
   const clips = [...boltBetween(chain, event, delay), accentHit(event, undefined, delay)]
-  if (returning) clips.push(slant(event, RETURN_SLANT_WIDTH, false, 0.18))
+  if (returning) clips.push({ ...slant(event, RETURN_SLANT_WIDTH, false, 0.18), delay })
   chain.struck.add(event.enemyUid)
   Object.assign(chain, { x: event.x, z: event.z, hops: chain.hops + 1 })
   return clips
@@ -117,12 +117,12 @@ const thienTeTanLoi: SkillLook = {
     return [pillar(area, 82, PILLAR_SECONDS), ...ring, accentHit(area)]
   },
   damaged: ({ enemyUid }, { world, memory }) => {
-    memory.beatTicks.set(`thienTeTanLoi:${enemyUid}`, world.tick)
+    markThisTick(memory, `thienTeTanLoi:${enemyUid}`, world.tick)
     return []
   },
   killed: ({ enemyUid, x, z }: KillEvent, { world, build, memory }) => {
     const { variant } = recordOf(memory, build, 'thienTeTanLoi')
-    const struck = memory.beatTicks.get(`thienTeTanLoi:${enemyUid}`) === world.tick
+    const struck = markedThisTick(memory, `thienTeTanLoi:${enemyUid}`, world.tick)
     if (variant !== 'thienTeTanLoi-b' || !struck) return []
     return [false, true].map((mirrored) => slant({ x, z }, 72, mirrored, 0.2))
   },

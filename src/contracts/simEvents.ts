@@ -1,6 +1,6 @@
 import type { ElementId } from "./elements.ts";
 import type { AffixId, BossId, HostileKindId } from "./enemies.ts";
-import type { LegendaryEffectId } from "./gear.ts";
+import type { GearSetId, LegendaryEffectId } from "./gear.ts";
 import type { DamageSource } from "./run.ts";
 import type { BuffSkillId, SkillId, SkillPhase } from "./skills.ts";
 
@@ -91,6 +91,13 @@ export type SimEvent =
   | {
       readonly type: "legendaryTriggered";
       readonly effectId: LegendaryEffectId;
+      readonly x: number;
+      readonly z: number;
+    }
+  | {
+      readonly type: "setTriggered";
+      readonly setId: GearSetId;
+      readonly trigger: "hit" | "buffCast" | "shieldBreak";
       readonly x: number;
       readonly z: number;
     }

@@ -1,4 +1,11 @@
-import { SHIELD_BREAK_STUN_CAP_SECONDS } from "../../contracts/gear.ts";
+import {
+  GEAR_SETS,
+  SHIELD_BREAK_STUN_CAP_SECONDS,
+  type GearSetId,
+  type RelicId,
+  type SetBonusId,
+} from "../../contracts/gear.ts";
+import type { SimEvent } from "../../contracts/simEvents.ts";
 import { relicEffects, setBonusEffects } from "../../data/gear/aggregate.ts";
 import type {
   ContentEffect,
@@ -11,6 +18,26 @@ import type { ReactionQueue } from "./reactions.ts";
 import { hasAny } from "./tags.ts";
 
 type TriggeredEffect = Extract<ContentEffect, { kind: "triggered" }>;
+type SetTrigger = Extract<SimEvent, { type: "setTriggered" }>["trigger"];
+
+interface SourcedEffect {
+  readonly setId: GearSetId | null;
+  readonly effect: ContentEffect;
+}
+
+function sourcedEffects(
+  setBonusIds: readonly SetBonusId[],
+  relicId: RelicId | null,
+): SourcedEffect[] {
+  return [
+    ...GEAR_SETS.flatMap((setId) =>
+      setBonusEffects(
+        setBonusIds.filter((id) => id.startsWith(`${setId}-`)),
+      ).map((effect) => ({ setId, effect })),
+    ),
+    ...relicEffects(relicId).map((effect) => ({ setId: null, effect })),
+  ];
+}
 
 const SUPPORTED: Readonly<
   Partial<Record<EffectTrigger, TriggeredAction["kind"]>>
@@ -36,6 +63,7 @@ function assertSupported(effect: TriggeredEffect): void {
 
 export class GearTriggers {
   private readonly effects: readonly TriggeredEffect[];
+  private readonly setIds: readonly (GearSetId | null)[];
   private readonly cooldowns: Float64Array;
   private readonly boosts: Float64Array;
   private readonly boostSeconds: Float64Array;
@@ -44,10 +72,12 @@ export class GearTriggers {
     private readonly rt: SimRuntime,
     private readonly queue: ReactionQueue,
   ) {
-    this.effects = [
-      ...setBonusEffects(rt.setBonusIds),
-      ...relicEffects(rt.relicId),
-    ].filter((effect) => effect.kind === "triggered");
+    const triggered = sourcedEffects(rt.setBonusIds, rt.relicId).flatMap(
+      ({ setId, effect }) =>
+        effect.kind === "triggered" ? [{ setId, effect }] : [],
+    );
+    this.effects = triggered.map(({ effect }) => effect);
+    this.setIds = triggered.map(({ setId }) => setId);
     this.effects.forEach(assertSupported);
     this.cooldowns = new Float64Array(this.effects.length);
     this.boosts = new Float64Array(this.effects.length);
@@ -85,6 +115,7 @@ export class GearTriggers {
         continue;
       }
       this.cooldowns[index] = effect.cooldownSeconds;
+      this.announceSet(index, "hit", x[slot]!, z[slot]!);
       this.queue.strike(
         x[slot]!,
         z[slot]!,
@@ -103,6 +134,7 @@ export class GearTriggers {
         continue;
       }
       this.cooldowns[index] = effect.cooldownSeconds;
+      if (trigger === "buffCast") this.announceAtHero(index, trigger);
       this.resolve(index, effect.action);
     }
   }
@@ -116,6 +148,7 @@ export class GearTriggers {
       if (effect.trigger !== "shieldBreak" || action.kind !== "stun") continue;
       if (this.cooldowns[index]! > 1e-6) continue;
       this.cooldowns[index] = effect.cooldownSeconds;
+      this.announceAtHero(index, "shieldBreak");
       seconds = Math.max(seconds, action.seconds);
       radius = Math.max(radius, action.radius);
     }
@@ -127,6 +160,26 @@ export class GearTriggers {
       radius,
       Math.min(SHIELD_BREAK_STUN_CAP_SECONDS, seconds),
     );
+  }
+
+  private announceAtHero(index: number, trigger: SetTrigger): void {
+    const { x, z } = this.rt.snapshot.hero;
+    this.announceSet(index, trigger, x, z);
+  }
+
+  private announceSet(
+    index: number,
+    trigger: SetTrigger,
+    x: number,
+    z: number,
+  ): void {
+    const setId = this.setIds[index];
+    if (!setId) return;
+    const event = this.rt.events.emit("setTriggered");
+    event.setId = setId;
+    event.trigger = trigger;
+    event.x = x;
+    event.z = z;
   }
 
   private resolve(index: number, action: TriggeredAction): void {

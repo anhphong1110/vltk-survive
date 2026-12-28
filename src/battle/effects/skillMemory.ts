@@ -43,10 +43,20 @@ export interface BladeSighting {
   born: number
 }
 
+export interface FrostPatch {
+  x: number
+  z: number
+  born: number
+}
+
 export interface SkillMemory {
   casts: Map<SkillId, CastRecord>
   buffScales: Map<SkillId, number>
-  beatTicks: Map<string, number>
+  beatTick: number
+  beatTicks: Set<string>
+  lastImpactRadius: number
+  echoing: boolean
+  trail: FrostPatch[]
   chain: ChainTrail
   deaths: TickPoints
   bolts: TickPoints
@@ -59,7 +69,11 @@ export interface SkillMemory {
 export const createSkillMemory = (): SkillMemory => ({
   casts: new Map(),
   buffScales: new Map(),
-  beatTicks: new Map(),
+  beatTick: -1,
+  beatTicks: new Set(),
+  lastImpactRadius: 0,
+  echoing: false,
+  trail: [],
   chain: { tick: -1, x: 0, z: 0, hops: 0, struck: new Set() },
   deaths: { tick: -1, points: [] },
   bolts: { tick: -1, points: [] },
@@ -93,9 +107,18 @@ export function recordCast(
   memory.casts.set(skillId, { variant, radiusScale, facing, halfAngle, range, tick, beat: 0 })
 }
 
+export const markedThisTick = (memory: SkillMemory, key: string, tick: number): boolean =>
+  memory.beatTick === tick && memory.beatTicks.has(key)
+
+export function markThisTick(memory: SkillMemory, key: string, tick: number): void {
+  if (memory.beatTick !== tick) memory.beatTicks.clear()
+  memory.beatTick = tick
+  memory.beatTicks.add(key)
+}
+
 export function firstThisTick(memory: SkillMemory, key: string, tick: number): boolean {
-  if (memory.beatTicks.get(key) === tick) return false
-  memory.beatTicks.set(key, tick)
+  if (markedThisTick(memory, key, tick)) return false
+  markThisTick(memory, key, tick)
   return true
 }
 
