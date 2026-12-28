@@ -16,6 +16,7 @@ const V1_SAVE = JSON.stringify({ version: 1, silver: 4321, note: 'Võ Nhân v1' 
 const DESKTOP = { width: 1280, height: 720 }
 const PHONE = { width: 360, height: 800, density: 3, touch: true }
 const ART_WAIT_MS = 30_000
+const SHORTENED_ART_TIMEOUT_MS = 3000
 
 async function artFiles(group = 'common') {
   const { module } = await runnerImport(join(ROOT, 'src/art/artGroups.ts'))
@@ -304,6 +305,26 @@ async function playWithBrokenImage(browser, url) {
   await page.close()
 }
 
+async function playWithSilentImage(browser, url) {
+  const page = await openPage(browser, DESKTOP)
+  await page.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `const { set } = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'timeout')
+    Object.defineProperty(XMLHttpRequest.prototype, 'timeout', {
+      set(ms) { set.call(this, ms && ${SHORTENED_ART_TIMEOUT_MS}) },
+    })`,
+  })
+  let attempts = 0
+  page.on('Fetch.requestPaused', () => attempts++)
+  await page.send('Fetch.enable', { patterns: [{ urlPattern: '*stage/day.webp' }] })
+  await page.goto(url)
+  await enterBattle(page)
+  await page.waitFor(`${bootError} === ${JSON.stringify(ART_ERROR)}`, 'the art error', 4 * SHORTENED_ART_TIMEOUT_MS)
+  await expectOnlyReload(page)
+  assert.equal(attempts, 2, 'the silent request was not retried exactly once')
+  assertOnlyArtFailures(page)
+  await page.close()
+}
+
 async function fetchArtOfAWave(browser, url) {
   const page = await openPage(browser, DESKTOP)
   await enterSandbox(page, url)
@@ -411,6 +432,8 @@ async function run() {
     await check('4c build, corrupt backdrop: reload offered', () => playWithBrokenImage(browser, built.url))
     await check('4d dev: a jump to wave 24 fetches its zone while paused', () => fetchArtOfAWave(browser, dev.url))
     await check('4e dev, corrupt zone floor: note shown, battle goes on', () => playWithBrokenScene(browser, dev.url))
+    await check('4f build, backdrop never answered: timed out twice, reload offered', () =>
+      playWithSilentImage(browser, built.url))
     await check('5 no WebGL: WebGL error shown', () => openWithoutWebgl(built.url))
     await check('6 dist has no debug code and all art', inspectDist)
     await check('9 v1 options carried over, docBoGiangHo untouched', () => carryOverV1Options(browser, built.url))

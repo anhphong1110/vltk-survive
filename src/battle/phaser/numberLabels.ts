@@ -20,7 +20,7 @@ const FONT = `${STYLE.fontStyle} ${STYLE.fontSize} ${STYLE.fontFamily}`
 const GLYPHS = 'Đỡ+-0123456789'
 
 function remeasureOnceFontLoads(labels: readonly GameObjects.Text[]): void {
-  globalThis.document?.fonts.load(FONT, GLYPHS).then(
+  globalThis.document?.fonts?.load(FONT, GLYPHS).then(
     () => {
       for (const label of labels) if (label.scene) label.style.update(true)
     },

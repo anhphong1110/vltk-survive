@@ -142,6 +142,15 @@ describe('number labels', () => {
     expect(labels.map((label) => label.updates)).toEqual(Array(MAX_NUMBERS).fill([true]))
   })
 
+  test('measures with the fallback font in a page without the fonts API', () => {
+    vi.stubGlobal('document', {})
+    const { scene, labels } = fakeScene()
+
+    createNumberLabels(scene, 3)
+
+    expect(labels).toHaveLength(MAX_NUMBERS)
+  })
+
   test('leaves the labels of a destroyed scene alone', async () => {
     webFont(() => Promise.resolve([]))
     const { scene, labels } = fakeScene()

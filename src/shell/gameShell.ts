@@ -274,7 +274,9 @@ export class GameShell {
   }
 
   private observeAudio(): void {
-    this.director?.observe(this.model, this.session.run);
+    const held =
+      this.options.engine.artState !== "ready" || this.grace.active;
+    this.director?.observe(this.model, this.session.run, held);
   }
 
   private readonly showEffect = (event: SimEvent): void => {

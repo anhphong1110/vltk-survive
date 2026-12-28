@@ -11,6 +11,7 @@ import {
   MAX_FRAME_SECONDS,
 } from "../../src/shell/fixedStep.ts";
 import { WaveSession } from "../../src/shell/waveSession.ts";
+import type { AudioPort } from "../../src/audio/types.ts";
 import { GameShell, type ArtStatus } from "../../src/shell/gameShell.ts";
 import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
 import type { AppVm } from "../../src/view-models/app/appModel.ts";
@@ -75,7 +76,10 @@ describe("WaveSession", () => {
   }, 60_000);
 });
 
-function createShell(store = createSaveStore(new MemoryStorageAdapter())) {
+function createShell(
+  store = createSaveStore(new MemoryStorageAdapter()),
+  audio?: AudioPort,
+) {
   let pending: ((nowMs: number) => void) | null = null;
   let latest: Readonly<AppVm> | null = null;
   const dashes: boolean[] = [];
@@ -113,6 +117,7 @@ function createShell(store = createSaveStore(new MemoryStorageAdapter())) {
     controls,
     ui,
     store,
+    audio,
     touch: false,
     nextSeed: () => 7,
     scheduler: {
@@ -270,6 +275,31 @@ describe("GameShell before the battle art is ready", () => {
   const playFrames = (frame: (nowMs: number) => void, from: number, to: number) => {
     for (let nowMs = from; nowMs <= to; nowMs += STEP_MS) frame(nowMs);
   };
+
+  test("keeps the low health warning quiet while the battle is held", () => {
+    const play = vi.fn<AudioPort["play"]>();
+    const { shell, engine, frame } = createShell(undefined, {
+      play,
+      applySettings: () => {},
+      setMusic: () => {},
+      dispose: () => {},
+    });
+    const warnings = () => play.mock.calls.filter(([id]) => id === "lowHp");
+    startStage(shell);
+    frame(0);
+    shell.session.sim.snapshot.hero.hp = 1;
+
+    engine.artState = "loading";
+    playFrames(frame, 100, 3000);
+    shell.dispatch({ type: "togglePause" });
+    shell.dispatch({ type: "back" });
+    engine.artState = "ready";
+    playFrames(frame, 3000, 3900);
+    expect(warnings()).toEqual([]);
+
+    playFrames(frame, 3900, 4200);
+    expect(warnings()).not.toEqual([]);
+  });
 
   test("holds the battle, banks no input and starts without catching up", () => {
     const { shell, engine, frame, pressDash, dashes, tick, art, updates } = createShell();

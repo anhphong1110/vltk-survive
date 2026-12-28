@@ -101,7 +101,7 @@ export class AudioDirector {
 
   constructor(private readonly port: AudioPort) {}
 
-  observe(model: AudioModelView, run: AudioRunView): void {
+  observe(model: AudioModelView, run: AudioRunView, held = false): void {
     if (model.settings !== this.settings) {
       this.settings = model.settings;
       this.port.applySettings(model.settings);
@@ -115,7 +115,7 @@ export class AudioDirector {
     }
     const { screen } = model.flow;
     if (screen === "run") this.cueProgress(run);
-    if (model.simulating) this.cueLowHp(run);
+    if (model.simulating && !held) this.cueLowHp(run);
     this.updateMusic(screen, run);
   }
 
