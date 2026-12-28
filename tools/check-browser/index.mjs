@@ -14,7 +14,6 @@ const V1_SAVE = JSON.stringify({ version: 1, silver: 4321, note: 'Võ Nhân v1' 
 const DESKTOP = { width: 1280, height: 720 }
 const PHONE = { width: 360, height: 800, density: 3, touch: true }
 const ART_WAIT_MS = 30_000
-const ART_DECODE_MS = 500
 
 async function artFiles() {
   const { module } = await runnerImport(join(ROOT, 'src/art/manifest.ts'))
@@ -29,7 +28,7 @@ async function waitForArt(page, url) {
     assert.ok(Date.now() < deadline, `art never arrived: ${missing().join(', ')}`)
     await sleep(100)
   }
-  await sleep(ART_DECODE_MS)
+  await page.waitFor(`${artLoading} === undefined`, 'the art to be ready', ART_WAIT_MS)
 }
 
 const canvasSize = (page) =>
@@ -100,13 +99,15 @@ async function hideAndShow(page) {
 
 const worldTick = `globalThis.__voNhan.shell.session.sim.snapshot.tick`
 const activeImages = `globalThis.__voNhan.renderer.perf.sample().activeInstances`
+const artState = `globalThis.__voNhan?.renderer.artState`
+const artLoading = `document.querySelector('.art-loading')?.textContent`
 
 async function playDev(browser, url) {
   const page = await openPage(browser, DESKTOP)
   await page.goto(url)
   await page.waitFor('globalThis.__voNhan !== undefined', 'the dev handle')
   await enterBattle(page)
-  await page.waitFor('globalThis.__voNhan.renderer.host.layers !== null', 'the art layers')
+  await page.waitFor(`${artState} === 'ready'`, 'the art')
 
   await hideAndShow(page)
   await sleep(500)
@@ -121,6 +122,8 @@ async function playDev(browser, url) {
   await pressKey(page, 'KeyD', 'd', 1000)
   await sleep(200)
   assert.ok(await page.evaluate('globalThis.__voNhan.renderer.camera.centerX > 50'), 'the camera did not follow')
+  const draws = await page.evaluate('globalThis.__voNhan.renderer.perf.sample().drawCalls')
+  assert.ok(draws > 0, 'no draw call was counted')
   const dry = await page.evaluate(activeImages)
   assert.ok(dry >= 1, 'no backdrop is visible')
   for (const [wave, weather] of [[5, 'rain'], [16, 'snow']]) {
@@ -131,7 +134,48 @@ async function playDev(browser, url) {
   await page.close()
 }
 
-const expectedNetworkFailure = (problem) => problem.startsWith('network: Failed to load resource')
+const expectedArtFailure = (problem) =>
+  problem.startsWith('network: Failed to load resource') || problem.includes('Failed to process file')
+
+const assertOnlyArtFailures = (page) =>
+  assert.deepEqual(page.problems.filter((problem) => !expectedArtFailure(problem)), [])
+
+const fulfillWithGarbage = (page, requestId) =>
+  page.send('Fetch.fulfillRequest', {
+    requestId,
+    responseCode: 200,
+    responseHeaders: [{ name: 'Content-Type', value: 'image/webp' }],
+    body: Buffer.from('not an image').toString('base64'),
+  })
+
+async function expectOnlyReload(page) {
+  await page.waitFor(`document.activeElement?.textContent === 'Tải lại trang'`, 'the focused reload button')
+  assert.equal(await page.evaluate(bootError), ART_ERROR)
+  await page.waitFor(`document.querySelectorAll('.boot-error').length === 1`, 'a single art notice', 2000)
+}
+
+async function expectPauseReachable(page) {
+  const uncovered = await page.evaluate(`(() => {
+    const button = document.querySelector('.hud button[aria-label="Tạm dừng"]')
+    const { x, y, width, height } = button.getBoundingClientRect()
+    return button.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+  })()`)
+  assert.ok(uncovered, 'the art error covers the pause button')
+  await pressKey(page, 'Escape', 'Escape', 50)
+  await page.waitFor(`document.querySelector('.screen-pause') !== null`, 'the pause menu')
+  await page.click('Tiếp tục')
+}
+
+async function expectBattleToStart(page) {
+  await page.waitFor(`${artState} === 'ready'`, 'the art', ART_WAIT_MS)
+  const before = await page.evaluate(worldTick)
+  await sleep(1000)
+  const ticks = (await page.evaluate(worldTick)) - before
+  assert.ok(before <= 10, `the battle caught up ${before} ticks when the art arrived`)
+  assert.ok(ticks > 0 && ticks <= 66, `world advanced ${ticks} ticks in one second`)
+  assert.equal(await page.evaluate(artLoading), undefined)
+  assert.equal(await page.evaluate(bootError), undefined)
+}
 
 async function playWithoutImages(browser, url) {
   const page = await openPage(browser, DESKTOP)
@@ -141,27 +185,70 @@ async function playWithoutImages(browser, url) {
   await page.click('Đóng')
   await page.waitFor(`${bootError} === undefined`, 'the art error to be dismissed')
   await enterBattle(page)
+  await expectOnlyReload(page)
+  await expectPauseReachable(page)
+  await expectOnlyReload(page)
   await sleep(1000)
-  assert.deepEqual(page.problems.filter((problem) => !expectedNetworkFailure(problem)), [])
+  assert.equal(await page.evaluate(worldTick), 0, 'battle time passed without art')
+
+  await page.send('Network.setBlockedURLs', { urls: [] })
+  await page.evaluate('localStorage.clear()')
+  await page.click('Tải lại trang')
+  await page.waitFor(`${artState} === 'ready'`, 'the art after reloading', ART_WAIT_MS)
+  await enterBattle(page)
+  await expectBattleToStart(page)
+  assertOnlyArtFailures(page)
+  await page.close()
+}
+
+async function playWithLateImage(browser, url) {
+  const page = await openPage(browser, DESKTOP)
+  const requests = []
+  page.on('Fetch.requestPaused', ({ requestId }) => requests.push(requestId))
+  await page.send('Fetch.enable', { patterns: [{ urlPattern: '*stage/day.webp' }] })
+  const request = async (attempt) => {
+    const deadline = Date.now() + ART_WAIT_MS
+    while (requests.length < attempt) {
+      assert.ok(Date.now() < deadline, `no attempt ${attempt} at the backdrop`)
+      await sleep(100)
+    }
+    return requests[attempt - 1]
+  }
+  const expectHeld = async () => {
+    await page.waitFor(`${artLoading} === 'Đang tải hình…'`, 'the loading notice')
+    await sleep(1000)
+    assert.equal(await page.evaluate(worldTick), 0, 'battle time passed without art')
+  }
+
+  await page.goto(url)
+  await page.waitFor('globalThis.__voNhan !== undefined', 'the dev handle')
+  assert.equal(await page.evaluate(artLoading), undefined, 'the loading notice covers the menu')
+  await enterBattle(page)
+  await expectHeld()
+  await fulfillWithGarbage(page, await request(1))
+  const retry = await request(2)
+  await expectHeld()
+  await page.send('Fetch.continueRequest', { requestId: retry })
+  await expectBattleToStart(page)
+  assert.equal(requests.length, 2)
+  assertOnlyArtFailures(page)
   await page.close()
 }
 
 async function playWithBrokenImage(browser, url) {
   const page = await openPage(browser, DESKTOP)
+  let attempts = 0
   page.on('Fetch.requestPaused', ({ requestId }) => {
-    void page.send('Fetch.fulfillRequest', {
-      requestId,
-      responseCode: 200,
-      responseHeaders: [{ name: 'Content-Type', value: 'image/webp' }],
-      body: Buffer.from('not an image').toString('base64'),
-    })
+    attempts++
+    void fulfillWithGarbage(page, requestId)
   })
   await page.send('Fetch.enable', { patterns: [{ urlPattern: '*stage/day.webp' }] })
   await page.goto(url)
   await page.waitFor(`${bootError} === ${JSON.stringify(ART_ERROR)}`, 'the art error')
   await enterBattle(page)
-  await sleep(1000)
-  assert.deepEqual(page.problems.filter((problem) => !problem.includes('Failed to process file')), [])
+  await expectOnlyReload(page)
+  assert.equal(attempts, 2, 'the failed file was not retried exactly once')
+  assertOnlyArtFailures(page)
   await page.close()
 }
 
@@ -230,8 +317,9 @@ async function run() {
         resized: [1200, 540, '800px', '360px'],
       }))
     await check('3 dev: hide and show the tab keeps one clock', () => playDev(browser, dev.url))
-    await check('4a blocked *.png: menu works, art error shown', () => playWithoutImages(browser, built.url))
-    await check('4b corrupt backdrop: menu works, art error shown', () => playWithBrokenImage(browser, built.url))
+    await check('4a blocked *.png: battle held, reload offered, then runs', () => playWithoutImages(browser, dev.url))
+    await check('4b late backdrop: battle held, retried once, then runs', () => playWithLateImage(browser, dev.url))
+    await check('4c build, corrupt backdrop: reload offered', () => playWithBrokenImage(browser, built.url))
     await check('5 no WebGL: WebGL error shown', () => openWithoutWebgl(built.url))
     await check('6 dist has no debug code and all art', inspectDist)
   } finally {

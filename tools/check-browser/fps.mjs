@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { launchChrome, openPage } from './chrome.mjs'
 import { enterSandbox } from './game.mjs'
 import { closeOnSignals, startDev } from './server.mjs'
@@ -11,6 +12,7 @@ const CROWD = 36
 const CROWD_WAIT_MS = 90_000
 const UNKILLABLE_HP = 1e12
 const MEASURE_MS = 20_000
+const WARM_UP_MS = 3_000
 const MIN_FPS = 58
 const WINDOW_FLAGS = [
   `--window-size=${WINDOW.width},${WINDOW.height}`,
@@ -41,20 +43,16 @@ const keepFoesAlive = `(() => {
   refill()
 })()`
 
-const measure = `new Promise((done) => {
-  const { shell } = globalThis.__voNhan
-  const world = () => shell.session.sim.snapshot
+const timeFrames = `(onFrame) => new Promise((done) => {
   const frameTimes = []
-  const startTick = world().tick
-  let peakEnemies = 0
   let startMs
   let lastMs
-  const finish = () => done({ frameTimes, peakEnemies, ticks: world().tick - startTick, phase: shell.session.phase })
+  const finish = () => done(frameTimes)
   const frame = (nowMs) => {
     startMs ??= nowMs
     if (lastMs !== undefined) frameTimes.push(nowMs - lastMs)
     lastMs = nowMs
-    peakEnemies = Math.max(peakEnemies, world().enemies.count)
+    onFrame()
     if (nowMs - startMs < ${MEASURE_MS}) requestAnimationFrame(frame)
     else finish()
   }
@@ -62,22 +60,83 @@ const measure = `new Promise((done) => {
   setTimeout(finish, ${MEASURE_MS * 2})
 })`
 
+const measureWaveFrames = `(async () => {
+  const { shell } = globalThis.__voNhan
+  const world = () => shell.session.sim.snapshot
+  const startTick = world().tick
+  let peakEnemies = 0
+  const frameTimes = await (${timeFrames})(() => {
+    peakEnemies = Math.max(peakEnemies, world().enemies.count)
+  })
+  return { frameTimes, peakEnemies, ticks: world().tick - startTick, phase: shell.session.phase }
+})()`
+
+const drawWorstCase = `(async () => {
+  const { renderer } = globalThis.__voNhan
+  const { createWorstCaseWorld } = await import(new URL('/tests/unit/render.fixtures.ts', location.href).href)
+  const world = createWorstCaseWorld()
+  const render = renderer.render.bind(renderer)
+  const showEvent = renderer.showEvent.bind(renderer)
+  renderer.applyMotionSettings({ graphicsQuality: 'high', reducedMotion: false })
+  renderer.applyMotionSettings = renderer.showEvent = renderer.render = () => {}
+  world.wave = 5
+  world.hero.hp = world.hero.maxHp = 100
+  render({ world, interpolation: 0.5 }, performance.now())
+
+  const corner = renderer.camera.screenToGround(1, -1, { x: 0, z: 0 })
+  const spread = (buffer) => {
+    const columns = Math.ceil(Math.sqrt(buffer.count * 2))
+    const rows = Math.ceil(buffer.count / columns)
+    for (let index = 0; index < buffer.count; index++) {
+      const x = (((index % columns) + 0.5) / columns * 2 - 1) * corner.x * 0.95
+      const z = ((Math.floor(index / columns) + 0.5) / rows * 2 - 1) * corner.z * 0.95
+      buffer.x[index] = x
+      buffer.z[index] = z
+      if (buffer.previousX) buffer.previousX[index] = x
+      if (buffer.previousZ) buffer.previousZ[index] = z
+    }
+  }
+  const { enemies, projectiles, telegraphs, fields, pickups } = world
+  for (const buffer of [enemies, projectiles, telegraphs, fields, pickups]) spread(buffer)
+
+  const build = { activeSkills: [], buffSkills: [{ skillId: 'hoTheLoiCuong', level: 1 }] }
+  const thunder = { type: 'skillStrikeLanded', skillId: 'thienTeTanLoi', x: 0, z: 0, radiusScale: 1 }
+  const chainedCrit = {
+    type: 'enemyDamaged', enemyUid: 1, x: 40, z: 40, amount: 1, element: 'tho', critical: true, skillId: 'lienLoi',
+  }
+  const startMs = performance.now()
+  const frame = (nowMs) => {
+    world.tick++
+    world.elapsedSeconds = Math.max(0, nowMs - startMs) / 1000
+    world.hero.buffRemainingSeconds[0] = 60
+    for (const event of [thunder, thunder, chainedCrit]) showEvent(event, world, build, nowMs, 'high')
+    render({ world, interpolation: 0.5 }, nowMs)
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+  return { enemies: enemies.count, projectiles: projectiles.count, fields: fields.count }
+})()`
+
+const readout = `(() => {
+  const { drawCalls, activeInstances } = globalThis.__voNhan.renderer.perf.sample()
+  return { drawCalls, images: activeInstances }
+})()`
+
 function keepDisplayAwake() {
   if (process.platform !== 'darwin') return () => {}
   const caffeinate = spawn('caffeinate', ['-d', '-u', '-t', '600'], { stdio: 'ignore' })
   return () => caffeinate.kill()
 }
 
-function summarise({ frameTimes, peakEnemies, ticks }) {
+function summarise(frameTimes) {
+  const total = frameTimes.reduce((sum, ms) => sum + ms, 0)
+  assert.ok(total >= MEASURE_MS, `the window stalled: only ${(total / 1000).toFixed(1)} s of frames`)
   const sorted = frameTimes.toSorted((a, b) => a - b)
-  const seconds = frameTimes.reduce((total, ms) => total + ms, 0) / 1000
   return {
-    fps: frameTimes.length / seconds,
+    fps: frameTimes.length / (total / 1000),
     p95Ms: sorted[Math.ceil(sorted.length * 0.95) - 1],
     frames: frameTimes.length,
-    seconds,
-    peakEnemies,
-    ticks,
+    seconds: total / 1000,
   }
 }
 
@@ -85,10 +144,30 @@ async function measureWave(page, wave) {
   await page.evaluate(`globalThis.__voNhan.sandbox.jumpToWave(${wave})`)
   const crowded = `globalThis.__voNhan.shell.session.sim.snapshot.enemies.count >= ${CROWD}`
   await page.waitFor(crowded, `${CROWD} foes on wave ${wave}`, CROWD_WAIT_MS)
-  const raw = await page.evaluate(measure)
-  assert.equal(raw.phase, 'fighting', `wave ${wave} ended while measuring`)
-  assert.ok(raw.frameTimes.length > 1, 'the window drew no frames')
-  return summarise(raw)
+  const { frameTimes, peakEnemies, ticks, phase } = await page.evaluate(measureWaveFrames)
+  assert.equal(phase, 'fighting', `wave ${wave} ended while measuring`)
+  return { ...summarise(frameTimes), detail: `peak ${peakEnemies} foes, ${ticks} ticks` }
+}
+
+async function measureWorstCase(page) {
+  const counts = await page.evaluate(drawWorstCase)
+  assert.deepEqual(counts, { enemies: 80, projectiles: 100, fields: 32 })
+  await sleep(WARM_UP_MS)
+  const frameTimes = await page.evaluate(`(${timeFrames})(() => {})`)
+  const { drawCalls, images } = await page.evaluate(readout)
+  return {
+    ...summarise(frameTimes),
+    detail: `80 foes, 100 shots, 32 fields, 140 effects, ${drawCalls} draw calls, ${images} images`,
+  }
+}
+
+function report(name, { fps, p95Ms, frames, seconds, detail }) {
+  const passed = fps >= MIN_FPS
+  console.log(
+    `${passed ? 'PASS' : 'FAIL'} ${name}: average ${fps.toFixed(1)} FPS, p95 frame ${p95Ms.toFixed(1)} ms, ` +
+      `${detail}, ${frames} frames in ${seconds.toFixed(1)} s`,
+  )
+  return passed
 }
 
 async function run() {
@@ -108,14 +187,9 @@ async function run() {
     console.log(`GPU ${renderer}; canvas ${width}x${height}; page ${visibility}`)
 
     for (const wave of WAVES) {
-      const { fps, p95Ms, frames, seconds, peakEnemies, ticks } = await measureWave(page, wave)
-      const passed = fps >= MIN_FPS
-      if (!passed) failed++
-      console.log(
-        `${passed ? 'PASS' : 'FAIL'} wave ${wave}: average ${fps.toFixed(1)} FPS, p95 frame ${p95Ms.toFixed(1)} ms, ` +
-          `peak ${peakEnemies} foes, ${frames} frames and ${ticks} ticks in ${seconds.toFixed(1)} s`,
-      )
+      if (!report(`wave ${wave}`, await measureWave(page, wave))) failed++
     }
+    if (!report('worst case', await measureWorstCase(page))) failed++
     assert.deepEqual(page.problems, [])
   } finally {
     for (const close of closers.reverse()) await close()

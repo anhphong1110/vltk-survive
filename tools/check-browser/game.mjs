@@ -11,6 +11,6 @@ export async function enterSandbox(page, url) {
   await page.goto(url)
   await page.waitFor('globalThis.__voNhan !== undefined', 'the dev handle')
   await enterBattle(page)
-  await page.waitFor('globalThis.__voNhan.renderer.host.layers !== null', 'the art layers')
+  await page.waitFor(`globalThis.__voNhan.renderer.artState === 'ready'`, 'the art')
   await page.evaluate('globalThis.__voNhan.sandbox.setGodMode(true)')
 }
