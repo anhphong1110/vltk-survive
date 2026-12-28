@@ -1,161 +1,391 @@
-import type { BuffId } from '../data/buffs'
-import type { ModeId, RelicId } from '../data/types'
-import type { Variants } from '../data/variants'
-import { gearById } from '../data/gear'
-import { FINAL_WAVE } from '../data/waves'
-import { MANUAL_WAVES, type ManualId } from '../data/manuals'
-import { refundFor, type Worn } from '../rules/gear'
-import { isEligible, offerManuals } from '../rules/manuals'
-import { createRng } from '../rules/rng'
-import { openShop, rerollPrice, type Offer, type ShopState } from '../rules/shop'
-import { buffsOf, treeCost, type Learned } from '../rules/tree'
-import { boundBuffs, loadoutOf } from './loadout'
-import { bossRelic, createWorld, type World } from './world'
+import type { HeroState } from "../contracts/hero.ts";
+import {
+  seedRngState,
+  seedRngStreamStates,
+  type RngState,
+  type RngStreamStates,
+} from "../contracts/rng.ts";
+import type {
+  GoldSpentBySink,
+  PendingReforge,
+  RunInventory,
+  RunJourney,
+  RunBoons,
+  RunPhase,
+  RunState,
+  ShopState,
+  WaveResult,
+} from "../contracts/run.ts";
+import type { SimInput, WaveSpec } from "../contracts/sim.ts";
+import type { SimEvent } from "../contracts/simEvents.ts";
+import type { SectId, SkillId } from "../contracts/skills.ts";
+import type { HostileKindId } from "../contracts/enemies.ts";
+import type { WaveMorphology } from "../contracts/waves.ts";
+import type { WaveTableSpec } from "../data/schema/waves.ts";
+import { WAVE_TABLES_01_30 } from "../data/waves/w11_30.ts";
+import { LAUNCH_PHASES, noGoldSpent } from "../rules/actions.ts";
+import { boostedMaxHp, emptyJourney, journeyOf } from "../rules/journey.ts";
+import { offerRoute, routeMorphologyFor } from "../rules/routes.ts";
+import type { JourneyContext } from "../rules/rewards.ts";
+import { openShop } from "../rules/shop.ts";
+import { canGainSkillLevel } from "../rules/skillTree.ts";
+import type { Loadout } from "../rules/simulatedGear.ts";
+import type { SimContent } from "./registries.ts";
+import {
+  assertResumable,
+  toRunState,
+  type RunProgress,
+} from "./run/checkpoint.ts";
+import { grantProgressionFloor, intermissionHp } from "./run/intermission.ts";
+import { emptyInventory, inventoryOf } from "./run/inventory.ts";
+import { JourneyCommands } from "./run/journeyCommands.ts";
+import { startingHero } from "./run/heroStart.ts";
+import { RunMetrics } from "./run/metrics.ts";
+import type { LoadoutProvider } from "./run/simulatedGear.ts";
+import { defaultMorphology, runWaveSpec } from "./run/waveSetup.ts";
+import { createSim, type WorldSim } from "./world.ts";
 
-export type Bindings = [BuffId | null, BuffId | null]
-
-export interface LearnSnapshot {
-  learned: Learned
-  variants: Variants
-  exp: number
-  bindings: Bindings
+export interface RunOptions {
+  readonly seed: number;
+  readonly content: SimContent;
+  readonly loadout: LoadoutProvider;
+  readonly sectId?: SectId;
+  readonly hero?: HeroState;
+  readonly waveTables?: readonly WaveTableSpec[];
+  readonly restore?: RunState;
+  readonly firstWave?: number;
+  morphologyFor?(wave: number): WaveMorphology;
 }
 
-export interface Run {
-  mode: ModeId
-  characterId: string
-  seed: number
-  wave: number
-  gold: number
-  exp: number
-  learned: Learned
-  variants: Variants
-  bindings: Bindings
-  worn: Worn
-  relics: RelicId[]
-  manuals: ManualId[]
-  manualOffer: ManualId[]
-  shop: ShopState | null
-  phase: 'battle' | 'rest' | 'won' | 'lost'
-  undo: LearnSnapshot[]
-  training: boolean
-}
+export class Run extends JourneyCommands {
+  phase: RunPhase = "combat";
+  wave = 0;
+  hero: HeroState;
+  sim!: WorldSim;
+  waveSpec!: WaveSpec;
+  gold = 0;
+  goldEarned = 0;
+  goldSpent = 0;
+  goldSpentBySink: GoldSpentBySink = noGoldSpent();
+  shop: ShopState | null = null;
+  pendingReforge: PendingReforge | null = null;
+  defeatedBy: HostileKindId | null = null;
+  inventory: RunInventory = emptyInventory();
+  journey: RunJourney = emptyJourney();
+  readonly waveResults: WaveResult[] = [];
+  private loadout!: Loadout;
+  private rng: RngStreamStates;
+  private combatRng: RngState;
+  private readonly tables: readonly WaveTableSpec[];
+  private waveGold = 0;
+  private readonly metrics = new RunMetrics();
+  private visitor: ((event: SimEvent) => void) | null = null;
+  private waveStart!: RunProgress;
 
-export { FINAL_WAVE }
-
-const MANUAL_STREAM = -2
-
-export function startRun(characterId: string, mode: ModeId, seed: number): Run {
-  return {
-    mode,
-    characterId,
-    seed,
-    wave: 1,
-    gold: 0,
-    exp: 0,
-    learned: {},
-    variants: {},
-    bindings: [null, null],
-    worn: {},
-    relics: [],
-    manuals: [],
-    manualOffer: [],
-    shop: null,
-    phase: 'battle',
-    undo: [],
-    training: false,
+  constructor(private readonly options: RunOptions) {
+    super();
+    this.tables = options.waveTables ?? WAVE_TABLES_01_30;
+    this.hero = options.hero ?? startingHero(options.sectId ?? "huyenLoi");
+    this.rng = seedRngStreamStates(options.seed);
+    this.combatRng = seedRngState(options.seed, "combat");
+    if (options.restore === undefined) {
+      this.startWave(options.firstWave ?? 1);
+    } else this.restore(options.restore);
   }
-}
 
-export function startTraining(characterId: string, seed: number): Run {
-  const run = startRun(characterId, 'chinhTong', seed)
-  return { ...run, exp: treeCost(loadoutOf(run).tree), training: true }
-}
+  get waveCount(): number {
+    return this.tables.length;
+  }
 
-export function createBattle(run: Run): World {
-  const { character, tree, skills, build } = loadoutOf(run)
-  const { wave, relics, training } = run
-  const seed = deriveSeed(run.seed, wave, 0)
-  return createWorld({ character, build, skills, wave, seed, buffs: boundBuffs(run, tree), relics, training })
-}
+  get seed(): number {
+    return this.options.seed;
+  }
 
-export function finishWave(run: Run, world: World): Run {
-  if (run.phase !== 'battle' || world.status === 'fighting') return run
-  const paid = { ...run, gold: run.gold + world.collected, exp: run.exp + world.expGained }
-  if (world.status === 'dead') return { ...paid, phase: 'lost' }
-  const relic = bossRelic(world)
-  if (relic) paid.relics = [...run.relics, relic.id]
-  if (run.wave >= FINAL_WAVE) return { ...paid, phase: 'won', shop: null, undo: [], manualOffer: [] }
-  const manualOffer = MANUAL_WAVES.includes(run.wave) ? drawManuals(paid) : []
-  return { ...paid, phase: 'rest', shop: drawShop(paid, 0), undo: [], manualOffer }
-}
+  get maxHp(): number {
+    return this.loadout.stats.maxHp;
+  }
 
-export function drawManuals(run: Run): ManualId[] {
-  const rng = createRng(deriveSeed(run.seed, run.wave, MANUAL_STREAM))
-  const { skills, hasBuff } = manualNeeds(run)
-  return offerManuals(skills, hasBuff, run.manuals, rng)
-}
+  journeyContext(): JourneyContext {
+    return { maxHp: this.maxHp, canLevelUp: canGainSkillLevel(this.hero) };
+  }
 
-export function chooseManual(run: Run, id: ManualId): Run | null {
-  if (run.phase !== 'rest' || !run.manualOffer.includes(id)) return null
-  const { skills, hasBuff } = manualNeeds(run)
-  if (!isEligible(id, skills, hasBuff)) return null
-  return { ...run, manuals: [...run.manuals, id], manualOffer: [] }
-}
+  get goldHeld(): number {
+    const unbanked = this.midWave || this.phase === "gameOver";
+    return unbanked ? this.gold + this.waveGold : this.gold;
+  }
 
-function manualNeeds(run: Run) {
-  const { tree, skills } = loadoutOf(run)
-  return { skills, hasBuff: buffsOf(tree, run.learned).length > 0 }
-}
+  checkpoint(): RunState {
+    return toRunState(
+      this.options.seed,
+      this.waveSpec.morphology,
+      this.combatRng,
+      this.midWave ? this.waveStart : this.progress(),
+    );
+  }
 
-export function buy(run: Run, offerIndex: number): Run | null {
-  const offer = openOffer(run, offerIndex)
-  if (!offer) return null
-  const { slot } = gearById(offer.gearId)
-  const gold = run.gold + refundFor(run.worn, slot) - offer.price
-  if (gold < 0) return null
-  const worn = { ...run.worn, [slot]: offer.gearId }
-  return withOffer({ ...run, gold, worn }, offerIndex, { ...offer, sold: true, locked: false })
-}
+  private get midWave(): boolean {
+    return this.phase === "combat";
+  }
 
-export function toggleLock(run: Run, offerIndex: number): Run | null {
-  const offer = openOffer(run, offerIndex)
-  return offer && withOffer(run, offerIndex, { ...offer, locked: !offer.locked })
-}
+  state(): RunState {
+    return toRunState(
+      this.options.seed,
+      this.waveSpec.morphology,
+      this.combatRng,
+      this.progress(),
+    );
+  }
 
-export function reroll(run: Run): Run | null {
-  if (run.phase !== 'rest' || !run.shop) return null
-  const { rerolls } = run.shop
-  const price = rerollPrice(run.wave, rerolls)
-  if (run.gold < price || run.shop.offers.every((offer) => offer.locked && !offer.sold)) return null
-  const shop = { ...drawShop(run, rerolls + 1), rerolls: rerolls + 1 }
-  return { ...run, gold: run.gold - price, shop }
-}
+  isSkillAvailable(skillId: SkillId): boolean {
+    return this.options.content.skills.has(skillId);
+  }
 
-export function nextWave(run: Run): Run {
-  if (run.phase !== 'rest' || run.manualOffer.length > 0) return run
-  return { ...run, wave: run.wave + 1, phase: 'battle', undo: [] }
-}
+  protected adopt(state: RunState): void {
+    const previousBoons = this.journey.boons;
+    this.inventory = inventoryOf(state);
+    this.journey = journeyOf(state);
+    this.hero = state.hero;
+    this.phase = state.phase;
+    this.gold = state.gold;
+    this.goldSpent = state.goldSpent;
+    this.goldSpentBySink = { ...noGoldSpent(), ...state.goldSpentBySink };
+    this.shop = state.shop;
+    this.pendingReforge = state.pendingReforge;
+    this.rng = state.rng;
+    this.refitHero(previousBoons !== state.boons);
+  }
 
-function drawShop(run: Run, draw: number): ShopState {
-  const { luck } = loadoutOf(run).build.stats
-  const context = { wave: run.wave, luck, worn: run.worn }
-  return openShop(run.shop, context, createRng(deriveSeed(run.seed, run.wave, draw + 1)))
-}
+  protected continueJourney(): void {
+    this.openShopIfNeeded();
+  }
 
-function deriveSeed(seed: number, wave: number, stream: number): number {
-  return [wave, stream].reduce(
-    (mixed, part) => createRng(mixed ^ Math.imul(part + 1, 0x9e3779b9)).int(2 ** 32),
-    seed,
-  )
-}
+  maxHpWith(boons: RunBoons): number {
+    return boostedMaxHp(this.gearLoadout(this.wave).stats.maxHp, boons);
+  }
 
-function openOffer(run: Run, offerIndex: number): Offer | null {
-  const offer = run.phase === 'rest' ? run.shop?.offers[offerIndex] : undefined
-  return offer && !offer.sold ? offer : null
-}
+  private gearLoadout(wave: number): Loadout {
+    const { inventory, hero } = this;
+    const { manualIds } = this.journey;
+    return this.options.loadout(wave, { inventory, hero, manualIds });
+  }
 
-function withOffer(run: Run, offerIndex: number, offer: Offer): Run {
-  const shop = run.shop!
-  return { ...run, shop: { ...shop, offers: shop.offers.with(offerIndex, offer) } }
+  private loadoutFor(wave: number): Loadout {
+    const loadout = this.gearLoadout(wave);
+    const maxHp = boostedMaxHp(loadout.stats.maxHp, this.journey.boons);
+    return { ...loadout, stats: { ...loadout.stats, maxHp } };
+  }
+
+  private refitHero(gainedBoons: boolean): void {
+    const previous = this.loadout.stats.maxHp;
+    this.loadout = this.loadoutFor(this.wave);
+    const { maxHp } = this.loadout.stats;
+    if (maxHp === previous) return;
+    const hp = gainedBoons
+      ? this.hero.hp + Math.max(0, maxHp - previous)
+      : (this.hero.hp / previous) * maxHp;
+    this.hero = { ...this.hero, hp: Math.min(maxHp, hp) };
+  }
+
+  step(input: Readonly<SimInput>, visit?: (event: SimEvent) => void): void {
+    if (this.phase !== "combat") return;
+    this.visitor = visit ?? null;
+    this.sim.step(input);
+    this.sim.drainEvents(this.observe);
+    this.collectLevels();
+    if (this.sim.status === "defeated") this.concludeDefeat();
+    else if (this.sim.status === "cleared") this.concludeWave();
+  }
+
+  enterForge(): boolean {
+    if (this.phase !== "shop") return false;
+    this.phase = "forge";
+    return true;
+  }
+
+  enterShop(): boolean {
+    this.assertRested();
+    if (this.phase !== "forge" || this.pendingReforge !== null) return false;
+    this.phase = "shop";
+    this.openShopIfNeeded();
+    return true;
+  }
+
+  get canStartNextWave(): boolean {
+    return (
+      LAUNCH_PHASES.includes(this.phase) && this.pendingReforge === null
+    );
+  }
+
+  startNextWave(): void {
+    this.assertRested();
+    if (!this.canStartNextWave) {
+      const reason = this.pendingReforge ? "a pending reforge" : this.phase;
+      throw new Error(`Cannot start a wave during ${reason}`);
+    }
+    this.startWave(this.wave + 1);
+  }
+
+  private assertRested(): void {
+    if (this.journey.pendingRest) {
+      throw new Error("The pending rest must be taken first");
+    }
+  }
+
+  private startWave(wave: number): void {
+    const table = this.tables[wave - 1]!;
+    const morphology =
+      this.options.morphologyFor?.(wave) ??
+      routeMorphologyFor(this.journey.routeChoices, wave) ??
+      defaultMorphology(table);
+    const previousMaxHp = this.loadout?.stats.maxHp;
+    this.loadout = this.loadoutFor(wave);
+    const { maxHp } = this.loadout.stats;
+    const gainedMaxHp = Math.max(0, maxHp - (previousMaxHp ?? maxHp));
+    this.hero = {
+      ...this.hero,
+      hp:
+        previousMaxHp === undefined
+          ? maxHp
+          : Math.min(maxHp, this.hero.hp + gainedMaxHp),
+    };
+    this.waveSpec = runWaveSpec(table, morphology);
+    this.sim = createSim(
+      {
+        wave: this.waveSpec,
+        hero: this.hero,
+        stats: this.loadout.stats,
+        ...this.loadout.modifiers,
+        legendaryEffectIds: [],
+        setBonusIds: [],
+        ...this.loadout.gear,
+        manualIds: this.journey.manualIds,
+        relicId: null,
+        combatRng: this.combatRng,
+      },
+      this.options.content,
+    );
+    this.wave = wave;
+    this.phase = "combat";
+    this.shop = null;
+    this.waveGold = 0;
+    this.metrics.resetWave();
+    this.waveStart = this.progress();
+  }
+
+  private progress(): RunProgress {
+    return {
+      phase: this.phase,
+      wave: this.wave,
+      hero: this.hero,
+      gold: this.gold,
+      goldEarned: this.goldEarned,
+      goldSpent: this.goldSpent,
+      goldSpentBySink: this.goldSpentBySink,
+      encounteredHostiles: this.metrics.encounteredHostiles(),
+      shop: this.shop,
+      pendingReforge: this.pendingReforge,
+      waveResults: [...this.waveResults],
+      rng: this.rng,
+      inventory: this.inventory,
+      journey: this.journey,
+    };
+  }
+
+  private restore(state: RunState): void {
+    assertResumable(state, this.waveCount);
+    this.hero = state.hero;
+    this.gold = state.gold;
+    this.goldEarned = state.goldEarned;
+    this.waveResults.push(...state.waveResults);
+    this.goldSpent = state.goldSpent;
+    this.goldSpentBySink = { ...noGoldSpent(), ...state.goldSpentBySink };
+    this.metrics.restoreHostiles(state.encounteredHostiles ?? []);
+    this.rng = state.rng;
+    this.combatRng = state.rng.combat;
+    this.inventory = inventoryOf(state);
+    this.journey = journeyOf(state);
+    this.loadout = this.loadoutFor(state.wave);
+    this.startWave(state.wave);
+    this.shop = state.shop;
+    this.pendingReforge = state.pendingReforge;
+    this.phase = state.pendingReforge === null ? state.phase : "forge";
+    this.openShopIfNeeded();
+  }
+
+  private openShopIfNeeded(): void {
+    if (this.phase !== "shop" || this.shop !== null) return;
+    this.assertRested();
+    this.adopt(openShop(this.state()));
+  }
+
+  private readonly observe = (event: SimEvent): void => {
+    this.metrics.observe(event);
+    if (event.type === "heroDied") {
+      this.defeatedBy = event.killedBy;
+    } else if (event.type === "pickupCollected" && event.kind === "gold") {
+      this.waveGold += event.amount;
+    }
+    this.visitor?.(event);
+  };
+
+  private collectLevels(): void {
+    const { level, xp } = this.sim.snapshot.hero;
+    if (level === this.hero.level) return;
+    this.hero = this.withBankedLevels(level, xp);
+    this.sim.updateHero(
+      this.hero,
+      this.loadout.stats,
+      this.loadout.modifiers,
+    );
+  }
+
+  private withBankedLevels(level: number, xp: number): HeroState {
+    const gained = level - this.hero.level;
+    const unspentSkillPoints = this.hero.unspentSkillPoints + gained;
+    return { ...this.hero, level, xp, unspentSkillPoints };
+  }
+
+  private currentWaveResult(): WaveResult {
+    return {
+      wave: this.wave,
+      morphology: this.waveSpec.morphology,
+      clearSeconds: this.sim.snapshot.elapsedSeconds,
+      goldEarned: this.waveGold,
+      ...this.metrics.waveDamage(),
+    };
+  }
+
+  private concludeDefeat(): void {
+    this.phase = "gameOver";
+    this.waveResults.push({ ...this.currentWaveResult(), died: true });
+  }
+
+  private concludeWave(): void {
+    const { hp, maxHp, level, xp } = this.sim.snapshot.hero;
+    this.waveResults.push(this.currentWaveResult());
+    this.goldEarned += this.waveGold;
+    this.gold += this.waveGold;
+    const floor = grantProgressionFloor(
+      this.wave,
+      { level, xp },
+      this.goldEarned,
+      this.journey.eventLevels,
+    );
+    this.goldEarned += floor.gold;
+    this.gold += floor.gold;
+    this.hero = {
+      ...this.withBankedLevels(floor.progress.level, floor.progress.xp),
+      hp: intermissionHp(this.wave, hp, maxHp),
+    };
+    this.combatRng = this.sim.combatRng();
+    if (this.wave >= this.waveCount) {
+      this.phase = "victory";
+      return;
+    }
+    const fork = offerRoute(this.wave, this.rng.route);
+    this.rng = { ...this.rng, route: fork.rng };
+    this.journey = { ...this.journey, routeOffer: fork.offer };
+    this.phase = this.journey.routeOffer === null ? "shop" : "pathMap";
+    this.openShopIfNeeded();
+  }
 }

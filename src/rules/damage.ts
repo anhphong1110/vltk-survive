@@ -1,50 +1,78 @@
-import { elementOfSect } from '../data/sects'
-import { skillById } from '../data/skills'
-import type { Element } from '../data/types'
-import type { Build, OwnedSkill } from './build'
-import { overcomes } from './elements'
-import type { Rng } from './rng'
+import {
+  AOE_NARROW_ARMOR_PEN_BONUS,
+  AOE_WIDE_TAN_KHI_MULTIPLIER,
+  ARMOR_MITIGATION_BASE,
+  type DamagePacket,
+} from "../contracts/combat.ts";
+import { hasAffix } from "../contracts/enemies.ts";
+import type { TagBonus } from "../contracts/gear.ts";
+import type { Rng } from "../contracts/rng.ts";
+import type { SkillTag } from "../contracts/skills.ts";
+import { targetingShape, type TargetingShape } from "./falloff.ts";
 
-export interface HitContext {
-  distance: number
-  targetElement: Element
-  targetSlowed: boolean
-  damageBonus?: number
+export interface DamageModifiers {
+  readonly skillScale: number;
+  readonly tagBonuses: readonly TagBonus[];
+  readonly elementMultiplier: number;
 }
 
-export const COUNTER_MULTIPLIER = 1.25
-const CRIT_MULTIPLIER = 2
-const ARMOR_HALVING_POINT = 20
-const LONG_SHOT_MAX_BONUS = 0.5
-const LONG_SHOT_FULL_DISTANCE = 300
-const COLD_STRIKE_CRIT = 0.25
-
-export function hitDamage(
-  skill: OwnedSkill,
-  build: Build,
-  ctx: HitContext,
-  rng: Rng,
-): { amount: number; crit: boolean } {
-  const { sect, levels } = skillById(skill.skillId)
-  const percent = build.stats.damage + (ctx.damageBonus ?? 0)
-  const additive = percent / 100 + (build.resonance[sect] ?? 0) + build.generation + longShotBonus(build, ctx.distance)
-  const counter = overcomes(elementOfSect(sect), ctx.targetElement) ? COUNTER_MULTIPLIER : 1
-  const crit = rng.next() < critChance(build, ctx)
-  const amount = levels[skill.level - 1].damage * additive * counter * (crit ? CRIT_MULTIPLIER : 1)
-  return { amount, crit }
+export interface DamageTarget {
+  readonly armor: number;
+  readonly affixMask: number;
+  readonly falloffMultiplier: number;
 }
 
-export function damageTaken(raw: number, armor: number, guardPercent = 0): number {
-  const armoured = (raw * ARMOR_HALVING_POINT) / (ARMOR_HALVING_POINT + armor)
-  return Math.max(1, (armoured * (100 - guardPercent)) / 100)
+export interface DamageOutcome {
+  amount: number;
+  critical: boolean;
 }
 
-function longShotBonus(build: Build, distance: number): number {
-  if (build.neigong !== 'xaKich') return 0
-  return LONG_SHOT_MAX_BONUS * Math.min(distance / LONG_SHOT_FULL_DISTANCE, 1)
+export function tagBonusMultiplier(
+  tags: readonly SkillTag[],
+  bonuses: readonly TagBonus[],
+): number {
+  let multiplier = 1;
+  for (let index = 0; index < bonuses.length; index += 1) {
+    const bonus = bonuses[index]!;
+    if (tags.includes(bonus.tag)) multiplier += bonus.effectPct;
+  }
+  return multiplier;
 }
 
-function critChance(build: Build, ctx: HitContext): number {
-  const coldStrike = build.neigong === 'hanKich' && ctx.targetSlowed
-  return build.stats.crit + (coldStrike ? COLD_STRIKE_CRIT : 0)
+export function effectiveArmorPen(
+  armorPen: number,
+  shape: TargetingShape,
+): number {
+  const bonus = shape === "narrow" ? AOE_NARROW_ARMOR_PEN_BONUS : 0;
+  return Math.min(1, Math.max(0, armorPen + bonus));
+}
+
+export function armorMitigation(armor: number, armorPen: number): number {
+  const remainingArmor = Math.max(0, armor) * (1 - armorPen);
+  return ARMOR_MITIGATION_BASE / (ARMOR_MITIGATION_BASE + remainingArmor);
+}
+
+export function resolveDamage(
+  outcome: DamageOutcome,
+  packet: DamagePacket,
+  modifiers: DamageModifiers,
+  target: DamageTarget,
+  combatRng: Rng,
+): DamageOutcome {
+  const shape = targetingShape(packet.aoeRadius, packet.tags);
+  const critical = combatRng.nextFloat() < packet.critChance;
+  const isDispersed =
+    shape === "wide" && hasAffix(target.affixMask, "tanKhi");
+  const amount =
+    packet.amount *
+    modifiers.skillScale *
+    tagBonusMultiplier(packet.tags, modifiers.tagBonuses) *
+    modifiers.elementMultiplier *
+    armorMitigation(target.armor, effectiveArmorPen(packet.armorPen, shape)) *
+    (critical ? packet.critMultiplier : 1) *
+    target.falloffMultiplier *
+    (isDispersed ? AOE_WIDE_TAN_KHI_MULTIPLIER : 1);
+  outcome.amount = Math.max(0, amount);
+  outcome.critical = critical;
+  return outcome;
 }

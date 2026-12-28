@@ -1,46 +1,44 @@
-import { CHARACTERS } from '../data/characters'
-import { GEAR } from '../data/gear'
-import { GEAR_SETS } from '../data/gearSets'
-import { RELICS } from '../data/relics'
+import { SAVE_SCHEMA_VERSION, type SaveSlot } from "../contracts/index.ts";
+import { isCount, isRecord } from "./schema/guards.ts";
 
-export function migrate(value: unknown): unknown {
-  if (!isRecord(value)) return value
-  return withKnownCollection(toVersionThree(toVersionTwo(value)))
-}
+export type SaveMigration = (slot: SaveSlot, data: unknown) => unknown;
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+export type SaveMigrations = Readonly<Record<number, SaveMigration>>;
 
-function toVersionTwo(saved: Record<string, unknown>): Record<string, unknown> {
-  return saved.version === 1 ? { ...saved, version: 2, relics: [] } : saved
-}
+export const SAVE_MIGRATIONS: SaveMigrations = {};
 
-function toVersionThree(saved: Record<string, unknown>): Record<string, unknown> {
-  return saved.version === 2 ? { ...saved, version: 3, foundGear: [], firstFullSet: {} } : saved
-}
+export type MigrationResult =
+  | {
+      readonly status: "ok";
+      readonly data: unknown;
+      readonly migrated: boolean;
+    }
+  | { readonly status: "corrupt" }
+  | { readonly status: "unsupported" };
 
-function withKnownCollection(saved: Record<string, unknown>): Record<string, unknown> {
-  if (saved.version !== 3) return saved
-  return {
-    ...saved,
-    relics: knownIds(saved.relics, RELICS),
-    foundGear: knownIds(saved.foundGear, GEAR),
-    firstFullSet: knownFirstFullSet(saved.firstFullSet),
+export function migrateSave(
+  slot: SaveSlot,
+  envelope: unknown,
+  migrations: SaveMigrations = SAVE_MIGRATIONS,
+): MigrationResult {
+  if (!isRecord(envelope) || !isCount(envelope.schemaVersion)) {
+    return { status: "corrupt" };
   }
-}
-
-function knownIds(saved: unknown, catalog: readonly { id: string }[]): string[] {
-  const listed: unknown[] = Array.isArray(saved) ? saved : []
-  return catalog.map((entry) => entry.id).filter((id) => listed.includes(id))
-}
-
-function knownFirstFullSet(saved: unknown) {
-  const listed = isRecord(saved) ? saved : {}
-  return Object.fromEntries(
-    GEAR_SETS.flatMap(({ id }) => {
-      const character = CHARACTERS.find((candidate) => candidate.id === listed[id])
-      return character ? [[id, character.id]] : []
-    }),
-  )
+  const storedVersion = envelope.schemaVersion;
+  if (storedVersion > SAVE_SCHEMA_VERSION) return { status: "unsupported" };
+  let data = envelope.data;
+  for (let from = storedVersion; from < SAVE_SCHEMA_VERSION; from += 1) {
+    const migration = migrations[from];
+    if (migration === undefined) return { status: "unsupported" };
+    try {
+      data = migration(slot, data);
+    } catch {
+      return { status: "corrupt" };
+    }
+  }
+  return {
+    status: "ok",
+    data,
+    migrated: storedVersion !== SAVE_SCHEMA_VERSION,
+  };
 }

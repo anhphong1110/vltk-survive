@@ -1,64 +1,120 @@
-import { beforeAll, describe, expect, test } from 'vitest'
-import { GEAR_SETS } from '../../src/data/gearSets'
-import { ELEMENTS } from '../../src/data/types'
-import { FINAL_WAVE, waveDef } from '../../src/data/waves'
-import type { Lane } from './bot'
-import { playRun, type Outcome, type SetId } from './play'
+import {
+  BOT_PROFILE_SPECS,
+  goldBudget,
+  TOTAL_WAVES,
+  type HeroState,
+  type PowerProfile,
+} from "../../src/contracts/index.ts";
+import { Run, type SimContent } from "../../src/sim/index.ts";
+import { createAutopilot } from "./autopilot.ts";
+import { createGearTrack, type GearTrack } from "./gearTracks.ts";
+import type { ShopperProfile } from "./shopperProfiles.ts";
+import type {
+  BalanceOptions,
+  CampaignRun,
+  RunEconomy,
+  WaveOutcome,
+} from "./types.ts";
+import { spendSkillPoints } from "./spendPoints.ts";
+import { playWave } from "./waveRun.ts";
 
-const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8]
-const BOSS_WAVES = Array.from({ length: FINAL_WAVE }, (_, index) => index + 1).filter((wave) => waveDef(wave).boss)
-const PIECE_MARKS = [2, 3, 5]
-
-export function describeCampaign(lane: Lane): void {
-  describe.each([undefined, ...GEAR_SETS.map((set) => set.id)])(
-    `trọn ${FINAL_WAVE} màn, lối ${lane}, săn bộ %s`,
-    (hunt) => {
-      let outcomes: Outcome[]
-
-      beforeAll(() => {
-        outcomes = SEEDS.map((seed) => playRun('truongCo', 'chinhTong', seed, lane, FINAL_WAVE, hunt))
-        console.log(JSON.stringify(summarize(lane, hunt, outcomes)))
-      }, 600_000)
-
-      test('thắng được từ tay trắng', () => {
-        expect(outcomes.some((outcome) => outcome.passed)).toBe(true)
-      })
-
-      test('mọi ván thắng đều chịu đủ năm hành của trùm cuối', () => {
-        const winners = outcomes.filter((outcome) => outcome.passed)
-        expect(winners.map(({ finalBossElements }) => finalBossElements.length)).toEqual(winners.map(() => ELEMENTS.length))
-      })
-
-      test.runIf(hunt)('gom đủ 5 món trước màn cuối trong một ván thắng', () => {
-        const complete = outcomes.filter(({ passed, fullSetWave }) => passed && fullSetWave[hunt!]! < FINAL_WAVE)
-        expect(complete.length).toBeGreaterThan(0)
-      })
-    },
-  )
+export interface CampaignPlan {
+  readonly options: BalanceOptions;
+  readonly content: SimContent;
+  readonly hero: HeroState;
+  readonly seed: number;
+  readonly profile: PowerProfile;
+  readonly shopper?: ShopperProfile;
+  readonly spend?: (run: Run) => void;
 }
 
-function summarize(lane: Lane, hunt: SetId | undefined, outcomes: Outcome[]) {
-  const winners = outcomes.filter((outcome) => outcome.passed)
+function unreached(wave: number): WaveOutcome {
   return {
-    lane,
-    hunt: hunt ?? 'none',
-    wins: `${winners.length}/${outcomes.length}`,
-    lossWaves: outcomes.filter((outcome) => !outcome.passed).map((outcome) => outcome.reached),
-    bossSecondsMinMedianMax: Object.fromEntries(
-      BOSS_WAVES.map((wave) => [wave, spread(outcomes.flatMap((outcome) => outcome.bossSeconds[wave] ?? []))]),
-    ),
-    winnerFinalBossElements: spread(winners.map((outcome) => outcome.finalBossElements.length)),
-    ultimateWaves: spread(outcomes.flatMap((outcome) => outcome.ultimateWave ?? [])),
-    runsWearing2Or3Or5: Object.fromEntries(
-      GEAR_SETS.map(({ id }) => [id, PIECE_MARKS.map((mark) => outcomes.filter((o) => o.setPeak[id] >= mark).length)]),
-    ),
-    fullSetWaves: hunt ? spread(outcomes.flatMap((outcome) => outcome.fullSetWave[hunt] ?? [])) : [],
-    winnerGoldLeft: spread(winners.map((outcome) => outcome.run.gold)),
-  }
+    wave,
+    status: "unreached",
+    clearSeconds: 0,
+    hpRatio: 0,
+    goldCollected: 0,
+    goldSpent: 0,
+    goldUsable: 0,
+  };
 }
 
-function spread(values: number[]): number[] {
-  if (values.length === 0) return []
-  const sorted = [...values].sort((a, b) => a - b)
-  return [sorted[0], sorted[Math.floor(sorted.length / 2)], sorted[sorted.length - 1]].map(Math.round)
+function playStages(
+  plan: CampaignPlan,
+  stages: readonly number[],
+  track: GearTrack,
+): { waves: WaveOutcome[]; economy: RunEconomy } {
+  const { options, content, hero, seed, profile } = plan;
+  const spend = plan.spend ?? spendSkillPoints;
+  const { pickupRate } = BOT_PROFILE_SPECS[profile];
+  const autopilot = createAutopilot(profile, seed);
+  const run = new Run({
+    seed,
+    content,
+    hero,
+    waveTables: options.pack.waveTables,
+    morphologyFor: (wave) => options.pack.morphologyFor(wave),
+    loadout: track.provider,
+  });
+  const waves: WaveOutcome[] = [];
+  const lastWave = Math.max(...stages);
+  let wallet = 0;
+  let spent = 0;
+  let usable = 0;
+  let bonusGold = 0;
+  for (;;) {
+    const { wave } = run;
+    const play = playWave(run, autopilot);
+    const beforeJourney = run.gold;
+    run.autoResolveJourney();
+    bonusGold += run.gold - beforeJourney;
+    const collected = Math.round(play.goldDropped * pickupRate);
+    if (wave < TOTAL_WAVES) {
+      usable += Math.round(goldBudget(wave) * pickupRate);
+      wallet += collected;
+      const cost =
+        play.status === "cleared" ? track.visit(run, wallet) : 0;
+      wallet -= cost;
+      spent += cost;
+    }
+    if (stages.includes(wave)) {
+      waves.push({
+        wave,
+        status: play.status,
+        clearSeconds: play.clearSeconds,
+        hpRatio: play.hpRatio,
+        goldCollected: collected,
+        goldSpent: spent,
+        goldUsable: usable,
+      });
+    }
+    if (play.status !== "cleared" || wave >= lastWave) break;
+    spend(run);
+    run.startNextWave();
+  }
+  const reached = new Set(waves.map((outcome) => outcome.wave));
+  const missing = stages.filter((wave) => !reached.has(wave));
+  const { goldEarned, goldSpent, goldSpentBySink } = run.state();
+  return {
+    waves: [...waves, ...missing.map(unreached)],
+    economy: {
+      goldEarned,
+      goldSpent,
+      bonusGold,
+      sinks: goldSpentBySink!,
+    },
+  };
+}
+
+export function runCampaign(plan: CampaignPlan): CampaignRun {
+  const { options, hero, seed, profile } = plan;
+  const track = createGearTrack(plan);
+  return {
+    seed,
+    sectId: hero.sectId,
+    profile,
+    ...playStages(plan, options.waves, track),
+    loadouts: track.startedWith,
+  };
 }

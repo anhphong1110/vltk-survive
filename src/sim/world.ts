@@ -1,224 +1,219 @@
-import { isBoss } from '../data/bosses'
-import type { BuffId } from '../data/buffs'
-import { relicOf, type RelicDef } from '../data/relics'
-import type { CharacterDef, Element, RelicId } from '../data/types'
-import type { VariantId } from '../data/variants'
-import { waveDef } from '../data/waves'
-import { readySlot, type BuffLoadout, type BuffSlot } from '../rules/buffs'
-import type { Build, OwnedSkill } from '../rules/build'
-import type { SkillRank } from '../rules/form'
-import { createRng, type Rng } from '../rules/rng'
-import { stepAllies, type Ally } from './allies'
-import { STEP, type Point } from './arena'
-import { stepAreas, type Area } from './areas'
-import { stepOrbits, type Orbit } from './behaviors/orbit'
-import { stepSummons, type Summon } from './behaviors/summon'
-import { stepBirths, type Birth } from './births'
-import { stepBlasts, type Blast } from './blasts'
-import { stepBuffs } from './buffs'
-import { stepSkills } from './casting'
-import { collectAllCoins, stepCoins, type Coin } from './coins'
-import { stepEchoes, type Echo } from './echoes'
-import { stepEnemies, type ActorKind, type Enemy } from './enemies'
-import { stepFields, type Field } from './fields'
-import { createGearState, stepGear, type GearState } from './gearEffects'
-import { createGrid, type Grid } from './grid'
-import { stepGuards, type Guard } from './guards'
-import { createHero, stepHero, type Hero } from './hero'
-import { createManualState, stepDashTrail, type ManualState } from './manuals'
-import { createPool, releaseWhere, type Pool } from './pool'
-import { separateEnemies } from './separation'
-import { shieldCapacity, stepShield } from './shield'
-import { stepShots, type Shot } from './shots'
-import { OPENING_SPAWN_BUDGET, spawnBosses, spawnEnemies } from './spawner'
-import { stepStatuses } from './statuses'
-import { stepTelegraphs, type Telegraph } from './telegraphs'
-import { stepTraining, trainingPosts, type TrainingPost } from './training'
+import { FIXED_DT_SECONDS } from "../contracts/constants.ts";
+import type { HeroBuildState, HeroComputedStats } from "../contracts/hero.ts";
+import type { RngState } from "../contracts/rng.ts";
+import type {
+  CreateSim,
+  Sim,
+  SimCombatModifiers,
+  SimInput,
+  SimSetup,
+} from "../contracts/sim.ts";
+import type { SimEvent } from "../contracts/simEvents.ts";
+import { SECT_SPECS } from "../contracts/skills.ts";
+import type { RenderSnapshot } from "../contracts/snapshot.ts";
+import { RuntimeContext } from "./context.ts";
+import type { SimContent } from "./registries.ts";
+import { healHero } from "./combat/heroDamage.ts";
+import type { SimStatus } from "./state.ts";
+import {
+  updateFields,
+  updateTelegraphs,
+} from "./systems/areaSystem.ts";
+import {
+  advanceBossPhases,
+  rebuildEnemyGrid,
+  removeDeadEnemies,
+  updateEnemies,
+} from "./systems/enemySystem.ts";
+import { updateHeroMovement } from "./systems/heroSystem.ts";
+import { updatePickups, vacuumPickups } from "./systems/pickupSystem.ts";
+import { updateProjectiles } from "./systems/projectileSystem.ts";
+import {
+  buildSkillBar,
+  updateActiveSkills,
+  updateBuffs,
+  writeSkillSnapshot,
+} from "./systems/skillSystem.ts";
+import { updateSkillStatuses } from "./systems/skillStatusSystem.ts";
+import { updateSpawns } from "./systems/spawnSystem.ts";
 
-export { ARENA, STEP, VIEW, viewRect } from './arena'
-export { waveDef }
-export type { Area, Coin, Enemy, Hero, Shot, Telegraph }
+const MAX_STEP_SECONDS = 0.25;
+const ACCUMULATOR_EPSILON = 1e-9;
 
-export interface Input {
-  x: -1 | 0 | 1
-  y: -1 | 0 | 1
-  dash: boolean
-  aim: Point | null
-  buffs: readonly [boolean, boolean]
+export interface WorldSim extends Sim {
+  readonly status: SimStatus;
+  readonly renderSnapshot: RenderSnapshot;
+  step(input: Readonly<SimInput>, dt?: number): void;
+  drainEvents(visit: (event: SimEvent) => void): number;
+  forceClearWave(): void;
 }
 
-export interface Target extends Point {
-  kind?: ActorKind
-}
+class World implements WorldSim {
+  private readonly runtime: RuntimeContext;
+  private readonly frame: {
+    readonly world: RuntimeContext["snapshot"];
+    interpolation: number;
+  };
+  private accumulator = 0;
 
-export type SimEvent =
-  | { type: 'enemyHit'; x: number; y: number; amount: number; crit: boolean; kind: ActorKind }
-  | { type: 'enemyDeath'; x: number; y: number; kind: ActorKind; element: Element }
-  | { type: 'lineStrike'; x: number; y: number; angle: number; length: number }
-  | { type: 'heroHit'; x: number; y: number; amount: number }
-  | { type: 'warning'; x: number; y: number }
-  | { type: 'pickup'; x: number; y: number; value: number }
-  | { type: 'cast'; skillId: string; level: SkillRank; variant?: VariantId; x: number; y: number; radius: number; points: Target[] }
-  | { type: 'attack'; skillId: string; level: SkillRank; x: number; y: number; radius: number; from: Point }
-  | { type: 'explosion'; x: number; y: number; radius: number; skillId: string | null; level: SkillRank; hostile: boolean }
-  | { type: 'block'; x: number; y: number; amount: number; skillId: string; level: SkillRank; radius: number }
-  | { type: 'shieldHit'; x: number; y: number; amount: number }
-  | { type: 'heal'; x: number; y: number; amount: number; skillId: string; level: SkillRank }
-  | { type: 'birth'; x: number; y: number }
-  | { type: 'buff'; x: number; y: number; id: BuffId }
-  | ({ type: 'skyBolt' } & Target)
-  | ({ type: 'arc'; points: Target[] } & Target)
-
-export interface World {
-  time: number
-  wave: number
-  hero: Hero
-  enemies: Enemy[]
-  shots: Shot[]
-  areas: Area[]
-  telegraphs: Telegraph[]
-  births: Birth[]
-  coins: Coin[]
-  events: SimEvent[]
-  status: 'fighting' | 'cleared' | 'dead'
-  collected: number
-  expGained: number
-  kills: number
-  clearedHpRatio: number
-  rng: Rng
-  skills: OwnedSkill[]
-  cooldowns: number[]
-  orbits: Orbit[]
-  summons: Summon[]
-  guards: Guard[]
-  blasts: Blast[]
-  echoes: Echo[]
-  fields: Field[]
-  allies: Ally[]
-  relics: RelicId[]
-  buffs: [BuffSlot | null, BuffSlot | null]
-  build: Build
-  pools: { enemies: Pool<Enemy>; shots: Pool<Shot>; areas: Pool<Area>; coins: Pool<Coin> }
-  grid: Grid
-  spawnBudget: number
-  lastEnemyId: number
-  training: TrainingPost[] | null
-  manual: ManualState
-  gear: GearState
-}
-
-export function createWorld(setup: {
-  character: CharacterDef
-  build: Build
-  skills: OwnedSkill[]
-  wave: number
-  seed: number
-  buffs?: BuffLoadout
-  relics?: readonly RelicId[]
-  training?: boolean
-}): World {
-  const { build, skills, wave, seed, buffs: [left, right] = [null, null], relics = [], training = false } = setup
-  const world: World = {
-    time: 0,
-    wave,
-    hero: createHero(build.stats.hp),
-    enemies: [],
-    shots: [],
-    areas: [],
-    telegraphs: [],
-    births: [],
-    coins: [],
-    events: [],
-    status: 'fighting',
-    collected: 0,
-    expGained: 0,
-    kills: 0,
-    clearedHpRatio: 0,
-    rng: createRng(seed),
-    skills: skills.map((skill) => ({ ...skill })),
-    cooldowns: skills.map(() => 0),
-    orbits: [],
-    summons: [],
-    guards: [],
-    blasts: [],
-    echoes: [],
-    fields: [],
-    allies: [],
-    relics: [...relics],
-    buffs: [left && readySlot(left), right && readySlot(right)],
-    build,
-    pools: { enemies: createPool(), shots: createPool(), areas: createPool(), coins: createPool() },
-    grid: createGrid(),
-    spawnBudget: OPENING_SPAWN_BUDGET,
-    lastEnemyId: 0,
-    training: training ? trainingPosts() : null,
-    manual: createManualState(),
-    gear: createGearState(),
+  constructor(setup: SimSetup, content: SimContent) {
+    this.runtime = new RuntimeContext(setup, content);
+    this.frame = { world: this.runtime.snapshot, interpolation: 0 };
+    writeSkillSnapshot(this.runtime);
   }
-  world.hero.shield = shieldCapacity(world)
-  const { boss } = waveDef(wave)
-  if (boss) spawnBosses(world, boss)
-  stepTraining(world)
-  return world
+
+  get snapshot(): RuntimeContext["snapshot"] {
+    return this.runtime.snapshot;
+  }
+
+  get renderSnapshot(): RenderSnapshot {
+    return this.frame;
+  }
+
+  get events(): RuntimeContext["events"] {
+    return this.runtime.events;
+  }
+
+  get status(): SimStatus {
+    return this.runtime.status;
+  }
+
+  step(input: Readonly<SimInput>, dt: number = FIXED_DT_SECONDS): void {
+    if (!(dt >= 0)) throw new RangeError(`Step duration must be >= 0: ${dt}`);
+    this.runtime.events.clear();
+    this.accumulator += Math.min(dt, MAX_STEP_SECONDS);
+    while (this.accumulator + ACCUMULATOR_EPSILON >= FIXED_DT_SECONDS) {
+      this.accumulator = Math.max(0, this.accumulator - FIXED_DT_SECONDS);
+      this.tick(input);
+    }
+    this.frame.interpolation = this.accumulator / FIXED_DT_SECONDS;
+  }
+
+  updateHero(
+    hero: HeroBuildState,
+    stats: HeroComputedStats,
+    modifiers?: SimCombatModifiers,
+  ): void {
+    const rt = this.runtime;
+    const bar = buildSkillBar(
+      rt.content.skills,
+      hero,
+      rt.loadout.tagParams,
+      rt.skillBar,
+    );
+    for (const buff of rt.skillBar.buffs) {
+      if (bar.buffs.includes(buff) || buff.remainingSeconds <= 0) continue;
+      rt.events.emit("buffEnded").skillId = buff.definition.id;
+      buff.definition.onEnd?.(rt, buff);
+    }
+    const gainedMaxHp = Math.max(0, stats.maxHp - rt.stats.maxHp);
+    rt.skillBar = bar;
+    rt.legendary.onSkillBarChanged();
+    rt.stats = stats;
+    rt.modifiers = modifiers ?? rt.modifiers;
+    rt.heroElement = SECT_SPECS[hero.sectId].element;
+    const target = rt.snapshot.hero;
+    target.level = hero.level;
+    target.maxHp = stats.maxHp;
+    if (target.hp > 0) {
+      target.hp = Math.min(stats.maxHp, target.hp + gainedMaxHp);
+    }
+    target.shield = Math.min(target.shield, stats.maxHp);
+    writeSkillSnapshot(rt);
+  }
+
+  combatRng(): RngState {
+    return this.runtime.rng.snapshot();
+  }
+
+  drainEvents(visit: (event: SimEvent) => void): number {
+    const { events } = this.runtime;
+    const count = events.length;
+    for (let index = 0; index < count; index += 1) visit(events.at(index));
+    events.clear();
+    return count;
+  }
+
+  forceClearWave(): void {
+    const { spawnPlan, snapshot } = this.runtime;
+    spawnPlan.spawned = spawnPlan.kinds.length;
+    snapshot.enemies.count = 0;
+    snapshot.enemiesRemaining = 0;
+  }
+
+  private tick(input: Readonly<SimInput>): void {
+    const rt = this.runtime;
+    if (rt.status !== "running") return;
+    this.rememberPositions();
+    updateHeroMovement(rt, input);
+    updateSpawns(rt);
+    updateEnemies(rt);
+    rebuildEnemyGrid(rt);
+    rt.legendary.update();
+    updateBuffs(rt, input);
+    updateActiveSkills(rt, input);
+    updateProjectiles(rt);
+    updateFields(rt);
+    advanceBossPhases(rt);
+    rt.legendary.watchTelegraphs();
+    updateTelegraphs(rt);
+    rt.legendary.flush();
+    updateSkillStatuses(rt);
+    removeDeadEnemies(rt);
+    updatePickups(rt);
+    this.applyLifeSteal();
+    this.advanceClock();
+    this.concludeWave();
+    writeSkillSnapshot(rt);
+  }
+
+  private rememberPositions(): void {
+    const { hero, enemies, projectiles } = this.runtime.snapshot;
+    hero.previousX = hero.x;
+    hero.previousZ = hero.z;
+    enemies.previousX.set(enemies.x);
+    enemies.previousZ.set(enemies.z);
+    projectiles.previousX.set(projectiles.x);
+    projectiles.previousZ.set(projectiles.z);
+  }
+
+  private applyLifeSteal(): void {
+    const rt = this.runtime;
+    if (rt.pendingHeal <= 0) return;
+    const missing = rt.snapshot.hero.maxHp - rt.snapshot.hero.hp;
+    healHero(rt, rt.pendingHeal);
+    rt.legendary.settleLifeSteal(rt.pendingHeal, missing);
+    rt.pendingHeal = 0;
+  }
+
+  private advanceClock(): void {
+    const { snapshot, remainingHp, waveSpec, spawnPlan } = this.runtime;
+    snapshot.enemiesRemaining =
+      spawnPlan.kinds.length - spawnPlan.spawned + snapshot.enemies.count;
+    snapshot.tick += 1;
+    snapshot.elapsedSeconds = snapshot.tick * FIXED_DT_SECONDS;
+    snapshot.remainingHpRatio = Math.max(0, remainingHp / waveSpec.totalHp);
+  }
+
+  private concludeWave(): void {
+    const rt = this.runtime;
+    const { spawnPlan, enemies, snapshot } = rt;
+    const spawnedAll = spawnPlan.spawned >= spawnPlan.kinds.length;
+    if (rt.status !== "running" || !spawnedAll || enemies.count > 0) return;
+    rt.status = "cleared";
+    vacuumPickups(rt);
+    snapshot.projectiles.count = 0;
+    snapshot.fields.count = 0;
+    snapshot.telegraphs.count = 0;
+    snapshot.remainingHpRatio = 0;
+    rt.events.emit("waveCleared").clearSeconds = snapshot.elapsedSeconds;
+  }
 }
 
-export function stepWorld(world: World, input: Input): void {
-  world.events.length = 0
-  if (world.status !== 'fighting') return
-  world.time += STEP
-  stepHero(world, input)
-  stepBuffs(world, input)
-  stepShield(world)
-  if (!world.training) spawnEnemies(world)
-  stepStatuses(world)
-  stepBirths(world)
-  stepEnemies(world)
-  world.grid.rebuild(world.enemies)
-  separateEnemies(world)
-  world.grid.rebuild(world.enemies)
-  stepGear(world)
-  stepEchoes(world)
-  stepSkills(world)
-  stepSummons(world)
-  stepAllies(world)
-  stepOrbits(world)
-  stepGuards(world)
-  stepShots(world)
-  stepAreas(world)
-  stepDashTrail(world)
-  stepFields(world)
-  stepBlasts(world)
-  stepTelegraphs(world)
-  stepCoins(world)
-  releaseWhere(world.enemies, world.pools.enemies, (enemy) => enemy.dead)
-  if (world.training) stepTraining(world)
-  else if (isWaveOver(world)) clearWave(world)
+export function createSim(setup: SimSetup, content: SimContent): WorldSim {
+  return new World(setup, content);
 }
 
-function isWaveOver(world: World): boolean {
-  const { duration } = waveDef(world.wave)
-  if (duration === null) return !world.enemies.some((enemy) => isBoss(enemy.kind))
-  return world.status === 'fighting' && world.time > duration - STEP / 2
-}
-
-function clearWave(world: World): void {
-  world.status = 'cleared'
-  world.clearedHpRatio = world.hero.hp / world.hero.maxHp
-  world.hero.hp = world.hero.maxHp
-  collectAllCoins(world)
-  removeHazards(world)
-}
-
-export function bossRelic({ wave }: World): RelicDef | null {
-  const { boss } = waveDef(wave)
-  return boss ? relicOf(boss) : null
-}
-
-function removeHazards(world: World): void {
-  world.telegraphs = []
-  world.births = []
-  world.echoes = []
-  world.fields = []
-  releaseWhere(world.shots, world.pools.shots, (shot) => shot.owner === 'enemy')
-  releaseWhere(world.areas, world.pools.areas, (area) => area.owner === 'enemy')
+export function createSimFactory(content: SimContent): CreateSim {
+  return (setup) => createSim(setup, content);
 }
