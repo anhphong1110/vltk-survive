@@ -1,5 +1,6 @@
 import { Scene } from 'phaser'
 import { loadArt, missingArt, prepareArt } from '../../art/load.ts'
+import type { ArtState } from '../../shell/battleRenderer.ts'
 import { LAYER_ORDER, type LayerName } from '../layers.ts'
 import { createPainter, type LayerPainter } from './painter.ts'
 import { bakeShapes } from './shapes.ts'
@@ -10,11 +11,11 @@ export type ScenePainters = Readonly<Record<LayerName, LayerPainter>>
 
 export class BattleScene extends Scene {
   painters: ScenePainters | null = null
-  private readonly onArtError: () => void
+  artState: ArtState = 'loading'
+  private retried = false
 
-  constructor(onArtError: () => void) {
+  constructor() {
     super('battle')
-    this.onArtError = onArtError
   }
 
   preload(): void {
@@ -22,14 +23,25 @@ export class BattleScene extends Scene {
   }
 
   create(): void {
-    if (missingArt(this).length > 0) {
-      this.onArtError()
-      return
-    }
+    const missing = missingArt(this)
+    if (missing.length === 0) this.setStage()
+    else if (this.retried) this.artState = 'failed'
+    else this.retry(missing)
+  }
+
+  private retry(files: readonly string[]): void {
+    this.retried = true
+    loadArt(this, files)
+    this.load.once('complete', () => this.create())
+    this.load.start()
+  }
+
+  private setStage(): void {
     bakeShapes(this)
     prepareArt(this)
     this.painters = Object.fromEntries(
       LAYER_ORDER.map((name, depth) => [name, createPainter(this, depth, { glow: GLOW_LAYERS.has(name) })]),
     ) as Record<LayerName, LayerPainter>
+    this.artState = 'ready'
   }
 }

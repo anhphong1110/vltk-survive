@@ -9,7 +9,7 @@ import {
   MAX_FRAME_SECONDS,
 } from "../../src/shell/fixedStep.ts";
 import { WaveSession } from "../../src/shell/waveSession.ts";
-import { GameShell } from "../../src/shell/gameShell.ts";
+import { GameShell, type ArtStatus } from "../../src/shell/gameShell.ts";
 import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
 import type { AppVm } from "../../src/view-models/app/appModel.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
@@ -95,9 +95,11 @@ function createShell() {
     dispose: vi.fn(),
   };
   let updates = 0;
+  let art: ArtStatus | undefined;
   const ui = {
-    update: (vm: Readonly<AppVm>) => {
+    update: (vm: Readonly<AppVm>, status: ArtStatus) => {
       latest = vm;
+      art = status;
       updates += 1;
     },
     dispose: vi.fn(),
@@ -132,6 +134,7 @@ function createShell() {
     tick: () => shell.session.sim.snapshot.tick,
     active: () => active,
     vm: () => latest!,
+    art: () => art!,
     updates: () => updates,
   };
 }
@@ -258,5 +261,86 @@ describe("GameShell", () => {
     expect(cancel).toHaveBeenCalledWith(1);
     expect(controls.dispose).toHaveBeenCalled();
     expect(ui.dispose).toHaveBeenCalled();
+  });
+});
+
+describe("GameShell before the battle art is ready", () => {
+  const playFrames = (frame: (nowMs: number) => void, from: number, to: number) => {
+    for (let nowMs = from; nowMs <= to; nowMs += STEP_MS) frame(nowMs);
+  };
+
+  test("holds the battle, banks no input and starts without catching up", () => {
+    const { shell, engine, frame, pressDash, dashes, tick, art, updates } = createShell();
+    engine.artState = "loading";
+    startStage(shell);
+    expect(art()).toEqual({ state: "loading", inBattle: true });
+    pressDash();
+    playFrames(frame, 0, 5000);
+    expect(tick()).toBe(0);
+    expect(dashes).toEqual([]);
+
+    const published = updates();
+    engine.artState = "ready";
+    frame(5010);
+    expect(art()).toEqual({ state: "ready", inBattle: true });
+    expect(updates()).toBeGreaterThan(published);
+    frame(5010 + STEP_MS);
+    expect(tick()).toBeGreaterThan(0);
+    expect(tick()).toBeLessThanOrEqual(2);
+    expect(dashes).not.toContain(true);
+  });
+
+  test("holds again when the art goes back to loading", () => {
+    const { shell, engine, frame, tick } = createShell();
+    startStage(shell);
+    playFrames(frame, 0, 500);
+    const running = tick();
+    engine.artState = "loading";
+    playFrames(frame, 600, 3000);
+    expect(tick()).toBe(running);
+  });
+
+  test("still pauses and leaves the run", () => {
+    const { shell, engine, frame, art, vm } = createShell();
+    engine.artState = "loading";
+    startStage(shell);
+    frame(0);
+    shell.dispatch({ type: "togglePause" });
+    expect(vm().overlay).toBe("pause");
+    expect(art().inBattle).toBe(false);
+    shell.dispatch({ type: "toTitle" });
+    shell.dispatch({ type: "confirm" });
+    expect(vm().screen).toBe("title");
+    expect(art()).toEqual({ state: "loading", inBattle: false });
+  });
+
+  test("keeps the resume countdown until the art is ready", () => {
+    const { shell, engine, frame, tick, vm } = createShell();
+    startStage(shell);
+    frame(0);
+    shell.dispatch({ type: "togglePause" });
+    engine.artState = "loading";
+    shell.dispatch({ type: "back" });
+    playFrames(frame, 100, 3000);
+    expect(vm().resuming).toBe(true);
+    engine.artState = "ready";
+    playFrames(frame, 3000, 3900);
+    expect(tick()).toBe(0);
+    playFrames(frame, 3900, 4200);
+    expect(tick()).toBeGreaterThan(0);
+  });
+
+  test("hands the pad back to the menu when the art cannot load", () => {
+    const { shell, engine, frame, active, tick, art } = createShell();
+    engine.artState = "loading";
+    startStage(shell);
+    frame(0);
+    expect(active()).toBe(true);
+    engine.artState = "failed";
+    frame(100);
+    expect(active()).toBe(false);
+    expect(art()).toEqual({ state: "failed", inBattle: true });
+    playFrames(frame, 200, 2000);
+    expect(tick()).toBe(0);
   });
 });

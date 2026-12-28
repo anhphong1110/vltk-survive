@@ -6,7 +6,12 @@ import type { StorageAdapter } from "./contracts/storage.ts";
 import { MemoryStorageAdapter } from "./save/memoryStorage.ts";
 import { createSaveStore } from "./save/store.ts";
 import { GameShell } from "./shell/gameShell.ts";
-import { ART_ERROR, WEBGL_ERROR, showBootError } from "./ui/bootError.ts";
+import {
+  WEBGL_ERROR,
+  createOrExplainWebgl,
+  hasWebgl,
+  showBootError,
+} from "./ui/bootError.ts";
 import { bindAutoPause } from "./ui/input/autoPause.ts";
 import { Controls } from "./ui/input/controls.ts";
 import { createDomMenu } from "./ui/input/domMenu.ts";
@@ -27,14 +32,15 @@ function randomSeed(): number {
 }
 
 function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement) {
-  try {
-    return createPhaserBattleRenderer(canvas, () => showBootError(root, ART_ERROR));
-  } catch (error) {
-    console.warn(error);
-    root.replaceChildren();
-    showBootError(root, WEBGL_ERROR);
-    return null;
-  }
+  return createOrExplainWebgl(
+    () => createPhaserBattleRenderer(canvas),
+    hasWebgl,
+    (error) => {
+      console.warn(error);
+      root.replaceChildren();
+      showBootError(root, WEBGL_ERROR);
+    },
+  );
 }
 
 function bootGame(root: HTMLElement): () => void {

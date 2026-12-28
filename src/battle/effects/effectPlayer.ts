@@ -1,0 +1,100 @@
+import type { WorldSnapshot } from '../../contracts/snapshot.ts'
+import { toStage } from '../../shell/groundProjection.ts'
+import { interpolate } from '../draw/interpolate.ts'
+import type { Bounds } from '../geometry/telegraphShape.ts'
+import type { BattleLayers } from '../layers.ts'
+import { paintBattleClip, type Clip } from './clips.ts'
+import { drawCue } from './cueLooks.ts'
+import { CALM_LIFE_MS, type BattleEffect } from './effectTypes.ts'
+
+const MAX_EFFECTS = 140
+
+export interface EffectPlayer {
+  readonly size: number
+  add(effects: readonly BattleEffect[], nowMs: number): void
+  draw(
+    layers: BattleLayers,
+    frame: {
+      nowMs: number
+      alpha: number
+      world: Readonly<WorldSnapshot>
+      warnings: readonly Bounds[]
+      lean: boolean
+      reducedMotion: boolean
+    },
+  ): void
+}
+
+type Frame = Parameters<EffectPlayer['draw']>[1]
+
+interface Playing {
+  effect: BattleEffect
+  startMs: number
+}
+
+const isExtra = ({ effect }: Playing) => effect.kind === 'clip' && effect.clip.extra === true
+
+function withinCap(playing: Playing[]): Playing[] {
+  if (playing.length <= MAX_EFFECTS) return playing
+  const spare = new Set(playing.filter(isExtra).slice(0, playing.length - MAX_EFFECTS))
+  return playing.filter((item) => !spare.has(item)).slice(-MAX_EFFECTS)
+}
+
+function calmed(effect: BattleEffect): BattleEffect | null {
+  if (effect.kind === 'cue') return { ...effect, lifeMs: Math.min(effect.lifeMs, CALM_LIFE_MS) }
+  if (effect.clip.delay) return null
+  return { kind: 'clip', clip: { ...effect.clip, life: Math.min(effect.clip.life, CALM_LIFE_MS / 1000) } }
+}
+
+const lifeMsOf = (effect: BattleEffect) =>
+  effect.kind === 'cue' ? effect.lifeMs : ((effect.clip.delay ?? 0) + effect.clip.life) * 1000
+
+function followedCenter({ area, followUid }: Extract<BattleEffect, { kind: 'cue' }>, { world, alpha }: Frame) {
+  if (followUid === undefined) return area
+  const { enemies } = world
+  const index = enemies.uid.subarray(0, enemies.count).indexOf(followUid)
+  if (index < 0) return area
+  return {
+    x: interpolate(enemies.previousX[index]!, enemies.x[index]!, alpha),
+    z: interpolate(enemies.previousZ[index]!, enemies.z[index]!, alpha),
+  }
+}
+
+function onStage(clip: Clip, { world: { hero }, alpha }: Frame): Clip {
+  if (!clip.follow) return clip
+  const feet = toStage(interpolate(hero.previousX, hero.x, alpha), interpolate(hero.previousZ, hero.z, alpha))
+  return { ...clip, at: { x: feet.x + clip.at.x, y: feet.y + clip.at.y } }
+}
+
+function paint(layers: BattleLayers, effect: BattleEffect, elapsedMs: number, frame: Frame): void {
+  const { warnings, lean, reducedMotion } = frame
+  if (effect.kind === 'cue') {
+    const center = followedCenter(effect, frame)
+    drawCue(layers.groundEffects, effect, elapsedMs / effect.lifeMs, center, lean || reducedMotion, reducedMotion)
+    return
+  }
+  const age = elapsedMs / 1000 - (effect.clip.delay ?? 0)
+  paintBattleClip(layers, onStage(effect.clip, frame), age, warnings, reducedMotion)
+}
+
+export function createEffectPlayer(): EffectPlayer {
+  let playing: Playing[] = []
+  return {
+    get size() {
+      return playing.length
+    },
+    add(effects, nowMs) {
+      playing = withinCap([...playing, ...effects.map((effect) => ({ effect, startMs: nowMs }))])
+    },
+    draw(layers, frame) {
+      playing = playing.flatMap((item) => {
+        const effect = frame.reducedMotion ? calmed(item.effect) : item.effect
+        if (!effect || (frame.lean && isExtra(item))) return []
+        const elapsedMs = frame.nowMs - item.startMs
+        if (elapsedMs >= lifeMsOf(effect)) return []
+        paint(layers, effect, elapsedMs, frame)
+        return [item]
+      })
+    },
+  }
+}

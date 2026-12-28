@@ -115,7 +115,8 @@
   min-height: 48px;
 }
 
-.resume-grace {
+.resume-grace,
+.art-loading {
   position: absolute;
   top: 38%;
   left: 50%;
@@ -132,6 +133,16 @@
   white-space: nowrap;
   pointer-events: none;
   transform: translate(-50%, -50%);
+}
+
+.app-ui .screen-art {
+  background: transparent;
+  pointer-events: none;
+}
+
+.app-ui .screen-art .panel {
+  pointer-events: auto;
+  text-align: center;
 }
 
 .resume-bar {

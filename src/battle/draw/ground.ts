@@ -21,7 +21,6 @@ const RAIN_STREAK = { x: -6, y: 22 }
 const RAIN_WIDTH = 2
 const RAIN_COLOR = 0xafcde6
 const SNOW_COLOR = 0xe8f0f6
-const DEFAULT_VIEW: StageView = { x: -640, y: -360, w: 1280, h: 720 }
 
 const BACKDROP_COVER = Math.max(
   (2 * (ARENA_HALF_WIDTH_SU + ARENA_MARGIN_SU)) / BACKDROP_SIZE.w,
@@ -34,7 +33,7 @@ export function drawGround(
   world: Readonly<WorldSnapshot>,
   seconds: number,
   lean: boolean,
-  view: StageView = DEFAULT_VIEW,
+  view: StageView,
 ): void {
   const { key, weather } = sceneOfWave(world.wave)
   layers.backdrop.sprite(BACKDROPS[key], WHOLE_IMAGE, 0, 0, BACKDROP_PLACEMENT)

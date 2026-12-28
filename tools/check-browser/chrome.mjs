@@ -14,13 +14,13 @@ const CHROME_CANDIDATES = [
 const PROFILES = resolve(import.meta.dirname, '../../node_modules/.cache/check-browser')
 const WAIT_MS = 30_000
 
-export async function launchChrome(flags = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']) {
+export async function launchChrome(flags = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], { headless = true } = {}) {
   const executable = CHROME_CANDIDATES.find((path) => path && existsSync(path))
   if (!executable) throw new Error('Chrome not found. Set CHROME_PATH to its executable.')
   const profile = resolve(PROFILES, `profile-${process.pid}-${Date.now()}`)
   await mkdir(profile, { recursive: true })
   const child = spawn(executable, [
-    '--headless=new',
+    ...(headless ? ['--headless=new'] : []),
     '--remote-debugging-port=0',
     `--user-data-dir=${profile}`,
     '--no-first-run',

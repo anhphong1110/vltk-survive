@@ -1,6 +1,8 @@
 import "./screenStyles.ts";
 import { render } from "preact";
+import type { ArtStatus } from "../../shell/gameShell.ts";
 import type { AppAction, AppVm } from "../../view-models/app/appModel.ts";
+import { ArtNotice } from "../components/ArtNotice.tsx";
 import { createFocusKeeper } from "../components/focusKeeper.ts";
 import { GearToast } from "../components/GearToast.tsx";
 import { createLeaveAnimator } from "../components/leaveAnimator.ts";
@@ -39,9 +41,11 @@ export interface AppActions {
 
 export function AppRoot({
   vm,
+  art,
   actions,
 }: {
   vm: Readonly<AppVm>;
+  art: ArtStatus;
   actions: AppActions;
 }) {
   const { dispatch } = actions;
@@ -104,7 +108,8 @@ export function AppRoot({
         {vm.credits && <CreditsScreen {...props} />}
       </div>
       {vm.confirm && <ConfirmDialog {...props} />}
-      {vm.resuming && <ResumeGraceOverlay />}
+      {vm.resuming && art.state === "ready" && <ResumeGraceOverlay />}
+      <ArtNotice art={art} />
     </>
   );
 }
@@ -135,14 +140,14 @@ export function mountApp(
   return {
     view,
     setInputMode,
-    update(vm: Readonly<AppVm>): void {
+    update(vm: Readonly<AppVm>, art: ArtStatus): void {
       container.classList.toggle(
         "reduced-motion",
         vm.settings.reducedMotion ?? false,
       );
       const focused = document.activeElement;
       animateLeaving(() =>
-        render(<AppRoot vm={vm} actions={actions} />, view),
+        render(<AppRoot vm={vm} art={art} actions={actions} />, view),
       );
       keepFocus(focused);
     },

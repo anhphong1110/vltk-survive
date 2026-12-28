@@ -7,7 +7,9 @@ import type { Point } from '../../src/art/point.ts'
 import { createWorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { recordLayers, type Drawn } from './recorder.ts'
 
-const paint = (wave: number, lean = false, view?: Point & Area, seconds = 3) => {
+const VIEW: Point & Area = { x: -640, y: -360, w: 1280, h: 720 }
+
+const paint = (wave: number, lean = false, view = VIEW, seconds = 3) => {
   const recorded = recordLayers()
   drawGround(recorded.layers, { ...createWorldSnapshot(), wave }, seconds, lean, view)
   return recorded
