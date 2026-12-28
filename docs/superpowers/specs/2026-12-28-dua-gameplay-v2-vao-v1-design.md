@@ -1,6 +1,6 @@
 # Đưa gameplay v2 vào Võ Nhân: bản thiết kế
 
-Trạng thái: chờ duyệt.
+Trạng thái: đã duyệt ngày 2026-12-28.
 
 Ký hiệu: **[Bạn chọn]** là điều chủ dự án đã quyết. **[Đề xuất]** là quyết định của người viết, chủ dự án có thể đổi.
 
