@@ -9,6 +9,7 @@ import "../styles/forge.css";
 import "../styles/compare.css";
 import "../styles/shop.css";
 import "../styles/theme.css";
+import "../styles/frames.css";
 import "./screens.css";
 import "./skillTree.css";
 import "./skillTreeResponsive.css";

@@ -13,6 +13,10 @@ Toàn bộ hình trong game là bản gốc của dự án, không dùng bộ h�
 - [[LPC] bamboo, cave rocks, misc. objects](https://opengameart.org/content/lpc-bamboo-cave-rocks-misc-objects) của tapatilorenzo, CC0: chủ yếu là vật trong hang, tre quá ít.
 - Hiệu ứng chiêu Huyền Lôi trong `public/assets/art/con-lon` vẽ lại bằng mã ở `tools/con-lon-art`, mô phỏng dáng chiêu phái Côn Lôn của Võ Lâm Truyền Kỳ. Game không kèm hình gốc nào. Chữ và nét bùa dùng phông Droid Sans Fallback (Apache 2.0).
 
+## Phông chữ
+
+Giao diện dùng phông Be Vietnam Pro (SIL Open Font License 1.1), lấy từ gói `@fontsource/be-vietnam-pro`.
+
 ## Nhạc
 
 Nhạc nền là giai điệu mới, được soạn và tổng hợp bằng mã trong `src/audio`.
@@ -38,7 +42,7 @@ Các mục dưới đây là những gì màn **Ghi công** liệt kê, tác gi�
 | Nhạc vùng 3 | `src/audio/musicScores.ts (zone3)` |
 | Nhạc vùng 4 | `src/audio/musicScores.ts (zone4)` |
 | Nhạc trùm | `src/audio/musicScores.ts (boss)` |
-| Tranh núi màn hình chính | `src/ui/screens/TitleArt.tsx` |
+| Tranh đêm màn hình chính | `public/assets/art/stage/night.webp` |
 | Biểu tượng giao diện | `src/ui/components/icons.tsx, gearIcons.tsx, nodeIcons.tsx` |
 | Hình minh họa trong trận | `public/assets/art/` |
 

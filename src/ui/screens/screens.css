@@ -111,17 +111,24 @@
   flex: none;
 }
 
+.screen-title {
+  background:
+    linear-gradient(180deg, transparent, var(--panel-chip) 55%, var(--night)),
+    url("/assets/art/stage/night.webp") center / cover no-repeat,
+    var(--night);
+}
+
 .screen-title .panel {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 24px;
   border: 0;
-  background: var(--panel-overlay);
+  background: none;
 }
 
-.title-art {
-  display: none;
+.title-menu h1 {
+  color: var(--gold);
+  text-shadow: 0 2px 4px var(--text-shadow);
 }
 
 .title-menu {
@@ -172,6 +179,7 @@
 
 .sect-card.selected {
   border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
   cursor: pointer;
 }
 
@@ -392,14 +400,16 @@
     line-height: 32px;
   }
 
-  .screen-title .panel {
-    max-width: 720px;
+  .screen-title {
+    background:
+      linear-gradient(90deg, transparent 35%, var(--panel-chip) 65%, var(--night)),
+      url("/assets/art/stage/night.webp") center / cover no-repeat,
+      var(--night);
   }
 
-  .title-art {
-    display: block;
-    width: 320px;
-    max-width: 50%;
+  .screen-title .panel {
+    justify-content: flex-end;
+    max-width: 720px;
   }
 
   .screen-sects .panel,

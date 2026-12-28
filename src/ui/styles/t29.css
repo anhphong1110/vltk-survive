@@ -19,7 +19,7 @@
 
 .app-ui .skill-level,
 .app-ui .skill-variant {
-  font: 12px/12px system-ui, sans-serif;
+  font: 500 12px/12px var(--body-font);
 }
 
 .app-ui .hud-pause {

@@ -1,3 +1,5 @@
+import "@fontsource/be-vietnam-pro/500.css";
+import "@fontsource/be-vietnam-pro/700.css";
 import { WebAudioEngine } from "./audio/engine.ts";
 import { createPhaserBattleRenderer } from "./battle/phaserBattleRenderer.ts";
 import type { StorageAdapter } from "./contracts/storage.ts";

@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { build, createServer, preview } from 'vite'
 import { launchChrome, openPage } from './chrome.mjs'
+import { checkMenuLayout, checkSkillTreeLayout } from './layout.mjs'
 
 const ROOT = resolve(import.meta.dirname, '../..')
 const HOST = '127.0.0.1'
@@ -255,6 +256,11 @@ async function run() {
     await check('4b corrupt backdrop: menu works, art error shown', () => playWithBrokenImage(browser, built.url))
     await check('5 no WebGL: WebGL error shown', () => openWithoutWebgl(built.url))
     await check('6 dist has no debug code and all art', inspectDist)
+    for (const viewport of [PHONE, DESKTOP]) {
+      const size = `${viewport.width}x${viewport.height}`
+      await check(`7 menus at ${size}: fit, 44px buttons, v1 font`, () => checkMenuLayout(browser, built.url, viewport))
+      await check(`8 skill tree at ${size}: fits, 44px buttons`, () => checkSkillTreeLayout(browser, dev.url, viewport))
+    }
   } finally {
     for (const close of closers.reverse()) await close()
   }

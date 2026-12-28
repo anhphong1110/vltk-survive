@@ -39,7 +39,7 @@ export function Screen({
       onKeyDown={trapScreenTab}
     >
       <div
-        class="panel"
+        class={variant === "title" ? "panel" : "panel framed"}
         role="dialog"
         aria-modal="true"
         aria-label={label}

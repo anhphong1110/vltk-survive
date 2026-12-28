@@ -1,7 +1,6 @@
 import { Screen } from "../components/Screen.tsx";
 import type { AppAction, AppVm } from "../../view-models/app/appModel.ts";
 import { MenuLinks } from "../report/MenuLinks.tsx";
-import { TitleArt } from "./TitleArt.tsx";
 
 export interface ScreenViewProps {
   readonly vm: Readonly<AppVm>;
@@ -12,7 +11,6 @@ export function TitleScreen({ vm, dispatch }: ScreenViewProps) {
   const canContinue = vm.savedStage !== null;
   return (
     <Screen label="Màn hình chính" variant="title" noBack>
-      <TitleArt />
       <div class="title-menu">
         <h1>Võ Nhân</h1>
         {canContinue && (

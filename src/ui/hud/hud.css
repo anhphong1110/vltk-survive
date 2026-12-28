@@ -100,6 +100,7 @@
   overflow: hidden;
   border-radius: 3px;
   background: var(--meter-track);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .meter > span {
@@ -117,7 +118,7 @@
 }
 
 .meter-hp > span.meter-trail {
-  background: var(--focus);
+  background: var(--text);
   transition: width 200ms ease-in;
 }
 
@@ -213,7 +214,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--focus);
+  background: var(--text);
 }
 
 .hud-perf {
@@ -254,7 +255,7 @@
   padding: 0 2px;
   border-radius: 3px;
   background: var(--panel);
-  font: 10px/11px system-ui, sans-serif;
+  font: 500 10px/11px var(--body-font);
   color: var(--text);
 }
 
@@ -274,8 +275,8 @@
     var(--cooldown-shade) calc(var(--ratio) * 1turn),
     var(--cooldown-ready-shade) 0
   );
-  color: var(--focus);
-  font: 700 13px system-ui, sans-serif;
+  color: var(--text);
+  font: 700 13px var(--body-font);
 }
 
 .app-ui .hud-buff,
@@ -320,7 +321,7 @@
 }
 
 .hud-actions kbd {
-  font: 9px system-ui, sans-serif;
+  font: 500 9px var(--body-font);
   color: var(--text-2);
 }
 

@@ -64,9 +64,9 @@ export const CREDIT_SECTIONS: readonly CreditSection[] = [
     heading: "Hình ảnh",
     entries: [
       own(
-        "Tranh núi màn hình chính",
-        "src/ui/screens/TitleArt.tsx",
-        "SVG vẽ tay bằng mã",
+        "Tranh đêm màn hình chính",
+        "public/assets/art/stage/night.webp",
+        "Do AI (Astra) vẽ riêng cho dự án",
       ),
       own(
         "Biểu tượng giao diện",
