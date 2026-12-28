@@ -6,12 +6,13 @@ import { drawFields } from './draw/fields.ts'
 import { drawFigures } from './draw/figures.ts'
 import { drawGround } from './draw/ground.ts'
 import { createHeroAnimator } from './draw/heroAnimator.ts'
+import { createHeroFall } from './draw/heroFall.ts'
 import { interpolate } from './draw/interpolate.ts'
 import { LienKetPairs } from './draw/lienKetPairs.ts'
 import { drawPickups } from './draw/pickups.ts'
 import { drawProjectiles } from './draw/projectiles.ts'
 import { drawStatusMarks } from './draw/statusMarks.ts'
-import { drawTelegraphs } from './draw/telegraphs.ts'
+import { createTelegraphPainter } from './draw/telegraphs.ts'
 import { effectsOf } from './effects/combatEffects.ts'
 import { createEffectPlayer } from './effects/effectPlayer.ts'
 import { drawHeroAuras } from './effects/heroAuras.ts'
@@ -21,12 +22,13 @@ import { createPhaserHost, type PhaserHost } from './phaser/host.ts'
 
 export function createPhaserBattleRenderer(
   canvas: HTMLCanvasElement,
-  onArtError: () => void,
 ): BattleRenderer & { readonly camera: StageCamera; readonly host: PhaserHost } {
   const camera = new StageCamera()
-  const host = createPhaserHost(canvas, camera, onArtError)
+  const host = createPhaserHost(canvas, camera)
   const perf = new PerfMonitor()
   const heroAnimator = createHeroAnimator()
+  const heroFall = createHeroFall()
+  const drawTelegraphs = createTelegraphPainter()
   const budget = createBattleFrameBudget()
   let battle: Readonly<WorldSnapshot> | null = null
   let lienKetPairs = new LienKetPairs()
@@ -52,10 +54,11 @@ export function createPhaserBattleRenderer(
     drawFields(layers, world, battleMs)
     const warnings = drawTelegraphs(layers, world.telegraphs)
     drawPickups(layers, world.pickups, battleMs)
-    drawFigures(layers, world, heroAnimator.update(world.hero, battleMs), alpha, battleMs)
+    const fall = heroFall(world.hero, nowMs, reducedMotion)
+    drawFigures(layers, world, heroAnimator.update(world.hero, battleMs), alpha, battleMs, fall)
     drawProjectiles(layers, world, alpha, battleMs)
     const effectFrame = { alpha, warnings, lean, reducedMotion }
-    drawHeroAuras(layers, world, buffSkills, { ...effectFrame, nowMs: battleMs })
+    if (fall === 0) drawHeroAuras(layers, world, buffSkills, { ...effectFrame, nowMs: battleMs })
     effects.draw(layers, { ...effectFrame, nowMs, world })
     drawStatusMarks(layers, world, alpha, lienKetPairs)
   }
@@ -64,6 +67,9 @@ export function createPhaserBattleRenderer(
     perf,
     camera,
     host,
+    get artState() {
+      return host.artState
+    },
     applyMotionSettings(settings) {
       lowQuality = settings.graphicsQuality === 'low'
       reducedMotion = settings.reducedMotion ?? false
@@ -84,7 +90,7 @@ export function createPhaserBattleRenderer(
       )
       if (host.layers) drawBattle(host.layers, world, interpolation, nowMs)
       host.step(nowMs)
-      perf.recordFrame(nowMs, 0, 0, host.visibleImages)
+      perf.recordFrame(nowMs, host.drawCalls, 0, host.visibleImages)
     },
     dispose() {
       host.dispose()

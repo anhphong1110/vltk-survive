@@ -8,7 +8,6 @@ import {
   WEBGL_ERROR,
   createOrExplainWebgl,
   hasWebgl,
-  showArtError,
   showBootError,
 } from "./ui/bootError.ts";
 import { bindAutoPause } from "./ui/input/autoPause.ts";
@@ -32,7 +31,7 @@ function randomSeed(): number {
 
 function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement) {
   return createOrExplainWebgl(
-    () => createPhaserBattleRenderer(canvas, () => showArtError(root)),
+    () => createPhaserBattleRenderer(canvas),
     hasWebgl,
     (error) => {
       console.warn(error);

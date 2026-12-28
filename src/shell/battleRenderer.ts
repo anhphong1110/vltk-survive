@@ -8,8 +8,11 @@ export type HeroBuild = Pick<HeroState, 'activeSkills' | 'buffSkills'>
 
 export type MotionSettings = Pick<SettingsSave, 'graphicsQuality' | 'reducedMotion'>
 
+export type ArtState = 'loading' | 'ready' | 'failed'
+
 export interface BattleRenderer {
   readonly perf: PerfMonitor
+  readonly artState: ArtState
   applyMotionSettings(settings: MotionSettings): void
   showEvent(
     event: SimEvent,

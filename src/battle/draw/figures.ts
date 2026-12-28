@@ -5,6 +5,7 @@ import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
 import { HERO_RADIUS_SU } from '../../sim/systems/heroSystem.ts'
 import type { BattleLayers, Painter } from '../layers.ts'
 import { drawFoe } from './foes.ts'
+import { paintFallingHero } from './heroFall.ts'
 import { interpolate } from './interpolate.ts'
 
 const HERO_SLOT = MAX_ACTIVE_ENEMIES
@@ -26,6 +27,7 @@ export function drawFigures(
   heroPose: Pose,
   alpha: number,
   nowMs: number,
+  heroFall = 0,
 ): void {
   const figures = sortByDepth(world, alpha)
   for (let index = 0; index < figures; index++) {
@@ -34,7 +36,8 @@ export function drawFigures(
     feet.y = stageY[slot]!
     if (slot === HERO_SLOT) {
       drawShadow(layers.shadows, HERO_RADIUS_SU, HERO_RING)
-      paintHero(layers.figures, heroPose, feet)
+      if (heroFall > 0) paintFallingHero(layers.figures, heroPose, feet, heroFall, world.hero.facingRadians)
+      else paintHero(layers.figures, heroPose, feet)
     } else {
       drawShadow(layers.shadows, world.enemies.radius[slot]!, ringOf(world.enemies.flags[slot]!))
       drawFoe(layers.figures, world, slot, feet, nowMs)

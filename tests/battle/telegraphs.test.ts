@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { drawTelegraphs } from '../../src/battle/draw/telegraphs.ts'
+import { createTelegraphPainter } from '../../src/battle/draw/telegraphs.ts'
 import { shapeAt, shapeBounds, shapeEdges, shapePatches, type GroundShape } from '../../src/battle/geometry/telegraphShape.ts'
 import { TELEGRAPH_KINDS } from '../../src/contracts/combat.ts'
 import { createRng, seedRngState } from '../../src/contracts/rng.ts'
@@ -145,6 +145,8 @@ const worldOf = (...marks: Mark[]): WorldSnapshot => {
   })
   return world
 }
+
+const drawTelegraphs = createTelegraphPainter()
 
 const draw = (world: WorldSnapshot) => {
   const recorded = recordLayers()

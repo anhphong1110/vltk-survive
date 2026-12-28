@@ -14,7 +14,7 @@ import {
   type FrameStats,
 } from "../view-models/app/appModel.ts";
 import { HUD_INTERVAL_MS } from "../view-models/hud/hudVm.ts";
-import type { BattleRenderer } from "./battleRenderer.ts";
+import type { ArtState, BattleRenderer } from "./battleRenderer.ts";
 import { FixedStepClock } from "./fixedStep.ts";
 import { screenAngleOfGround } from "./groundProjection.ts";
 import { ResumeGrace } from "./resumeGrace.ts";
@@ -34,8 +34,13 @@ export interface ShellControls {
   dispose(): void;
 }
 
+export interface ArtStatus {
+  readonly state: ArtState;
+  readonly inBattle: boolean;
+}
+
 export interface ShellUi {
-  update(vm: Readonly<AppVm>): void;
+  update(vm: Readonly<AppVm>, art: ArtStatus): void;
   dispose(): void;
 }
 
@@ -81,6 +86,7 @@ export class GameShell {
   private handle: number | null = null;
   private nowMs = 0;
   private lastHudMs = Number.NEGATIVE_INFINITY;
+  private shownArtState: ArtState | null = null;
 
   constructor(private readonly options: GameShellOptions) {
     this.scheduler = options.scheduler ?? BROWSER_SCHEDULER;
@@ -159,6 +165,7 @@ export class GameShell {
     this.handle = this.scheduler.request(this.frame);
     this.nowMs = nowMs;
     this.options.controls.poll?.(nowMs);
+    this.watchArt();
     this.advance(nowMs);
     this.draw();
     this.observeAudio();
@@ -167,7 +174,14 @@ export class GameShell {
     }
   };
 
+  private watchArt(): void {
+    if (this.options.engine.artState === this.shownArtState) return;
+    this.syncInput();
+    this.publish();
+  }
+
   private advance(nowMs: number): void {
+    if (this.options.engine.artState !== "ready") return this.holdForArt(nowMs);
     if (this.grace.active) return this.countDown(nowMs);
     if (!this.model.simulating) return this.clock.hold(nowMs);
     const steps = this.clock.advance(nowMs);
@@ -176,6 +190,12 @@ export class GameShell {
       steps * FIXED_DT_SECONDS,
     );
     this.simulate(steps);
+  }
+
+  private holdForArt(nowMs: number): void {
+    this.clock.hold(nowMs);
+    this.options.controls.consumeActions();
+    if (this.grace.active) this.grace.arm();
   }
 
   private countDown(nowMs: number): void {
@@ -223,7 +243,9 @@ export class GameShell {
   }
 
   private syncInput(): void {
-    this.options.controls.setActive(this.model.simulating);
+    this.options.controls.setActive(
+      this.model.simulating && this.options.engine.artState !== "failed",
+    );
   }
 
   private observeAudio(): void {
@@ -262,12 +284,18 @@ export class GameShell {
 
   private publish(): void {
     this.observeAudio();
-    this.options.ui.update(this.model.view(this.frameStats()));
+    this.show(this.model.view(this.frameStats()));
   }
 
   private publishChanges(): void {
     const vm = this.model.changedView(this.frameStats());
-    if (vm !== null) this.options.ui.update(vm);
+    if (vm !== null) this.show(vm);
+  }
+
+  private show(vm: Readonly<AppVm>): void {
+    const state = this.options.engine.artState;
+    this.shownArtState = state;
+    this.options.ui.update(vm, { state, inBattle: this.model.simulating });
   }
 
   private frameStats(): FrameStats {

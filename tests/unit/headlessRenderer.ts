@@ -1,9 +1,11 @@
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
-import type { BattleRenderer } from '../../src/shell/battleRenderer.ts'
+import type { ArtState, BattleRenderer } from '../../src/shell/battleRenderer.ts'
 import { PerfMonitor } from '../../src/shell/perfMonitor.ts'
 
 export interface HeadlessRenderer extends BattleRenderer {
   readonly events: SimEvent[]
+  artState: ArtState
+  drawCalls: number
   frames: number
 }
 
@@ -13,6 +15,8 @@ export function createHeadlessRenderer(): HeadlessRenderer {
   return {
     perf,
     events,
+    artState: 'ready',
+    drawCalls: 0,
     frames: 0,
     applyMotionSettings() {},
     showEvent(event) {
@@ -20,7 +24,7 @@ export function createHeadlessRenderer(): HeadlessRenderer {
     },
     render(_snapshot, nowMs) {
       this.frames += 1
-      perf.recordFrame(nowMs, 1, 0, 0)
+      perf.recordFrame(nowMs, this.drawCalls, 0, 0)
     },
     dispose() {},
   }

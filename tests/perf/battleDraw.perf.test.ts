@@ -23,6 +23,7 @@ vi.mock('../../src/battle/phaser/host.ts', () => ({
       return probe.layers
     },
     visibleImages: 0,
+    drawCalls: 0,
     step() {},
     dispose() {},
   }),
@@ -67,7 +68,7 @@ test('draws the worst case battle within the frame budget without piling up work
   const world = createWorstCaseWorld()
   world.wave = RAIN_WAVE
   world.hero.buffRemainingSeconds[0] = 60
-  const renderer = createPhaserBattleRenderer({} as HTMLCanvasElement, () => {})
+  const renderer = createPhaserBattleRenderer({} as HTMLCanvasElement)
   renderer.applyMotionSettings({ graphicsQuality: 'high', reducedMotion: false })
 
   const durations: number[] = []

@@ -3,7 +3,7 @@ import type { Point } from '../../art/point.ts'
 import { ELEMENTS } from '../../contracts/elements.ts'
 import type { TelegraphBuffer } from '../../contracts/snapshot.ts'
 import { toStage, type GroundPoint } from '../../shell/groundProjection.ts'
-import { shapeAt, shapeBounds, shapeEdges, shapePatches, type Bounds, type GroundShape } from '../geometry/telegraphShape.ts'
+import { boundsOf, shapeAt, shapeEdges, shapePatches, type Bounds, type GroundShape } from '../geometry/telegraphShape.ts'
 import type { BattleLayers, Painter } from '../layers.ts'
 import { HOSTILE_COLOR, INK } from './palette.ts'
 
@@ -21,23 +21,25 @@ interface Geometry {
   bounds: Bounds
 }
 
-const geometries: Geometry[] = []
+export function createTelegraphPainter() {
+  const geometries: Geometry[] = []
 
-export function drawTelegraphs(layers: BattleLayers, telegraphs: Readonly<TelegraphBuffer>): readonly Bounds[] {
-  const { progress } = telegraphs
-  const warnings = Array.from({ length: telegraphs.count }, (_, index) => geometryAt(telegraphs, index))
-  const mostAdvancedFirst = warnings.map((_, index) => index).sort((a, b) => progress[b]! - progress[a]!)
-  for (const index of mostAdvancedFirst) drawWarning(layers.telegraphs, telegraphs, index, warnings[index]!)
-  return warnings.map(({ bounds }) => bounds)
-}
+  const geometryAt = (telegraphs: Readonly<TelegraphBuffer>, index: number): Geometry => {
+    const shape = shapeAt(telegraphs, index)
+    const known = geometries[index]
+    if (known && isSameShape(known.shape, shape)) return known
+    const edges = shapeEdges(shape).map(projected)
+    const area = shape.kind === 'ring' ? shapePatches(shape).map(projected) : edges
+    return (geometries[index] = { shape, area, edges, bounds: boundsOf(edges) })
+  }
 
-function geometryAt(telegraphs: Readonly<TelegraphBuffer>, index: number): Geometry {
-  const shape = shapeAt(telegraphs, index)
-  const known = geometries[index]
-  if (known && isSameShape(known.shape, shape)) return known
-  const edges = shapeEdges(shape).map(projected)
-  const area = shape.kind === 'ring' ? shapePatches(shape).map(projected) : edges
-  return (geometries[index] = { shape, area, edges, bounds: shapeBounds(shape) })
+  return (layers: BattleLayers, telegraphs: Readonly<TelegraphBuffer>): readonly Bounds[] => {
+    const { progress } = telegraphs
+    const warnings = Array.from({ length: telegraphs.count }, (_, index) => geometryAt(telegraphs, index))
+    const mostAdvancedFirst = warnings.map((_, index) => index).sort((a, b) => progress[b]! - progress[a]!)
+    for (const index of mostAdvancedFirst) drawWarning(layers.telegraphs, telegraphs, index, warnings[index]!)
+    return warnings.map(({ bounds }) => bounds)
+  }
 }
 
 const isSameShape = (a: GroundShape, b: GroundShape) =>

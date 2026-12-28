@@ -13,8 +13,8 @@ const FRAME_SIZES: ReadonlyMap<string, FrameSize> = new Map([
   ...Object.values(BOOKS).map(({ key, width, height }) => [key, { frameWidth: width, frameHeight: height }] as const),
 ])
 
-export function loadArt(scene: Scene): void {
-  for (const file of artFiles()) {
+export function loadArt(scene: Scene, files: readonly string[] = artFiles()): void {
+  for (const file of files) {
     const url = `${import.meta.env.BASE_URL}assets/art/${file}`
     const frameSize = FRAME_SIZES.get(file)
     if (file === HERO_FRAMES) scene.load.json(file, url)

@@ -1,8 +1,10 @@
-import { Game, Scale, WEBGL, type Cameras } from 'phaser'
+import { Game, Scale, WEBGL, type Cameras, type Renderer } from 'phaser'
+import type { ArtState } from '../../shell/battleRenderer.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
 import type { StageCamera } from '../geometry/stageCamera.ts'
 import type { BattleLayers } from '../layers.ts'
 import { BattleScene } from './battleScene.ts'
+import { countDrawCalls, type DrawingContext } from './drawCalls.ts'
 
 const DESKTOP_DENSITY_CAP = 2
 const TOUCH_DENSITY_CAP = 1.5
@@ -11,8 +13,10 @@ const LONGEST_STEP_MS = 100
 
 export interface PhaserHost {
   readonly layers: BattleLayers | null
+  readonly artState: ArtState
   readonly loopRunning: boolean
   readonly visibleImages: number
+  readonly drawCalls: number
   step(nowMs: number): void
   dispose(): void
 }
@@ -22,8 +26,8 @@ interface Size {
   height: number
 }
 
-export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera, onArtError: () => void): PhaserHost {
-  const scene = new BattleScene(onArtError)
+export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera): PhaserHost {
+  const scene = new BattleScene()
   const game = new Game({
     type: WEBGL,
     canvas,
@@ -33,6 +37,7 @@ export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera,
     autoFocus: false,
     audio: { noAudio: true },
     scale: { mode: Scale.NONE },
+    loader: { maxRetries: 0 },
     render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
   })
   const css: Size = { width: 0, height: 0 }
@@ -44,10 +49,15 @@ export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera,
   })
   let previousMs = Number.NaN
   let visibleImages = 0
+  let takeDrawCalls: (() => number) | null = null
+  let drawCalls = 0
 
   return {
     get layers() {
       return scene.painters
+    },
+    get artState() {
+      return scene.artState
     },
     get loopRunning() {
       return game.loop.running
@@ -55,15 +65,20 @@ export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera,
     get visibleImages() {
       return visibleImages
     },
+    get drawCalls() {
+      return drawCalls
+    },
     step(nowMs) {
       if (!game.isRunning) return
       if (game.loop.running) game.loop.stop()
       const painters = scene.painters && Object.values(scene.painters)
       if (painters) {
+        takeDrawCalls ??= countDrawCalls((game.renderer as Renderer.WebGL.WebGLRenderer).gl as unknown as DrawingContext)
         visibleImages = painters.reduce((total, painter) => total + painter.end(), 0)
         aim(scene.cameras.main, camera, canvas, css)
       }
       game.step(nowMs, Math.min(nowMs - previousMs || FIRST_STEP_MS, LONGEST_STEP_MS))
+      drawCalls = takeDrawCalls?.() ?? 0
       previousMs = nowMs
       painters?.forEach((painter) => painter.begin())
     },

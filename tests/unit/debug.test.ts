@@ -106,12 +106,13 @@ describe("hotkey and panel state", () => {
 
 describe("telemetry", () => {
   test("reports performance, entity counts and hero state", () => {
-    const { sandbox, run } = createSandbox();
+    const { sandbox, run, engine } = createSandbox();
+    engine.drawCalls = 23;
     run(30);
     const rows = Object.fromEntries(sandbox.telemetry());
     expect(rows["FPS (TB)"]).toBe("60.0");
     expect(rows["Frame p95"]).toBe("16.7 ms");
-    expect(rows["Draw calls"]).toBe("1");
+    expect(rows["Draw calls"]).toBe("23");
     expect(rows["Quái"]).toMatch(new RegExp(`^\\d+/${MAX_ACTIVE_ENEMIES}$`));
     expect(rows["Phái"]).toBe("Huyền Lôi Tông");
     expect(rows["Màn"]).toBe("1/30 (fighting)");

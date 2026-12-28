@@ -8,12 +8,15 @@ import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import { createWorldSnapshot, ENTITY_FLAGS, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { recordLayers, type Drawn } from './recorder.ts'
 
-const host = vi.hoisted(() => ({ layers: null as unknown }))
+const host = vi.hoisted(() => ({ layers: null as unknown, drawCalls: 0 }))
 
 vi.mock('../../src/battle/phaser/host.ts', () => ({
   createPhaserHost: () => ({
     get layers() {
       return host.layers
+    },
+    get drawCalls() {
+      return host.drawCalls
     },
     visibleImages: 0,
     step() {},
@@ -25,7 +28,7 @@ beforeAll(() => {
   useHeroFrames(JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
 })
 
-const createRenderer = () => createPhaserBattleRenderer({} as HTMLCanvasElement, () => {})
+const createRenderer = () => createPhaserBattleRenderer({} as HTMLCanvasElement)
 
 const render = (renderer: ReturnType<typeof createRenderer>, world: WorldSnapshot, nowMs = 0, interpolation = 1) => {
   const recorded = recordLayers()
@@ -57,6 +60,16 @@ const tetherEnds = (drawn: (layer: 'status') => Drawn[]) =>
     .map(({ from, to }) => [from.x, to.x])
 
 describe('battle renderer', () => {
+  test('reports the draws the screen took', () => {
+    const renderer = createRenderer()
+    host.drawCalls = 7
+
+    render(renderer, createWorldSnapshot())
+
+    expect(renderer.perf.sample().drawCalls).toBe(7)
+    host.drawCalls = 0
+  })
+
   test('draws warnings and ground fields', () => {
     const world = createWorldSnapshot()
     world.effectKinds = ['loiTrong']
@@ -160,6 +173,63 @@ describe('battle renderer', () => {
     const drawn = render(renderer, world, 15_000)
 
     expect((['groundEffects', 'groundGlow', 'air', 'airGlow'] as const).flatMap((layer) => drawn(layer))).toEqual([])
+  })
+})
+
+describe('a fallen hero', () => {
+  const standing = () => {
+    const world = createWorldSnapshot()
+    world.hero.hp = world.hero.maxHp = 100
+    return world
+  }
+
+  const heroCells = (drawn: ReturnType<typeof render>) =>
+    drawn('figures').filter((item): item is Extract<Drawn, { kind: 'sprite' }> => item.kind === 'sprite')
+
+  const poseAt = (renderer: ReturnType<typeof createRenderer>, world: WorldSnapshot, nowMs: number) => {
+    const [cell] = heroCells(render(renderer, world, nowMs))
+    return { y: cell!.y, angle: cell!.options.angle ?? 0, alpha: cell!.options.alpha ?? 1 }
+  }
+
+  test('tips over, sinks and fades, and stands again in the next battle', () => {
+    const renderer = createRenderer()
+    const world = standing()
+    const upright = poseAt(renderer, world, 0)
+    world.hero.hp = 0
+
+    const starting = poseAt(renderer, world, 1000)
+    const falling = poseAt(renderer, world, 1350)
+    const down = poseAt(renderer, world, 3000)
+
+    expect(starting).toEqual(upright)
+    expect(Math.abs(falling.angle)).toBeGreaterThan(0)
+    expect(Math.abs(down.angle)).toBeGreaterThan(Math.abs(falling.angle))
+    expect(down.y).toBeGreaterThan(upright.y)
+    expect(down.alpha).toBeLessThan(1)
+    expect(poseAt(renderer, standing(), 3016)).toEqual(upright)
+  })
+
+  test('is already down when motion is reduced', () => {
+    const renderer = createRenderer()
+    renderer.applyMotionSettings({ graphicsQuality: 'medium', reducedMotion: true })
+    const world = standing()
+    world.hero.hp = 0
+
+    expect(Math.abs(poseAt(renderer, world, 0).angle)).toBeGreaterThan(1)
+  })
+
+  test('tips away from the way the hero faced', () => {
+    const fallFacing = (facing: number) => {
+      const renderer = createRenderer()
+      renderer.applyMotionSettings({ graphicsQuality: 'medium', reducedMotion: true })
+      const world = standing()
+      world.hero.hp = 0
+      world.hero.facingRadians = facing
+      return poseAt(renderer, world, 0).angle
+    }
+
+    expect(fallFacing(0)).toBeLessThan(0)
+    expect(fallFacing(Math.PI)).toBeGreaterThan(0)
   })
 })
 

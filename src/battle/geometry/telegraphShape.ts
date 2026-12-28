@@ -1,4 +1,5 @@
 import { TELEGRAPH_KINDS, type TelegraphKind } from '../../contracts/combat.ts'
+import type { Point } from '../../art/point.ts'
 import type { TelegraphBuffer } from '../../contracts/snapshot.ts'
 import { toStage, type GroundPoint } from '../../shell/groundProjection.ts'
 
@@ -49,17 +50,17 @@ export function shapeEdges(shape: GroundShape): GroundPoint[][] {
   return shapePatches(shape)
 }
 
-export const shapeBounds = (shape: GroundShape): Bounds => edgeBounds(shapeEdges(shape))
+export const shapeBounds = (shape: GroundShape): Bounds =>
+  boundsOf(shapeEdges(shape).map((edge) => edge.map(({ x, z }) => toStage(x, z))))
 
-export function edgeBounds(edges: readonly GroundPoint[][]): Bounds {
+export function boundsOf(outlines: readonly Point[][]): Bounds {
   const bounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }
-  for (const edge of edges) {
-    for (const { x, z } of edge) {
-      const { x: stageX, y: stageY } = toStage(x, z)
-      if (stageX < bounds.left) bounds.left = stageX
-      if (stageX > bounds.right) bounds.right = stageX
-      if (stageY < bounds.top) bounds.top = stageY
-      if (stageY > bounds.bottom) bounds.bottom = stageY
+  for (const outline of outlines) {
+    for (const { x, y } of outline) {
+      if (x < bounds.left) bounds.left = x
+      if (x > bounds.right) bounds.right = x
+      if (y < bounds.top) bounds.top = y
+      if (y > bounds.bottom) bounds.bottom = y
     }
   }
   return bounds
