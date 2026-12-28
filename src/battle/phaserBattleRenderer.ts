@@ -16,6 +16,7 @@ import { createTelegraphPainter } from './draw/telegraphs.ts'
 import { effectsOf } from './effects/combatEffects.ts'
 import { createEffectPlayer } from './effects/effectPlayer.ts'
 import { drawHeroAuras } from './effects/heroAuras.ts'
+import { createShake } from './geometry/shake.ts'
 import { StageCamera } from './geometry/stageCamera.ts'
 import type { BattleLayers } from './layers.ts'
 import { createPhaserHost, type PhaserHost } from './phaser/host.ts'
@@ -33,19 +34,29 @@ export function createPhaserBattleRenderer(
   let battle: Readonly<WorldSnapshot> | null = null
   let lienKetPairs = new LienKetPairs()
   let effects = createEffectPlayer()
+  let shake = createShake()
+  const shakeOffset = { x: 0, y: 0 }
   let chain = { tick: -1, x: 0, z: 0 }
   let buffSkills: HeroBuild['buffSkills'] = []
   let lowQuality = false
   let reducedMotion = false
   let reduceFlash = false
+  let screenShake = true
 
   const enterBattle = (world: Readonly<WorldSnapshot>) => {
     if (world === battle) return
     battle = world
     lienKetPairs = new LienKetPairs()
     effects = createEffectPlayer()
+    shake = createShake()
     chain = { tick: -1, x: 0, z: 0 }
     budget.restart()
+  }
+
+  const shakeAt = (nowMs: number) => {
+    if (screenShake && !reducedMotion) return shake.offset(nowMs, shakeOffset)
+    shakeOffset.x = shakeOffset.y = 0
+    return shakeOffset
   }
 
   const drawBattle = (layers: BattleLayers, world: Readonly<WorldSnapshot>, alpha: number, nowMs: number) => {
@@ -75,12 +86,14 @@ export function createPhaserBattleRenderer(
       lowQuality = settings.graphicsQuality === 'low'
       reducedMotion = settings.reducedMotion ?? false
       reduceFlash = settings.reduceFlash ?? false
+      screenShake = settings.screenShake
     },
     showEvent(event, world, build, nowMs, quality) {
       enterBattle(world)
       buffSkills = build.buffSkills
       const context = { world, build, quality, reducedMotion, chain }
       effects.add(effectsOf(event, context), nowMs)
+      shake.add(event, nowMs)
     },
     render({ world, interpolation }, nowMs) {
       budget.record(nowMs, world.elapsedSeconds)
@@ -91,7 +104,7 @@ export function createPhaserBattleRenderer(
         interpolate(hero.previousZ, hero.z, interpolation),
       )
       if (host.layers) drawBattle(host.layers, world, interpolation, nowMs)
-      host.step(nowMs)
+      host.step(nowMs, shakeAt(nowMs))
       perf.recordFrame(nowMs, host.drawCalls, 0, host.visibleImages)
     },
     dispose() {

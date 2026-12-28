@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { sceneOfWave } from '../../src/art/manifest.ts'
 import { BACKDROPS, type Area } from '../../src/art/scenery/stage.ts'
 import { drawGround } from '../../src/battle/draw/ground.ts'
+import { STRONGEST_SHAKE_SU } from '../../src/battle/geometry/shake.ts'
 import { LAYER_ORDER, type LayerName } from '../../src/battle/layers.ts'
 import type { Point } from '../../src/art/point.ts'
 import { createWorldSnapshot } from '../../src/contracts/snapshot.ts'
@@ -46,6 +47,14 @@ test('the backdrop covers the arena and its margin without stretching', () => {
   expect(backdrop!.y - height / 2).toBeLessThanOrEqual(-910.8)
   expect(backdrop!.y + height / 2).toBeGreaterThanOrEqual(910.8)
   expect(width / height).toBeCloseTo(16 / 9)
+})
+
+test('the backdrop leaves no bare edge when the hardest shake hits at the margin', () => {
+  const [backdrop] = only(paint(1).drawn('backdrop'), 'sprite')
+  const { width = 0, height = 0 } = backdrop!.options
+
+  expect(width / 2).toBeGreaterThanOrEqual(1320 + STRONGEST_SHAKE_SU)
+  expect(height / 2).toBeGreaterThanOrEqual(910.8 + STRONGEST_SHAKE_SU)
 })
 
 describe('weather', () => {

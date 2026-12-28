@@ -5,6 +5,7 @@ import type { Painter } from '../layers.ts'
 export interface LayerPainter extends Painter {
   begin(): void
   end(): number
+  nudge(x: number, y: number): void
 }
 
 export function createPainter(scene: Scene, depth: number, { glow = false } = {}): LayerPainter {
@@ -67,6 +68,13 @@ export function createPainter(scene: Scene, depth: number, { glow = false } = {}
     end() {
       for (let index = used; index < images.length; index++) images[index]!.setVisible(false)
       return used
+    },
+    nudge(x, y) {
+      graphics.setPosition(x, y)
+      for (let index = 0; index < used; index++) {
+        const image = images[index]!
+        image.setPosition(image.x + x, image.y + y)
+      }
     },
   }
   return painter

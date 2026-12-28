@@ -1,6 +1,7 @@
 import { Game, Scale, WEBGL, type Cameras, type Renderer } from 'phaser'
 import type { ArtState } from '../../shell/battleRenderer.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
+import type { ShakeOffset } from '../geometry/shake.ts'
 import type { StageCamera } from '../geometry/stageCamera.ts'
 import type { BattleLayers } from '../layers.ts'
 import { BattleScene } from './battleScene.ts'
@@ -17,7 +18,7 @@ export interface PhaserHost {
   readonly loopRunning: boolean
   readonly visibleImages: number
   readonly drawCalls: number
-  step(nowMs: number): void
+  step(nowMs: number, shake: Readonly<ShakeOffset>): void
   dispose(): void
 }
 
@@ -68,14 +69,16 @@ export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera)
     get drawCalls() {
       return drawCalls
     },
-    step(nowMs) {
+    step(nowMs, shake) {
       if (!game.isRunning) return
       if (game.loop.running) game.loop.stop()
       const painters = scene.painters && Object.values(scene.painters)
       if (painters) {
         takeDrawCalls ??= countDrawCalls((game.renderer as Renderer.WebGL.WebGLRenderer).gl as unknown as DrawingContext)
         visibleImages = painters.reduce((total, painter) => total + painter.end(), 0)
-        aim(scene.cameras.main, camera, canvas, css)
+        aim(scene.cameras.main, camera, canvas, css, shake)
+        scene.painters!.weather.nudge(shake.x, shake.y)
+        scene.painters!.status.nudge(shake.x, shake.y)
       }
       game.step(nowMs, Math.min(nowMs - previousMs || FIRST_STEP_MS, LONGEST_STEP_MS))
       drawCalls = takeDrawCalls?.() ?? 0
@@ -124,8 +127,17 @@ function watchSize(surface: Element, onSize: (width: number, height: number) => 
   }
 }
 
-function aim(view: Cameras.Scene2D.Camera, camera: StageCamera, canvas: HTMLCanvasElement, css: Size): void {
+function aim(
+  view: Cameras.Scene2D.Camera,
+  camera: StageCamera,
+  canvas: HTMLCanvasElement,
+  css: Size,
+  shake: Readonly<ShakeOffset>,
+): void {
   view.setSize(canvas.width, canvas.height)
   view.setZoom((camera.zoom * canvas.width) / css.width, (camera.zoom * canvas.height) / css.height)
-  view.setScroll(camera.centerX - canvas.width / 2, camera.centerZ * DEPTH_SCALE - canvas.height / 2)
+  view.setScroll(
+    camera.centerX + shake.x - canvas.width / 2,
+    camera.centerZ * DEPTH_SCALE + shake.y - canvas.height / 2,
+  )
 }

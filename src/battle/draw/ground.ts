@@ -13,6 +13,7 @@ import {
 import { ARENA_HALF_DEPTH_SU, ARENA_HALF_WIDTH_SU } from '../../contracts/constants.ts'
 import type { WorldSnapshot } from '../../contracts/snapshot.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
+import { STRONGEST_SHAKE_SU } from '../geometry/shake.ts'
 import { ARENA_MARGIN_SU, type StageView } from '../geometry/stageCamera.ts'
 import type { BattleLayers, Painter } from '../layers.ts'
 
@@ -23,8 +24,8 @@ const RAIN_COLOR = 0xafcde6
 const SNOW_COLOR = 0xe8f0f6
 
 const BACKDROP_COVER = Math.max(
-  (2 * (ARENA_HALF_WIDTH_SU + ARENA_MARGIN_SU)) / BACKDROP_SIZE.w,
-  (2 * (ARENA_HALF_DEPTH_SU + ARENA_MARGIN_SU) * DEPTH_SCALE) / BACKDROP_SIZE.h,
+  (2 * (ARENA_HALF_WIDTH_SU + ARENA_MARGIN_SU + STRONGEST_SHAKE_SU)) / BACKDROP_SIZE.w,
+  (2 * ((ARENA_HALF_DEPTH_SU + ARENA_MARGIN_SU) * DEPTH_SCALE + STRONGEST_SHAKE_SU)) / BACKDROP_SIZE.h,
 )
 const BACKDROP_PLACEMENT = { width: BACKDROP_SIZE.w * BACKDROP_COVER, height: BACKDROP_SIZE.h * BACKDROP_COVER }
 

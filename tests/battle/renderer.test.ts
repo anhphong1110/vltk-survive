@@ -152,7 +152,7 @@ describe('battle renderer', () => {
   test('lets each comfort option change only its own part of the guard and the effects', () => {
     const drawnWith = (options: { reducedMotion?: boolean; reduceFlash?: boolean }) => {
       const renderer = createRenderer()
-      renderer.applyMotionSettings({ graphicsQuality: 'high', ...options })
+      renderer.applyMotionSettings({ graphicsQuality: 'high', screenShake: true, ...options })
       const world = createWorldSnapshot()
       show(renderer, world, thunder(300))
       world.hero.buffRemainingSeconds[0] = 2
@@ -240,7 +240,7 @@ describe('a fallen hero', () => {
 
   test('is already down when motion is reduced', () => {
     const renderer = createRenderer()
-    renderer.applyMotionSettings({ graphicsQuality: 'medium', reducedMotion: true })
+    renderer.applyMotionSettings({ graphicsQuality: 'medium', screenShake: true, reducedMotion: true })
     const world = standing()
     world.hero.hp = 0
 
@@ -250,7 +250,7 @@ describe('a fallen hero', () => {
   test('tips away from the way the hero faced', () => {
     const fallFacing = (facing: number) => {
       const renderer = createRenderer()
-      renderer.applyMotionSettings({ graphicsQuality: 'medium', reducedMotion: true })
+      renderer.applyMotionSettings({ graphicsQuality: 'medium', screenShake: true, reducedMotion: true })
       const world = standing()
       world.hero.hp = 0
       world.hero.facingRadians = facing

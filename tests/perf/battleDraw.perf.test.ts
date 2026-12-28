@@ -69,7 +69,7 @@ test('draws the worst case battle within the frame budget without piling up work
   world.wave = RAIN_WAVE
   world.hero.buffRemainingSeconds[0] = 60
   const renderer = createPhaserBattleRenderer({} as HTMLCanvasElement)
-  renderer.applyMotionSettings({ graphicsQuality: 'high', reducedMotion: false })
+  renderer.applyMotionSettings({ graphicsQuality: 'high', screenShake: true, reducedMotion: false })
 
   const durations: number[] = []
   const drawCalls: number[] = []
