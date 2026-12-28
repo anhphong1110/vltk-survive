@@ -6,6 +6,7 @@ import { build, runnerImport } from 'vite'
 import { launchChrome, openPage } from './chrome.mjs'
 import { bootError, enterBattle, hud } from './game.mjs'
 import { checkMenuLayout, checkSkillTreeLayout } from './layout.mjs'
+import { checkRunLayout } from './runLayout.mjs'
 import { ROOT, closeOnSignals, keepingNodeEnv, startDev, startPreview } from './server.mjs'
 
 const ART_ERROR = 'Không tải được hình của game. Hãy kiểm tra mạng rồi tải lại trang.'
@@ -73,6 +74,21 @@ async function playBuild(browser, url, viewport, sizes) {
   await page.close()
 }
 
+const legendTrigger = `(() => {
+  const list = document.createElement('ul')
+  list.className = 'hud-legendaries'
+  const item = document.createElement('li')
+  item.className = 'triggered'
+  list.append(item)
+  const app = document.querySelector('.app-ui')
+  app.append(list)
+  const { animationName, boxShadow } = getComputedStyle(item)
+  const staticRing = boxShadow.includes('0px 0px 0px 2px')
+  const seen = { animationName, staticRing, reducedMotion: app.classList.contains('reduced-motion') }
+  list.remove()
+  return seen
+})()`
+
 async function carryOverV1Options(browser, url) {
   const page = await openPage(browser, DESKTOP)
   const v1 = JSON.stringify({ version: 3, settings: { music: 0.2, sfx: 0.4, reduceFlash: true, screenShake: false } })
@@ -93,12 +109,14 @@ async function carryOverV1Options(browser, url) {
     assert.ok(shown.includes(expected), `${expected} missing from ${shown.join(', ')}`)
   }
   assert.equal(shown.indexOf('Giảm chớp sáng: true'), shown.indexOf('Giảm chuyển động: false') + 1)
+  assert.deepEqual(await page.evaluate(legendTrigger), { animationName: 'none', staticRing: true, reducedMotion: false })
   await page.evaluate(`[...document.querySelectorAll('label.toggle')]
     .find((row) => row.textContent.includes('Giảm chớp sáng')).click()`)
   await page.waitFor(
     `JSON.parse(localStorage.getItem('vltk2.settings')).data.reduceFlash === false`,
     'the turned off flash setting to be saved',
   )
+  assert.deepEqual(await page.evaluate(legendTrigger), { animationName: 'legend-flash', staticRing: false, reducedMotion: false })
   assert.equal(await page.evaluate(`localStorage.getItem('docBoGiangHo')`), v1, 'docBoGiangHo changed')
   assert.deepEqual(page.problems, [])
   await page.close()
@@ -359,6 +377,7 @@ async function run() {
       const size = `${viewport.width}x${viewport.height}`
       await check(`7 menus at ${size}: fit, 44px buttons, v1 font`, () => checkMenuLayout(browser, built.url, viewport))
       await check(`8 skill tree at ${size}: fits, 44px buttons`, () => checkSkillTreeLayout(browser, dev.url, viewport))
+      await check(`10 run screens at ${size}: fit, 44px buttons, none covered`, () => checkRunLayout(browser, dev.url, viewport))
     }
   } finally {
     for (const close of closers.reverse()) await close()

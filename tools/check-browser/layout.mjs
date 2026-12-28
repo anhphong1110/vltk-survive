@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { openPage } from './chrome.mjs'
 
-const LAYOUT = `(() => {
+const measure = (screen) => `(() => {
   const width = window.innerWidth
   const shown = [...document.querySelectorAll('.app-view *')].filter(
     (el) => el.checkVisibility() && el.getClientRects().length > 0 && !el.closest('[inert]'))
@@ -23,14 +23,28 @@ const LAYOUT = `(() => {
   })
   const scrollers = [document.documentElement, ...shown.filter((el) => el.matches('.screen, .panel'))]
   const buttons = shown.filter((el) => el.tagName === 'BUTTON')
-  return {
-    overflowing: [...new Set([...spills, ...scrollers.filter((el) => el.scrollWidth > width)])].map(describe),
-    small: buttons.filter((el) => {
+  const overflowing = [...new Set([...spills, ...scrollers.filter((el) => el.scrollWidth > width)])].map(describe)
+  const small = buttons.filter((el) => {
+    const box = el.getBoundingClientRect()
+    return box.width < 43.99 || box.height < 43.99
+  }).map(describe)
+  const reveal = (el) => {
+    for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(parent)
       const box = el.getBoundingClientRect()
-      return box.width < 43.99 || box.height < 43.99
-    }).map(describe),
-    buttons: buttons.length,
+      const frame = parent.getBoundingClientRect()
+      if (['auto', 'scroll'].includes(overflowY)) parent.scrollTop += box.y + box.height / 2 - frame.y - frame.height / 2
+      if (['auto', 'scroll'].includes(overflowX)) parent.scrollLeft += box.x + box.width / 2 - frame.x - frame.width / 2
+    }
   }
+  const root = document.querySelector('.screen-${screen}:not(.leaving)')
+  const covered = buttons.filter((el) => {
+    if (!root.contains(el) || el.disabled || el.getAttribute('aria-disabled') === 'true') return false
+    reveal(el)
+    const { x, y, width, height } = el.getBoundingClientRect()
+    return !el.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+  }).map(describe)
+  return { overflowing, small, covered, buttons: buttons.filter((el) => root.contains(el)).length }
 })()`
 
 const FONT = `document.fonts.ready.then(() => ({
@@ -40,13 +54,14 @@ const FONT = `document.fonts.ready.then(() => ({
     .map((face) => face.weight))].sort(),
 }))`
 
-async function expectLayout(page, screen) {
-  await page.waitFor(`document.querySelector('.screen-${screen}:not(.leaving)') !== null`, `the ${screen} screen`)
+export async function expectLayout(page, screen, state = screen) {
+  await page.waitFor(`document.querySelector('.screen-${screen}:not(.leaving)') !== null`, `the ${state} screen`)
   await sleep(400)
-  const { overflowing, small, buttons } = await page.evaluate(LAYOUT)
-  assert.ok(buttons > 0, `no buttons on the ${screen} screen`)
-  assert.deepEqual(overflowing, [], `${screen} overflows sideways`)
-  assert.deepEqual(small, [], `${screen} has buttons under 44x44`)
+  const { overflowing, small, covered, buttons } = await page.evaluate(measure(screen))
+  assert.ok(buttons > 0, `no buttons on the ${state} screen`)
+  assert.deepEqual(overflowing, [], `${state} overflows sideways`)
+  assert.deepEqual(small, [], `${state} has buttons under 44x44`)
+  assert.deepEqual(covered, [], `${state} has covered buttons`)
 }
 
 export async function checkMenuLayout(browser, url, viewport) {
