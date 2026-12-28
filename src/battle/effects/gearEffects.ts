@@ -34,12 +34,11 @@ const onHero = (look: Look, at = onHip): Clip => sheetClip({ ...look, at, follow
 
 const accent = (clip: Clip): Clip => ({ ...clip, extra: true })
 
-function bloodShield({ world }: EffectContext): Clip {
-  const until = world.elapsedSeconds + LEGENDARY_SPECS_BY_ID.huyetTamY.params.shieldSeconds
+function bloodShield(): Clip {
   return {
     ...onHero({ sheet: 'thunder/shell', radius: 39, lifeMs: Infinity, tint: BLOOD_TINT, alpha: 0.8 }),
     channel: 'bloodShield',
-    holds: ({ hero, elapsedSeconds }) => hero.shield > 0 && elapsedSeconds < until,
+    holds: ({ hero }) => hero.shield > 0,
   }
 }
 
@@ -96,7 +95,7 @@ const LEGENDARY_LOOKS: Record<LegendaryEffectId, LegendaryLook> = {
     onGround(point, { sheet: 'thunder/nova', radius: LEGENDARY_SPECS_BY_ID.giapVayDong.params.novaRadius, lifeMs: 320 }),
     accent(onHero({ sheet: 'thunder/shell', radius: 42, lifeMs: 320 })),
   ],
-  huyetTamY: (_point, context) => [bloodShield(context)],
+  huyetTamY: () => [bloodShield()],
   muLongHac: () => [onHero({ sheet: 'thunder/feather', radius: 19, lifeMs: 600 }, { x: 22, y: -96 })],
   voAnhQuan: (point, { memory }) => {
     const radius = memory.lastImpactRadius

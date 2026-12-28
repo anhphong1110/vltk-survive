@@ -311,17 +311,36 @@ describe('the blood shield shell', () => {
     expect(player.size).toBe(0)
   })
 
-  test('never stacks and expires six battle seconds after the last recharge', () => {
-    const { context, world, player, trigger } = shielded()
-    world.elapsedSeconds = 4
+  test('never stacks when the shield is announced again', () => {
+    const { player, trigger } = shielded()
     trigger(4000)
 
     expect(player.size).toBe(1)
-    world.elapsedSeconds = 9.9
-    expect(drawAt(player, context, 9900)).not.toEqual([])
-    world.elapsedSeconds = 10.1
-    drawAt(player, context, 10100)
-    expect(player.size).toBe(0)
+  })
+
+  test('is drawn for as long as the core holds the shield, announced only once', () => {
+    const arena = createGearArena({ legendaries: ['huyetTamY'], actives: [VOLLEY], lifeSteal: 20 })
+    const world = arena.sim.snapshot
+    const foe = arena.spawn(world.hero.x + 80, world.hero.z)
+    const context = { ...contextOf(), world }
+    const player = createEffectPlayer()
+    const frames: { up: boolean; drawn: boolean }[] = []
+    let announced = 0
+    for (let tick = 0; tick < seconds(30); tick++) {
+      if (tick === seconds(20)) arena.rt.enemies.buffer.x[foe.slot] = 2000
+      const nowMs = (tick * 1000) / 60
+      for (const { event } of arena.run(1)) {
+        if (event.type !== 'legendaryTriggered') continue
+        announced++
+        player.add(effectsOf(event, context), nowMs)
+      }
+      frames.push({ up: world.hero.shield > 0, drawn: drawAt(player, context, nowMs).length > 0 })
+    }
+
+    expect(announced).toBe(1)
+    expect(frames.filter(({ up }) => up).length).toBeGreaterThan(seconds(18))
+    expect(frames.at(-1)!.up).toBe(false)
+    expect(frames.map(({ drawn }) => drawn)).toEqual(frames.map(({ up }) => up))
   })
 
   test('is not pushed out by a crowd of other effects', () => {
