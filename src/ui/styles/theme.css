@@ -1,0 +1,223 @@
+:root {
+  --panel: #101820;
+  --card: #1d2934;
+  --text: #f0e7d3;
+  --text-2: #b7c4cc;
+  --focus: #fff6da;
+  --line: #f0e7d340;
+  --hp: #ff948e;
+  --shield: #80dcff;
+  --xp: #4de3c1;
+  --danger: #ff1f5a;
+  --kim: #fce39a;
+  --moc: #82e6a3;
+  --thuy: #80dcff;
+  --hoa: #ff946f;
+  --tho: #ffe27a;
+  --gold: #f2c45a;
+  --panel-scrim: #101820cc;
+  --panel-chip: #101820dd;
+  --panel-overlay: #101820e6;
+  --screen-backdrop: #080c10bf;
+  --tab-selected: #263646;
+  --badge-bg: #070b0f;
+  --badge-line: #f0e7d366;
+  --silhouette: #000;
+  --mask-opaque: #000;
+  --text-shadow: #000;
+  --meter-track: #000a;
+  --cooldown-shade: #000c;
+  --cooldown-ready-shade: #0004;
+  --shield-stripe: #2f6d8a;
+  --ring-muted: #8a96a0;
+  --legend: #ffd05b;
+  --legend-accent: #e5484d;
+  --legend-glint: var(--focus);
+  --rarity-common: var(--text-2);
+  --rarity-uncommon: #4f8dff;
+  --node-gem: #73b9ff;
+  --node-event: #e0a0ff;
+  --node-rest: #76e2b0;
+  --node-elite: var(--legend);
+  --trade-gain: #76e2b0;
+  --trade-loss: var(--hp);
+  --art-moon: var(--text);
+  --art-ridge-far: #30463c;
+  --art-ridge-near: #1b302d;
+  --art-mist: #91ad9c;
+  --art-bamboo: var(--xp);
+  --title-font: Georgia, "Times New Roman", serif;
+  --edge: 12px;
+  --safe-top: calc(env(safe-area-inset-top, 0px) + var(--edge));
+  --safe-right: calc(env(safe-area-inset-right, 0px) + var(--edge));
+  --safe-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--edge));
+  --safe-left: calc(env(safe-area-inset-left, 0px) + var(--edge));
+}
+
+@media (orientation: landscape) {
+  :root {
+    --edge: 8px;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  :root {
+    --edge: 24px;
+  }
+}
+
+.element-kim {
+  --element: var(--kim);
+  --element-core: #fff9dd;
+}
+
+.element-moc {
+  --element: var(--moc);
+  --element-core: #daffcf;
+}
+
+.element-thuy {
+  --element: var(--thuy);
+  --element-core: #e0faff;
+}
+
+.element-hoa {
+  --element: var(--hoa);
+  --element-core: #ffe4a3;
+  --element-edge: #481d21;
+}
+
+.element-tho {
+  --element: var(--tho);
+  --element-core: #fffce8;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--panel);
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+  color: var(--text);
+}
+
+#app canvas {
+  touch-action: none;
+}
+
+.app-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.app-ui *,
+.app-ui *::before,
+.app-ui *::after {
+  box-sizing: border-box;
+}
+
+.app-ui button {
+  pointer-events: auto;
+  touch-action: manipulation;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 80ms;
+}
+
+.app-ui button:active:not(:disabled) {
+  background: #2e4052;
+}
+
+.app-ui button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.app-ui button[data-primary] {
+  border-color: var(--focus);
+  background: var(--focus);
+  color: var(--panel);
+  font-weight: 700;
+}
+
+.app-ui :focus-visible,
+.app-ui.input-gamepad :focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--panel);
+}
+
+.app-ui .icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.app-ui.reduced-motion *,
+.app-ui.reduced-motion *::before,
+.app-ui.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-ui *,
+  .app-ui *::before,
+  .app-ui *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.joystick-base,
+.joystick-knob {
+  position: fixed;
+  box-sizing: border-box;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.joystick-base {
+  left: env(safe-area-inset-left, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  width: 112px;
+  height: 112px;
+  border: 2px solid #f0e7d366;
+  background: #10182055;
+}
+
+.joystick-knob {
+  left: calc(env(safe-area-inset-left, 0px) + 34px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 34px);
+  width: 44px;
+  height: 44px;
+  background: #f0e7d3aa;
+}
+
+@media (max-height: 359px) and (max-width: 399px) {
+  .joystick-base {
+    left: calc(env(safe-area-inset-left, 0px) + 12px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    width: 88px;
+    height: 88px;
+  }
+}

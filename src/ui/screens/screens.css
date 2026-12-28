@@ -1,0 +1,442 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom)
+    var(--safe-left);
+  background: var(--screen-backdrop);
+  pointer-events: auto;
+  touch-action: pan-y;
+  z-index: 2;
+}
+
+.panel {
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  animation: panel-in 160ms ease-out;
+}
+
+.panel:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.screen.leaving {
+  animation: screen-out 120ms ease-in forwards;
+}
+
+.screen.leaving .panel {
+  animation: panel-out 120ms ease-in forwards;
+}
+
+.app-ui .screen.leaving,
+.app-ui .screen.leaving * {
+  pointer-events: none;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes panel-out {
+  to {
+    transform: translateY(12px);
+  }
+}
+
+@keyframes screen-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.panel h1,
+.panel h2 {
+  margin: 0 0 8px;
+  font-family: var(--title-font);
+}
+
+.panel h1 {
+  font-size: 20px;
+  line-height: 28px;
+  text-align: center;
+}
+
+.panel h1 small {
+  display: block;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.panel h2 {
+  font-size: 16px;
+}
+
+.panel p {
+  margin: 4px 0 8px;
+}
+
+.hint {
+  color: var(--text-2);
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.actions button {
+  flex: 1 1 120px;
+  min-height: 48px;
+}
+
+.actions.column {
+  flex-direction: column;
+}
+
+.actions.column button {
+  flex: none;
+}
+
+.screen-title .panel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  border: 0;
+  background: var(--panel-overlay);
+}
+
+.title-art {
+  display: none;
+}
+
+.title-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.title-menu button {
+  min-height: 48px;
+}
+
+.screen-sects .panel {
+  max-width: 560px;
+}
+
+.sect-list {
+  display: grid;
+  gap: 16px;
+}
+
+.sect-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.sect-card > * {
+  grid-column: 1 / -1;
+}
+
+.sect-card > h2,
+.sect-card > .sect-meta {
+  grid-column: 2;
+}
+
+.sect-card > .sect-portrait {
+  grid-column: 1;
+  grid-row: span 2;
+}
+
+.sect-card.selected {
+  border-color: var(--focus);
+  cursor: pointer;
+}
+
+.sect-card.locked {
+  opacity: 0.75;
+}
+
+.sect-portrait {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 90px;
+  border: 1px solid var(--element);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--element);
+  font-size: 40px;
+}
+
+.sect-meta {
+  color: var(--element);
+}
+
+.sect-skills {
+  color: var(--text-2);
+}
+
+.sect-lock {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.screen-level .panel {
+  max-width: 560px;
+}
+
+.level-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.app-ui .level-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 36px 8px 56px;
+  text-align: left;
+}
+
+.level-glyph {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--element);
+  border-radius: 8px;
+  color: var(--element);
+  font: 700 16px var(--title-font);
+}
+
+.level-key {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text-2);
+}
+
+.level-badge {
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.level-levels {
+  color: var(--xp);
+}
+
+.level-tags,
+.level-detail {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.level-detail.cost {
+  color: var(--hp);
+}
+
+.screen-settings .panel {
+  max-width: 560px;
+}
+
+.screen-settings,
+.screen-confirm,
+.screen-inventory {
+  z-index: 3;
+}
+
+.app-ui .confirm-action {
+  border: 2px solid var(--hp);
+  color: var(--hp);
+}
+
+.setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.setting.slider {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.setting input[type="range"] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--xp);
+}
+
+.setting input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  margin: 10px;
+  accent-color: var(--xp);
+}
+
+.setting select {
+  min-height: 44px;
+  min-width: 120px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+.build-list,
+.result-summary,
+.setting output {
+  font-variant-numeric: tabular-nums;
+}
+
+.build-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.build-list li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.build-detail {
+  flex-basis: 100%;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.result-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.panel h1.victory {
+  color: var(--gold);
+}
+
+.panel h1.defeat {
+  color: var(--hp);
+}
+
+.panel details summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen-pause .panel,
+  .screen-level .panel,
+  .screen-settings .panel,
+  .screen-inventory .panel,
+  .screen-confirm .panel {
+    margin: auto auto 0;
+  }
+}
+
+@media (min-width: 720px) {
+  .panel {
+    padding: 20px;
+  }
+
+  .panel h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .screen-title .panel {
+    max-width: 720px;
+  }
+
+  .title-art {
+    display: block;
+    width: 320px;
+    max-width: 50%;
+  }
+
+  .screen-sects .panel,
+  .screen-level .panel {
+    max-width: 840px;
+  }
+
+  .sect-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .level-cards {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+
+  .app-ui .level-card {
+    justify-content: flex-start;
+    align-items: center;
+    padding: 64px 12px 12px;
+    text-align: center;
+  }
+
+  .level-glyph {
+    width: 48px;
+    height: 48px;
+    left: calc(50% - 24px);
+  }
+
+  .screen-settings .setting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+
+  .screen-settings .setting > :not(span, input[type="range"]) {
+    justify-self: end;
+  }
+}

@@ -26,6 +26,22 @@ Các file trong `public/assets/sfx` lấy từ hai bộ CC0 dưới đây, đã 
 
 Riêng tiếng quái sinh con là bản gốc, được tổng hợp bằng mã trong `src/audio/birthSound.ts`.
 
+## Màn Ghi công trong game
+
+Các mục dưới đây là những gì màn **Ghi công** liệt kê, tác giả là Dự án Võ Nhân, tự tạo và thuộc sở hữu dự án.
+
+| Mục | Nguồn |
+| --- | --- |
+| Bộ hiệu ứng âm thanh | `src/audio/sfxSynth.ts` |
+| Nhạc vùng 1 | `src/audio/musicScores.ts (zone1)` |
+| Nhạc vùng 2 | `src/audio/musicScores.ts (zone2)` |
+| Nhạc vùng 3 | `src/audio/musicScores.ts (zone3)` |
+| Nhạc vùng 4 | `src/audio/musicScores.ts (zone4)` |
+| Nhạc trùm | `src/audio/musicScores.ts (boss)` |
+| Tranh núi màn hình chính | `src/ui/screens/TitleArt.tsx` |
+| Biểu tượng giao diện | `src/ui/components/icons.tsx, gearIcons.tsx, nodeIcons.tsx` |
+| Hình minh họa trong trận | `public/assets/art/` |
+
 ## Phông chữ
 
 - [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro), Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro), SIL Open Font License 1.1. Đóng gói kèm game qua `@fontsource/be-vietnam-pro`.

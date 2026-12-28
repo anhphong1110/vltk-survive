@@ -1,0 +1,319 @@
+.gear-tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--rarity);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 28px;
+}
+
+.gear-tile.rarity-legendary,
+.rarity-badge.rarity-legendary,
+.gear-toast.rarity-legendary,
+.item-sheet.rarity-legendary {
+  box-shadow: inset 0 0 0 2px var(--rarity-inner);
+}
+
+.gear-tile.rarity-uncommon {
+  border: 4px double var(--rarity);
+}
+
+.gear-tile.rarity-rare {
+  border-color: transparent;
+  background: transparent;
+  isolation: isolate;
+}
+
+.gear-tile.rarity-rare::before,
+.gear-tile.rarity-rare::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+}
+
+.gear-tile.rarity-rare::before {
+  inset: -3px;
+  background: var(--rarity);
+  clip-path: polygon(
+    12px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0 calc(100% - 12px),
+    0 12px
+  );
+}
+
+.gear-tile.rarity-rare::after {
+  inset: 0;
+  background: var(--card);
+  clip-path: polygon(
+    10px 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px),
+    0 10px
+  );
+}
+
+.gear-tile.empty {
+  border: 2px dashed var(--line);
+  color: var(--text-2);
+}
+
+.rarity-disc {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--badge-bg);
+  color: var(--rarity);
+}
+
+.element-disc {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--badge-line);
+  border-radius: 50%;
+  background: var(--badge-bg);
+  color: var(--element);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.enhance-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -7px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.rarity-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 4px;
+  border: 1px solid var(--rarity);
+  border-radius: 6px;
+  background: var(--badge-bg);
+  color: var(--rarity);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.rarity-shape {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.app-ui .gear-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 56px;
+  padding: 8px 2px 2px;
+  border-color: transparent;
+  background: transparent;
+  touch-action: pan-y;
+}
+
+.app-ui .gear-button.selected {
+  border-color: var(--focus);
+  background: var(--card);
+}
+
+.legend-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--legend);
+  border-radius: 50%;
+  background: var(--legend-accent);
+  color: var(--legend-glint);
+  vertical-align: middle;
+}
+
+.legend-seal .rarity-shape {
+  width: 13px;
+  height: 13px;
+}
+
+.hud-skill .legend-seal,
+.hud-buff .legend-seal {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+}
+
+.hud-skill.legendary,
+.app-ui .hud-buff.legendary {
+  box-shadow:
+    0 0 0 2px var(--legend),
+    inset 0 0 0 1px var(--legend-accent);
+}
+
+.level-legendary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--legend);
+  font-size: 14px;
+}
+
+.hud-gear {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hud-gear-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hud-skill-points {
+  padding: 2px 8px;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: var(--panel-chip);
+  color: var(--gold);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.app-ui .hud-inventory {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--panel-scrim);
+  font-size: 22px;
+}
+
+.hud-inventory kbd {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  font-size: 10px;
+}
+
+.hud-legendaries {
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.hud-legendaries li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px;
+  border: 1px solid var(--legend);
+  border-radius: 6px;
+  background: var(--panel-overlay);
+  color: var(--legend);
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hud-legendaries li {
+    pointer-events: auto;
+  }
+}
+
+.hud-legendaries .rarity-shape {
+  width: 16px;
+  height: 16px;
+}
+
+.hud-legendaries li.triggered {
+  animation: legend-flash 600ms ease-out;
+}
+
+@keyframes legend-flash {
+  from {
+    border-color: var(--legend-glint);
+    box-shadow:
+      0 0 0 3px var(--legend-glint),
+      0 0 12px 4px var(--legend);
+  }
+}
+
+.app-ui.reduced-motion .hud-legendaries li.triggered {
+  box-shadow: 0 0 0 2px var(--legend-glint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-legendaries li.triggered {
+    box-shadow: 0 0 0 2px var(--legend-glint);
+  }
+}
+
+.gear-toast {
+  position: absolute;
+  top: var(--safe-top);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 10px;
+  border: 2px solid var(--rarity);
+  border-radius: 8px;
+  background: var(--panel);
+  transform: translateX(-50%);
+  animation: toast-in 160ms ease-out;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.gear-toast .rarity-badge {
+  flex: none;
+  white-space: nowrap;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
