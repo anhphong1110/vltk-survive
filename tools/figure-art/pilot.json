@@ -1,0 +1,21 @@
+{
+  "thietGiac": {
+    "subject": "Thiết Giác · E02 · zone 1 charger",
+    "tool": "Copilot image_generation",
+    "generations": 1,
+    "references": [
+      "public/assets/art/stage/foes.png",
+      "public/assets/art/stage/more.png"
+    ],
+    "prompt": "Make an original game sprite animation sheet. The references are our style guide ONLY, especially wolf and tiger fur. Portrait format, precisely TWO columns by FOUR rows = EIGHT separate full-body paintings of the SAME wild boar at identical scale, facing RIGHT in true side view. On pure white (#ffffff), no shadows whatsoever outside the silhouette, no ground, no marks, labels, text, borders or effects. Center each figure within its own equally sized landscape panel, with a clear white gutter around every animal. Fill the width of each panel without cropping. No humans or other creatures.\nThis is a low, muscular feral boar, charcoal umber and brown coarse bristles, dark short tuft tail pointing back, raised spiny crest along the back and neck, small pointed ear, fierce amber eye, low wedge-shaped long head, black pig snout, TWO very prominent thick polished SILVER tusks, faceted like diamond-section blades curving forward and upward. Primitive wuxia battle gear: a small mantle of honey-brown split bamboo slats lashed together with dark leather cords over shoulder and upper ribs. A single triangular flap of bright pure CYAN fabric saddlecloth hangs below bamboo on the visible flank (cyan is a temporary color key; retain realistic folds and shadows). All other colors earthy, warm upper-left lighting, shaded far side limbs. Rich realistic illustrated RPG art, sharp finely detailed fur, aged bamboo, worn leather, painterly naturalism, crisp silhouettes, not cartoon. Keep EXACT SAME head, armor, colors and proportions throughout; change the gait, not the design. Always draw FOUR distinct chunky legs with dark cloven hooves, two hind legs and two forelegs, all four feet visible, near-side legs lighter than far-side legs. Show REAL sequential changes in which legs are reaching and which are tucked. First SIX images are one fast gallop cycle like an animal locomotion study. LAST TWO are crouching before charging.\nROW 1 left: Full flight! hind legs extended far back to left, forelegs leaping far forward to right, one farther than the other. ROW 1 right: landing, front feet striking the ground, one vertical and one forward, hind feet still trailing behind, back hocks bent.\nROW 2 left: weight passes over front feet which sweep back, rear legs swinging under belly. ROW 2 right: gathered midair, all four legs folded close beneath belly, knees high, hooves tucked, back arched.\nROW 3 left: hind legs come forward and plant beneath belly, front knees lifting up and reaching out. ROW 3 right: strong push off with back feet planted and angled backward, front limbs rising bent ahead of chest, one hoof leading.\nROW 4 left: stopped, four feet spread, weight rocking onto rear haunches, shoulders dipping and head and snout lowering toward ground. ROW 4 right: stationary braced EXTREME low crouch, hind legs coiled, back high, forelegs planted far forward, snout practically touching ground, tusks pointing right, held tense before a charge. Keep all eight images equally large and separate.",
+    "source": "thietGiac.png",
+    "sha256": "164f9b2ca3d8325e2c0fb27adb343e8134a7df4bfa52dde01348d8821cf1b87a",
+    "settings": "thietGiac.json",
+    "processing": [
+      "Recover alpha from white paper, preserving enclosed highlights and silver tusks. Unmix paper from edge colors.",
+      "Slice the eight painted poses. Separate overlapping far legs in cells 0, 3, 5, 6 and 7 using shaded cutouts of painted legs from the same source sheet.",
+      "Extract the cyan saddlecloth in each local region, neutralize it using luminance and pack a white coverage mask.",
+      "Apply a shared scale, align the occupied bounds to x=128 and the last visible hoof pixel to y=243, then save and validate both lossless WebPs."
+    ]
+  }
+}

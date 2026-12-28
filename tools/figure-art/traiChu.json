@@ -1,0 +1,46 @@
+{
+  "source": "traiChu-source.webp",
+  "isolate": true,
+  "cell": 384,
+  "scale": 0.68199,
+  "standingHeight": 310,
+  "gameHeight": 143,
+  "frames": [
+    {
+      "box": [
+        175,
+        26,
+        612,
+        491
+      ]
+    },
+    {
+      "box": [
+        848,
+        68,
+        1326,
+        477
+      ]
+    },
+    {
+      "box": [
+        177,
+        509,
+        613,
+        992
+      ]
+    },
+    {
+      "box": [
+        863,
+        466,
+        1256,
+        996
+      ]
+    }
+  ],
+  "legacy": [
+    "foes",
+    3
+  ]
+}

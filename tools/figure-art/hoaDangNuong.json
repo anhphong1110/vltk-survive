@@ -1,0 +1,46 @@
+{
+  "source": "hoaDangNuong-source.webp",
+  "isolate": true,
+  "cell": 384,
+  "scale": 0.71042,
+  "standingHeight": 301,
+  "gameHeight": 133,
+  "frames": [
+    {
+      "box": [
+        90,
+        41,
+        552,
+        479
+      ]
+    },
+    {
+      "box": [
+        829,
+        45,
+        1333,
+        481
+      ]
+    },
+    {
+      "box": [
+        108,
+        525,
+        572,
+        973
+      ]
+    },
+    {
+      "box": [
+        807,
+        491,
+        1333,
+        974
+      ]
+    }
+  ],
+  "legacy": [
+    "more",
+    3
+  ]
+}

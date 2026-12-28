@@ -1,0 +1,30 @@
+{
+  "source": "soi-source.webp",
+  "isolate": true,
+  "cell": 256,
+  "scale": 0.33426,
+  "standingHeight": 119,
+  "gameHeight": 52,
+  "frames": [
+    {
+      "box": [
+        40,
+        246,
+        751,
+        716
+      ]
+    },
+    {
+      "box": [
+        766,
+        369,
+        1492,
+        711
+      ]
+    }
+  ],
+  "legacy": [
+    "foes",
+    1
+  ]
+}

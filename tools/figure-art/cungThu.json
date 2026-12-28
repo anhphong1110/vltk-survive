@@ -1,0 +1,30 @@
+{
+  "source": "cungThu-source.webp",
+  "isolate": true,
+  "cell": 256,
+  "scale": 0.26621,
+  "standingHeight": 209,
+  "gameHeight": 95,
+  "frames": [
+    {
+      "box": [
+        32,
+        76,
+        683,
+        936
+      ]
+    },
+    {
+      "box": [
+        717,
+        52,
+        1507,
+        939
+      ]
+    }
+  ],
+  "legacy": [
+    "foes",
+    2
+  ]
+}

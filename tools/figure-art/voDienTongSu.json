@@ -1,0 +1,46 @@
+{
+  "source": "voDienTongSu-source.webp",
+  "isolate": true,
+  "cell": 384,
+  "scale": 0.60328,
+  "standingHeight": 246,
+  "gameHeight": 162,
+  "frames": [
+    {
+      "box": [
+        24,
+        32,
+        599,
+        487
+      ]
+    },
+    {
+      "box": [
+        758,
+        28,
+        1317,
+        488
+      ]
+    },
+    {
+      "box": [
+        10,
+        524,
+        623,
+        994
+      ]
+    },
+    {
+      "box": [
+        756,
+        500,
+        1374,
+        998
+      ]
+    }
+  ],
+  "legacy": [
+    "more",
+    6
+  ]
+}

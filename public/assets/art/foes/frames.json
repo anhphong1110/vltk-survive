@@ -1,0 +1,154 @@
+{
+  "thietGiac": {
+    "cell": 256,
+    "run": 6,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 111
+  },
+  "dangDong": {
+    "cell": 256,
+    "run": 6,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 185
+  },
+  "tanSu": {
+    "cell": 256,
+    "run": 6,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 169
+  },
+  "monVe": {
+    "cell": 256,
+    "run": 6,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 219
+  },
+  "thuongBang": {
+    "cell": 256,
+    "run": 6,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 185
+  },
+  "hoaBinh": {
+    "cell": 256,
+    "run": 6,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 116
+  },
+  "voNhan": {
+    "cell": 256,
+    "run": 6,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 210
+  },
+  "thachMon": {
+    "cell": 256,
+    "run": 6,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 186
+  },
+  "hanVu": {
+    "cell": 256,
+    "run": 6,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 167
+  },
+  "hanBangTruongLao": {
+    "cell": 384,
+    "run": 6,
+    "windup": 4,
+    "feetY": 365,
+    "centerX": 192,
+    "standingHeight": 197
+  },
+  "huyetMaTuongQuan": {
+    "cell": 384,
+    "run": 6,
+    "windup": 4,
+    "feetY": 365,
+    "centerX": 192,
+    "standingHeight": 211
+  },
+  "thoPhi": {
+    "cell": 256,
+    "run": 0,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 227
+  },
+  "soi": {
+    "cell": 256,
+    "run": 0,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 119
+  },
+  "cungThu": {
+    "cell": 256,
+    "run": 0,
+    "windup": 2,
+    "feetY": 243,
+    "centerX": 128,
+    "standingHeight": 209
+  },
+  "traiChu": {
+    "cell": 384,
+    "run": 0,
+    "windup": 4,
+    "feetY": 365,
+    "centerX": 192,
+    "standingHeight": 310
+  },
+  "hoaDangNuong": {
+    "cell": 384,
+    "run": 0,
+    "windup": 4,
+    "feetY": 365,
+    "centerX": 192,
+    "standingHeight": 301
+  },
+  "songSu0": {
+    "cell": 384,
+    "run": 0,
+    "windup": 4,
+    "feetY": 365,
+    "centerX": 192,
+    "standingHeight": 316
+  },
+  "songSu1": {
+    "cell": 384,
+    "run": 0,
+    "windup": 4,
+    "feetY": 365,
+    "centerX": 192,
+    "standingHeight": 187
+  },
+  "voDienTongSu": {
+    "cell": 384,
+    "run": 0,
+    "windup": 4,
+    "feetY": 365,
+    "centerX": 192,
+    "standingHeight": 246
+  }
+}

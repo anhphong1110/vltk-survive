@@ -1,0 +1,50 @@
+{
+  "source": "songSu1-source.webp",
+  "isolate": true,
+  "cell": 384,
+  "scale": 0.44,
+  "standingHeight": 187,
+  "gameHeight": 128,
+  "frames": [
+    {
+      "box": [
+        37,
+        41,
+        634,
+        481
+      ],
+      "center": 338
+    },
+    {
+      "box": [
+        776,
+        52,
+        1473,
+        483
+      ],
+      "center": 1070
+    },
+    {
+      "box": [
+        36,
+        551,
+        610,
+        990
+      ],
+      "center": 338
+    },
+    {
+      "box": [
+        787,
+        513,
+        1298,
+        990
+      ],
+      "center": 1084
+    }
+  ],
+  "legacy": [
+    "more",
+    5
+  ]
+}

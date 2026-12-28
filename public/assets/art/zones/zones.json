@@ -1,0 +1,417 @@
+{
+  "trucLam": {
+    "baseColor": "#1B302D",
+    "props": [
+      {
+        "file": "bamboo-gate.webp",
+        "size": [
+          832,
+          641
+        ],
+        "base": [
+          416.0,
+          641
+        ],
+        "role": "landmark",
+        "displayLongEdge": 618
+      },
+      {
+        "file": "bamboo.webp",
+        "size": [
+          660,
+          800
+        ],
+        "base": [
+          330.0,
+          800
+        ],
+        "role": "filler",
+        "displayLongEdge": 635
+      },
+      {
+        "file": "stone-lantern.webp",
+        "size": [
+          276,
+          512
+        ],
+        "base": [
+          138.0,
+          512
+        ],
+        "role": "filler",
+        "displayLongEdge": 195
+      },
+      {
+        "file": "creek-bank.webp",
+        "size": [
+          576,
+          219
+        ],
+        "base": [
+          288.0,
+          219
+        ],
+        "role": "border",
+        "displayLongEdge": 388
+      },
+      {
+        "file": "fern-bank.webp",
+        "size": [
+          576,
+          267
+        ],
+        "base": [
+          288.0,
+          267
+        ],
+        "role": "border",
+        "displayLongEdge": 388
+      },
+      {
+        "file": "fallen-bamboo.webp",
+        "size": [
+          512,
+          402
+        ],
+        "base": [
+          256.0,
+          402
+        ],
+        "role": "filler",
+        "displayLongEdge": 212
+      }
+    ]
+  },
+  "trucLamDem": {
+    "baseColor": "#10202D",
+    "props": [
+      {
+        "file": "bamboo-gate.webp",
+        "size": [
+          832,
+          645
+        ],
+        "base": [
+          416.0,
+          645
+        ],
+        "role": "landmark",
+        "displayLongEdge": 618
+      },
+      {
+        "file": "bamboo.webp",
+        "size": [
+          679,
+          800
+        ],
+        "base": [
+          339.5,
+          800
+        ],
+        "role": "filler",
+        "displayLongEdge": 635
+      },
+      {
+        "file": "stone-lantern.webp",
+        "size": [
+          286,
+          512
+        ],
+        "base": [
+          143.0,
+          512
+        ],
+        "role": "filler",
+        "displayLongEdge": 195
+      },
+      {
+        "file": "creek-bank.webp",
+        "size": [
+          576,
+          230
+        ],
+        "base": [
+          288.0,
+          230
+        ],
+        "role": "border",
+        "displayLongEdge": 388
+      },
+      {
+        "file": "fern-bank.webp",
+        "size": [
+          576,
+          273
+        ],
+        "base": [
+          288.0,
+          273
+        ],
+        "role": "border",
+        "displayLongEdge": 388
+      },
+      {
+        "file": "fallen-bamboo.webp",
+        "size": [
+          512,
+          404
+        ],
+        "base": [
+          256.0,
+          404
+        ],
+        "role": "filler",
+        "displayLongEdge": 212
+      }
+    ]
+  },
+  "coTran": {
+    "baseColor": "#291E2B",
+    "props": [
+      {
+        "file": "street-gate.webp",
+        "size": [
+          896,
+          805
+        ],
+        "base": [
+          448.0,
+          805
+        ],
+        "role": "landmark",
+        "displayLongEdge": 551
+      },
+      {
+        "file": "tea-house.webp",
+        "size": [
+          736,
+          880
+        ],
+        "base": [
+          368.0,
+          880
+        ],
+        "role": "filler",
+        "displayLongEdge": 675
+      },
+      {
+        "file": "square-lantern.webp",
+        "size": [
+          253,
+          576
+        ],
+        "base": [
+          126.5,
+          576
+        ],
+        "role": "filler",
+        "displayLongEdge": 296
+      },
+      {
+        "file": "market-stall.webp",
+        "size": [
+          640,
+          463
+        ],
+        "base": [
+          320.0,
+          463
+        ],
+        "role": "border",
+        "displayLongEdge": 429
+      },
+      {
+        "file": "fruit-stall.webp",
+        "size": [
+          640,
+          465
+        ],
+        "base": [
+          320.0,
+          465
+        ],
+        "role": "border",
+        "displayLongEdge": 429
+      },
+      {
+        "file": "wine-jars.webp",
+        "size": [
+          512,
+          433
+        ],
+        "base": [
+          256.0,
+          433
+        ],
+        "role": "filler",
+        "displayLongEdge": 177
+      }
+    ]
+  },
+  "tuyetSon": {
+    "baseColor": "#233446",
+    "props": [
+      {
+        "file": "pass-gate.webp",
+        "size": [
+          832,
+          684
+        ],
+        "base": [
+          416.0,
+          684
+        ],
+        "role": "landmark",
+        "displayLongEdge": 592
+      },
+      {
+        "file": "bent-pine.webp",
+        "size": [
+          733,
+          850
+        ],
+        "base": [
+          366.5,
+          850
+        ],
+        "role": "filler",
+        "displayLongEdge": 560
+      },
+      {
+        "file": "pinnacle.webp",
+        "size": [
+          441,
+          640
+        ],
+        "base": [
+          220.5,
+          640
+        ],
+        "role": "filler",
+        "displayLongEdge": 304
+      },
+      {
+        "file": "slate-west.webp",
+        "size": [
+          576,
+          297
+        ],
+        "base": [
+          288.0,
+          297
+        ],
+        "role": "border",
+        "displayLongEdge": 390
+      },
+      {
+        "file": "slate-east.webp",
+        "size": [
+          576,
+          299
+        ],
+        "base": [
+          288.0,
+          299
+        ],
+        "role": "border",
+        "displayLongEdge": 390
+      },
+      {
+        "file": "frozen-shrub.webp",
+        "size": [
+          512,
+          295
+        ],
+        "base": [
+          256.0,
+          295
+        ],
+        "role": "filler",
+        "displayLongEdge": 213
+      }
+    ]
+  },
+  "maDien": {
+    "baseColor": "#211D2C",
+    "props": [
+      {
+        "file": "mask-gate.webp",
+        "size": [
+          928,
+          781
+        ],
+        "base": [
+          464.0,
+          781
+        ],
+        "role": "landmark",
+        "displayLongEdge": 564
+      },
+      {
+        "file": "mask-pillar.webp",
+        "size": [
+          420,
+          736
+        ],
+        "base": [
+          210.0,
+          736
+        ],
+        "role": "filler",
+        "displayLongEdge": 485
+      },
+      {
+        "file": "censer.webp",
+        "size": [
+          488,
+          512
+        ],
+        "base": [
+          244.0,
+          512
+        ],
+        "role": "filler",
+        "displayLongEdge": 171
+      },
+      {
+        "file": "basalt-rail.webp",
+        "size": [
+          608,
+          328
+        ],
+        "base": [
+          304.0,
+          328
+        ],
+        "role": "border",
+        "displayLongEdge": 411
+      },
+      {
+        "file": "ember-rail.webp",
+        "size": [
+          608,
+          313
+        ],
+        "base": [
+          304.0,
+          313
+        ],
+        "role": "border",
+        "displayLongEdge": 411
+      },
+      {
+        "file": "shattered-mask.webp",
+        "size": [
+          512,
+          421
+        ],
+        "base": [
+          256.0,
+          421
+        ],
+        "role": "filler",
+        "displayLongEdge": 153
+      }
+    ]
+  }
+}

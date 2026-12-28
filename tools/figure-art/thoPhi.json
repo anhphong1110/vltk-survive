@@ -1,0 +1,30 @@
+{
+  "source": "thoPhi-source.webp",
+  "isolate": true,
+  "cell": 256,
+  "scale": 0.33381,
+  "standingHeight": 227,
+  "gameHeight": 95,
+  "frames": [
+    {
+      "box": [
+        66,
+        245,
+        608,
+        854
+      ]
+    },
+    {
+      "box": [
+        769,
+        152,
+        1449,
+        861
+      ]
+    }
+  ],
+  "legacy": [
+    "foes",
+    0
+  ]
+}

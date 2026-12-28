@@ -1,0 +1,279 @@
+{
+  "thietGiac": {
+    "tool": "Copilot image_generation",
+    "generations": 2,
+    "firstPass": {
+      "reference": "tools/figure-art/thietGiac.png",
+      "provenance": "pilot.json",
+      "prompt": "Repaint this approved original boar sprite sheet with just three targeted changes. Replace ALL background and gutters with perfectly flat saturated chroma green #00ff00, not white. Enlarge the cyan cloth to a substantial broad draped folded saddle blanket extending from behind the armor over the upper hindquarters and down over the flank, covering 18% of each boar silhouette. In the third row right pose, keep the back more level and the head lower to transition naturally to the first pose. All eight poses must show four visibly separated legs with four distinct hooves; stagger front legs in the first and both bottom poses. Preserve the exact original subject, painted realism, warm light, consistent amber bamboo armor, paired diamond section silver tusks, dark bristled fur, stout proportions and each distinctive leg phase. Absolutely no white edges, shadow, floor or green light. Portrait, TWO columns by FOUR rows, precisely the original six separate right-facing run poses then gathering and low crouch. Center each fully visible animal at identical scale in each equal panel with ample solid green margin, no borders or labels."
+    },
+    "references": [
+      "tools/figure-art/thietGiac-green.webp"
+    ],
+    "prompt": "Anatomical correction pass on our game art. Preserve EXACTLY this sheet, this flat vivid chroma green background, 2 columns x 4 rows, eight boars. Fix ONLY the legs: each of the eight animals must have exactly TWO rear legs and TWO front legs with FOUR visibly separate hooves. ROW THREE LEFT: DELETE the extra third hind leg so there are only two rear legs. ROW ONE LEFT: clearly separate two outstretched front hooves by showing one foreleg slightly below and behind the other. ROW TWO RIGHT: two bent front knees with two separate front hooves; two bent back legs. ROW FOUR RIGHT: show a second far forefoot planted vertically behind the leading forefoot. Maintain identical scale, all poses, colors, detailed bristly fur, bamboo slats, cyan blanket, two silver tusks, no shadows, no writing and no outline. No change in style, garment, gait or arrangement.",
+    "source": "thietGiac-source.webp",
+    "sha256": "1ead9681063e4cdca1df449bc2d962d539522c6506bab8b86fb0dc211a143bf8",
+    "settings": "thietGiac.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, separate overlapping far legs with same-source painted limb cutouts, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair."
+  },
+  "dangDong": {
+    "tool": "Copilot image_generation",
+    "generations": 3,
+    "references": [
+      "sha256:52640e1620d6cbd6422c42e54289c87248f33bf268bb12a459428f7d59ec2b32"
+    ],
+    "prompt": "Keep exactly these eight lantern creatures and feet positions but shorten the flowing cyan ribbons on the left by a third. Keep the cyan waist stripe and the octagonal bronze lantern body and two wooden legs in each. Last two poses: amber internal light becomes visibly brighter in last pose, bright yellow white center. NO external glow. Background solid vivid green screen RGB(0,255,0) corner to corner. No effects, shadows or floor.",
+    "source": "dangDong-source.webp",
+    "sha256": "708e23cb5b08f57542338f90271b2d7ccca3f69bb5a1e7f9dd1a25666e111bea",
+    "settings": "dangDong.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "originalReferences": [
+      "public/assets/art/stage/foes.png",
+      "public/assets/art/stage/more.png"
+    ],
+    "initialPrompt": "Original wuxia game animation contact sheet. References for realistic illustrative style ONLY. EXACTLY FOUR columns x TWO rows of EIGHT equally sized fully visible right-facing sprites, separated by wide clear margins on SOLID FLAT CHROMA GREEN #00ff00. NO shadows outside silhouettes, ground, effects, outlines, borders, text or green reflections. Detailed aged wood, bronze, silk, warm upper left light. SAME character throughout: squat Vietnamese lantern automaton with glowing vermilion octagonal ribbed lantern as the entire body, three little copper flame-shaped solid finials, closed amber wick, no arms, EXACTLY TWO articulated chunky wooden legs ending in two clogs. Wide flowing bright CYAN silk sash around the middle, long folded cyan ends stream behind, occupying 16% of character, no other blue. True side view. First six panels ordered left to right across rows depict smooth loop with clearly different leg poses: long split stride, downward contact, bent passing with high knee, opposite long split, opposite contact, opposite raised high knee. Final two panels bottom right: bomber stops with feet planted, crouches and swells, then balloons visibly, panels illuminated bright gold from WITHIN, no exterior glow. Maintain construction and scale, each individual centered in its own equal panel with margin."
+  },
+  "tanSu": {
+    "tool": "Copilot image_generation",
+    "generations": 4,
+    "references": [
+      "sha256:a3e4a1bad8f839e21564ce1d0a535ff0d7e67baa3149b47fff55dfec27f92c26"
+    ],
+    "prompt": "Fix ONLY seventh pose, third mage from left on bottom row. Both feet planted in wide stance, he is just starting to raise the red umbrella in his near hand, pulled up to directly above his hat, tilted at about 45 degrees. The next final pose stays stretched overhead. Keep the exact same other seven paintings, same hands and limbs, generous spacing and fully uniform solid RGB(0,255,0) green screen. No ground, shadow, special effects, borders or text.",
+    "source": "tanSu-source.webp",
+    "sha256": "20250c282e713322348694f4c790d2aebe0d50dfc3cc2e8efe85ea35a2411848",
+    "settings": "tanSu.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "originalReferences": [
+      "public/assets/art/stage/foes.png",
+      "public/assets/art/stage/more.png"
+    ],
+    "initialPrompt": "Original wuxia animation sheet in the detailed realistic illustrated painting style of the references, warm top-left highlights, textured fabric, leather, straw. EXACTLY FOUR columns x TWO rows of EIGHT equally scaled full figures side view facing RIGHT, separated with ample margins on absolutely flat CHROMA GREEN #00ff00. No floor, ground shadow, outline, effects, green reflections, letters or panel dividers. One identical character in all poses: slim Vietnamese wandering male umbrella mage in a notched conical straw hat, muted ochre and charcoal split robe, brown boots, wide billowing bright CYAN scarf mantle streaming to left covering 16% of his silhouette, no other blue. In his single near right hand always carry a russet partly OPEN paper umbrella with visible ribs, shaped like a bell with fringes; crooked bamboo shaft. Other empty hand held forward. Run with parasol resting tilted over shoulder toward back. Six clearly different sequential RUN poses across top four and bottom first two: wide leg split, landing bend, high knee pass, opposite full stretch, opposite contact, opposite high knee. Bottom third: stops feet apart and starts raising umbrella. Bottom fourth: plants feet leaning back and raises the open umbrella up and ahead high to cast. Always same face, hat, outfit, umbrella and grip. Fit all hats, weapons and feet INSIDE separate cells."
+  },
+  "monVe": {
+    "tool": "Copilot image_generation",
+    "generations": 2,
+    "references": [
+      "sha256:2f776ccb15950c8723aeb5abcdc0cece7c56169cc0063c11d6a0182f00f5db91"
+    ],
+    "prompt": "Replace ALL background including gradients with a perfectly flat saturated solid GREEN SCREEN RGB(0,255,0). Absolutely no glow, floor, shadows or color spill. Keep every one of the eight painted soldiers and their poses, same shield, hands, cape and armor, fully visible, separated in a four by two grid with solid neon green margins all around. Keep clean fine outlines.",
+    "source": "monVe-source.webp",
+    "sha256": "894b654b4e97f251d63baa975e64f3bd981ca890f7849738ed4cdee2bd0ab947",
+    "settings": "monVe.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "E06. Gate guardian: short helmet, leather and lamellar armor, visible near fist, tall wooden double-boss shield. Draw it inward, then plant behind it."
+  },
+  "thuongBang": {
+    "tool": "Copilot image_generation",
+    "generations": 1,
+    "references": [
+      "sha256:a3e4a1bad8f839e21564ce1d0a535ff0d7e67baa3149b47fff55dfec27f92c26"
+    ],
+    "prompt": "Replace umbrella mage in every cell with a NEW original realistic painted wuxia lancer, but keep this exact vivid solid green screen background RGB(0,255,0), 4x2 layout and six leg animation poses. Tall slim warrior in ivory lamellar armor over navy tunic, black tied hair, two large raised white shoulder plates, broad bright cyan flowing shoulder cape close behind covering 16% of silhouette, no other cyan. His sole weapon: one thick dark shaft with one hollow silver lozenge spearhead (open diamond) aimed forward, wielded in BOTH hands low, tilted up diagonally during six running poses. Last TWO figures bottom right: lean low, first lower spear, then hold spear perfectly horizontal in both hands towards right to charge, weight on back leg. Shorten spear and leave generous green space to fit each entire lancer including spear tip and butt within each individual cell, no overlaps. No floor, shadows or effects.",
+    "source": "thuongBang-source.webp",
+    "sha256": "412f642578d373dc7f01c8656f198f2d7b9c3e65ea0d3c58d3ff0dd27fbe55af",
+    "settings": "thuongBang.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair. Limit tint to cape, excluding adjacent navy wraps and metalwork."
+  },
+  "hanVu": {
+    "tool": "Copilot image_generation",
+    "generations": 2,
+    "references": [
+      "sha256:a3e4a1bad8f839e21564ce1d0a535ff0d7e67baa3149b47fff55dfec27f92c26"
+    ],
+    "prompt": "Replace umbrella mage with a NEW short hunchback snow shaman but retain the identical flat solid vivid green screen background, 4 columns by 2 rows and running animation. Original realistic illustrated wuxia painting, worn textures, warm top left. Same elderly hunched woman each panel in ash gray layered wool clothing and long bright CYAN scarf with two fluttering ends occupying 16% of silhouette, thick round white fur collar, braided white hair. Replace umbrella with a dark wooden crooked staff with ONE hollow silver teardrop head gripped in near right hand, empty left hand reaching. Six distinct dynamic run poses, alternating leg lead, include tucked heel behind and knee bent on each side. Last two cells she stops, lifts the staff to cast, then holds staff high overhead. Full figures, all staff tips and feet fit well inside each cell, ample green gutters. No effects, no outside shadows, solid pure green background.",
+    "source": "hanVu-source.webp",
+    "sha256": "182bfb5b8dd70458afaf484faa626adaeb7f97ac23bee6d71d1d65c7263a037a",
+    "settings": "hanVu.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair."
+  },
+  "hoaBinh": {
+    "tool": "Copilot image_generation",
+    "generations": 6,
+    "references": [
+      "sha256:4487ec72036885a480599c68480e85174d5530ec8a360f500b3d518f064d4e7f"
+    ],
+    "prompt": "Replace ALL background with absolutely flat bright GREEN SCREEN RGB(0,255,0) between all legs and around all edges, corner to corner, remove all shadows or halos outside. Top left animal needs a fourth leg: a second foreleg underneath the extended foreleg. Preserve each painted pose, four visible legs on all 8 beasts, bright cyan saddle textile, shining golden interior in final panel. Two columns four rows identical positions, nothing clipped.",
+    "source": "hoaBinh-source.webp",
+    "sha256": "4c9fee9f5c76e8e3f5f9026736ae8ccba36eab0757a05262cdf57bdd6c021e63",
+    "settings": "hoaBinh.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "E10. Four-legged bronze beast cauldron. Stone feet, neck lid, muzzle vents, two bands, cyan side apron. Compress, then swell and radiate from inside.",
+    "styleGuide": "dangDong (project-generated sheet)"
+  },
+  "voNhan": {
+    "tool": "Copilot image_generation",
+    "generations": 2,
+    "references": [
+      "sha256:471b305b4b2f4186fa14ce295d298ae63b0f0d7ab5b33763634645de63a7c44f"
+    ],
+    "prompt": "Correct only the lower right two poses of the blindfolded stone thrower. Keep the three layered stone plates on the shoulder even with the arm raised, and keep the flowing cyan cape just as wide. In the seventh pose raise the heavy stone ball to chest level and draw it back, in the eighth cock the throwing arm behind the head, do NOT allow the red blindfold ribbons to touch the stone. Keep the other six runs identical, solid vivid green screen background throughout, no shadows or effects, every limb fully in frame.",
+    "source": "voNhan-source.webp",
+    "sha256": "5b196dc17249a4d2c4df776e3d739546140724f12e51df2f35c1b8cf5487b850",
+    "settings": "voNhan.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "E11. Blindfolded, one stone ball in near right hand; three stepped shoulder plates, cyan shoulder cape. Draw ball to chest and pull it back to throw.",
+    "styleGuide": "monVe (project-generated sheet)"
+  },
+  "thachMon": {
+    "tool": "Copilot image_generation",
+    "generations": 4,
+    "references": [
+      "sha256:ad7c6ddae26ac8f5c5106d1fa43b61e0f93307ee5ebab72f17ed3fab0e8f2fa6"
+    ],
+    "prompt": "Keep the exact 8 poses, same deep green screen, details and precise four by two arrangement. Make the CENTER vertical cyan loincloth embroidered panel on each guardian wider, approximately the same width as his head including its stone frame. Keep brown side panels and long dark brown trailing folds unchanged. All eight should have a moderately broad cyan front panel like lower row third figure.",
+    "source": "thachMon-source.webp",
+    "sha256": "e0a0c84336d745f0c853990631a5057ae0ef408fcb97fab5139d301926beb484",
+    "settings": "thachMon.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "E12. Weathered basalt gate statue; small recessed head, huge square stone fists, diamond recesses, cyan apron. Fists touch, then brace as wall.",
+    "styleGuide": "monVe (project-generated sheet)"
+  },
+  "hanBangTruongLao": {
+    "tool": "Copilot image_generation",
+    "generations": 5,
+    "references": [
+      "sha256:8756b34c6f22eb2047f334dca34a77ab469da7009b74052209276fbb5eaee074"
+    ],
+    "prompt": "Tiny cleanup of our original sprite sheet. Remove the small stray sleeve and hand hanging alongside the belt in the bottom right panel ONLY, replace with plain indigo drapery; the lower right elder is raising both hands together to his upright staff as his other hand is hidden behind the flaring raised sleeve. Keep the previous nine poses and ALL other details unchanged. Same 5x2 layout and pure flat green RGB(0,255,0) screen with no external shadows. Fully visible staff tips.",
+    "source": "hanBangTruongLao-source.webp",
+    "sha256": "8c49248452dd2876de33eca118fecb26e2f5866e520c2d89281460c6d5c3573a",
+    "settings": "hanBangTruongLao.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "M20. Silver beard, dark blue robe with double-wave hem and asymmetrical glacier collar, hollow ice drop on dark staff. Point staff forward then raise it vertically.",
+    "styleGuide": "hanVu (project-generated sheet)"
+  },
+  "huyetMaTuongQuan": {
+    "tool": "Copilot image_generation",
+    "generations": 5,
+    "repaints": {
+      "7": {
+        "references": ["tools/figure-art/huyetMaTuongQuan-source.webp"],
+        "initialPrompt": "Paint ONE isolated full-body game sprite, not a grid. Exact same general and equipment from this reference, realistic illustrated wuxia with warm highlights. NEW maximum backswing anticipation keyframe, after the second pose in the bottom row. His FACE still looks to screen RIGHT; DISTRACTINGLY DIFFERENT silhouette: the silver crescent axe blade and spike of his polearm are now FAR out to the LEFT behind his back, pointing upper LEFT, clear in empty space beyond the red cape. Polearm shaft runs on a shallow diagonal from blade at far LEFT down to butt near the warrior’s right hip. Both hands gripping same shaft, his left hand closer to blade, right hand nearer the butt as in reference. Torso twists sharply back toward the LEFT, showing the back of one horned shoulder, head looks over shoulder toward screen RIGHT. He sits very low over deeply bent rear leg on the LEFT, other leg stretched straight out toward the RIGHT, both boots planted. Exaggerate the stored tension before a great horizontal sweep. No blade on right and no vertical weapon. Keep same low dark helmet with knob, dark bronze lamellar armor, golden buffalo horn pauldrons, short torn red cloak, vivid CYAN waist sash panels covering 16%, dark pants, bronze greaves. Entire continuous polearm, both hands, both feet, helmet, and cape fully visible with green margins. Perfectly uniform solid bright green screen RGB(0,255,0) all around, no floor, ground shadow, glow, text or effects.",
+        "finalPassReference": "sha256:ce6d5efbf6e9ce604b09f7b777a6726903c306b07703fc24d17001aff073f949",
+        "prompt": "Adjust this original game sprite. First and most important: replace ALL background with perfectly flat vivid CHROMA GREEN SCREEN RGB(0,255,0) edge to edge. Remove ALL halos and shadows. Keep this silhouette but TWIST his torso even further so we see his BACK and his RED CAPE between shoulders, not his breastplate. Show the back view of armor. Head still facing to screen RIGHT over shoulder, helmet and expression identical. His anatomical LEFT arm must be the one extending toward the axe head at far LEFT, his RIGHT hand closer to shaft butt at belt. Keep the exact same angle of the halberd, spike upper left and butt near belt. Both hands firmly wrapped around shaft. Preserve the same legs, very wide low stance, weight on bent screen-left knee, extended rightward leg and bright cyan hanging waist sash. Fully visible, extra green margin all around.",
+        "source": "huyetMaTuongQuan-7.webp",
+        "sha256": "f133f9ff77262352c282c78459d0f2f0b27bb0da068b162fc9be79fb8b55142a",
+        "processing": "Separate green-screen repaint of windup A's held backswing. Isolate, level soles by rotating 2.4 degrees counterclockwise, key and neutralize sash, match the original scale and waist pivot, and ground the boots at y=365."
+      }
+    },
+    "references": [
+      "sha256:81e7a780a3479066d9fcb6e7b2ff537be9a51e8c33d252959fa07a14771fd061"
+    ],
+    "prompt": "Uniform flat key background replacement: fully solid bright CHROMA GREEN SCREEN RGB 0,255,0. Remove all glows, gradients, marks, ground or shadows outside the silhouettes. Keep all TEN separate full body figures facing right, 5 across x 2 rows, with consistent head size, halberd and armor. Only minor pose changes: lower spear to almost horizontal in bottom second and horizontal in bottom third as shown. Leave generous green margin between figures, no edges cut off.",
+    "source": "huyetMaTuongQuan-source.webp",
+    "sha256": "7feaeaa5a1cc6f4ebe307bc5f0a01f251c0e4adaf6d5315d0b5dcb9c05886077",
+    "settings": "huyetMaTuongQuan.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "M25. Low helmet, buffalo-horn pauldrons, black bronze lamellae with chest vent, short red cloak, cyan waist cloth. Level crescent halberd for sweep; then brace with haft vertical.",
+    "styleGuide": "thuongBang (project-generated sheet)"
+  },
+  "thoPhi": {
+    "tool": "Copilot image_generation",
+    "generations": 2,
+    "references": [
+      "public/assets/art/stage/foes.png row 0"
+    ],
+    "prompt": "Create exactly TWO new full-body figures side by side, one row, in the exact realistic illustrated game style and identity of this reference. Keep the solid bright green background RGB(0,255,0). This exact same Vietnamese topknot bandit, dark headband, worn brown ragged tunic, red sash, leg wraps, same face and curved saber held only in his NEAR right hand. Change the grey scarf to bright cyan and enlarge the streaming scarf into a short mantle covering 16% of him. Both face RIGHT. Left: plant feet into a low crouch and pull saber back at hip. Right: weight back with a wider stance, draw near hand holding raised saber back behind head to prepare a slash, free fist forward. NO actual strike. Two isolated poses ONLY, sword completely inside panel, wide green gutters, absolutely no shadows, effects, labels, lines or halos.",
+    "source": "thoPhi-source.webp",
+    "sha256": "a2667d525913d064cc2cd2da8f975dc30019c5fd86a3da31f9c0f151496251f9",
+    "settings": "thoPhi.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair."
+  },
+  "soi": {
+    "tool": "Copilot image_generation",
+    "generations": 3,
+    "references": [
+      "public/assets/art/stage/foes.png row 1"
+    ],
+    "prompt": "Two poses of this exact same original wolf, same pose arrangement, scale and side view as here, on this perfectly solid vivid green RGB(0,255,0). Modestly increase the thickness of the cyan scarf tails where they stream back, by about one third. Keep the triangular collar itself the same size. No effects, no shadows. Keep all four feet showing.",
+    "source": "soi-source.webp",
+    "sha256": "f6bda8ffd20630010350c77afdf599a66dfbfaa8820549dfe70dcbd088e3ad4e",
+    "settings": "soi.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "Wolf gathers hind legs then coils to pounce with forefeet extended. Same collar, fur and tail as stage row.",
+    "finalPassReference": "sha256:c63ed41d73912ae3ad83be3224e8c1746e07fa1eea68a03ef0afb63b467691c1"
+  },
+  "cungThu": {
+    "tool": "Copilot image_generation",
+    "generations": 2,
+    "references": [
+      "public/assets/art/stage/foes.png row 2"
+    ],
+    "prompt": "Keep perfectly flat bright chroma green screen, but replace six runs with only TWO side by side fully visible standing poses of this exact same original painted Vietnamese archer facing right. Same face, topknot, brown sleeveless tunic, bracers, boots, quiver of arrows on back. Enlarge grey waist cloth into flowing bright CYAN scarf sash trailing behind over left hip, 16% of silhouette. Left hand holds ONE brown recurve bow in front at right, right hand draws string. Pose one feet planted apart starting to raise and draw bow; second braced at FULL draw, grip extended right, taut string to cheek and one nocked arrow level aiming to right. Entire bow tips and feet inside each figure’s separate half. Uniform scale. No effects or shadows, writing or borders. Two figures in ONE row only.",
+    "source": "cungThu-source.webp",
+    "sha256": "0679b6b6f5cf7eea33a5d99b2b615811dbf7a63c3503496534d7fee0964fdd95",
+    "settings": "cungThu.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair."
+  },
+  "traiChu": {
+    "tool": "Copilot image_generation",
+    "generations": 2,
+    "references": [
+      "public/assets/art/stage/foes.png row 3"
+    ],
+    "prompt": "Replace background with uniform flat bright pure green screen RGB(0,255,0). No halos, shadows or effects. Correct the top right axe: axe head on RIGHT, blade down as in first pose, but with axe lower and torso crouched. Keep both hands on shaft and same grip. Enlarge cyan sash into a broad folded apron occupying 16 percent. Otherwise exactly these four separate fully visible poses.",
+    "source": "traiChu-source.webp",
+    "sha256": "4971c28619aef69e44c35bb0f5cbe989a52f8d44434d4b7b5e0819938cc76b83",
+    "settings": "traiChu.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "Fur-shouldered bandit chief drops into a wide axe sweep, then lifts axe overhead in both hands.",
+    "finalPassReference": "sha256:fb10743382215529731e6828fd809154c79916447140aad656d98808112f49e5"
+  },
+  "hoaDangNuong": {
+    "tool": "Copilot image_generation",
+    "generations": 2,
+    "references": [
+      "public/assets/art/stage/more.png row 3"
+    ],
+    "prompt": "Replace background with uniform vivid flat GREEN SCREEN RGB(0,255,0). Remove all glow or effects outside the figures. Keep exact four separate poses, red embroidered gown and flowing turquoise silk scarf, same face and hands, one red lantern per person as shown. Plant both boots firmly on the ground instead of running. Broad green margins.",
+    "source": "hoaDangNuong-source.webp",
+    "sha256": "3ff7c157e6d62e7a62acd82973b6bb0135afddf09c465d78fca421b524068e88",
+    "settings": "hoaDangNuong.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "Red and gold embroidered dress. One red lantern held low then lifted above face, opposite sleeve extending outward.",
+    "finalPassReference": "sha256:5acc09d7bb951eed964f38edc2b566f32d3f36303cd99f2b3a74cd142e668d3c"
+  },
+  "songSu0": {
+    "tool": "Copilot image_generation",
+    "generations": 3,
+    "references": [
+      "public/assets/art/stage/more.png row 4"
+    ],
+    "prompt": "Keep the exact bald warrior and these four poses and sword positions on this exact flat green screen backdrop. Shorten the cyan cape to HALF its length, reaching only a little past the elbow rather than beyond it. Keep all of his original fur and armor, blade and proportions. No shadows.",
+    "source": "songSu0-source.webp",
+    "sha256": "3eb374be3fb51c76bc21171527f7d19403e70493c888bd21e11fca16a791166b",
+    "settings": "songSu0.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "Bald bearded older brother with near-hand broad saber, fur and leather shoulders. Lower body to rush, then lift sword high.",
+    "finalPassReference": "sha256:fdf673124caf570d10325bac91f576597a7755fc2dda82d967073ab822e528ee"
+  },
+  "songSu1": {
+    "tool": "Copilot image_generation",
+    "generations": 5,
+    "references": [
+      "public/assets/art/stage/more.png row 5"
+    ],
+    "prompt": "Replace the entire background with strictly flat saturated chroma key green RGB(0,255,0) with no shadows, halos, gradients, or ground. Keep the four figures entirely unchanged, same arms, hands, same poses, same weapons, same cyan cloak.",
+    "source": "songSu1-source.webp",
+    "sha256": "156e33e7582df684ad91c8dcbd5f281bfb01c1646ec577a77356f3c97fe9ca10",
+    "settings": "songSu1.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "Silver ponytail, white and gold split coat, narrow saber held in far hand. Lean into a low thrust then turn blade vertically for second attack.",
+    "finalPassReference": "sha256:35320e04a7fafe916455e65339eeb790bb23d1d8a898d16b533276ffb5eebd1f"
+  },
+  "voDienTongSu": {
+    "tool": "Copilot image_generation",
+    "generations": 2,
+    "references": [
+      "public/assets/art/stage/more.png row 6"
+    ],
+    "prompt": "Replace entire backdrop with perfectly uniform bright GREEN SCREEN RGB(0,255,0), absolutely no light effects or gradients. Preserve exactly these four poses and crisp silhouettes. Slightly wider flowing cyan sash and ribbons.",
+    "source": "voDienTongSu-source.webp",
+    "sha256": "77c84a9d2c6f80a9407d0714b204c5bc2c67ef4f923428671d09907b45471ff2",
+    "settings": "voDienTongSu.json",
+    "processing": "Lossless source archive; unmix green, key cyan cloth to neutral and white alpha, slice, align, resize, encode lossy WebP with lossless alpha, validate decoded pair.",
+    "subject": "Blank mask, black and gold robe, trailing black hair. Gather palms, press one forward, spread sleeves then raise both palms overhead.",
+    "finalPassReference": "sha256:0d4eb7189aa435616d041542d936819be911d6644b86f50948cb55d3820d9be6"
+  }
+}

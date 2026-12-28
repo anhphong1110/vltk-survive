@@ -1,0 +1,134 @@
+{
+  "generator": "Copilot image_generation; original PNG plates in originals/. Reference paths relative to public/assets/art/stage/.",
+  "rebuild": "From repo root: uv run --with pillow --with numpy python tools/zone-art/export.py [zone ...]; check independently with the same command replacing export.py with validate.py.",
+  "layout": "Terrain bounds are [floor bottom exclusive, strip top]. Object cell order: gate, tall prop, small prop, bank A, bank B, ground cover. Each prop gives its basename, exported long edge in pixels and preview long edge at 190 px human height. Size and base are pixel [width,height] and [x,y] from top left, measured on image edges.",
+  "zones": {
+    "trucLam": {
+      "reference": "day.webp",
+      "terrain": {
+        "sha256": "b929e035b68394fa944cd138f8ac342b5ed2921b46871431c5b72cd19651079a",
+        "prompt": "Make an original painted environment texture sheet, landscape orientation, for a slanted top-down realistic wuxia action game. Match the reference's delicate painterly detail, weathered surfaces, aged mossy stone and bamboo grove mood, NOT its composition or strong lighting. Full bleed two texture samples stacked, no frames, no margins, no labels. UPPER 75 percent of the picture is entirely a seamless flat ground tile: quiet moss green and warm olive compacted soil in soft deep jade shade with many subtle partly buried weathered small flat ancient flagstones irregularly laid along shallow diagonals, broken hints of fallen narrow bamboo leaves, fine dry brush marks. Dense uniform scale of detail, as if the tile were 15 meters wide and 15 meters deep in world space viewed from a 44-degree elevated orthographic camera. No large distinct shapes. Same even subdued low contrast and same texture everywhere all the way to all four edges, seamless repeat both axes. NO patches of sunlight, shadows, highlights, paths, bright leaves, lines, cracks, puddles, plants growing upright, objects, sky, characters, vignette or focal point. LOWER 25 percent is a separate full-width horizontal repeatable ground strip of lush shadowy bamboo undergrowth, a thick carpet of fern fronds, mossy pebbles, slender olive and dark green bamboo leaves and damp roots, viewed from same camera. Grass and sparse leaf litter along top of this strip, dark dense green foliage below. No tree trunks. Hard horizontal division between samples. Traditional hand-painted natural realism, not cartoon or vector."
+      },
+      "objects": {
+        "sha256": "951709032ff283e8b475e3dbdb7c43d54891ee357326b33e4c09c38b78d0b0fb",
+        "prompt": "Create an original landscape sprite atlas of SIX isolated environment objects for a realistic painterly Chinese wuxia game, in exactly 3 columns by 2 rows with wide gaps, no borders, labels or text. Background uniform SOLID CHROMA MAGENTA #FF00FF for keying. NO floor, no background details, NO shadows under the objects, no reflections or colored spill. Match the reference's sophisticated fine brushwork, natural colors, deep jade shade, mossy stone texture and soft warm dawn light from upper left. NOT cartoon, no outlines. Each asset complete and uncropped, with clean edges and padding on all sides, each centered in its own cell, absolutely no contact between them. Slanted top-down camera looking down 38 degrees, orthographic, front-facing with visible top surfaces. TOP LEFT: wide landmark gateway made from weathered green bamboo bundles, chunky hemp rope lashings, one end of overhead beam broken at an angle, broad open rectangle of plain magenta negative space below the beam between pillars. TOP MIDDLE: tight tall cluster of three straight green bamboo stems of different heights, lit joints, two dense sprays of long pointed green leaves, mossy roots. TOP RIGHT: ancient carved stone garden lantern like reference with pagoda cap and worn moss, unlit. BOTTOM LEFT: a wide low rectangular section of two ledges of flattened creek rocks with rich smooth moss, flat squared ends, for lining up side by side into a continuous low bank. BOTTOM MIDDLE: another matching wide low rectangular two-tier section of the same stone bank with more ferns and smaller granite rocks, same height and flat ends. BOTTOM RIGHT: a compact lush tuft of shaded jade and olive ferns with a fallen hollow cut bamboo stem. No people or other objects."
+      },
+      "baseColor": "#1B302D",
+      "bounds": [668, 680],
+      "grid": [560, 1130, 515],
+      "floorColor": [91, 96, 72],
+      "contrast": 9,
+      "props": [
+        ["bamboo-gate", 832, 618],
+        ["bamboo", 800, 635],
+        ["stone-lantern", 512, 195],
+        ["creek-bank", 576, 388],
+        ["fern-bank", 576, 388],
+        ["fallen-bamboo", 512, 212]
+      ]
+    },
+    "trucLamDem": {
+      "reference": "night.webp",
+      "terrain": {
+        "firstInput": "originals/trucLam-terrain.png",
+        "sha256": "f0fa86bd2dcab4c923bb1373c0225e6525e6489ffca5101027b06e5e1ff430da",
+        "prompt": "Repaint the first landscape texture sheet for rainy night in a realistic painterly wuxia game. Preserve its exact layout, scale and perspective. Use second reference for deep indigo-blue moonlit palette only. Top 72% full bleed uniform texture of damp rain-soaked mossy flagstones embedded in blue-black soil with a few thin bamboo leaves, delicate stippled texture of wet rock, soft diffuse moonlight. No reflections, no bright spots, no streaks, no rain lines, no puddles, no objects or patches of light. Dark and matte overall. Even brightness, same detail everywhere, seamless repeating horizontally and vertically. Bottom 28% separate edge-to-edge strip of dense blue-green damp undergrowth, wet ferns, pebbles and tangled bamboo roots. No lights, no lanterns. Both samples meet at a hard edge, no frame or margins, no labels."
+      },
+      "objects": {
+        "firstInput": "originals/trucLam-objects.png",
+        "sha256": "0bff33327da6743e1e29be320974aebebccb0dd9dcc130e97fab695297cb9f1d",
+        "prompt": "Repaint the FIRST landscape sprite atlas as a rainy night version. Preserve all six separate cutouts, same scale, same placement in 3 columns by 2 rows, same silhouettes, generous transparent gaps. Output on true transparent background, no shadows underneath, no floor. Use SECOND reference only for lighting: moonlit ink-blue wet surfaces, cool silver-blue edge lighting from upper left on soaked bamboo and moss and ferns, deep blue-green leaves. Light a warm amber flame inside the small stone lantern on the top right, lighting its carved stone panels from within. All other objects unlit. Realistic painted fine brushwork. No rain lines, no particles, no white background, no borders, no labels."
+      },
+      "baseColor": "#10202D",
+      "bounds": [668, 680],
+      "grid": [560, 1130, 515],
+      "floorColor": [43, 65, 87],
+      "contrast": 7,
+      "props": [
+        ["bamboo-gate", 832, 618],
+        ["bamboo", 800, 635],
+        ["stone-lantern", 512, 195],
+        ["creek-bank", 576, 388],
+        ["fern-bank", 576, 388],
+        ["fallen-bamboo", 512, 212]
+      ]
+    },
+    "coTran": {
+      "reference": "town.webp",
+      "terrain": {
+        "sha256": "be07b26df2d3e1acb9075ff94e3d71c1f8370bdec01df0c54edbf8e22c74620f",
+        "prompt": "Original landscape game texture sheet of two full-bleed stacked samples. Match the painterly realism, fine brushwork and aged street in the reference but not the bright reflections. Slanted top-down orthographic projection looking down 44 degrees. UPPER 72 percent: nothing but the flat street at night in an ancient Chinese town, uniform staggered rectangular paving stones laid along shallow diagonals, gently worn edges, broken faint grout, muted violet-brown and bruised umber palette, damp and completely matte. About 18 stones across. Very subtle low contrast and constant scale, even diffuse dim light everywhere. Tileable on both axes. NO lights, shadows, highlights, cracks, puddles, scattered objects, buildings, borders, people or vignetting. LOWER 28 percent: separate horizontal edge-to-edge kerb texture strip repeating left to right. Along top of strip one continuous row of aged bevelled granite kerbstones, then a narrow dark stone gutter and the darker plum cobbles outside the road dusted with a few old autumn leaves under soft amber light. Hard horizontal division between the two samples, no text, no margins."
+      },
+      "objects": {
+        "sha256": "759e80d45676ceb83e17f3e36840d5b06a6ccce25d9a3fa28c9a3293d8f97e70",
+        "prompt": "Original landscape sprite atlas, 3 equal columns by 2 rows. SIX isolated fully visible game environment props separated by generous transparent gaps, transparent background, no floor or ground shadows, no labels, no outlines. Match realistic finely painted ancient Chinese night market in reference, cool violet moonlight from upper left and local amber lanternlight. Front view, slanted orthographic camera looking down 35 degrees, visible roof tops, horizontal facades. Top left: wide street gate, two stout timber columns, layered dark tiled roof with upturned eaves, hanging lantern hooks, central blank wooden plaque, wide clear transparent opening. Top middle: tall narrow two-storey historic dark timber shopfront, lattice windows and curved tiled eaves, warm lantern within. Top right: square brick-red lantern with thick ribs and amber centre, no tassel, suspended from a curved wooden arm on a sturdy upright freestanding post with stone foot. Bottom left: wide low market stall with sagging ochre canvas canopy and simple wooden empty counter, chunky pegs, dark open bay, squared ends for lining up. Bottom middle: matching same size and shape stall with faded wine awning and baskets of produce. Bottom right: compact cluster of wicker baskets and covered ceramic wine jars. Every object centered, large and complete in own cell with empty margin all around. No people, scenery, writing, white background or grids."
+      },
+      "baseColor": "#291E2B",
+      "bounds": [626, 605],
+      "sampleWidth": 1261,
+      "grid": [566, 1100, 547],
+      "slopes": {"market-stall": 0.14, "fruit-stall": 0.14},
+      "floorColor": [96, 84, 91],
+      "contrast": 6,
+      "props": [
+        ["street-gate", 896, 551],
+        ["tea-house", 880, 675],
+        ["square-lantern", 576, 296],
+        ["market-stall", 640, 429],
+        ["fruit-stall", 640, 429],
+        ["wine-jars", 512, 177]
+      ]
+    },
+    "tuyetSon": {
+      "reference": "snow.webp",
+      "terrain": {
+        "sha256": "e9b76bdef4d4618f28a620ac1f54b7235dc09396a1206b4dec16beb3002ae7ee",
+        "prompt": "Original landscape texture atlas of TWO stacked full bleed samples for a realistic painted ancient Chinese alpine pass. Match the fine weathering and chilly diffuse silver-blue palette of the reference, slanted orthographic camera looking down 44 degrees. Top 72 percent of image is ONLY flat uniform matte blue-grey ice with subtle partially submerged slate flagstones, triangular bevels, sparse fine dusty blue windblown snow, very low contrast and subdued detail, about 14 stones across. Evenly lit across frame, same detail all the way to edges, seamless repeat both axes. NO white patches, cracks, streaks, puddles, reflections, bright highlights, shadows, fog, objects, trees, people or vignette. Bottom 28 percent is an independent horizontal strip of snowbank: small blue piles of powder snow deepening into thick drifts of light blue snow piled over dark jagged slate scree, seamless left to right, edge to edge. Hard horizontal division between samples; no text or frames."
+      },
+      "objects": {
+        "sha256": "2847e25090a854d8658289ec3cd2e1e9340ee4b122e3b4e420bf3f66ba4d0813",
+        "prompt": "Original landscape sprite atlas of SIX separate game environment cutouts arranged in exactly 3 equal columns by 2 rows. SOLID FLAT CHROMA MAGENTA #FF00FF background, no spill, no halos. No floor or cast shadows. Realistic fine painterly ancient Chinese mountain pass assets like the reference; cold blue-grey palette, diffuse silver light from upper left. Slanted orthographic camera looking down 35 degrees. Front-facing. Every object complete, centered and uncropped with generous clear margins. TOP LEFT: imposing natural mountain gate of two jagged inward leaning dark stone pinnacles with snow capped peaks, connected overhead by ancient rough hewn stone lintel, stepped broad feet, wide rectangular open passage underneath with plain magenta visible inside. TOP MIDDLE: tall three-tier pine with a crooked black broken trunk and thick dense branches capped with blue snow. TOP RIGHT: slender jagged slate pinnacle with snow covered tip and stepped stone base. BOTTOM LEFT and BOTTOM MIDDLE: two different matching sections of low wide rocky embankment, leaning slate slabs with long bevelled snow caps, flat bottoms and squared ends that can line up side by side into a continuous bank. BOTTOM RIGHT: small clustered snow-laden alpine shrub cradling one fallen branch. No extra objects, no text, no outlines, no people, no falling snow."
+      },
+      "baseColor": "#233446",
+      "bounds": [669, 708],
+      "sampleWidth": 1151,
+      "grid": [608, 1130, 555, 556, 1122],
+      "floorColor": [67, 91, 114],
+      "contrast": 6,
+      "props": [
+        ["pass-gate", 832, 592],
+        ["bent-pine", 850, 560],
+        ["pinnacle", 640, 304],
+        ["slate-west", 576, 390],
+        ["slate-east", 576, 390],
+        ["frozen-shrub", 512, 213]
+      ]
+    },
+    "maDien": {
+      "reference": null,
+      "terrain": {
+        "sha256": "c0d686978d0ea0be9a5e3db03c903c5db54c9efe788c2dd251c028b685db9960",
+        "prompt": "Original landscape game texture atlas of two stacked samples for a dark Chinese wuxia demon temple, fine painted natural realism with tactile dry brush texture and subtle weathered edges. Slanted top-down orthographic camera looking down 44 degrees. TOP 72 percent covers full width and shows ONLY a seamless repeating dark matte charcoal basalt floor. Very muted dusky violet-black neutral palette, large irregular basalt slabs with worn edges, short dark grooves, subtle brushy granular mineral texture, roughly 10 slabs across, even low contrast constant detail, same dim light everywhere. NO glow, no red, no bright cracks, no lines or markings, highlights, objects, shadows or vignette anywhere in the upper floor sample. BOTTOM 28 percent is a completely separate horizontal edge-to-edge border strip: low dark basalt ledge at the upper edge of strip, then a wide molten trench with large irregular black scales of cooling rock floating over dimly incandescent burnt orange and copper-red lava. No sparks, flames, dots or lightning shapes. Trench repeats seamlessly left to right. Hard division between samples with absolutely NO light spill from the bottom strip onto the floor. No frames, people or text."
+      },
+      "objects": {
+        "sha256": "c5985747a062bd01f6282df49d765bcc4f65a7e1c1137e9e2e3b6c7ac79f58bf",
+        "prompt": "Original landscape sprite atlas for an ancient Chinese wuxia demon temple. Exactly SIX isolated props in 3 columns by 2 rows, full cutouts centered separately with wide gaps. Transparent background, no ground shadows, no floor, no labels or outlines, no people. Fine realistic hand-painted game art, chiseled basalt and weathered bronze textures. Deep charcoal violet stone with subdued ember-copper light inside recesses, cool silver light from upper left, no detached glow. Elevated slanted orthographic front view looking down 35 degrees, visible top surfaces. TOP LEFT: massive imposing symmetrical dark rectangular temple gateway with stepped lintel, smooth hollow eyeless bronze funerary mask on lintel between thick stepped stone wings, five unlit incised grooves, copper fittings, broad empty open passage with transparent background. TOP MIDDLE: single squat monumental square black basalt pillar with stepped shoulders, mask-shaped recess and flat pedestal. TOP RIGHT: ancient squat bronze incense burner on carved short legs, glowing coals, no flames or smoke. BOTTOM LEFT and BOTTOM MIDDLE: two different matching sections of low broad basalt balustrade with squared ends for joining in a straight continuous row, heavy top rails, chunky repeating chiseled stone posts, deep niches with a faint smoldering copper core, equal height and width, no loose fire. BOTTOM RIGHT: small heap of broken carved basalt blocks and a cracked patinated bronze mask. Keep entire silhouettes inside each cell, with empty margins all around. No white background, writing or particle effects."
+      },
+      "baseColor": "#211D2C",
+      "bounds": [737, 705],
+      "sampleWidth": 1490,
+      "grid": [640, 1030, 602, 531, 1088],
+      "slopes": {"mask-gate": -0.162, "basalt-rail": 0.158, "ember-rail": 0.154},
+      "floorColor": [73, 69, 88],
+      "contrast": 4.5,
+      "props": [
+        ["mask-gate", 928, 564],
+        ["mask-pillar", 736, 485],
+        ["censer", 512, 171],
+        ["basalt-rail", 608, 411],
+        ["ember-rail", 608, 411],
+        ["shattered-mask", 512, 153]
+      ]
+    }
+  }
+}
