@@ -189,12 +189,12 @@ describe('damage numbers', () => {
     expect(texts(numbers)).toEqual(['+1'])
   })
 
-  test('a number rises sixty su, fades and leaves after half a second', () => {
+  test('a number rises thirty su, fades and leaves after half a second', () => {
     const numbers = createDamageNumbers()
     numbers.add(hit(1, 10), world, 1000)
     const start = numbers.at(1000)[0]!.y
-    expect(numbers.at(1250)[0]).toMatchObject({ y: start - 30, alpha: 1 })
-    expect(numbers.at(1375)[0]).toMatchObject({ y: start - 45, alpha: 0.5 })
+    expect(numbers.at(1250)[0]).toMatchObject({ y: start - 15, alpha: 1 })
+    expect(numbers.at(1375)[0]).toMatchObject({ y: start - 22.5, alpha: 0.5 })
     expect(numbers.at(1499)).toHaveLength(1)
     expect(numbers.at(1500)).toEqual([])
   })

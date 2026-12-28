@@ -25,7 +25,7 @@ export interface DamageNumbers {
 
 export const MAX_NUMBERS = 40
 const LIFE_MS = 500
-const RISE_SU = 60
+const RISE_SU = 30
 const HEAD_GAP_SU = 14
 const CRITICAL_SCALE = 1.4
 const ORDINARY_FOE_HEIGHT_SU = foeArt('enemy:cuocPhi', 'tho').heightSu
