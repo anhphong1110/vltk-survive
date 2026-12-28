@@ -49,7 +49,7 @@ function drawHostile(layers: BattleLayers, shots: ProjectileBuffer, slot: number
   const y = groundY - HOSTILE_FLIGHT_SU
   const angle = stageAngleOfGround(shots.facingRadians[slot]!)
   layers.shadows.draw('disc', x, groundY, size * 2.4, size * 2.4 * DEPTH_SCALE, SHADOW_COLOR, 0.4)
-  layers.projectiles.draw('diamond', x, y, size * 4.2, size * 2.8, INK, 1, angle)
-  layers.projectiles.draw('diamond', x, y, size * 3.4, size * 2, HOSTILE_COLOR, 1, angle)
-  layers.projectiles.draw('disc', x, y, size, size, ELEMENT_TINTS[shots.elementIndex[slot]!]!)
+  layers.hostileShots.draw('diamond', x, y, size * 4.2, size * 2.8, INK, 1, angle)
+  layers.hostileShots.draw('diamond', x, y, size * 3.4, size * 2, HOSTILE_COLOR, 1, angle)
+  layers.hostileShots.draw('disc', x, y, size, size, ELEMENT_TINTS[shots.elementIndex[slot]!]!)
 }

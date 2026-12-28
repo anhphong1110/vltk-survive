@@ -4,7 +4,7 @@ import type { BattleRenderer, HeroBuild } from '../shell/battleRenderer.ts'
 import { PerfMonitor } from '../shell/perfMonitor.ts'
 import { createBattleFrameBudget } from './battleFrameBudget.ts'
 import { createDamageNumbers, type NumberSettings } from './draw/damageNumbers.ts'
-import { drawFields } from './draw/fields.ts'
+import { drawFields, hostileFieldBounds } from './draw/fields.ts'
 import { drawFigures } from './draw/figures.ts'
 import { drawGround } from './draw/ground.ts'
 import { createHeroAnimator } from './draw/heroAnimator.ts'
@@ -82,7 +82,7 @@ export function createPhaserBattleRenderer(
     const lean = lowQuality || budget.lean
     const calm = reducedMotion || lowQuality
     drawGround(layers, world, world.elapsedSeconds, lean, camera.stageView, host.art)
-    const warnings = drawTelegraphs(layers, world.telegraphs)
+    const warnings = [...drawTelegraphs(layers, world.telegraphs), ...hostileFieldBounds(world)]
     const drawn = drawSkillEntities(layers, {
       world,
       build,

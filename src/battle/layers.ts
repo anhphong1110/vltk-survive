@@ -19,6 +19,7 @@ export const LAYER_ORDER = [
   'projectiles',
   'air',
   'airGlow',
+  'hostileShots',
   'weather',
   'status',
 ] as const

@@ -1,9 +1,9 @@
 import { ELEMENT_COLORS } from '../../art/palette.ts'
 import { ELEMENTS } from '../../contracts/elements.ts'
 import type { EffectKindId, WorldSnapshot } from '../../contracts/snapshot.ts'
-import { toStage } from '../../shell/groundProjection.ts'
+import { DEPTH_SCALE, toStage } from '../../shell/groundProjection.ts'
 import { fieldKey } from '../effects/skillEntities.ts'
-import { shapePatches } from '../geometry/telegraphShape.ts'
+import { shapePatches, type Bounds } from '../geometry/telegraphShape.ts'
 import type { BattleLayers, Painter } from '../layers.ts'
 import { HOSTILE_COLOR, INK } from './palette.ts'
 
@@ -16,6 +16,22 @@ const HAZARD_COLORS: Partial<Record<EffectKindId, number>> = {
   'hazard:stake': 0xb08d57,
   'hazard:fire': 0xff6a1f,
   'hazard:ice': 0x9fe4ff,
+}
+
+export function hostileFieldBounds({ fields }: Readonly<WorldSnapshot>): Bounds[] {
+  return Array.from({ length: fields.count }, (_, slot) => slot)
+    .filter((slot) => fields.hostile[slot] !== 0)
+    .map((slot) => {
+      const x = fields.x[slot]!
+      const z = fields.z[slot]!
+      const radius = fields.radius[slot]!
+      return {
+        left: x - radius,
+        right: x + radius,
+        top: (z - radius) * DEPTH_SCALE,
+        bottom: (z + radius) * DEPTH_SCALE,
+      }
+    })
 }
 
 export function drawFields(layers: BattleLayers, world: Readonly<WorldSnapshot>, skip?: ReadonlySet<number>): void {

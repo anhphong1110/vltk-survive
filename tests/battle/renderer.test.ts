@@ -142,6 +142,24 @@ describe('battle renderer', () => {
     expect(drawn('air')).toEqual([])
   })
 
+  test.each([
+    ['hostile', 1, 'airUnderWarnings', 'air'],
+    ['friendly', 0, 'air', 'airUnderWarnings'],
+  ] as const)('draws bright effects on the right side of a %s field', (_, hostile, used, unused) => {
+    const renderer = createRenderer()
+    const world = createWorldSnapshot()
+    world.effectKinds = ['hazard:fire']
+    world.fields.count = 1
+    world.fields.radius[0] = 400
+    world.fields.hostile[0] = hostile
+    show(renderer, world, thunder(0))
+
+    const drawn = render(renderer, world)
+
+    expect(drawn(used)).not.toEqual([])
+    expect(drawn(unused)).toEqual([])
+  })
+
   test('braces the hero while the thunder guard has time left', () => {
     const renderer = createRenderer()
     const world = createWorldSnapshot()

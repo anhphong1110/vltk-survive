@@ -6,7 +6,7 @@ import type { Bounds } from '../geometry/telegraphShape.ts'
 import type { BattleLayers } from '../layers.ts'
 import { paintBattleClip, type Clip } from './clips.ts'
 import { drawCue } from './cueLooks.ts'
-import { CALM_LIFE_MS, type BattleEffect } from './effectTypes.ts'
+import { CALM_LIFE_MS, type BattleEffect, type CueLook } from './effectTypes.ts'
 import { isSheetClip } from './sheetClips.ts'
 
 const MAX_EFFECTS = 140
@@ -41,6 +41,10 @@ interface Playing {
 
 const isExtra = ({ effect }: Playing) => effect.kind === 'clip' && effect.clip.extra === true
 
+const DANGER_LOOKS: ReadonlySet<CueLook> = new Set(['swap', 'heroHit'])
+
+const warnsOfDanger = ({ effect }: Playing) => effect.kind === 'cue' && DANGER_LOOKS.has(effect.look)
+
 const channelOf = (effect: BattleEffect) => (effect.kind === 'clip' ? effect.clip.channel : undefined)
 
 function latestPerChannel(playing: Playing[]): Playing[] {
@@ -59,7 +63,8 @@ function withinCap(playing: Playing[]): Playing[] {
   const spare = new Set(playing.filter(isExtra).slice(0, playing.length - MAX_EFFECTS))
   const kept = playing.filter((item) => !spare.has(item))
   const passing = kept.filter((item) => channelOf(item.effect) === undefined)
-  const evicted = new Set(passing.slice(0, Math.max(0, kept.length - MAX_EFFECTS)))
+  const dangerLast = [...passing.filter((item) => !warnsOfDanger(item)), ...passing.filter(warnsOfDanger)]
+  const evicted = new Set(dangerLast.slice(0, Math.max(0, kept.length - MAX_EFFECTS)))
   return kept.filter((item) => !evicted.has(item))
 }
 

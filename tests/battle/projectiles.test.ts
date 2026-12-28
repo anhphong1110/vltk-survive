@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { drawProjectiles } from '../../src/battle/draw/projectiles.ts'
+import { LAYER_ORDER, type LayerName } from '../../src/battle/layers.ts'
 import { ELEMENTS } from '../../src/contracts/elements.ts'
 import { createWorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { DEPTH_SCALE, stageAngleOfGround } from '../../src/shell/groundProjection.ts'
@@ -39,13 +40,27 @@ const INK = 0x14110f
 type Shape = Extract<Drawn, { kind: 'shape' }>
 
 const shapes = (drawn: readonly Drawn[]) => drawn.filter((item): item is Shape => item.kind === 'shape')
+const flying = (shot: Shot, alpha = 1) =>
+  shapes(paint(shot, alpha).drawn(shot.hostile ? 'hostileShots' : 'projectiles'))
 const bodyColour = (shot: Shot) =>
-  shapes(paint(shot).drawn('projectiles'))
+  flying(shot)
     .filter((item) => item.color !== INK)
     .sort((a, b) => b.width * b.height - a.width * a.height)[0]!.color
-const head = (shot: Shot, alpha = 1) => shapes(paint(shot, alpha).drawn('projectiles')).find((item) => item.shape === 'diamond')!
+const head = (shot: Shot, alpha = 1) => flying(shot, alpha).find((item) => item.shape === 'diamond')!
 
 describe('projectiles', () => {
+  test('draws hostile shots above every effect of ours, leaving the hero’s shots where they were', () => {
+    const at = (name: LayerName) => LAYER_ORDER.indexOf(name)
+
+    expect(paint({ hostile: true }).drawn('hostileShots')).not.toEqual([])
+    expect(paint({ hostile: true }).drawn('projectiles')).toEqual([])
+    expect(paint({}).drawn('projectiles')).not.toEqual([])
+    expect(paint({}).drawn('hostileShots')).toEqual([])
+    for (const ours of ['figures', 'projectiles', 'air', 'airGlow'] as const) {
+      expect(at('hostileShots'), ours).toBeGreaterThan(at(ours))
+    }
+  })
+
   test('does not draw a passive carrier with no radius', () => {
     const recorded = paint({ passive: true, radius: 0 })
 

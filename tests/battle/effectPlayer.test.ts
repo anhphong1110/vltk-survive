@@ -94,6 +94,25 @@ describe('effect player', () => {
     expect(sprites.filter(({ key }) => key === BOOKS.burst.key).length).toBeGreaterThanOrEqual(100)
   })
 
+  const dangerCue = (look: 'swap' | 'heroHit'): BattleEffect =>
+    ({ kind: 'cue', look, area: { x: 0, z: 0, radius: 90 }, element: 'hoa', lifeMs: 1600 })
+
+  test.each(['swap', 'heroHit'] as const)('keeps the %s cue through a flood of clips', (look) => {
+    const player = createEffectPlayer()
+    player.add([dangerCue(look)], 0)
+    player.add(Array.from({ length: 200 }, () => clip({ book: BOOKS.burst })), 0)
+
+    expect(player.size).toBe(140)
+    expect(drawOnce(player, { nowMs: 10 })('groundEffects')).not.toEqual([])
+  })
+
+  test('holds no more than 140 even when every effect is a danger cue', () => {
+    const player = createEffectPlayer()
+    player.add(Array.from({ length: 150 }, () => dangerCue('heroHit')), 0)
+
+    expect(player.size).toBe(140)
+  })
+
   test('ends everything within 250 ms and never glows with reduced motion', () => {
     const player = createEffectPlayer()
     player.add([clip({ life: 2, glow: 0.8 }), clip({ life: 2, delay: 0.5 })], 0)
