@@ -1,4 +1,7 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
+import { filesOf } from '../../src/art/artGroups.ts'
+import { foeArt } from '../../src/art/manifest.ts'
 import { LienKetPairs } from '../../src/battle/draw/lienKetPairs.ts'
 import { drawStatusMarks, statusMarks } from '../../src/battle/draw/statusMarks.ts'
 import { affixBit } from '../../src/contracts/enemies.ts'
@@ -7,6 +10,7 @@ import { DEPTH_SCALE } from '../../src/shell/groundProjection.ts'
 import { recordLayers, type Drawn } from './recorder.ts'
 
 const { burning, stunned, slowed, shielded, elite, bleeding } = ENTITY_FLAGS
+const AFFIXES = ['tanKhi', 'hoGiap', 'lienKet', 'phanChan', 'hoaHoan', 'hanSuong', 'phanTach', 'tocHanh'] as const
 
 interface Foe {
   x?: number
@@ -39,9 +43,11 @@ const status = (world: WorldSnapshot, pairs = new LienKetPairs()) => {
 
 type Shape = Extract<Drawn, { kind: 'shape' }>
 type Line = Extract<Drawn, { kind: 'line' }>
+type Sprite = Extract<Drawn, { kind: 'sprite' }>
 
 const shapes = (drawn: readonly Drawn[]) => drawn.filter((item): item is Shape => item.kind === 'shape')
 const tethers = (drawn: readonly Drawn[]) => drawn.filter((item): item is Line => item.kind === 'line')
+const icons = (drawn: readonly Drawn[]) => drawn.filter((item): item is Sprite => item.kind === 'sprite')
 
 describe('status marks', () => {
   test('shows at most two marks, the most urgent first', () => {
@@ -60,17 +66,39 @@ describe('status marks', () => {
 
   test('draws a different badge for every mark, side by side above the head', () => {
     const flagged = [stunned, shielded, burning, bleeding, slowed].map((flags) => ({ flags }))
-    const affixed = (['tanKhi', 'hoGiap', 'lienKet', 'phanChan', 'hoaHoan', 'hanSuong', 'phanTach', 'tocHanh'] as const).map(
-      (affix) => ({ affixMask: affixBit(affix) }),
-    )
-    const badges = [...flagged, ...affixed].map((foe) =>
-      shapes(status(worldOf(foe))).map(({ shape, color }) => `${shape}:${color}`).join(),
-    )
+    const affixed = AFFIXES.map((affix) => ({ affixMask: affixBit(affix) }))
+    const badges = [...flagged, ...affixed].map((foe) => {
+      const drawn = status(worldOf(foe))
+      return [...shapes(drawn).map(({ shape, color }) => `${shape}:${color}`), ...icons(drawn).map(({ key }) => key)].join()
+    })
     expect(new Set(badges).size).toBe(13)
 
     const pair = shapes(status(worldOf({ x: 100, z: 100, flags: stunned | burning })))
     expect(new Set(pair.map((item) => item.x)).size).toBe(2)
     expect(Math.max(...pair.map((item) => item.y))).toBeLessThan(100 * DEPTH_SCALE - 90)
+  })
+
+  test('marks every affix with its icon, 26 su wide, clear of the head', () => {
+    for (const affix of AFFIXES) {
+      const drawn = status(worldOf({ affixMask: affixBit(affix) }))
+      const [icon] = icons(drawn)
+
+      expect(shapes(drawn), affix).toEqual([])
+      expect(icon).toMatchObject({ key: `icons/affix/${affix}.webp`, frame: '__BASE', options: { width: 26, height: 26 } })
+      expect(icon!.y + 13).toBeLessThan(-foeArt('enemy:cuocPhi', 'kim').heightSu)
+      expect(existsSync(`public/assets/art/${icon!.key}`)).toBe(true)
+      expect(filesOf('common')).toContain(icon!.key)
+    }
+  })
+
+  test('keeps two marks apart, a status glyph beside an affix icon', () => {
+    const both = status(worldOf({ affixMask: affixBit('tanKhi') | affixBit('lienKet') }))
+    const mixed = status(worldOf({ flags: stunned, affixMask: affixBit('tanKhi') }))
+
+    const [first, second] = icons(both)
+    expect(second!.x - first!.x).toBeGreaterThanOrEqual(26)
+    expect(icons(mixed)).toHaveLength(1)
+    expect(icons(mixed)[0]!.x - shapes(mixed)[0]!.x).toBeGreaterThanOrEqual(23)
   })
 
   test('tethers linked elites within reach', () => {

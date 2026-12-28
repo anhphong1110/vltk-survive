@@ -55,7 +55,7 @@ const worldOf = (...foes: Foe[]): WorldSnapshot => {
 
 const draw = (world: WorldSnapshot, alpha = 1, nowMs = 0) => {
   const recorded = recordLayers()
-  drawFigures(recorded.layers, world, IDLE, alpha, nowMs)
+  drawFigures(recorded.layers, world, IDLE, alpha, nowMs, { has: () => true })
   return recorded
 }
 
@@ -137,13 +137,13 @@ describe('figures', () => {
     expect(body({}, 1, 300).frame).toBe(0)
   })
 
-  test('leans back while winding up and further when hit, whichever way it faces', () => {
-    const windup = body({ flags: ENTITY_FLAGS.windup })
+  test('leans back when hit, whichever way it faces', () => {
     const hit = body({ flags: ENTITY_FLAGS.recentlyHit, facing: Math.PI })
+    const ahead = body({ flags: ENTITY_FLAGS.recentlyHit })
 
-    expect([windup.frame, hit.frame]).toEqual([0, 0])
-    expect(windup.options.angle).toBeCloseTo((-8 * Math.PI) / 180)
+    expect(hit.frame).toBe(0)
     expect(hit.options.angle).toBeCloseTo((14 * Math.PI) / 180)
+    expect(ahead.options.angle).toBeCloseTo((-14 * Math.PI) / 180)
   })
 
   test('draws a split minion at three quarters size', () => {

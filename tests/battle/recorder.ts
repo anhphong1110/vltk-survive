@@ -14,7 +14,7 @@ function recordingPainter(drawn: Drawn[]): Painter {
     draw: (shape, x, y, width, height, color, alpha = 1, angle = 0) =>
       drawn.push({ kind: 'shape', shape, x, y, width, height, color, alpha, angle }),
     line: (from, to, width, color, alpha = 1) => drawn.push({ kind: 'line', from, to, width, color, alpha }),
-    sprite: (key, frame, x, y, options = {}) => drawn.push({ kind: 'sprite', key, frame, x, y, options }),
+    sprite: (key, frame, x, y, options = {}) => drawn.push({ kind: 'sprite', key, frame, x, y, options: { ...options } }),
     polygon: (points, color, alpha) => drawn.push({ kind: 'polygon', points, color, alpha }),
     outline: (points, width, color, alpha) => drawn.push({ kind: 'outline', points, width, color, alpha }),
   }

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { EffectPainter, SpriteOptions } from '../../src/art/effects/painter.ts'
-import { FEET, paintFoe } from '../../src/art/figures/foes.ts'
+import { FEET, foeFrame, paintFoe } from '../../src/art/figures/foes.ts'
 import { paintHero, useHeroFrames } from '../../src/art/figures/hero.ts'
 
 function recordSprites() {
@@ -25,7 +25,7 @@ test('the hero is placed by the feet, at full art size', () => {
 test('a foe stands on the given point, as tall as asked', () => {
   const { painter, sprites } = recordSprites()
 
-  paintFoe(painter, 'thoPhi', 0, { x: 10, y: 100 }, { scarf: 0xffffff, height: 67 })
+  paintFoe(painter, foeFrame('thoPhi', 'idle', 0, 0), { x: 10, y: 100 }, { scarf: 0xffffff, height: 67 })
 
   expect(sprites[0]).toMatchObject({ x: 10, y: 100, options: { originY: FEET.y / 160, scale: 0.5 } })
 })

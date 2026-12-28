@@ -97,7 +97,7 @@ export function createPhaserBattleRenderer(
     drawFields(layers, world, drawn)
     drawPickups(layers, world.pickups, battleMs)
     const fall = heroFall(world.hero, nowMs, reducedMotion)
-    drawFigures(layers, world, heroAnimator.update(world.hero, battleMs), alpha, battleMs, fall)
+    drawFigures(layers, world, heroAnimator.update(world.hero, battleMs), alpha, battleMs, host.art, fall)
     drawProjectiles(layers, world, alpha, battleMs, drawn)
     effects.add(asEffects(bleedClips(world, memory.bleeding, calm)), nowMs)
     if (fall === 0) {

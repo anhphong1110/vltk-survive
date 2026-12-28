@@ -4,16 +4,16 @@ import { PICKUP_KINDS } from '../contracts/simEvents.ts'
 import type { SkillId } from '../contracts/skills.ts'
 import { BOOKS } from './effects/flipbook.ts'
 import { COMMON_SHEETS, sheetFile, type SheetName } from './effects/vfxSheets.ts'
-import { SHEETS, type FoeKey } from './figures/foes.ts'
+import { SHEETS } from './figures/foes.ts'
+import type { FoeName } from './foes/sheetFiles.ts'
 import { iconFile } from './iconIndex.ts'
 import { HERO_FRAMES, HERO_SHEETS } from './sheets.ts'
 
 export type BookName = keyof typeof BOOKS
 
 export interface FoeArt {
-  readonly figure: FoeKey
+  readonly figure: FoeName
   readonly heightSu: number
-  readonly temporary: boolean
 }
 
 export interface SkillArt {
@@ -22,32 +22,31 @@ export interface SkillArt {
   readonly temporary: boolean
 }
 
-const foe = (figure: FoeKey, heightSu: number): FoeArt => ({ figure, heightSu, temporary: false })
-const standInFoe = (figure: FoeKey, heightSu: number): FoeArt => ({ figure, heightSu, temporary: true })
+const foe = (figure: FoeName, heightSu: number): FoeArt => ({ figure, heightSu })
 
 const FOES: Readonly<Record<HostileKindId, FoeArt>> = {
   'enemy:cuocPhi': foe('thoPhi', 95),
   'enemy:noTruc': foe('cungThu', 95),
   'enemy:tuyetLang': foe('soi', 52),
-  'enemy:thietGiac': standInFoe('suTuDa', 60),
-  'enemy:dangDong': standInFoe('chuongNut', 95),
-  'enemy:hoaBinh': standInFoe('chuongNut', 95),
-  'enemy:monVe': standInFoe('moGo', 95),
-  'enemy:tanSu': standInFoe('cungThu', 95),
-  'enemy:hanVu': standInFoe('cungThu', 85),
-  'enemy:voNhan': standInFoe('cungThu', 90),
-  'enemy:thuongBang': standInFoe('thoPhi', 95),
-  'enemy:thachMon': standInFoe('traiChu', 110),
+  'enemy:thietGiac': foe('thietGiac', 60),
+  'enemy:dangDong': foe('dangDong', 95),
+  'enemy:hoaBinh': foe('hoaBinh', 95),
+  'enemy:monVe': foe('monVe', 95),
+  'enemy:tanSu': foe('tanSu', 95),
+  'enemy:hanVu': foe('hanVu', 85),
+  'enemy:voNhan': foe('voNhan', 90),
+  'enemy:thuongBang': foe('thuongBang', 95),
+  'enemy:thachMon': foe('thachMon', 110),
   traiChuHacLam: foe('traiChu', 150),
   hongDangNuongTu: foe('hoaDangNuong', 140),
   songDaoHuynhDe: foe('songSu0', 155),
-  hanBangTruongLao: standInFoe('voDienTongSu', 160),
-  huyetMaTuongQuan: standInFoe('traiChu', 180),
+  hanBangTruongLao: foe('hanBangTruongLao', 160),
+  huyetMaTuongQuan: foe('huyetMaTuongQuan', 180),
   voDienTongSu: foe('voDienTongSu', 170),
 }
 
 const WATER_TWIN = foe('songSu1', 135)
-const UNKNOWN_FOE = standInFoe('thoPhi', 95)
+const UNKNOWN_FOE = foe('thoPhi', 95)
 
 export function foeArt(kind: HostileKindId, element: ElementId): FoeArt {
   if (kind === 'songDaoHuynhDe' && element === 'thuy') return WATER_TWIN
@@ -102,9 +101,5 @@ const temporaryNames = (entries: Readonly<Record<string, { readonly temporary: b
   Object.entries(entries).filter(([, art]) => art.temporary).map(([name]) => name)
 
 export function temporaryArt(): readonly string[] {
-  return [
-    ...HEROES_ON_BORROWED_ART,
-    ...temporaryNames(FOES),
-    ...temporaryNames(SKILL_ART),
-  ]
+  return [...HEROES_ON_BORROWED_ART, ...temporaryNames(SKILL_ART)]
 }

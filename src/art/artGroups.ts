@@ -1,10 +1,11 @@
+import { ELEMENTS } from '../contracts/elements.ts'
 import type { HostileKindId } from '../contracts/enemies.ts'
 import { zoneOfWave } from '../contracts/waves.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../data/roster.ts'
 import { WAVE_TABLES_01_30 } from '../data/waves/w11_30.ts'
-import { foeSheetFiles, type FoeName } from './foes/sheetFiles.ts'
+import { foeSheetFiles } from './foes/sheetFiles.ts'
 import { ICON_IDS, iconFile } from './iconIndex.ts'
-import { artFiles } from './manifest.ts'
+import { artFiles, foeArt } from './manifest.ts'
 import { ZONE_SCENERY } from './scenery/zones.ts'
 
 export type ZoneSceneId = 'trucLam' | 'trucLamDem' | 'coTran' | 'tuyetSon' | 'maDien'
@@ -22,19 +23,9 @@ const ZONE_SCENES: Record<ReturnType<typeof zoneOfWave>, ZoneSceneId> = {
 export const sceneOfWave = (wave: number): ZoneSceneId =>
   wave === RAINY_NIGHT_WAVE ? 'trucLamDem' : ZONE_SCENES[zoneOfWave(wave)]
 
-const RENAMED_FOES: Partial<Record<HostileKindId, readonly FoeName[]>> = {
-  'enemy:cuocPhi': ['thoPhi'],
-  'enemy:noTruc': ['cungThu'],
-  'enemy:tuyetLang': ['soi'],
-  traiChuHacLam: ['traiChu'],
-  hongDangNuongTu: ['hoaDangNuong'],
-  songDaoHuynhDe: ['songSu0', 'songSu1'],
-}
+const figuresOf = (kind: HostileKindId) => [...new Set(ELEMENTS.map((element) => foeArt(kind, element).figure))]
 
-const paintingsOf = (kind: HostileKindId) =>
-  RENAMED_FOES[kind] ?? [kind.replace('enemy:', '') as FoeName]
-
-const foeFiles = (kind: HostileKindId) => paintingsOf(kind).flatMap(foeSheetFiles)
+const foeFiles = (kind: HostileKindId) => figuresOf(kind).flatMap(foeSheetFiles)
 
 const SPECS = [...ALL_ENEMIES, ...ALL_BOSSES]
 
@@ -55,6 +46,14 @@ function foeScenes(): Map<string, Set<ZoneSceneId>> {
 }
 
 const FOE_SCENES = foeScenes()
+
+const ZONE_ONLY_GROUPS: ReadonlyMap<string, ArtGroup> = new Map(
+  [...FOE_SCENES]
+    .filter(([, scenes]) => scenes.size === 1)
+    .map(([file, scenes]) => [file, `zone:${[...scenes][0]!}`]),
+)
+
+export const groupOf = (file: string): ArtGroup => ZONE_ONLY_GROUPS.get(file) ?? 'common'
 
 const foeFilesOnlyIn = (scene: ZoneSceneId) =>
   [...FOE_SCENES].filter(([, scenes]) => scenes.size === 1 && scenes.has(scene)).map(([file]) => file)

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { artFiles, foeArt, SKILL_ART } from '../../src/art/manifest.ts'
+import { artFiles, foeArt, SKILL_ART, temporaryArt } from '../../src/art/manifest.ts'
 import { BOSS_SPECS } from '../../src/contracts/enemies.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../../src/data/roster.ts'
 import { ALL_SKILL_SPECS } from '../../src/data/skills/catalog.ts'
@@ -18,7 +18,14 @@ test('every skill is listed', () => {
 })
 
 test('an unknown hostile falls back instead of crashing', () => {
-  expect(foeArt('enemy:chuaCo', 'tho')).toMatchObject({ figure: 'thoPhi', temporary: true })
+  expect(foeArt('enemy:chuaCo', 'tho')).toMatchObject({ figure: 'thoPhi' })
+})
+
+test('only the Liet Hoa hero and skills still borrow art', () => {
+  const fire = ALL_SKILL_SPECS.map(({ id }) => id).filter((id) => SKILL_ART[id].temporary)
+
+  expect(fire).toHaveLength(12)
+  expect([...temporaryArt()].sort()).toEqual(['hero:lietHoa', ...fire].sort())
 })
 
 test('listed files exist', () => {

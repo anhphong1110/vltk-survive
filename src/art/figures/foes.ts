@@ -1,20 +1,12 @@
 import type { EffectPainter, SpriteOptions } from '../effects/painter.ts'
+import frames from '../foes/frames.json'
+import type { FoeName } from '../foes/sheetFiles.ts'
 import type { Point } from '../point.ts'
+import { ownSheetFrames, windupFrames, type FoeFrame } from './newFoes.ts'
 
-export type FoeKey =
-  | 'thoPhi'
-  | 'soi'
-  | 'cungThu'
-  | 'traiChu'
-  | 'suTuDa'
-  | 'chuongNut'
-  | 'moGo'
-  | 'hoaDangNuong'
-  | 'songSu0'
-  | 'songSu1'
-  | 'voDienTongSu'
+export type FoeMotion = 'idle' | 'windup' | 'hit' | 'run'
 
-interface FoeCell {
+interface StageRow {
   sheet: 'foes' | 'more'
   row: number
   artHeight: number
@@ -22,7 +14,6 @@ interface FoeCell {
 
 export const CELL = 160
 export const FEET = { x: 80, y: 152 }
-export const RUN_FRAMES = 6
 export const FOE_FPS = 10
 export const SHEETS = {
   foes: { art: 'stage/foes.png', mask: 'stage/accents.png' },
@@ -31,20 +22,44 @@ export const SHEETS = {
 
 const COLUMNS = 6
 
-const cell = (sheet: FoeCell['sheet'], row: number, artHeight: number): FoeCell => ({ sheet, row, artHeight })
+const stage = (sheet: StageRow['sheet'], row: number, artHeight: number): StageRow => ({ sheet, row, artHeight })
 
-const CELLS: Readonly<Record<FoeKey, FoeCell>> = {
-  thoPhi: cell('foes', 0, 134),
-  soi: cell('foes', 1, 74),
-  cungThu: cell('foes', 2, 135),
-  traiChu: cell('foes', 3, 135),
-  suTuDa: cell('more', 0, 67),
-  chuongNut: cell('more', 1, 133),
-  moGo: cell('more', 2, 133),
-  hoaDangNuong: cell('more', 3, 130),
-  songSu0: cell('more', 4, 133),
-  songSu1: cell('more', 5, 131),
-  voDienTongSu: cell('more', 6, 137),
+const STAGE_ROWS: Readonly<Partial<Record<FoeName, StageRow>>> = {
+  thoPhi: stage('foes', 0, 134),
+  soi: stage('foes', 1, 74),
+  cungThu: stage('foes', 2, 135),
+  traiChu: stage('foes', 3, 135),
+  hoaDangNuong: stage('more', 3, 130),
+  songSu0: stage('more', 4, 133),
+  songSu1: stage('more', 5, 131),
+  voDienTongSu: stage('more', 6, 137),
+}
+
+const stageRunFrames = ({ sheet, row, artHeight }: StageRow): readonly FoeFrame[] =>
+  Array.from({ length: COLUMNS }, (_, column) => ({
+    sheet: SHEETS[sheet].art,
+    mask: SHEETS[sheet].mask,
+    frame: row * COLUMNS + column,
+    originX: FEET.x / CELL,
+    originY: FEET.y / CELL,
+    artHeight,
+  }))
+
+function framesOf(name: FoeName) {
+  const row = STAGE_ROWS[name]
+  return { run: row ? stageRunFrames(row) : ownSheetFrames(name, 0, frames[name].run), windup: windupFrames(name) }
+}
+
+const FIGURES = Object.fromEntries(
+  (Object.keys(frames) as FoeName[]).map((name) => [name, framesOf(name)]),
+) as Readonly<Record<FoeName, ReturnType<typeof framesOf>>>
+
+export const hasTwoWindups = (figure: FoeName): boolean => frames[figure].windup > 2
+
+export function foeFrame(figure: FoeName, motion: FoeMotion, strideIndex: number, windup: number): FoeFrame {
+  const { run, windup: raised } = FIGURES[figure]
+  if (motion === 'windup') return raised[windup % raised.length]!
+  return run[motion === 'run' ? strideIndex % run.length : 0]!
 }
 
 export interface FoeLook extends Pick<SpriteOptions, 'flip' | 'alpha' | 'angle'> {
@@ -52,10 +67,17 @@ export interface FoeLook extends Pick<SpriteOptions, 'flip' | 'alpha' | 'angle'>
   height: number
 }
 
-export function paintFoe(painter: EffectPainter, key: FoeKey, column: number, feet: Point, { scarf, height, ...look }: FoeLook): void {
-  const { sheet, row, artHeight } = CELLS[key]
-  const frame = row * COLUMNS + column
-  const options = { ...look, originY: FEET.y / CELL, scale: height / artHeight }
-  painter.sprite(SHEETS[sheet].art, frame, feet.x, feet.y, options)
-  painter.sprite(SHEETS[sheet].mask, frame, feet.x, feet.y, { ...options, tint: scarf })
+const bodyOptions: SpriteOptions = {}
+const maskOptions: SpriteOptions = {}
+
+export function paintFoe(painter: EffectPainter, pose: FoeFrame, feet: Point, look: FoeLook): void {
+  bodyOptions.flip = look.flip
+  bodyOptions.alpha = look.alpha
+  bodyOptions.angle = look.angle
+  bodyOptions.originX = pose.originX
+  bodyOptions.originY = pose.originY
+  bodyOptions.scale = look.height / pose.artHeight
+  painter.sprite(pose.sheet, pose.frame, feet.x, feet.y, bodyOptions)
+  Object.assign(maskOptions, bodyOptions).tint = look.scarf
+  painter.sprite(pose.mask, pose.frame, feet.x, feet.y, maskOptions)
 }

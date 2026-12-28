@@ -1,8 +1,9 @@
 import type { EffectShape } from '../../art/effects/painter.ts'
+import { iconFile } from '../../art/iconIndex.ts'
 import { affixBit, type AffixId } from '../../contracts/enemies.ts'
 import { ENTITY_FLAGS, type EntityFlag, type WorldSnapshot } from '../../contracts/snapshot.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
-import type { BattleLayers, Painter } from '../layers.ts'
+import { WHOLE_IMAGE, type BattleLayers, type Painter } from '../layers.ts'
 import { foeHeightSu } from './foes.ts'
 import { interpolate } from './interpolate.ts'
 import type { LienKetPairs } from './lienKetPairs.ts'
@@ -24,10 +25,12 @@ export type StatusMark =
   | 'slowed'
 
 const MAX_MARKS = 2
-const MARK_SPACING_SU = 22
+const MARK_GAP_SU = 2
 const BADGE_SU = 20
 const GLYPH_SU = 15
-const HEAD_GAP_SU = 12
+const ICON_SU = 26
+const ICON_SIZE = { width: ICON_SU, height: ICON_SU }
+const HEAD_GAP_SU = 15
 const TETHER_HEIGHT_SU = 30
 const TETHER_WIDTH_SU = 3
 
@@ -52,21 +55,28 @@ const PRIORITY: readonly (readonly [StatusMark, (flags: number, affixMask: numbe
   ['slowed', flag('slowed')],
 ]
 
-const BADGES: Readonly<Record<StatusMark, readonly [EffectShape, number]>> = {
-  stunned: ['swirl', 0xffe66d],
-  shielded: ['shield', 0x8fd8ff],
-  tanKhi: ['bubble', 0xd8e2e8],
-  armored: ['crest', 0xd0a060],
-  lienKet: ['root', 0xff5a6e],
-  phanChan: ['spike', 0xff9a3c],
-  hoaHoan: ['ember', 0xffb020],
-  hanSuong: ['snowflake', 0xbfe9ff],
-  phanTach: ['pod', 0x9dff6a],
-  tocHanh: ['chevron', 0xffffff],
-  burning: ['flame', 0xff7a2a],
-  bleeding: ['drop', 0xff3b3b],
-  slowed: ['boot', 0x6aa8ff],
+type Badge = { icon: string } | { shape: EffectShape; color: number }
+
+const affixIcon = (id: AffixId): Badge => ({ icon: iconFile({ group: 'affix', id }) })
+const glyph = (shape: EffectShape, color: number): Badge => ({ shape, color })
+
+const BADGES: Readonly<Record<StatusMark, Badge>> = {
+  stunned: glyph('swirl', 0xffe66d),
+  shielded: glyph('shield', 0x8fd8ff),
+  tanKhi: affixIcon('tanKhi'),
+  armored: affixIcon('hoGiap'),
+  lienKet: affixIcon('lienKet'),
+  phanChan: affixIcon('phanChan'),
+  hoaHoan: affixIcon('hoaHoan'),
+  hanSuong: affixIcon('hanSuong'),
+  phanTach: affixIcon('phanTach'),
+  tocHanh: affixIcon('tocHanh'),
+  burning: glyph('flame', 0xff7a2a),
+  bleeding: glyph('drop', 0xff3b3b),
+  slowed: glyph('boot', 0x6aa8ff),
 }
+
+const widthOf = (mark: StatusMark) => ('icon' in BADGES[mark] ? ICON_SU : BADGE_SU)
 
 const known = new Map<number, readonly StatusMark[]>()
 
@@ -96,16 +106,26 @@ export function drawStatusMarks(
     const x = interpolate(enemies.previousX[slot]!, enemies.x[slot]!, alpha)
     const feetY = interpolate(enemies.previousZ[slot]!, enemies.z[slot]!, alpha) * DEPTH_SCALE
     const y = feetY - foeHeightSu(world, slot) - HEAD_GAP_SU
-    for (let index = 0; index < marks.length; index++) {
-      drawBadge(layers.status, marks[index]!, x + (index - (marks.length - 1) / 2) * MARK_SPACING_SU, y)
+    const first = marks[0]!
+    const second = marks[1]
+    if (!second) {
+      drawBadge(layers.status, first, x, y)
+      continue
     }
+    const halfSpacing = ((widthOf(first) + widthOf(second)) / 2 + MARK_GAP_SU) / 2
+    drawBadge(layers.status, first, x - halfSpacing, y)
+    drawBadge(layers.status, second, x + halfSpacing, y)
   }
 }
 
 function drawBadge(painter: Painter, mark: StatusMark, x: number, y: number): void {
-  const [shape, color] = BADGES[mark]
+  const badge = BADGES[mark]
+  if ('icon' in badge) {
+    painter.sprite(badge.icon, WHOLE_IMAGE, x, y, ICON_SIZE)
+    return
+  }
   painter.draw('disc', x, y, BADGE_SU, BADGE_SU, INK, 0.85)
-  painter.draw(shape, x, y, GLYPH_SU, GLYPH_SU, color)
+  painter.draw(badge.shape, x, y, GLYPH_SU, GLYPH_SU, badge.color)
 }
 
 function drawTethers(painter: Painter, { enemies }: Readonly<WorldSnapshot>, alpha: number, pairs: LienKetPairs): void {

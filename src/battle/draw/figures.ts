@@ -4,6 +4,7 @@ import { ENTITY_FLAGS, type WorldSnapshot } from '../../contracts/snapshot.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
 import { HERO_RADIUS_SU } from '../../sim/systems/heroSystem.ts'
 import type { BattleLayers, Painter } from '../layers.ts'
+import type { ArtLoader } from '../phaser/artLoader.ts'
 import { drawFoe } from './foes.ts'
 import { paintFallingHero } from './heroFall.ts'
 import { interpolate } from './interpolate.ts'
@@ -27,6 +28,7 @@ export function drawFigures(
   heroPose: Pose,
   alpha: number,
   nowMs: number,
+  art: Pick<ArtLoader, 'has'>,
   heroFall = 0,
 ): void {
   const figures = sortByDepth(world, alpha)
@@ -40,7 +42,7 @@ export function drawFigures(
       else paintHero(layers.figures, heroPose, feet)
     } else {
       drawShadow(layers.shadows, world.enemies.radius[slot]!, ringOf(world.enemies.flags[slot]!))
-      drawFoe(layers.figures, world, slot, feet, nowMs)
+      drawFoe(layers.figures, world, slot, feet, nowMs, art)
     }
   }
 }
