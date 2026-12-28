@@ -147,8 +147,9 @@ export function createDamageNumbers(): DamageNumbers {
   const healed = (amount: number, world: Readonly<WorldSnapshot>, nowMs: number): void => {
     gatheredHeal += amount
     if (gatheredHeal < 1) return
-    pushOnHero(`+${Math.round(gatheredHeal)}`, HEAL_GREEN, world, nowMs)
-    gatheredHeal = 0
+    const shown = Math.round(gatheredHeal)
+    pushOnHero(`+${shown}`, HEAL_GREEN, world, nowMs)
+    gatheredHeal -= shown
   }
 
   return {

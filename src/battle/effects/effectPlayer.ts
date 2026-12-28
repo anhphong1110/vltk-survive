@@ -13,6 +13,7 @@ const MAX_EFFECTS = 140
 
 export interface EffectPlayer {
   readonly size: number
+  readonly spare: number
   add(effects: readonly BattleEffect[], nowMs: number): void
   draw(
     layers: BattleLayers,
@@ -22,9 +23,10 @@ export interface EffectPlayer {
       world: Readonly<WorldSnapshot>
       warnings: readonly Bounds[]
       lean: boolean
-      lowGraphics?: boolean
+      lowGraphics: boolean
       reducedMotion: boolean
       reduceFlash: boolean
+      heroFalling?: boolean
     },
   ): void
 }
@@ -76,7 +78,7 @@ const lifeMsOf = (effect: BattleEffect) =>
 const isHeld = (effect: BattleEffect) => effect.kind === 'clip' && effect.clip.holds !== undefined
 
 const settles = (effect: BattleEffect, { reducedMotion, lowGraphics }: Frame) =>
-  reducedMotion || (lowGraphics === true && isHeld(effect))
+  reducedMotion || (lowGraphics && isHeld(effect))
 
 const released = (effect: BattleEffect, { world }: Frame) =>
   effect.kind === 'clip' && effect.clip.holds?.(world) === false
@@ -118,6 +120,7 @@ function paint(layers: BattleLayers, item: Playing, effect: BattleEffect, elapse
     return
   }
   const age = elapsedMs / 1000 - (effect.clip.delay ?? 0)
+  if (frame.heroFalling && effect.clip.follow === true) return
   const clip = onStage(item, effect.clip, frame)
   if (clip) paintBattleClip(layers, clip, age, warnings, reduceFlash)
 }
@@ -127,6 +130,9 @@ export function createEffectPlayer(): EffectPlayer {
   return {
     get size() {
       return playing.length
+    },
+    get spare() {
+      return MAX_EFFECTS - playing.length
     },
     add(effects, nowMs) {
       const added = effects.map((effect) => ({ effect, startMs: nowMs }))

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { foeArt } from '../../src/art/manifest.ts'
 import { HERO_HEIGHT_SU } from '../../src/art/figures/hero.ts'
 import { createDamageNumbers, MAX_NUMBERS, type DamageNumbers } from '../../src/battle/draw/damageNumbers.ts'
@@ -58,14 +58,19 @@ test('the hero wound still shows when the floor is full of numbers', () => {
 })
 
 describe('number labels', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
   const fakeScene = () => {
     const writes: string[] = []
-    const labels: { text: string; visible: boolean }[] = []
+    const labels: { text: string; visible: boolean; scene: unknown; updates: boolean[] }[] = []
     const text = () => {
+      const updates: boolean[] = []
       const label = {
         text: '',
         visible: true,
-        style: { color: '#ffffff' },
+        scene: {} as unknown,
+        updates,
+        style: { color: '#ffffff', update: (recalculate: boolean) => updates.push(recalculate) },
         setText(value: string) {
           writes.push(value)
           label.text = value
@@ -115,6 +120,47 @@ describe('number labels', () => {
     view.show([second, first])
     expect(visible().sort()).toEqual(['-5', '30'])
     expect(labels).toHaveLength(MAX_NUMBERS)
+  })
+
+  const webFont = (result: () => Promise<unknown>) => {
+    const load = vi.fn(result)
+    vi.stubGlobal('document', { fonts: { load } })
+    return load
+  }
+
+  const settled = () => new Promise((resolve) => setTimeout(resolve))
+
+  test('measures the labels again once the web font has loaded', async () => {
+    const load = webFont(() => Promise.resolve([]))
+    const { scene, labels } = fakeScene()
+
+    createNumberLabels(scene, 3)
+
+    expect(load).toHaveBeenCalledWith('500 18px "Be Vietnam Pro", system-ui, sans-serif', 'Đỡ+-0123456789')
+    expect(labels.flatMap((label) => label.updates)).toEqual([])
+    await settled()
+    expect(labels.map((label) => label.updates)).toEqual(Array(MAX_NUMBERS).fill([true]))
+  })
+
+  test('leaves the labels of a destroyed scene alone', async () => {
+    webFont(() => Promise.resolve([]))
+    const { scene, labels } = fakeScene()
+    createNumberLabels(scene, 3)
+
+    for (const label of labels) label.scene = undefined
+    await settled()
+
+    expect(labels.flatMap((label) => label.updates)).toEqual([])
+  })
+
+  test('keeps the fallback measure when the web font fails', async () => {
+    webFont(() => Promise.reject(new Error('offline')))
+    const { scene, labels } = fakeScene()
+
+    createNumberLabels(scene, 3)
+    await settled()
+
+    expect(labels.flatMap((label) => label.updates)).toEqual([])
   })
 })
 
@@ -187,6 +233,13 @@ describe('damage numbers', () => {
     expect(texts(numbers)).toEqual(['+1'])
     numbers.add(healed(0.4), world, 0)
     expect(texts(numbers)).toEqual(['+1'])
+  })
+
+  test.each([1.4, 0.6, 2.5])('the heals shown add up to the health regained, %s at a time', (amount) => {
+    const numbers = createDamageNumbers()
+    for (let count = 0; count < 30; count++) numbers.add(healed(amount), world, 0)
+    const shown = texts(numbers).reduce((total, text) => total + Number(text), 0)
+    expect(Math.abs(shown - amount * 30)).toBeLessThanOrEqual(1)
   })
 
   test('a number rises thirty su, fades and leaves after half a second', () => {

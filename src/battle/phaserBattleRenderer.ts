@@ -14,6 +14,7 @@ import { drawPickups } from './draw/pickups.ts'
 import { drawProjectiles } from './draw/projectiles.ts'
 import { drawStatusMarks } from './draw/statusMarks.ts'
 import { createTelegraphPainter } from './draw/telegraphs.ts'
+import { paintBattleClip } from './effects/clips.ts'
 import { effectsOf } from './effects/combatEffects.ts'
 import { createEffectPlayer } from './effects/effectPlayer.ts'
 import { asEffects } from './effects/effectTypes.ts'
@@ -78,6 +79,7 @@ export function createPhaserBattleRenderer(
   const drawBattle = (layers: BattleLayers, world: Readonly<WorldSnapshot>, alpha: number, nowMs: number) => {
     const battleMs = world.elapsedSeconds * 1000
     const lean = lowQuality || budget.lean
+    const calm = reducedMotion || lowQuality
     drawGround(layers, world, world.elapsedSeconds, lean, camera.stageView)
     const warnings = drawTelegraphs(layers, world.telegraphs)
     const drawn = drawSkillEntities(layers, {
@@ -87,7 +89,7 @@ export function createPhaserBattleRenderer(
       alpha,
       seconds: world.elapsedSeconds,
       warnings,
-      calm: reducedMotion || lowQuality,
+      calm,
       reduceFlash,
       play: (played) => effects.add(played, nowMs),
     })
@@ -96,16 +98,18 @@ export function createPhaserBattleRenderer(
     const fall = heroFall(world.hero, nowMs, reducedMotion)
     drawFigures(layers, world, heroAnimator.update(world.hero, battleMs), alpha, battleMs, fall)
     drawProjectiles(layers, world, alpha, battleMs, drawn)
-    const effectFrame = { alpha, warnings, lean, lowGraphics: lowQuality, reducedMotion, reduceFlash }
-    effects.add(asEffects([
-      ...bleedClips(world, memory.bleeding, reducedMotion || lowQuality),
-      ...burnClips(world, build, memory.burning, reducedMotion || lean),
-    ]), nowMs)
+    effects.add(asEffects(bleedClips(world, memory.bleeding, calm)), nowMs)
     if (fall === 0) {
-      drawFrostTrail(layers, world, build, memory.trail, { ...effectFrame, nowMs: battleMs })
-      drawHeroAuras(layers, world, build.buffSkills, { ...effectFrame, nowMs: battleMs })
+      const auraFrame = { alpha, warnings, lean, calm, reduceFlash, nowMs: battleMs }
+      drawFrostTrail(layers, world, build, memory.trail, auraFrame)
+      drawHeroAuras(layers, world, build.buffSkills, auraFrame)
     }
-    effects.draw(layers, { ...effectFrame, nowMs, world })
+    effects.draw(layers, {
+      nowMs, alpha, world, warnings, lean, lowGraphics: lowQuality, reducedMotion, reduceFlash, heroFalling: fall > 0,
+    })
+    const flames = burnClips(world, build, { alpha, slots: effects.spare, calm: reducedMotion || lean })
+    for (const flame of flames) paintBattleClip(layers, flame, nowMs / 1000, warnings, reduceFlash)
+    perf.recordEffectLoad(lean, effects.size + flames.length, flames.length)
     drawStatusMarks(layers, world, alpha, lienKetPairs)
     host.numbers?.show(numbers.at(nowMs, numberSettings))
   }

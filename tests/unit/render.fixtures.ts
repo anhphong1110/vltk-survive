@@ -29,9 +29,10 @@ export function createWorstCaseWorld(): WorldSnapshot {
 
   telegraphs.count = telegraphs.capacity;
   for (let index = 0; index < telegraphs.capacity; index += 1) {
-    telegraphs.shapeIndex[index] = index % TELEGRAPH_KINDS.length;
+    const kind = index % TELEGRAPH_KINDS.length;
+    telegraphs.shapeIndex[index] = kind;
     telegraphs.extentA[index] = 100;
-    telegraphs.extentB[index] = 150;
+    telegraphs.extentB[index] = TELEGRAPH_KINDS[kind] === "cone" ? Math.PI : 150;
     telegraphs.progress[index] = 0.5;
   }
 

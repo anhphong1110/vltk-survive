@@ -32,7 +32,6 @@ export interface SheetClip extends Clip {
   scale: number
   originX: number
   matrix?: GroundMatrix
-  still?: boolean
   phase?: number
 }
 

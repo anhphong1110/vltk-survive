@@ -257,7 +257,7 @@ describe('the weapon branch of Âm Dương Bội', () => {
 })
 
 describe('the frost trail of Hàn Băng Lý', () => {
-  const frame = { nowMs: 0, alpha: 1, warnings: [], lean: false, reducedMotion: false, reduceFlash: false }
+  const frame = { nowMs: 0, alpha: 1, warnings: [], lean: false, calm: false, reduceFlash: false }
 
   const walker = (effects: LegendaryEffectId[] = ['hanBangLy']) => {
     const context = contextOf()

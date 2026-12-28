@@ -34,7 +34,7 @@ interface AuraFrame {
   alpha: number
   warnings: readonly Bounds[]
   lean: boolean
-  reducedMotion: boolean
+  calm: boolean
   reduceFlash: boolean
 }
 
@@ -45,7 +45,7 @@ interface Worn {
 
 type Aura = (feet: Point, fade: number, frame: AuraFrame) => Worn[]
 
-const glowOf = (strength: number, { lean, reducedMotion }: AuraFrame) => (lean || reducedMotion ? 0 : strength)
+const glowOf = (strength: number, { lean, calm }: AuraFrame) => (lean || calm ? 0 : strength)
 
 const guard: Aura = (feet, fade, frame) => {
   const at = { x: feet.x, y: feet.y - HIP_ABOVE_FEET + GUARD_BELOW_HIP }
@@ -57,6 +57,7 @@ const guard: Aura = (feet, fade, frame) => {
       layer,
       life: Number.POSITIVE_INFINITY,
       fps: WORN_FPS,
+      still: frame.calm,
       alpha: fade,
       glow: glowOf(GUARD_GLOW, frame),
     },
@@ -64,7 +65,7 @@ const guard: Aura = (feet, fade, frame) => {
 }
 
 const orbs: Aura = (feet, fade, frame) => {
-  const bob = frame.reducedMotion ? 0 : ORB_BOB * Math.sin((2 * Math.PI * frame.nowMs) / ORB_BOB_MS)
+  const bob = frame.calm ? 0 : ORB_BOB * Math.sin((2 * Math.PI * frame.nowMs) / ORB_BOB_MS)
   return [-ORB_SIDE, ORB_SIDE].map((side, index) => ({
     clip: {
       ...sized(BOOKS.orb, ORB_WIDTH),
@@ -72,6 +73,7 @@ const orbs: Aura = (feet, fade, frame) => {
       layer: 'air',
       life: Number.POSITIVE_INFINITY,
       fps: WORN_FPS,
+      still: frame.calm,
       alpha: fade,
       glow: glowOf(ORB_GLOW, frame),
     },
@@ -79,7 +81,7 @@ const orbs: Aura = (feet, fade, frame) => {
   }))
 }
 
-const armor: Aura = (feet, fade, { reducedMotion }) => {
+const armor: Aura = (feet, fade, { calm }) => {
   const cue = {
     sheet: 'thunder/banThachLoiGiap',
     at: { x: feet.x, y: feet.y - ARMOR_HEIGHT },
@@ -87,7 +89,7 @@ const armor: Aura = (feet, fade, { reducedMotion }) => {
     alpha: ARMOR_ALPHA * fade,
     lifeMs: Infinity,
   } as const
-  return [{ clip: { ...sheetClip(cue), still: reducedMotion } }]
+  return [{ clip: { ...sheetClip(cue), still: calm } }]
 }
 
 const AURAS: Partial<Record<BuffSkillId, Aura>> = {
@@ -105,7 +107,7 @@ export function drawFrostTrail(
   { hero, elapsedSeconds }: Readonly<WorldSnapshot>,
   build: HeroBuild,
   trail: FrostPatch[],
-  { warnings, lean, reducedMotion, reduceFlash }: AuraFrame,
+  { warnings, lean, calm, reduceFlash }: AuraFrame,
 ): void {
   const { trailRadius, trailSeconds } = LEGENDARY_SPECS_BY_ID.hanBangLy.params
   const worn = build.gear.legendaryEffectIds.includes('hanBangLy')
@@ -125,7 +127,7 @@ export function drawFrostTrail(
       lifeMs: trailSeconds * 1000,
       ground: true,
     } as const
-    const clip = { ...sheetClip(cue), still: reducedMotion || lean }
+    const clip = { ...sheetClip(cue), still: calm || lean }
     paintBattleClip(layers, clip, elapsedSeconds - born, warnings, reduceFlash)
   }
 }

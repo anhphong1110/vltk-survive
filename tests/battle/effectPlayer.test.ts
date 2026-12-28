@@ -20,6 +20,7 @@ const frame = (overrides: Partial<Frame> = {}): Frame => ({
   world: createWorldSnapshot(),
   warnings: [],
   lean: false,
+  lowGraphics: false,
   reducedMotion: false,
   reduceFlash: false,
   ...overrides,

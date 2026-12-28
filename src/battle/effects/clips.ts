@@ -22,6 +22,7 @@ export interface Clip {
   from?: number
   fps?: number
   reverse?: boolean
+  still?: boolean
   travel?: Point
   follow?: boolean | number
   fallback?: Point
@@ -90,7 +91,8 @@ function clipBounds(clip: Clip, age: number): Bounds {
 
 const overlaps = (a: Bounds, b: Bounds) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 
-function frameAt({ book, fps, reverse, life }: Clip, age: number): number {
+function frameAt({ book, fps, reverse, still, life }: Clip, age: number): number {
+  if (still) return Math.floor(book.frames / 2)
   const share = fps ? ((age * fps) / book.frames) % 1 : Math.min(age / life, 0.9999)
   return (reverse ? 0.9999 - share : share) * book.frames
 }

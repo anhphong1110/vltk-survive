@@ -58,7 +58,6 @@ export interface SkillMemory {
   echoing: boolean
   trail: FrostPatch[]
   bleeding: Map<number, number>
-  burning: Set<number>
   chain: ChainTrail
   deaths: TickPoints
   bolts: TickPoints
@@ -77,7 +76,6 @@ export const createSkillMemory = (): SkillMemory => ({
   echoing: false,
   trail: [],
   bleeding: new Map(),
-  burning: new Set(),
   chain: { tick: -1, x: 0, z: 0, hops: 0, struck: new Set() },
   deaths: { tick: -1, points: [] },
   bolts: { tick: -1, points: [] },

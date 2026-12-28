@@ -365,7 +365,7 @@ describe('buffs worn by the hero', () => {
       alpha: 1,
       warnings: [],
       lean: true,
-      reducedMotion: false,
+      calm: false,
       reduceFlash: false,
     })
     const sprites = (['groundEffects', 'air'] as const).flatMap((layer) =>

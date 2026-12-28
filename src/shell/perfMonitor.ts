@@ -20,7 +20,18 @@ export interface PerfStats {
   slowMoRatio: number;
 }
 
+export interface EffectLoad {
+  lean: boolean;
+  effects: number;
+  flames: number;
+}
+
 export class PerfMonitor {
+  readonly effectLoad: Readonly<EffectLoad> = {
+    lean: false,
+    effects: 0,
+    flames: 0,
+  };
   private readonly frameTimes: Float32Array;
   private readonly sorted: Float32Array;
   private readonly wallSeconds: Float32Array;
@@ -57,6 +68,10 @@ export class PerfMonitor {
     this.wallSeconds[this.simCursor] = wallSeconds;
     this.simSeconds[this.simCursor] = simSeconds;
     this.simCursor = (this.simCursor + 1) % this.wallSeconds.length;
+  }
+
+  recordEffectLoad(lean: boolean, effects: number, flames: number): void {
+    Object.assign(this.effectLoad, { lean, effects, flames });
   }
 
   recordFrame(

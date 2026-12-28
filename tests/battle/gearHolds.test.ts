@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest'
 import { effectsOf } from '../../src/battle/effects/combatEffects.ts'
-import { asEffects } from '../../src/battle/effects/effectTypes.ts'
 import { createEffectPlayer } from '../../src/battle/effects/effectPlayer.ts'
 import { burnClips } from '../../src/battle/effects/gearEffects.ts'
 import { ENTITY_FLAGS, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
@@ -10,79 +9,25 @@ import { recordLayers } from './recorder.ts'
 
 describe('the flames of a fire weapon', () => {
   const WIELDER = contextOf({}, 'hoa').build
+  const LIT = { alpha: 1, slots: 140, calm: false }
 
-  const flames = () => {
-    const context = contextOf({}, 'hoa')
-    const world = context.world as WorldSnapshot
-    const { enemies } = world
-    const burning = new Set<number>()
-    const player = createEffectPlayer()
-    const stand = (uid: number, x: number, alight: boolean) => {
-      enemies.count = 1
-      enemies.uid[0] = uid
-      enemies.x[0] = enemies.previousX[0] = x
-      enemies.z[0] = enemies.previousZ[0] = EVENT_AT.z
-      enemies.flags[0] = alight ? ENTITY_FLAGS.burning : 0
-    }
-    const scan = (nowMs: number) => {
-      player.add(asEffects(burnClips(world, WIELDER, burning, false)), nowMs)
-      return drawAt(player, context, nowMs).flatMap((item) => (item.kind === 'sprite' ? [item] : []))
-    }
-    return { world, player, stand, scan }
+  const burningFoe = () => {
+    const world = contextOf({}, 'hoa').world as WorldSnapshot
+    world.enemies.count = 1
+    world.enemies.x[0] = EVENT_AT.x
+    world.enemies.flags[0] = ENTITY_FLAGS.burning
+    return world
   }
-
-  test('rides a burning foe for as long as it burns', () => {
-    const { player, stand, scan } = flames()
-    stand(7, 300, true)
-    const [lit] = scan(0)
-    stand(7, 340, true)
-    const [carried] = scan(1000)
-
-    expect(player.size).toBe(1)
-    expect(lit!.x).toBeCloseTo(300)
-    expect(carried!.x).toBeCloseTo(340)
-
-    stand(7, 340, false)
-    expect(scan(1010)).toEqual([])
-    expect(player.size).toBe(0)
-  })
-
-  test('goes out with a foe that leaves the field', () => {
-    const { world, player, stand, scan } = flames()
-    stand(7, 300, true)
-    scan(0)
-    world.enemies.count = 0
-
-    expect(scan(10)).toEqual([])
-    expect(player.size).toBe(0)
-  })
-
-  test('lights again when the same foe burns again', () => {
-    const { stand, scan } = flames()
-    stand(7, 300, true)
-    scan(0)
-    stand(7, 300, false)
-    scan(10)
-    stand(7, 300, true)
-
-    expect(scan(20)).not.toEqual([])
-  })
 
   test.each([
     ['another weapon element', { legendaryEffectIds: ['amDuongBoi'], weaponElement: 'kim' }],
     ['no Âm Dương Bội', { legendaryEffectIds: [], weaponElement: 'hoa' }],
   ] as const)('stays dark with %s', (_name, gear) => {
-    const { world, stand } = flames()
-    stand(7, 300, true)
-
-    expect(burnClips(world, { ...WIELDER, gear }, new Set(), false)).toEqual([])
+    expect(burnClips(burningFoe(), { ...WIELDER, gear }, LIT)).toEqual([])
   })
 
   test('stays dark when calm', () => {
-    const { world, stand } = flames()
-    stand(7, 300, true)
-
-    expect(burnClips(world, WIELDER, new Set(), true)).toEqual([])
+    expect(burnClips(burningFoe(), WIELDER, { ...LIT, calm: true })).toEqual([])
   })
 
   test('follows the foe the core sets alight', () => {
@@ -90,23 +35,18 @@ describe('the flames of a fire weapon', () => {
     const world = arena.sim.snapshot
     arena.spawn(world.hero.x + 100, world.hero.z, METAL)
     arena.spawn(world.hero.x + 150, world.hero.z)
-    const context = { ...contextOf({}, 'hoa'), world }
-    const burning = new Set<number>()
-    const player = createEffectPlayer()
-    const frames: { alight: boolean; drawn: boolean }[] = []
+    const frames: { alight: number; drawn: number }[] = []
     for (let tick = 0; tick < seconds(8); tick++) {
       arena.run(1)
-      const nowMs = (tick * 1000) / 60
-      player.add(asEffects(burnClips(world, WIELDER, burning, false)), nowMs)
       const flags = [...world.enemies.flags.subarray(0, world.enemies.count)]
       frames.push({
-        alight: flags.some((flag) => flag & ENTITY_FLAGS.burning),
-        drawn: drawAt(player, context, nowMs).length > 0,
+        alight: flags.filter((flag) => flag & ENTITY_FLAGS.burning).length,
+        drawn: burnClips(world, WIELDER, LIT).length,
       })
     }
 
-    expect(frames.some(({ alight }) => alight)).toBe(true)
-    expect(frames.some(({ alight }) => !alight)).toBe(true)
+    expect(frames.some(({ alight }) => alight > 0)).toBe(true)
+    expect(frames.some(({ alight }) => alight === 0)).toBe(true)
     expect(frames.map(({ drawn }) => drawn)).toEqual(frames.map(({ alight }) => alight))
   })
 })
@@ -148,6 +88,7 @@ describe('the blood shield shell', () => {
       world: shed.world,
       warnings: [],
       lean: true,
+      lowGraphics: false,
       reducedMotion: false,
       reduceFlash: false,
     })

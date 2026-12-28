@@ -9,6 +9,7 @@ import { GEAR_SET_SPECS } from '../../data/gear/sets.ts'
 import { toStage, type GroundPoint } from '../../shell/groundProjection.ts'
 import type { HeroBuild } from '../../shell/battleRenderer.ts'
 import { BOSS_CROWD_CONTROL_MULTIPLIER } from '../../sim/skills/hits.ts'
+import { interpolate } from '../draw/interpolate.ts'
 import { sized, type Clip } from './clips.ts'
 import { CALM_LIFE_MS, isCalm, type EffectContext } from './effectTypes.ts'
 import { chestAt, novaRing, onHip, pillar } from './huyenLoi/shared.ts'
@@ -134,41 +135,33 @@ export function gearClips(event: GearEvent, context: EffectContext): Clip[] {
   return isCalm(context) ? clips.slice(0, 1).map(calmed) : clips
 }
 
-function burns({ enemies }: Readonly<WorldSnapshot>, uid: number): boolean {
-  const slot = enemies.uid.subarray(0, enemies.count).indexOf(uid)
-  return slot >= 0 && (enemies.flags[slot]! & ENTITY_FLAGS.burning) !== 0
-}
-
-function flame(uid: number, { x, z }: GroundPoint): Clip {
-  const clip = sheetClip({
-    sheet: 'fire/burning', at: { x: 0, y: 0 }, follow: uid, fallback: toStage(x, z),
-    radius: 15, lifeMs: Infinity, alpha: 0.85,
+function flame({ enemies }: Readonly<WorldSnapshot>, slot: number, alpha: number): Clip {
+  return sheetClip({
+    sheet: 'fire/burning',
+    at: toStage(
+      interpolate(enemies.previousX[slot]!, enemies.x[slot]!, alpha),
+      interpolate(enemies.previousZ[slot]!, enemies.z[slot]!, alpha),
+    ),
+    radius: 15,
+    lifeMs: Infinity,
+    alpha: 0.85,
+    phaseMs: (enemies.uid[slot]! * 1000) / VFX_SHEETS['fire/burning'].fps,
   })
-  return accent({ ...clip, holds: (world) => burns(world, uid) })
 }
 
 export function burnClips(
   world: Readonly<WorldSnapshot>,
   { gear }: HeroBuild,
-  lit: Set<number>,
-  calm: boolean,
+  { alpha, slots, calm }: { alpha: number; slots: number; calm: boolean },
 ): Clip[] {
-  if (calm || gear.weaponElement !== 'hoa' || !gear.legendaryEffectIds.includes('amDuongBoi')) {
-    lit.clear()
-    return []
-  }
-  for (const uid of lit) {
-    if (!burns(world, uid)) lit.delete(uid)
-  }
-  const { enemies } = world
-  const clips: Clip[] = []
-  for (let slot = 0; slot < enemies.count; slot++) {
-    const uid = enemies.uid[slot]!
-    if ((enemies.flags[slot]! & ENTITY_FLAGS.burning) === 0 || lit.has(uid)) continue
-    lit.add(uid)
-    clips.push(flame(uid, { x: enemies.x[slot]!, z: enemies.z[slot]! }))
-  }
-  return clips
+  if (calm || gear.weaponElement !== 'hoa' || !gear.legendaryEffectIds.includes('amDuongBoi')) return []
+  const { enemies, hero } = world
+  const gap = (slot: number) => Math.hypot(enemies.x[slot]! - hero.x, enemies.z[slot]! - hero.z)
+  return Array.from({ length: enemies.count }, (_, slot) => slot)
+    .filter((slot) => (enemies.flags[slot]! & ENTITY_FLAGS.burning) !== 0)
+    .sort((a, b) => gap(a) - gap(b))
+    .slice(0, slots)
+    .map((slot) => flame(world, slot, alpha))
 }
 
 function blood(uid: number, { x, z }: GroundPoint, radius: number): Clip {

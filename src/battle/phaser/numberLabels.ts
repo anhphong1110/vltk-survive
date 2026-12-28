@@ -16,10 +16,23 @@ export interface NumberLabels {
   show(numbers: readonly FloatingNumber[]): void
 }
 
+const FONT = `${STYLE.fontStyle} ${STYLE.fontSize} ${STYLE.fontFamily}`
+const GLYPHS = 'Đỡ+-0123456789'
+
+function remeasureOnceFontLoads(labels: readonly GameObjects.Text[]): void {
+  globalThis.document?.fonts.load(FONT, GLYPHS).then(
+    () => {
+      for (const label of labels) if (label.scene) label.style.update(true)
+    },
+    () => {},
+  )
+}
+
 export function createNumberLabels(scene: Scene, depth: number): NumberLabels {
   const free: GameObjects.Text[] = Array.from({ length: MAX_NUMBERS }, () =>
     scene.add.text(0, 0, '', STYLE).setOrigin(0.5).setDepth(depth).setVisible(false),
   )
+  remeasureOnceFontLoads([...free])
   const held = new Map<FloatingNumber, GameObjects.Text>()
   const live = new Set<FloatingNumber>()
 

@@ -21,6 +21,7 @@ const sprites = (player: EffectPlayer, overrides: Partial<Frame> = {}): Sprite[]
     world: createWorldSnapshot(),
     warnings: [],
     lean: false,
+    lowGraphics: false,
     reducedMotion: false,
     reduceFlash: false,
     ...overrides,
