@@ -151,6 +151,8 @@ async function playWithoutImages(browser, url) {
   await page.send('Network.setBlockedURLs', { urls: ['*.png'] })
   await page.goto(url)
   await page.waitFor(`${bootError} === ${JSON.stringify(ART_ERROR)}`, 'the art error')
+  await page.click('Đóng')
+  await page.waitFor(`${bootError} === undefined`, 'the art error to be dismissed')
   await enterBattle(page)
   await sleep(1000)
   assert.deepEqual(page.problems.filter((problem) => !expectedNetworkFailure(problem)), [])

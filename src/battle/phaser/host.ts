@@ -13,7 +13,7 @@ export interface PhaserHost {
   readonly layers: BattleLayers | null
   readonly loopRunning: boolean
   readonly visibleImages: number
-  step(nowMs: number, camera: StageCamera): void
+  step(nowMs: number): void
   dispose(): void
 }
 

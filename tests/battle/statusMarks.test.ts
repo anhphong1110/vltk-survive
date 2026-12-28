@@ -1,0 +1,97 @@
+import { describe, expect, test } from 'vitest'
+import { drawStatusMarks, statusMarks } from '../../src/battle/draw/statusMarks.ts'
+import { affixBit } from '../../src/contracts/enemies.ts'
+import { createWorldSnapshot, ENTITY_FLAGS, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
+import { DEPTH_SCALE } from '../../src/shell/groundProjection.ts'
+import { recordLayers, type Drawn } from './recorder.ts'
+
+const { burning, stunned, slowed, shielded, elite, bleeding } = ENTITY_FLAGS
+
+interface Foe {
+  x?: number
+  z?: number
+  flags?: number
+  affixMask?: number
+}
+
+const worldOf = (...foes: Foe[]): WorldSnapshot => {
+  const world = createWorldSnapshot()
+  world.hostileKinds = ['enemy:cuocPhi']
+  const { enemies } = world
+  enemies.count = foes.length
+  foes.forEach(({ x = 0, z = 0, flags = 0, affixMask = 0 }, slot) => {
+    enemies.uid[slot] = slot + 1
+    enemies.x[slot] = enemies.previousX[slot] = x
+    enemies.z[slot] = enemies.previousZ[slot] = z
+    enemies.flags[slot] = flags
+    enemies.affixMask[slot] = affixMask
+    enemies.radius[slot] = 16
+  })
+  return world
+}
+
+const status = (world: WorldSnapshot) => {
+  const recorded = recordLayers()
+  drawStatusMarks(recorded.layers, world, 1)
+  return recorded.drawn('status')
+}
+
+type Shape = Extract<Drawn, { kind: 'shape' }>
+type Line = Extract<Drawn, { kind: 'line' }>
+
+const shapes = (drawn: readonly Drawn[]) => drawn.filter((item): item is Shape => item.kind === 'shape')
+const tethers = (drawn: readonly Drawn[]) => drawn.filter((item): item is Line => item.kind === 'line')
+
+describe('status marks', () => {
+  test('shows at most two marks, the most urgent first', () => {
+    expect(statusMarks(burning | stunned | slowed, affixBit('tanKhi'))).toEqual(['stunned', 'tanKhi'])
+    expect(statusMarks(burning | bleeding | slowed, 0)).toEqual(['burning', 'bleeding'])
+  })
+
+  test('shows the armour affix only while no shield is up', () => {
+    expect(statusMarks(shielded, affixBit('hoGiap'))).toEqual(['shielded'])
+    expect(statusMarks(0, affixBit('hoGiap'))).toEqual(['armored'])
+  })
+
+  test('draws nothing over an unmarked foe', () => {
+    expect(status(worldOf({ flags: elite }))).toEqual([])
+  })
+
+  test('draws a different badge for every mark, side by side above the head', () => {
+    const flagged = [stunned, shielded, burning, bleeding, slowed].map((flags) => ({ flags }))
+    const affixed = (['tanKhi', 'hoGiap', 'lienKet', 'phanChan', 'hoaHoan', 'hanSuong', 'phanTach', 'tocHanh'] as const).map(
+      (affix) => ({ affixMask: affixBit(affix) }),
+    )
+    const badges = [...flagged, ...affixed].map((foe) =>
+      shapes(status(worldOf(foe))).map(({ shape, color }) => `${shape}:${color}`).join(),
+    )
+    expect(new Set(badges).size).toBe(13)
+
+    const pair = shapes(status(worldOf({ x: 100, z: 100, flags: stunned | burning })))
+    expect(new Set(pair.map((item) => item.x)).size).toBe(2)
+    expect(Math.max(...pair.map((item) => item.y))).toBeLessThan(100 * DEPTH_SCALE - 90)
+  })
+
+  test('tethers linked elites within reach', () => {
+    const owner = { flags: elite, affixMask: affixBit('lienKet') }
+
+    expect(tethers(status(worldOf(owner, { flags: elite, x: 260 })))).toHaveLength(1)
+    expect(tethers(status(worldOf(owner, { flags: elite, x: 261 })))).toHaveLength(0)
+    expect(tethers(status(worldOf(owner, { x: 100 })))).toHaveLength(0)
+  })
+
+  test('drops the tether once the partner is gone', () => {
+    const world = worldOf({ flags: elite, affixMask: affixBit('lienKet') }, { flags: elite, x: 100 })
+    status(world)
+
+    world.enemies.count = 1
+
+    expect(tethers(status(world))).toHaveLength(0)
+  })
+
+  test('does not carry a tether over to new foes that reuse the same ids', () => {
+    status(worldOf({ flags: elite, affixMask: affixBit('lienKet') }, { flags: elite, x: 100 }))
+
+    expect(tethers(status(worldOf({}, { x: 100 })))).toHaveLength(0)
+  })
+})
