@@ -2,11 +2,11 @@ from statistics import median
 
 from PIL import Image, ImageDraw, ImageFont
 
-from figure import ART, HERE, MOSS, ROOT, cells, load, paths
+from figure import ART, FRAMES, HERE, MOSS, ROOT, cells, load, paths
 
 
 REVIEW = ROOT / "review"
-FIGURES = load(ART / "frames.json")
+FIGURES = load(FRAMES)
 MOBS = ["thietGiac", "dangDong", "tanSu", "monVe", "thuongBang", "hanVu", "hoaBinh", "voNhan", "thachMon"]
 BOSSES = ["hanBangTruongLao", "huyetMaTuongQuan"]
 LEGACY = ["thoPhi", "soi", "cungThu", "traiChu", "hoaDangNuong", "songSu0", "songSu1", "voDienTongSu"]

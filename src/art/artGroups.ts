@@ -1,15 +1,14 @@
-import frames from '../../public/assets/art/foes/frames.json'
-import zones from '../../public/assets/art/zones/zones.json'
 import type { HostileKindId } from '../contracts/enemies.ts'
 import { zoneOfWave } from '../contracts/waves.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../data/roster.ts'
 import { WAVE_TABLES_01_30 } from '../data/waves/w11_30.ts'
+import { foeSheetFiles, type FoeName } from './foes/sheetFiles.ts'
 import { ICON_IDS, iconFile } from './iconIndex.ts'
 import { artFiles } from './manifest.ts'
+import zones from './zones/zones.json'
 
 export type ZoneSceneId = 'trucLam' | 'trucLamDem' | 'coTran' | 'tuyetSon' | 'maDien'
 export type ArtGroup = 'common' | `zone:${ZoneSceneId}`
-type FoeName = keyof typeof frames
 
 const RAINY_NIGHT_WAVE = 5
 
@@ -35,12 +34,7 @@ const RENAMED_FOES: Partial<Record<HostileKindId, readonly FoeName[]>> = {
 const paintingsOf = (kind: HostileKindId) =>
   RENAMED_FOES[kind] ?? [kind.replace('enemy:', '') as FoeName]
 
-function foeFiles(kind: HostileKindId): string[] {
-  return paintingsOf(kind).flatMap((name) => {
-    const stem = frames[name].run > 0 ? name : `${name}-windup`
-    return [`foes/${stem}.webp`, `foes/${stem}-mask.webp`]
-  })
-}
+const foeFiles = (kind: HostileKindId) => paintingsOf(kind).flatMap(foeSheetFiles)
 
 const SPECS = [...ALL_ENEMIES, ...ALL_BOSSES]
 

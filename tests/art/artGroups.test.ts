@@ -9,7 +9,7 @@ import { WAVE_TABLES_01_30 } from '../../src/data/waves/w11_30.ts'
 
 const ART = 'public/assets/art'
 const GROUPS: readonly ArtGroup[] = ['common', 'zone:trucLam', 'zone:trucLamDem', 'zone:coTran', 'zone:tuyetSon', 'zone:maDien']
-const FRAMES = JSON.parse(readFileSync(`${ART}/foes/frames.json`, 'utf8')) as Record<string, { cell: number; run: number }>
+const FRAMES = JSON.parse(readFileSync('src/art/foes/frames.json', 'utf8')) as Record<string, { cell: number; run: number }>
 
 const RENAMED: Partial<Record<HostileKindId, readonly string[]>> = {
   'enemy:cuocPhi': ['thoPhi'],

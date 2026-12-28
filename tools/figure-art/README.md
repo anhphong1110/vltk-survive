@@ -8,7 +8,7 @@ uv run --with pillow --with numpy python tools/figure-art/figure.py validate all
 uv run --with pillow --with numpy python tools/figure-art/review.py
 ```
 
-`build` uses the stored original rather than calling a generator. It writes lossy WebP art with lossless alpha, a lossless white tint mask and `frames.json` under `public/assets/art/foes/`, then reopens and checks both files. `validate` checks saved files without rebuilding. Use `all` in place of the key for batch processing. `--preview` flattens a single strip on moss.
+`build` uses the stored original rather than calling a generator. It writes lossy WebP art with lossless alpha and a lossless white tint mask under `public/assets/art/foes/`, records the frames in `src/art/foes/frames.json`, then reopens and checks both files. `validate` checks saved files without rebuilding. Use `all` in place of the key for batch processing. `--preview` flattens a single strip on moss.
 
 For a new character, generate all poses together on flat vivid green with no spill or exterior shadows, reserving cyan for the tintable cloth. Run `uv run --with pillow --with numpy python tools/figure-art/ingest.py KEY SOURCE COLUMNS ROWS GAME_HEIGHT` with the prompt on stdin. For windup-only figures add `--legacy SHEET ROW`. The importer archives the source losslessly, records provenance, finds connected silhouettes and writes initial settings. Review `review/check.png`, adjust settings and rebuild. Measure `standingHeight` from the feet to the upright head (beasts: shoulder), excluding raised weapons. `frames.json` counts only the frames in the delivered strip: windup-only rows have `run: 0`, bosses have `windup: 4` in A then B order.
 

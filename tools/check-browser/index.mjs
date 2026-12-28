@@ -16,7 +16,8 @@ const V1_SAVE = JSON.stringify({ version: 1, silver: 4321, note: 'Võ Nhân v1' 
 const DESKTOP = { width: 1280, height: 720 }
 const PHONE = { width: 360, height: 800, density: 3, touch: true }
 const ART_WAIT_MS = 30_000
-const SHORTENED_ART_TIMEOUT_MS = 3000
+const ART_SILENCE_MS = 60_000
+const SHORTENED_ART_SILENCE_MS = 3000
 
 async function artFiles(group = 'common') {
   const { module } = await runnerImport(join(ROOT, 'src/art/artGroups.ts'))
@@ -305,20 +306,59 @@ async function playWithBrokenImage(browser, url) {
   await page.close()
 }
 
-async function playWithSilentImage(browser, url) {
-  const page = await openPage(browser, DESKTOP)
-  await page.send('Page.addScriptToEvaluateOnNewDocument', {
+const shortenArtSilence = (page) =>
+  page.send('Page.addScriptToEvaluateOnNewDocument', {
     source: `const { set } = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'timeout')
     Object.defineProperty(XMLHttpRequest.prototype, 'timeout', {
-      set(ms) { set.call(this, ms && ${SHORTENED_ART_TIMEOUT_MS}) },
+      set(ms) { set.call(this, ms && ms - ${ART_SILENCE_MS - SHORTENED_ART_SILENCE_MS}) },
     })`,
   })
+
+const trickled = (file, chunks, gapMs, served) => ({
+  name: 'trickled-art',
+  configurePreviewServer({ middlewares }) {
+    middlewares.use(async (request, response, next) => {
+      if (!request.url.endsWith(file)) return next()
+      served.push(request.url)
+      const body = await readFile(join(ROOT, 'public/assets/art', file))
+      response.writeHead(200, { 'Content-Type': 'image/webp', 'Content-Length': body.length })
+      const size = Math.ceil(body.length / chunks)
+      for (let from = 0; from < body.length && !response.destroyed; from += size) {
+        response.write(body.subarray(from, from + size))
+        await sleep(gapMs)
+      }
+      response.end()
+    })
+  },
+})
+
+async function playWithSlowImage(browser) {
+  const served = []
+  const slow = await keepingNodeEnv(() => startPreview([trickled('stage/day.webp', 8, 1000, served)]))
+  try {
+    const page = await openPage(browser, DESKTOP)
+    await shortenArtSilence(page)
+    await page.goto(slow.url)
+    await enterBattle(page)
+    await page.waitFor(`${artLoading} === undefined`, 'the slow art', ART_WAIT_MS)
+    assert.equal(await page.evaluate(bootError), undefined)
+    assert.equal(served.length, 1, 'the slow request was cut off and asked again')
+    assert.deepEqual(page.problems, [])
+    await page.close()
+  } finally {
+    await slow.close()
+  }
+}
+
+async function playWithSilentImage(browser, url) {
+  const page = await openPage(browser, DESKTOP)
+  await shortenArtSilence(page)
   let attempts = 0
   page.on('Fetch.requestPaused', () => attempts++)
   await page.send('Fetch.enable', { patterns: [{ urlPattern: '*stage/day.webp' }] })
   await page.goto(url)
   await enterBattle(page)
-  await page.waitFor(`${bootError} === ${JSON.stringify(ART_ERROR)}`, 'the art error', 4 * SHORTENED_ART_TIMEOUT_MS)
+  await page.waitFor(`${bootError} === ${JSON.stringify(ART_ERROR)}`, 'the art error', 4 * SHORTENED_ART_SILENCE_MS)
   await expectOnlyReload(page)
   assert.equal(attempts, 2, 'the silent request was not retried exactly once')
   assertOnlyArtFailures(page)
@@ -434,6 +474,7 @@ async function run() {
     await check('4e dev, corrupt zone floor: note shown, battle goes on', () => playWithBrokenScene(browser, dev.url))
     await check('4f build, backdrop never answered: timed out twice, reload offered', () =>
       playWithSilentImage(browser, built.url))
+    await check('4g build, backdrop trickling in: not timed out while data arrives', () => playWithSlowImage(browser))
     await check('5 no WebGL: WebGL error shown', () => openWithoutWebgl(built.url))
     await check('6 dist has no debug code and all art', inspectDist)
     await check('9 v1 options carried over, docBoGiangHo untouched', () => carryOverV1Options(browser, built.url))

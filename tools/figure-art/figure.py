@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 ART = ROOT / "public/assets/art/foes"
+FRAMES = ROOT / "src/art/foes/frames.json"
 MOSS = (70, 75, 60)
 
 
@@ -245,13 +246,13 @@ def write_sheet(key, settings):
     out, tint = paths(key, meta)
     out.write_bytes(data)
     mask.save(tint, lossless=True, method=6)
-    frames = load(ART / "frames.json")
+    frames = load(FRAMES)
     frames[key] = meta
-    save(ART / "frames.json", frames)
+    save(FRAMES, frames)
 
 
 def check(key, preview=None):
-    meta = load(ART / "frames.json")[key]
+    meta = load(FRAMES)[key]
     out, tint = paths(key, meta)
     art, mask = Image.open(out), Image.open(tint)
     validate(art, mask, meta)

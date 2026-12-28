@@ -3,6 +3,7 @@ import { loadArt, missingArt, prepareArt } from '../../art/load.ts'
 import type { ArtState } from '../../shell/battleRenderer.ts'
 import { LAYER_ORDER, type LayerName } from '../layers.ts'
 import { createArtLoader } from './artLoader.ts'
+import { timeOutOnSilence } from './idleTimeout.ts'
 import { createNumberLabels, type NumberLabels } from './numberLabels.ts'
 import { createPainter, type LayerPainter } from './painter.ts'
 import { bakeShapes } from './shapes.ts'
@@ -15,18 +16,19 @@ export class BattleScene extends Scene {
   painters: ScenePainters | null = null
   numbers: NumberLabels | null = null
   artState: ArtState = 'loading'
-  zoneArtFailed = false
-  readonly art = createArtLoader(
-    (files, done) => this.fetchArt(files, done),
-    () => (this.zoneArtFailed = true),
-  )
+  readonly art = createArtLoader((files, done) => this.fetchArt(files, done))
   private retried = false
 
   constructor() {
     super('battle')
   }
 
+  get zoneArtFailed(): boolean {
+    return this.art.currentFailed
+  }
+
   preload(): void {
+    timeOutOnSilence(this.load)
     loadArt(this)
   }
 
@@ -39,9 +41,7 @@ export class BattleScene extends Scene {
 
   private retry(files: readonly string[]): void {
     this.retried = true
-    loadArt(this, files)
-    this.load.once('complete', () => this.create())
-    this.load.start()
+    this.fetchArt(files, () => this.create())
   }
 
   private fetchArt(files: readonly string[], done: (missing: readonly string[]) => void): void {

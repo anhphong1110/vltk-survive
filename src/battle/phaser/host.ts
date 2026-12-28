@@ -7,14 +7,14 @@ import type { BattleLayers } from '../layers.ts'
 import { BattleScene } from './battleScene.ts'
 import type { ArtLoader } from './artLoader.ts'
 import { countDrawCalls, type DrawingContext } from './drawCalls.ts'
+import { ART_SILENCE_MS } from './idleTimeout.ts'
 import type { NumberLabels } from './numberLabels.ts'
 
 const DESKTOP_DENSITY_CAP = 2
 const TOUCH_DENSITY_CAP = 1.5
 const FIRST_STEP_MS = 1000 / 60
 const LONGEST_STEP_MS = 100
-const ART_TIMEOUT_MS = 60_000
-// A request's timeout also counts its wait for a connection, so never queue more than the browser opens.
+// A request waiting for a connection gets no data either, so never send more than the browser opens.
 const ART_REQUESTS_AT_ONCE = 6
 
 export interface PhaserHost {
@@ -46,7 +46,7 @@ export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera)
     autoFocus: false,
     audio: { noAudio: true },
     scale: { mode: Scale.NONE },
-    loader: { maxRetries: 0, timeout: ART_TIMEOUT_MS, maxParallelDownloads: ART_REQUESTS_AT_ONCE },
+    loader: { maxRetries: 0, timeout: ART_SILENCE_MS, maxParallelDownloads: ART_REQUESTS_AT_ONCE },
     render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
   })
   const css: Size = { width: 0, height: 0 }

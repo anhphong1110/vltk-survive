@@ -9,7 +9,7 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 ZONES = ROOT / "public/assets/art/zones"
-MANIFEST = ZONES / "zones.json"
+MANIFEST = ROOT / "src/art/zones/zones.json"
 
 
 def seam(pixels, axis):

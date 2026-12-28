@@ -1,14 +1,13 @@
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { filesOf } from '../../src/art/artGroups.ts'
 import { createArtLoader } from '../../src/battle/phaser/artLoader.ts'
 
 function fakeLoad() {
   const requests: { files: readonly string[]; done: (missing: readonly string[]) => void }[] = []
-  const onArtError = vi.fn()
-  const loader = createArtLoader((files, done) => requests.push({ files, done }), onArtError)
+  const loader = createArtLoader((files, done) => requests.push({ files, done }))
   const answer = (missing: readonly string[] = []) => requests.at(-1)!.done(missing)
   const asked = () => requests.map(({ files }) => files)
-  return { loader, onArtError, answer, asked }
+  return { loader, answer, asked }
 }
 
 const openLoader = () => {
@@ -66,30 +65,89 @@ describe('art loader', () => {
   })
 
   test('retries only the failed file, once', () => {
-    const { loader, answer, asked, onArtError } = openLoader()
+    const { loader, answer, asked } = openLoader()
     const [broken] = filesOf('zone:coTran')
 
-    loader.want(['zone:coTran'])
+    loader.want(['common', 'zone:coTran'])
     answer([broken!])
     expect(asked().at(-1)).toEqual([broken])
-    expect(onArtError).not.toHaveBeenCalled()
+    expect(loader.currentFailed).toBe(false)
     answer()
 
     expect(loader.has('zone:coTran')).toBe(true)
-    expect(onArtError).not.toHaveBeenCalled()
+    expect(loader.currentFailed).toBe(false)
   })
 
-  test('reports a scene that stays broken once and moves on', () => {
-    const { loader, answer, asked, onArtError } = openLoader()
+  test('reports a scene that stays broken and moves on', () => {
+    const { loader, answer, asked } = openLoader()
     const [broken] = filesOf('zone:coTran')
 
-    loader.want(['zone:coTran', 'zone:maDien'])
+    loader.want(['common', 'zone:coTran', 'zone:maDien'])
     answer([broken!])
     answer([broken!])
-    loader.want(['zone:coTran', 'zone:maDien'])
 
     expect(asked()).toEqual([filesOf('zone:coTran'), [broken], filesOf('zone:maDien')])
     expect(loader.has('zone:coTran')).toBe(false)
-    expect(onArtError).toHaveBeenCalledTimes(1)
+    expect(loader.currentFailed).toBe(true)
+  })
+
+  test('tries a broken scene again when the next wave asks for it', () => {
+    const { loader, answer, asked } = openLoader()
+    const [broken] = filesOf('zone:coTran')
+    loader.want(['common', 'zone:coTran'])
+    answer([broken!])
+    answer([broken!])
+
+    loader.want(['common', 'zone:coTran'])
+
+    expect(asked()).toEqual([filesOf('zone:coTran'), [broken], filesOf('zone:coTran')])
+    expect(loader.currentFailed).toBe(false)
+    answer([broken!])
+    answer([broken!])
+    expect(asked()).toHaveLength(4)
+    expect(loader.currentFailed).toBe(true)
+  })
+
+  test('reports only the scene the current wave stands in', () => {
+    const { loader, answer } = openLoader()
+    const [broken] = filesOf('zone:coTran')
+
+    loader.want(['common', 'zone:trucLam', 'zone:coTran'])
+    answer()
+    answer([broken!])
+    answer([broken!])
+    expect(loader.currentFailed).toBe(false)
+
+    loader.want(['common', 'zone:maDien'])
+    expect(loader.currentFailed).toBe(false)
+  })
+
+  test('drops the retry of a scene no longer wanted and fetches the current one', () => {
+    const { loader, answer, asked } = openLoader()
+    const [broken] = filesOf('zone:coTran')
+    loader.want(['common', 'zone:coTran'])
+    loader.want(['common', 'zone:maDien'])
+
+    answer([broken!])
+
+    expect(asked()).toEqual([filesOf('zone:coTran'), filesOf('zone:maDien')])
+    expect(loader.has('zone:coTran')).toBe(false)
+    expect(loader.currentFailed).toBe(false)
+  })
+
+  test('forgets the failed retry of a scene that left while it was in flight', () => {
+    const { loader, answer, asked } = openLoader()
+    const [broken] = filesOf('zone:coTran')
+    loader.want(['common', 'zone:coTran'])
+    answer([broken!])
+    loader.want(['common', 'zone:maDien'])
+
+    answer([broken!])
+    expect(asked().at(-1)).toEqual(filesOf('zone:maDien'))
+    answer()
+    loader.want(['common', 'zone:coTran'])
+
+    expect(asked().at(-1)).toEqual(filesOf('zone:coTran'))
+    expect(loader.currentFailed).toBe(false)
   })
 })
