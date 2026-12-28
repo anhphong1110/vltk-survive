@@ -86,6 +86,18 @@ test('only the floor tiles in view are drawn', () => {
   expect(floorTiles({ x: 100, y: 100, w: 300, h: 300 }).map(({ x, y }) => [x, y])).toEqual([[0, 0]])
 })
 
+test('the floor reaches as far past the view as the screen can shake', () => {
+  const view = { x: 5, y: 5, w: 790, h: 542 }
+  const tiles = floorTiles(view)
+
+  expect(Math.min(...tiles.map(({ x }) => x))).toBeLessThanOrEqual(view.x - STRONGEST_SHAKE_SU)
+  expect(Math.min(...tiles.map(({ y }) => y))).toBeLessThanOrEqual(view.y - STRONGEST_SHAKE_SU)
+  expect(Math.max(...tiles.map(({ x, options }) => x + options.width!)))
+    .toBeGreaterThanOrEqual(view.x + view.w + STRONGEST_SHAKE_SU)
+  expect(Math.max(...tiles.map(({ y, options }) => y + options.height!)))
+    .toBeGreaterThanOrEqual(view.y + view.h + STRONGEST_SHAKE_SU)
+})
+
 test('a strip of border art runs along each edge, turned outwards', () => {
   const strips = sprites(paint(1, false, WHOLE_ARENA).drawn('backdrop')).filter(({ key }) => key.endsWith('border.webp'))
   const edge = (angle: number) => strips.filter(({ options }) => Math.abs(options.angle! - angle) < 1e-9)
