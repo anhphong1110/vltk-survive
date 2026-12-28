@@ -1,0 +1,387 @@
+{
+  "projection": 0.69,
+  "layout": "Row-major .webp relative to public/assets/art. Normalized foot. At 1 px/su use scale = requested radius / radius, retain aspect unless specified. Radius is main painted edge, excluding bloom, trails and flecks. Only rotate where rotate=true. Ground art already projected. Up is negative screen y.",
+  "wiring": {
+    "time": "All times ms relative to activation after windupMs. Unless specified, one pass at fps; for explicit lifetime play once stretched, or cycle loops and fade last min(120,lifetime/4) ms. Opaque unless specified. For con-lon reuse src/art/effects/flipbook.ts; dimensions here override displayed width (W) only. Fade legacy shots over final 25%.",
+    "space": "All ranges, radii R and widths W in su; angles in radians clockwise unless degrees. Ground at feet below actors. Chest = feet - 48 px. Project offsets P(x,z)=(x,0.69*z). Air heading = atan2(0.69*sin(a),cos(a)). Translate so foot stays at anchor after rotation.",
+    "modifiers": "Use resolved targets and lifetimes when available. Multiply hit radii and chain jumpRange by radiusScale, reach and travel by rangeScale, orbit and cone reaches by both. Add cast.params.blades/projectiles before spacing. Scale field, dash trail and orbit duration by 1+durationPct before adding fixed linger. Lotus patches and sparks retain their own times. Skip missing hits.",
+    "cache": "Cache each cone's local mask and pre-projected lanes once per form. Transform the combined texture at runtime about the same foot. If reducing overdraw, remove interpolated soft frames and decorative flares before removing field boundaries. Never stack legacy glow passes on new sheets.",
+    "orbit": "Clockwise from facing + 2*pi*(i/count + ageMs/1600). Centre on hero feet + P(orbitRadius*cos(a),orbitRadius*sin(a)), then lift 28 px. Start frame floor(frames*i/count).",
+    "bolt": "con-lon/bolt between chests for 160 ms. Centre on midpoint, rotate along projected segment, W=screenLength*512/492, H=min(58,30+screenLength*0.2). For coincident endpoints draw contact only.",
+    "thunderHit": "con-lon/burst at chest for 200 ms, W=62 unless specified.",
+    "strike": "Use impact feet for ground, lift air cuts 42 px. Stamp first ring only, never repeat for later same-cast strikes. Distinct targets are selected by simulation; after distinctTargets repeat last position. Count actual landed hits.",
+    "fan": "For count N, i=0..N-1 offset = N>1 ? spread*(i/(N-1)-0.5) : 0. Centre on current aim, not original aim when retargeted. Use projected heading on carriers at feet minus 42 px.",
+    "fireHit": "If final scaled radius <=60 play fire/burst at chest over 180 ms. Above 60 use only fire/blast anchored on ground feet, 300 ms. Do not stack white core. Use requested R without extra growth.",
+    "cast": "One flare at hero chest through windup: fire/cast R36 for Liệt Hỏa active or con-lon/cast W96 for Huyền Lôi active. No flare on free echoes. Explicit skill cues start at activation, not windup start.",
+    "field": "Stamp ground below actors, static centre and radius. Ring+scorch uses fire/ring opacity 0.68 over fire/scorch opacity 0.72 with same R and lifetime. For overlapping dash patches use 0.44 and 0.55. Refresh matching footprints rather than stacking copies.",
+    "gear": "On confirmed proc use actual position and target, not a second gameplay roll. Timings below are display offsets, not delayed damage. Fixed gear radii do not take skill modifiers. For repeating status visuals stop on removal or death. Cooldown 0 means no internal cooldown.",
+    "reference": "Ordinary enemy visible height 95 su."
+  },
+  "sheets": {
+    "fire/cast": {
+      "width":160,"height":160,"columns":4,"frames":8,"footX":0.5,"footY":0.5,
+      "loop":false,"soft":false,"rotate":false,"fps":32,"radius":65
+    },
+    "fire/burning": {
+      "width":76,"height":100,"columns":4,"frames":12,"footX":0.5,"footY":0.84,
+      "loop":true,"soft":true,"rotate":false,"fps":15,"radius":25
+    },
+    "fire/scorch": {
+      "width":176,"height":128,"columns":4,"frames":8,"footX":0.5,"footY":0.5,
+      "loop":true,"soft":true,"rotate":false,"fps":10,"radius":78
+    },
+    "fire/bleed": {
+      "width":88,"height":88,"columns":3,"frames":6,"footX":0.5,"footY":0.5,
+      "loop":false,"soft":false,"rotate":false,"fps":30,"radius":39
+    },
+    "thunder/echo": {
+      "width":112,"height":64,"columns":3,"frames":6,"footX":0.5,"footY":0.5,
+      "loop":false,"soft":false,"rotate":true,"fps":37.5,"radius":47
+    },
+    "thunder/frost": {
+      "width":112,"height":80,"columns":4,"frames":8,"footX":0.5,"footY":0.5,
+      "loop":false,"soft":true,"rotate":false,"fps":4,"radius":46
+    },
+    "thunder/feather": {
+      "width":104,"height":96,"columns":4,"frames":8,"footX":0.5,"footY":0.5,
+      "loop":true,"soft":true,"rotate":false,"fps":10,"radius":42
+    },
+    "thunder/shell": {
+      "width":112,"height":112,"columns":4,"frames":8,"footX":0.5,"footY":0.5,
+      "loop":true,"soft":true,"rotate":false,"fps":10,"radius":45
+    },
+    "thunder/twinFish": {
+      "width":112,"height":112,"columns":4,"frames":12,"footX":0.5,"footY":0.5,
+      "loop":true,"soft":true,"rotate":false,"fps":15,"radius":41
+    },
+    "thunder/loiKiemTran": {
+      "width": 256, "height": 128, "columns": 4, "frames": 12,
+      "footX": 0.5, "footY": 0.5, "loop": true, "soft": false, "rotate": true,
+      "fps": 15, "radius": 84
+    },
+    "thunder/lietDiaChan": {
+      "width":232,"height":104,"columns":4,"frames":8,"footX":0.05172413793103448,"footY":0.5,
+      "loop":false,"soft":false,"rotate":true,"fps":26.666666666666668,"radius":208
+    },
+    "thunder/loiTruongTran": {
+      "width":192,"height":240,"columns":4,"frames":8,"footX":0.5,"footY":0.7333333333333333,
+      "loop":false,"soft":false,"rotate":false,"fps":33.333333333333336,"radius":74
+    },
+    "thunder/thienLoiVong": {
+      "width":256,"height":192,"columns":4,"frames":12,"footX":0.5,"footY":0.5,
+      "loop":true,"soft":true,"rotate":false,"fps":15,"radius":116
+    },
+    "thunder/banThachLoiGiap": {
+      "width":192,"height":160,"columns":4,"frames":12,"footX":0.5,"footY":0.53125,
+      "loop":true,"soft":true,"rotate":false,"fps":15,"radius":85
+    },
+    "thunder/nova": {
+      "width":240,"height":176,"columns":4,"frames":8,"footX":0.5,"footY":0.5,
+      "loop":false,"soft":false,"rotate":false,"fps":25,"radius":110
+    },
+    "fire/viemBocTram": {
+      "width": 320, "height": 256, "columns": 3, "frames": 9,
+      "footX": 0.5, "footY": 0.5, "loop": false, "soft": false, "rotate": true,
+      "fps": 37.5, "radius": 116
+    },
+    "fire/cuuDuongLienHoa": {
+      "width": 192, "height": 192, "columns": 4, "frames": 12,
+      "footX": 0.5, "footY": 0.625, "loop": true, "soft": true, "rotate": false,
+      "fps": 15, "radius": 66
+    },
+    "fire/ring": {
+      "width": 224, "height": 176, "columns": 4, "frames": 12,
+      "footX": 0.5, "footY": 0.5454545454545454, "loop": true, "soft": true, "rotate": false,
+      "fps": 15, "radius": 90
+    },
+    "fire/blast": {
+      "width":256,"height":184,"columns":3,"frames":9,"footX":0.5,"footY":0.5,
+      "loop":false,"soft":false,"rotate":false,"fps":30,"radius":108
+    },
+    "fire/hoaTienLienChau": {
+      "width":160,"height":64,"columns":4,"frames":8,"footX":0.75,"footY":0.5,
+      "loop":true,"soft":false,"rotate":true,"fps":20,"radius":28
+    },
+    "fire/phiDaoHoiToan": {
+      "width":144,"height":128,"columns":4,"frames":8,"footX":0.5,"footY":0.5,
+      "loop":true,"soft":true,"rotate":true,"fps":20,"radius":56
+    },
+    "fire/hoaVuManThien": {
+      "width":96,"height":176,"columns":4,"frames":8,"footX":0.5,"footY":0.7897727272727273,
+      "loop":true,"soft":true,"rotate":false,"fps":20,"radius":24
+    },
+    "fire/xichViemXung": {
+      "width":232,"height":96,"columns":4,"frames":8,"footX":0.7931034482758621,"footY":0.5,
+      "loop":true,"soft":false,"rotate":true,"fps":40,"radius":35
+    },
+    "fire/phuongHoangNietBan": {
+      "width":320,"height":256,"columns":4,"frames":12,"footX":0.5,"footY":0.875,
+      "loop":false,"soft":true,"rotate":false,"fps":31.57894736842105,"radius":139
+    },
+    "fire/hoaLienTram": {
+      "width":192,"height":242,"columns":4,"frames":8,"footX":0.08333333333333333,"footY":0.5,
+      "loop":false,"soft":false,"rotate":true,"fps":32,"radius":158
+    },
+    "fire/chuTuocAn": {
+      "width":144,"height":144,"columns":4,"frames":12,"footX":0.5,"footY":0.5,
+      "loop":true,"soft":true,"rotate":false,"fps":15,"radius":58
+    },
+    "fire/duongViemHoTam": {
+      "width":176,"height":160,"columns":4,"frames":12,"footX":0.5,"footY":0.5,
+      "loop":true,"soft":true,"rotate":false,"fps":15,"radius":76
+    },
+    "fire/nhienHuyetCong": {
+      "width":128,"height":128,"columns":4,"frames":12,"footX":0.5,"footY":0.6484375,
+      "loop":true,"soft":true,"rotate":false,"fps":15,"radius":44
+    },
+    "fire/burst": {
+      "width": 192, "height": 192, "columns": 4, "frames": 8,
+      "footX": 0.5, "footY": 0.5, "loop": false, "soft": false, "rotate": false,
+      "fps": 44.44444444444444, "radius": 64
+    }
+  },
+  "skills": {
+    "lienLoi": {
+      "pieces":["con-lon/bolt","con-lon/burst","con-lon/slant"],
+      "windupMs":100,"range":320,
+      "motion":"Link hero then resolved targets in order; start bolt and thunderHit at hopIndex*30. On revisiting a target drop one slant W52 at its feet for 180 ms.",
+      "base":{"targets":4,"jumpRange":180,"maxHitsPerTarget":1},
+      "a":{"targets":8,"jumpRange":200,"maxHitsPerTarget":1},
+      "b":{"targets":5,"jumpRange":180,"maxHitsPerTarget":3}
+    },
+    "loiTrong": {
+      "pieces":["thunder/nova","con-lon/clap"],
+      "windupMs":200,"motion":"One nova at hero feet per pulse at listed radius. On b only, one clap W142 at feet for 320 ms.",
+      "base":{"radii":[110],"atMs":[0],"stunMs":350},
+      "a":{"radii":[95,130,165],"atMs":[0,180,360],"stunMs":350},
+      "b":{"radii":[90],"atMs":[0],"stunMs":1000}
+    },
+    "tranPhu": {
+      "pieces":["con-lon/array","con-lon/ward","con-lon/gust","con-lon/burst"],
+      "windupMs":250,"range":300,"tickMs":500,
+      "motion":"Fixed target. Ground array W=384*R/182, H=288*0.69*R/(182*0.72) at 14 fps, opacity 0.77. One upright ward W96 at feet for first 580 ms. Slow 0.7 for 600 ms on tick.",
+      "base":{"radius":85,"durationMs":3000},
+      "a":{"radius":110,"durationMs":3500,"pullSuPerSecond":90,"tick":"Reverse gust for 440 ms on field centre, W=384*R/184, H=288*0.69*R/134, alpha 0.55."},
+      "b":{"radius":85,"durationMs":3000,"expire":"Burst once at field centre, R58 (W139.2), 240 ms."}
+    },
+    "thienTeTanLoi": {
+      "pieces":["thunder/nova","con-lon/pillar","con-lon/slant","con-lon/burst"],
+      "windupMs":350,"range":360,"motion":"Ground nova R at first target for 240 ms. Each impact: pillar W82 for 240 ms at feet, thunderHit on chest. On b execute add two mirrored slants W72 for 200 ms at same feet.",
+      "base":{"radius":50,"atMs":[0],"distinctTargets":1},
+      "a":{"radius":58,"atMs":[0,180,360],"distinctTargets":3},
+      "b":{"radius":50,"atMs":[0],"distinctTargets":1,"executeHpLTE":0.3,"stunMs":500}
+    },
+    "nguLoiOanhDinh": {
+      "pieces":["thunder/nova","con-lon/slant","con-lon/pillar","con-lon/burst"],
+      "windupMs":250,"range":300,"radius":45,
+      "motion":"One slant W68 per hit for 200 ms alternating horizontal mirror, thunderHit W74. If novaRadius>0 play one ground nova at FIRST target for 320 ms. On b replace slants with one pillar W92 each. With ringBonus add one hit at next interval on last impact.",
+      "base":{"count":5,"distinctTargets":5,"intervalMs":100,"novaRadius":100},
+      "a":{"count":7,"distinctTargets":7,"intervalMs":80,"novaRadius":150,"stunMs":400},
+      "b":{"count":5,"distinctTargets":1,"intervalMs":100,"novaRadius":0}
+    },
+    "hoTheLoiCuong": {
+      "pieces":["con-lon/guard","thunder/nova"],
+      "motion":"Follow hero, guard back frames 12..23 behind and front 0..11 above chest, W132 at 15 fps. Nova at feet per tick at opacity 0.54.",
+      "base":{"durationMs":5000,"radius":85,"tickMs":500}
+    },
+    "danLoiQuyNguyen": {
+      "pieces":["con-lon/cast","con-lon/orb"],
+      "motion":"At hero chest play cast W118 once for 300 ms. Follow feet with two orbs W45 at offsets (+/-34,-55 + 6*sin(2*pi*ageMs/800)), 15 fps with 6-frame phase gap.",
+      "base":{"durationMs":6000}
+    },
+    "lietDiaChan": {
+      "pieces":["thunder/lietDiaChan"],
+      "windupMs":300,
+      "motion":"Each hit simultaneously tiles N=lanes fissures from hero feet. For half angle H, lane i faces facing-H+(i+0.5)*2H/N. Apply local scale (R/208, R/208*tan(H/N)/tan(0.26)), then affine P*rotation*inverse(P) about foot, not ordinary screen rotation. Clip to ground sector R,H. 300 ms per hit.",
+      "base":{"radius":190,"halfAngle":0.61,"lanes":3,"atMs":[0],"slowMs":1200},
+      "a":{"radius":220,"halfAngle":1.05,"lanes":5,"atMs":[0],"stunMs":600},
+      "b":{"radius":260,"halfAngle":0.26,"lanes":1,"atMs":[0,180,360],"slowMs":1200}
+    },
+    "loiTruongTran": {
+      "pieces":["thunder/loiTruongTran","thunder/nova"],
+      "windupMs":200,"range":280,"distinctTargets":1,
+      "motion":"Plant staff at fixed impact feet at each time for 240 ms (a: 160 ms). On b add ground nova R80 for 300 ms. Numb Thuy 2000 ms.",
+      "base":{"radius":45,"atMs":[0]},
+      "a":{"radius":45,"atMs":[0,120,240],"shredPerHit":0.1},
+      "b":{"radius":80,"atMs":[0],"slowMs":1500}
+    },
+    "thienLoiVong": {
+      "pieces":["thunder/thienLoiVong","con-lon/bolt","con-lon/gust","con-lon/burst"],
+      "windupMs":250,"range":300,"durationMs":3500,"tickMs":500,
+      "motion":"Stationary target net alpha 0.84. Add 1000 ms if Thuy within zone on placement. On marked death one bolt to nearest other enemy within 180.",
+      "base":{"radius":115},
+      "a":{"radius":145,"pullSuPerSecond":50,"tick":"Add reverse gust as tranPhu-a at R145."},
+      "b":{"radius":75,"tick":"Add thunderHit W47 per elite or boss in net."}
+    },
+    "banThachLoiGiap": {
+      "pieces":["thunder/banThachLoiGiap","thunder/nova"],
+      "motion":"Follow hero at feet minus 42 px, armor alpha 0.8. When damage reflected emit one ground nova per simulation batch at hero feet R95 over 220 ms.",
+      "base":{"durationMs":6000,"radius":60,"reflectRadius":95}
+    },
+    "loiKiemTran": {
+      "pieces": ["thunder/loiKiemTran", "con-lon/burst"],
+      "windupMs":150,
+      "motion": "After 150 ms windup, space blades evenly from facing. One turn per 1.6 s; orient along the projected tangent (-sin t, 0.69 cos t). Stagger loop phases. Play existing Con Lôn burst over 200 ms on contact.",
+      "base": {"count": 3, "orbitRadius": 90, "radius": 28, "durationMs": 4000, "tickMs": 500},
+      "a": {"count": 5, "orbitRadius": 105, "radius": 32, "durationMs": 4500, "tickMs": 350},
+      "b": {"count": 3, "orbitRadius": 90, "radius": 28, "durationMs": 4000, "tickMs": 500, "expire": "If nearest enemy within scaled orbitRadius + radius (118 base), fly blades linearly to its chest over 120 ms on expiry. Immediately one con-lon/burst W139.2 at radius 58 for 240 ms, not one per blade."}
+    },
+    "hoaTienLienChau": {
+      "pieces":["fire/hoaTienLienChau","fire/burst"],
+      "windupMs":80,"range":400,
+      "motion":"Launch one right-facing arrow per shot, fan spacing. Keep foot at projectile centre until despawn. FireHit R19 on each contact.",
+      "base":{"count":3,"intervalMs":30,"spread":0.08,"speed":620,"radius":14,"distance":460,"pierce":1},
+      "a":{"count":3,"intervalMs":30,"spread":0.3,"speed":680,"radius":16,"distance":520,"pierce":3},
+      "b":{"count":5,"intervalMs":20,"spread":0.04,"speed":680,"radius":14,"distance":460,"pierce":0}
+    },
+    "phiDaoHoiToan": {
+      "pieces":["fire/phiDaoHoiToan","fire/burst"],
+      "windupMs":120,"range":280,"speed":560,"distance":300,"pierce":7,
+      "motion":"Simultaneous fan at activation; follow projectile velocity both ways. At max reach return toward current hero at same speed after final hover hit. During hover add 2*pi rotation per 300 ms. FireHit R20 per contact including hover.",
+      "base":{"count":1,"spread":0,"radius":20,"hoverAtMs":[]},
+      "a":{"count":3,"spread":1.6,"radius":20,"hoverAtMs":[]},
+      "b":{"count":1,"spread":0,"radius":26,"hoverAtMs":[0,150,300]}
+    },
+    "viemBocTram": {
+      "pieces": ["fire/viemBocTram", "fire/ring", "fire/burst", "fire/blast"],
+      "windupMs":150,"range":180,"atMs":[0,180],"distinctTargets":1,
+      "motion": "Two air cuts at the same fixed impact, each lasting 240 ms. Stamp fire/ring at full radius under the first impact only; fade linearly over 240 ms. Angles in degrees relative to projected facing. Use baked fade only: keep frame 6 (zero-based) fully legible and play through frame 8 even after recovery starts.",
+      "base": {"radius": 55, "angles": [-30, 30]},
+      "a": {"radius": 70, "angles": [-30, 30], "kill": "One ground fire/blast R90 at each defeated target over 300 ms."},
+      "b": {"radius": 50, "angles": [-45, 135], "execute": "Narrow each cut to 70% height for opposing cuts on one axis. Add a tight radius 26 fire/burst on an execute hit at or below 35% HP."}
+    },
+    "hoaVuManThien": {
+      "pieces":["fire/hoaVuManThien","fire/ring","fire/burst","fire/scorch"],
+      "windupMs":300,"range":340,"tickMs":250,
+      "motion":"Fixed target ring alpha 0.78 for field duration. Every tick i animate one meteor aimed at centre + P(cos(a),sin(a))*R*f, a=2.39996323*i, f=[0,0.7,0.38,0.82][i%4]. Start 200 ms before tick from screen offset (-25,-130), linearly descend to ground; on arrival R22 fireHit. Decorative only; damage covers full field.",
+      "base":{"radius":120,"durationMs":2500,"meteorRadius":18},
+      "a":{"radius":140,"durationMs":3000,"meteorRadius":21,"expire":"Hold ground ring R140 with scorch at same target for 2000 ms, tick 500 ms."},
+      "b":{"radius":58,"durationMs":2500,"meteorRadius":24,"aim":"Override f=0.12 each tick."}
+    },
+    "xichViemXung": {
+      "pieces":["fire/xichViemXung","fire/ring","fire/scorch"],
+      "windupMs":120,"range":200,"passMs":200,
+      "motion":"Per pass follow the clone, NOT hero. From current hero feet lift 40 px, move linearly over projected aim segment for 200 ms, scale by halfWidth/35. Re-aim every pass.",
+      "base":{"distance":220,"halfWidth":26,"atMs":[0]},
+      "a":{"distance":260,"halfWidth":34,"atMs":[0],"trail":"At activation N=ceil(scaled distance/(2*scaled halfWidth)); stamp ground ring and scorch R=halfWidth at (i+0.5)/N along segment, i=0..N-1 (4 base). Hold 2500 ms with 500 ms ticks."},
+      "b":{"distance":220,"halfWidth":26,"atMs":[0,300]}
+    },
+    "phuongHoangNietBan": {
+      "pieces":["fire/phuongHoangNietBan","fire/ring","fire/blast","fire/burst","fire/scorch","fire/cast"],
+      "windupMs":500,"range":300,"atMs":[0],
+      "motion":"Single resolved impact. Stamp ground ring R at full extent and fade over 380 ms; lift upright phoenix from impact feet over same 380 ms. Base uses no extra flash.",
+      "base":{"radius":58,"phoenixRadius":84},
+      "a":{"radius":130,"phoenixRadius":102,"impact":"Add ground blast R130 once and concurrent ground scorch with ring R110 for 2000 ms ticking every 500 ms."},
+      "b":{"radius":58,"phoenixRadius":94,"impact":"On HP <=30% add fireHit R38. On first kill only play cast R38 at hero chest for 260 ms for 4% heal."}
+    },
+    "hoaLienTram": {
+      "pieces":["fire/hoaLienTram","fire/burning","fire/burst"],
+      "windupMs":150,
+      "motion":"Draw right-facing semicircle at hero feet using P*rotation(facing)*inverse(P). Before transform use alpha *= clamp((halfAngle-abs(atan2(localY/0.69,localX)))/0.18,0,1). On second hit flip local Y. Each sweep 250 ms. On contact burn at target feet for 2000 ms; against Kim stack up to 3, one sprite only, R=12+3*stacks.",
+      "base":{"radius":125,"halfAngle":1.2217304763960306,"atMs":[0]},
+      "a":{"radius":125,"halfAngle":1.5707963267948966,"atMs":[0,200]},
+      "b":{"radius":150,"halfAngle":0.5672320068981571,"atMs":[0],"impact":"Add fireHit R26 on targets with armor >=25."}
+    },
+    "chuTuocAn": {
+      "pieces":["fire/chuTuocAn","fire/burst"],
+      "windupMs":200,"range":300,"radius":48,
+      "motion":"One seal on living target chest, R32. On refresh retain earlier expiry. Follow target then remove and play fireHit R48 at detonation. No initial damage flash. On b accelerate seal loop to 24 fps.",
+      "base":{"delayMs":1200,"spreadTargets":0},
+      "a":{"delayMs":1200,"spreadTargets":2,"spread":"Only on detonation kill, reapply for 1200 ms to up to two nearest unsealed others within 200. Same radius, half damage, no recursive spread."},
+      "b":{"delayMs":800,"spreadTargets":0}
+    },
+    "cuuDuongLienHoa": {
+      "pieces": ["fire/cuuDuongLienHoa", "fire/ring", "fire/burst"],
+      "windupMs":250,"durationMs":4500,"tickMs":500,
+      "motion": "After 250 ms windup, space upright blooms evenly from facing, one turn per 1.6 s for 4500 ms. Stagger loops. Every 500 ms each drops a stationary radius 30 ring below actors for 1500 ms (+800 ms with Kim in orbit reach). Fade rings out. On contact play a radius 45 burst at the enemy.",
+      "base": {"count": 4, "orbitRadius": 105, "radius": 22},
+      "a": {"count": 6, "orbitRadius": 80, "radius": 40, "expire": "One outward spark per bloom, radius 12 at 420 units/s for 160 units. Fly a scaled lotus core (upright bloom) along each ray."},
+      "b": {"count": 3, "orbitRadius": 65, "radius": 35, "shield": "On elite or boss guard proc pulse fire/ring R42 alpha 0.52 at hero feet for 240 ms, once per tick. No outgoing sparks."}
+    },
+    "duongViemHoTam": {
+      "pieces":["fire/duongViemHoTam","fire/blast"],
+      "motion":"One winged heart on hero chest alpha 0.8. Once per buff when HP drops below 40%, play blast at hero feet R95 over 300 ms on 90 su knockback.",
+      "base":{"radius":52,"durationMs":6000,"knockbackRadius":95}
+    },
+    "phanThanQuyet": {
+      "pieces":["fire/ring","fire/burning"],
+      "motion":"Follow hero feet with ring alpha 0.75. Three burning wisps R18 move on perimeter at angles 2*pi*(ageMs/2400 + i/3) from +x; pre-project positions, not flames. Offset loops by 4 frames each.",
+      "base":{"radius":120,"durationMs":6000,"tickMs":500}
+    },
+    "nhienHuyetCong": {
+      "pieces":["fire/nhienHuyetCong","fire/cast"],
+      "motion":"One cast flare R44 for 320 ms at hero chest on 4% HP cost. Follow chest with one pulsing blood flame at opacity 0.82.",
+      "base":{"radius":31,"durationMs":6000}
+    }
+  },
+  "shared": {
+    "fire/cast": "At chest throughout active windup, R36 by default; override timing if specified.",
+    "fire/burning": "At feet, R15, follow status duration, alpha 0.85. Per-target phase = (uid modulo 12) frames. For Phần Thân Quyết use perimeter instead.",
+    "fire/scorch": "Pre-projected, loop on ground while fire patch active. Never rotate. See field.",
+    "fire/blast": "All fire impacts above R60: expanding projected ring at feet instead of burst, no extra white core. 300 ms.",
+    "fire/burst": "Air impact at enemy centre, radius 26 over 180 ms. For crit use 41.6 over 260 ms; for kill use 44 over 320 ms. Skill-specific explosion radii override these.",
+    "fire/ring": "Ground only, pre-projected. Play below feet; overlapping lotus patches use opacity 0.35."
+  },
+  "legendaries": {
+    "canLongVan": {
+      "trigger":"skillHit","tags":["chain","multi-hit"],"cooldownMs":2500,"pieces":["thunder/echo"],
+      "motion":"First eligible hit once per cast. Two 30% echoes at resolved victim chests. On dead original target follow retarget within 180 if present. Play R33 at -35 degrees on first, +35 degrees on second, display delays 0 and 60 ms, 160 ms each."
+    },
+    "doanHonDao": {
+      "trigger":"crit","tags":["projectile","boomerang","strike","nova"],"cooldownMs":0,"pieces":["fire/bleed"],
+      "motion":"One charge on crit consumed by next eligible cast. On each victim play R27 bleed across chest for 200 ms. For 3000 ms replay R14 at alpha 0.68 on each 500 ms bleed tick. Refresh without stacking."
+    },
+    "giapVayDong": {
+      "trigger":"shieldBreakOrBurst","cooldownMs":8000,"pieces":["thunder/nova","thunder/shell"],
+      "motion":"On shield break or more than 25% max HP lost in rolling 1000 ms, ground nova R110 at hero feet for 320 ms. Shell R42 follows chest for 320 ms. Single proc even when both conditions fire."
+    },
+    "huyetTamY": {
+      "trigger":"excessLifeSteal","cooldownMs":0,"pieces":["thunder/shell"],
+      "motion":"Follow hero chest with shell R39 tinted #ff803b at alpha 0.8 while excess shield positive (cap 30% max HP); refresh 6000 ms on recharge."
+    },
+    "muLongHac": {
+      "trigger":"dashEnd","cooldownMs":0,"pieces":["thunder/feather"],
+      "motion":"After hero dash or dash-tag skill follow hero feet offset (+22,-96) with feather R19 for up to 4000 ms. Remove on next active, using resolved +35% range and elite/boss priority."
+    },
+    "voAnhQuan": {
+      "trigger":"standStill","tags":["strike","zone"],"cooldownMs":4000,"pieces":["thunder/nova"],
+      "motion":"After standing still 1200 ms, next eligible first impact emits one secondary ground nova at resolved impact or zone centre with source.aoeRadius (dash trail form: segment midpoint and halfWidth). Delay display 80 ms, lifetime 240 ms, alpha 0.72."
+    },
+    "ungCuoiGio": {
+      "trigger":"dashThroughDanger","cooldownMs":5000,"pieces":["thunder/feather","con-lon/gust"],
+      "motion":"Once per dash through projectile or within 150 ms of danger. Gust W130 H90 at hero feet for 300 ms. Two feathers R16 at foot offsets (+/-23,-13), left mirrored, 4-frame phase offset. Follow haste for 2500 ms."
+    },
+    "hanBangLy": {
+      "trigger":"moveAndKill","cooldownMs":0,"pieces":["thunder/frost"],
+      "motion":"While moving drop R45 frost at feet every 22 su (max 64), refresh latest if nearer. Ground alpha 0.55, lifetime 2000 ms. On non-reactive kill during slow including 100 ms grace, one R60 frost at victim feet, full alpha over 260 ms. No chain."
+    },
+    "ngocBoiSongNgu": {
+      "trigger":"buffCast","cooldownMs":0,"pieces":["thunder/twinFish"],
+      "motion":"Twin fish R34 at hero chest for 400 ms. Simultaneously play slot-one active form at activation, no windup or cooldown. Use resolved radiusScale = 1 + 0.5 + loadout.radiusPct + params.radiusPct, including jumps, projectile radius and dash halfWidth."
+    },
+    "amDuongBoi": {
+      "trigger":"alternate","cooldownMs":3000,"pieces":["thunder/twinFish","thunder/echo","thunder/frost","fire/burning","con-lon/burst"],
+      "motion":"Different victim element versus previous hit or changed primary delivery kind. Play twin fish R25 at victim chest, 300 ms. Add one weapon-element branch.",
+      "kim":"One R27 echo across victim chest at 0 degrees over 160 ms.",
+      "moc":"Twin fish R22 on hero chest for 240 ms on 1% heal.",
+      "thuy":"Frost R27 beneath victim for 1500 ms times boss control scale (0.3 on boss, else 1).",
+      "hoa":"Burning R15 at victim feet for 2000 ms, 500 ms ticks.",
+      "tho":"Burst W54 on victim chest over 300 ms, 90 ms on boss."
+    }
+  },
+  "sets": {
+    "thienLoi": {
+      "pieces":["con-lon/pillar","thunder/nova"],
+      "2":"Passive +12% to chain and zone; no sprite.",
+      "4":{"trigger":"hit","tags":["chain","zone"],"cooldownMs":1500,"motion":"Once at struck target feet: pillar W72 for 240 ms and ground nova R58 for 240 ms. Do not retrigger on the strike."}
+    },
+    "huyenVu": {
+      "pieces":["thunder/shell","thunder/nova"],
+      "2":"Passive +40 max HP and +6 armor; no sprite.",
+      "4":{
+        "buffCast":{"cooldownMs":6000,"motion":"On 20% shield, one shell R48 at hero chest, tint #80dcff, 600 ms."},
+        "shieldBreak":{"cooldownMs":6000,"motion":"Ground nova R110, tint #80dcff at hero feet for 400 ms. Stun 600 ms; combine with chuongNgocNut using longest stun capped at 800 ms, draw once."}
+      }
+    }
+  }
+}

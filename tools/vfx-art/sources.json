@@ -1,0 +1,69 @@
+{
+  "method": "Original procedural artwork in Python using the existing Con Lôn supersampled canvas and lightning brushes. Only the phoenix and twin fish use the original generated paintings below.",
+  "paintedSources": {
+    "sources/spirits.webp": {
+      "tool": "image_generation",
+      "image_id": "sha256:cff0d192d0f445d9182c74a346d7c31d1b49de99aa96215f9dde955051149445",
+      "prompt": "Paint an original high-end wuxia fantasy RPG VFX sprite source sheet. A SQUARE 2 by 2 atlas with FOUR completely separate paintings in equal quadrants, spacious margins. All on an absolutely flat, pure solid BLACK #000000 key background. No borders, letters, markings, scenery, shadows, floor, reflections, grids, icons, rings or captions. Nothing touches the edges or the invisible dividing lines. Intentional traditional Chinese brush painting in luminous gouache and translucent washes, flowing organic curved edges and disappearing brushstrokes. Rich warm light, delicate textured detail, clear silhouette at tiny scale, not vector art, not cartoon, not a symmetric rigid emblem, not a logo, not 3D. TOP LEFT, TOP RIGHT, BOTTOM LEFT are three successive animation poses of the very SAME individual magnificent Chinese FIRE PHOENIX in full flight. All seen from the front, small elegant head turned to face RIGHT in profile, a tiny natural eye and slender golden beak, delicate swept-back flowing wispy crest, a curving neck, gold-white incandescent heart, broad paired wings of layered translucent red-orange flame feathers with melting rounded tips and trailing wisps, long sinuous trailing plumes curling downward like silk ribbons. Pure white-yellow light at the core grading to molten gold to saturated vermilion and deep scarlet outer flame washes. No dark eye mask, no armor, no spikes, no jagged geometric feathers, no feet, no ground fire. Maintain identical face, body and flowing tail design in each pose. TOP LEFT phoenix holds its two wings RAISED up high in a tall U. TOP RIGHT phoenix wings fully SPREAD OUT horizontally to the sides in a wide sweeping arc. BOTTOM LEFT phoenix sweeps both wings DOWNWARDS, folding back and cupping toward the long flowing tail. Give all three phoenixes equal visual weight, show their entire wings and tails. BOTTOM RIGHT only: a circular yin-yang arrangement of TWO luminous koi carp spirits swimming head to tail around a small empty black space, seen straight overhead. A pale luminous mint JADE green koi on one side and a brilliant warm GOLD koi on the other side. Graceful curved substantial scaled bodies, distinct heads, small natural dark eyes, paired silky translucent fins, long flowing forked tails. No border, no water, no splashes, no symbol. Two clearly separated fish painted with ethereal flowing strokes. Elegant and realistic, never cute. Four quiet, completely BLACK, empty margins around EVERY quadrant, broad solid black gutters. Full isolated figures.",
+      "master": "1254 × 1254 generated RGBA PNG composited on #000000 via Pillow RGB.paste using its alpha, then saved full-size as RGB WebP quality=92, method=6.",
+      "sha256": "9e17d16afedf9dda971ec68d9588ba308f253d52e3715bdc6fa08170b8363506",
+      "extraction": "spirits.py:painting thresholds the key and estimates coverage from peak intensity plus local density. Warp and blend on black, then unmix by dividing by coverage before compositing with light."
+    }
+  },
+  "rebuildFromRepositoryRoot": [
+    "python -m pip install -r tools/con-lon-art/requirements.txt",
+    "python tools/vfx-art/build.py",
+    "python tools/vfx-art/review.py",
+    "python tools/vfx-art/gallery.py",
+    "python tools/vfx-art/review_fire.py",
+    "python tools/vfx-art/review_variants.py"
+  ],
+  "environment": "CPython 3.12, NumPy 2.5.5, SciPy 1.18.1, Pillow 13.0.0. Review labels use local Arial, with DejaVu Sans or Pillow fallback.",
+  "settings": "public/assets/art/vfx.json",
+  "sharedBrushes": ["studio.py", "../con-lon-art/canvas.py", "../con-lon-art/thunder.py"],
+  "outputs": {
+    "public/assets/art/fire/cast.webp": "shared.py:cast — five converging flame tongues",
+    "public/assets/art/fire/burning.webp": "shared.py:burning — rising periodic flame and ember drift",
+    "public/assets/art/fire/scorch.webp": "shared.py:scorch — ash and pulsating ground fractures",
+    "public/assets/art/fire/bleed.webp": "shared.py:bleed — parallel vermilion incisions",
+    "public/assets/art/thunder/echo.webp": "relics.py:echo — advancing gilt claw",
+    "public/assets/art/thunder/frost.webp": "relics.py:frost — projected sixfold ice crystal",
+    "public/assets/art/thunder/feather.webp": "relics.py:feather — travelling glint on a crane plume",
+    "public/assets/art/thunder/shell.webp": "relics.py:shell — six segmented bronze scales",
+    "public/assets/art/thunder/twinFish.webp": "spirits.py:fish — lower-right painting, jade and gold with periodic fin ripples and swimming arcs",
+    "review/variants.png": "review_variants.py:variants — finishing strokes, proc motifs, cones and flames",
+    "review/variants.gif": "review_variants.py:variants — animated at 15 Hz",
+    "public/assets/art/thunder/loiKiemTran.webp": "sword.py:sword — faceted jian, split silk, gilt guard, branching discharge",
+    "public/assets/art/thunder/lietDiaChan.webp": "storm.py:quake — projected fissure lane and lifted rock shards",
+    "public/assets/art/thunder/loiTruongTran.webp": "storm.py:staff — gilt trident, descending channel and lightning forks",
+    "public/assets/art/thunder/thienLoiVong.webp": "storm.py:net — oscillating octagram with eight electrical nodes",
+    "public/assets/art/thunder/banThachLoiGiap.webp": "storm.py:armor — orbiting embossed lightning plates",
+    "public/assets/art/thunder/nova.webp": "storm.py:nova — double rim and expanding ground discharge",
+    "review/thunder.png": "gallery.py:thunder — gameplay-scale thunder studies",
+    "review/thunder.gif": "gallery.py:thunder — animated at 15 Hz",
+    "public/assets/art/fire/viemBocTram.webp": "impact.py:slash — swept blade, turbulent fire and streaming sparks",
+    "public/assets/art/fire/cuuDuongLienHoa.webp": "lotus.py:lotus — layered opening petals over a rolling plume",
+    "public/assets/art/fire/ring.webp": "lotus.py:ring — projected edge shared by first strike and lotus patches",
+    "public/assets/art/fire/burst.webp": "impact.py:burst — hot flash, expanding vortex and cinders",
+    "public/assets/art/fire/blast.webp": "impact.py:blast — hollow projected corona for impacts above 60 su",
+    "public/assets/art/fire/hoaTienLienChau.webp": "flight.py:arrow — triple-barbed fire arrow",
+    "public/assets/art/fire/phiDaoHoiToan.webp": "flight.py:dagger — curved twin blade with revolving edge",
+    "public/assets/art/fire/hoaVuManThien.webp": "flight.py:meteor — downward rolling flame plume",
+    "public/assets/art/fire/xichViemXung.webp": "flight.py:dash — running spark silhouette pulling silk trails",
+    "public/assets/art/fire/phuongHoangNietBan.webp": "spirits.py:phoenix — three painted key poses, thin-plate spline wing morphs, flowing train, embers and turbulent dissolve",
+    "public/assets/art/fire/hoaLienTram.webp": "impact.py:reaper — projected scythe for three cone masks",
+    "public/assets/art/fire/chuTuocAn.webp": "phoenix.py:seal — vermilion bird seal",
+    "public/assets/art/fire/duongViemHoTam.webp": "phoenix.py:guard — winged heart",
+    "public/assets/art/fire/nhienHuyetCong.webp": "phoenix.py:blood — beating drop and fiery mantle",
+    "review/fire.png": "review_fire.py:fire — gameplay-scale Liệt Hỏa studies",
+    "review/fire.gif": "review_fire.py:fire — animated at 15 Hz",
+    "review/pilot.png": "review.py:sheet — every decoded frame at gameplay size with separate enlarged details",
+    "review/pilot.gif": "review.py:animation — 15 Hz playback study of base orbits, both cuts and three impact sizes"
+  },
+  "reviewOnly": {
+    "public/assets/art/con-lon/pillar.webp": "Existing in-repo thunder pillar shown with the Thiên Lôi set nova.",
+    "public/assets/art/stage/day.webp": "Trúc Lâm day floor, moss and grass verge; 960 × 540 arena. GIF backgrounds use a dusk grade and reduced palette to keep downloads small.",
+    "public/assets/art/stage/foes.png": "Thổ phỉ, first cell, visible rows 18–152 resized to 95 px tall.",
+    "public/assets/art/stage/accents.png": "Thủy scarf mask, same cell, tint #3f9bff."
+  }
+}
