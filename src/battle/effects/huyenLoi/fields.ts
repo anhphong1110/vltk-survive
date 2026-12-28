@@ -4,7 +4,7 @@ import { toStage, type GroundPoint } from '../../../shell/groundProjection.ts'
 import { groundClip, sized, type Clip } from '../clips.ts'
 import type { EffectContext, GroundArea } from '../effectTypes.ts'
 import { firstThisTick, pointsAt, recordOf, rememberAt } from '../skillMemory.ts'
-import { accentHit, boltBetween, thunderHit, type SkillLook } from './shared.ts'
+import { accentHit, boltBetween, foeAt, struckFoe, thunderHit, type SkillLook } from './shared.ts'
 
 const GUST_SECONDS = 0.44
 const NET_HIT_WIDTH = 47
@@ -46,13 +46,15 @@ const tranPhu: SkillLook = {
 }
 
 const thienLoiVong: SkillLook = {
-  landed: (area, record, { world, memory }) => {
+  landed: (area, record, context) => {
+    const { world, memory } = context
     if (record.beat === 0) return []
     rememberAt(memory.bolts, world.tick, area)
     const gap = ({ x, z }: GroundPoint) => Math.hypot(x - area.x, z - area.z)
     const dead = pointsAt(memory.deaths, world.tick).filter((point) => gap(point) >= 1)
     const [origin] = dead.toSorted((a, b) => gap(a) - gap(b))
-    return [...(origin ? boltBetween(origin, area) : []), accentHit(area)]
+    const struck = foeAt(area, context)
+    return [...(origin ? boltBetween(foeAt(origin, context), struck) : []), accentHit(struck)]
   },
   damaged: (event, context) => {
     const { world, build, memory } = context
@@ -62,14 +64,15 @@ const thienLoiVong: SkillLook = {
     if (variant !== 'thienLoiVong-b') return reverseGust('thienLoiVong', field, context)
     if (!isStrong(event.enemyUid, context)) return []
     if (!firstThisTick(memory, `netBurst:${event.enemyUid}`, world.tick)) return []
-    return [thunderHit(event, NET_HIT_WIDTH)]
+    return [thunderHit(struckFoe(event, context), NET_HIT_WIDTH)]
   },
 }
 
 const loiKiemTran: SkillLook = {
-  damaged: (event, { memory }) => {
-    memory.orbitHits.push({ x: event.x, z: event.z })
-    return [thunderHit(event)]
+  damaged: (event, context) => {
+    const struck = struckFoe(event, context)
+    context.memory.orbitHits.push(struck)
+    return [thunderHit(struck)]
   },
 }
 

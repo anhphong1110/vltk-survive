@@ -2,6 +2,7 @@ import type { SimEvent } from '../../contracts/simEvents.ts'
 import type { SkillId, SkillVariantId } from '../../contracts/skills.ts'
 import type { HeroBuild } from '../../shell/battleRenderer.ts'
 import type { GroundPoint } from '../../shell/groundProjection.ts'
+import { createFoeSightings, type FoeSightings } from '../draw/foeSightings.ts'
 
 export interface CastRecord {
   variant: SkillVariantId | null
@@ -18,10 +19,13 @@ export interface TickPoints {
   points: GroundPoint[]
 }
 
+export type HitPoint = GroundPoint & { heightSu?: number | undefined }
+
 export interface ChainTrail {
   tick: number
   x: number
   z: number
+  heightSu?: number | undefined
   hops: number
   struck: Set<number>
 }
@@ -64,10 +68,12 @@ export interface SkillMemory {
   elites: Set<number>
   fields: Map<number, FieldSighting>
   blades: Map<number, BladeSighting>
-  orbitHits: GroundPoint[]
+  orbitHits: HitPoint[]
+  foes: FoeSightings
 }
 
-export const createSkillMemory = (): SkillMemory => ({
+export const createSkillMemory = (foes: FoeSightings = createFoeSightings()): SkillMemory => ({
+  foes,
   casts: new Map(),
   buffScales: new Map(),
   beatTick: -1,

@@ -1,4 +1,7 @@
 import { VFX_SHEETS, type SheetName } from '../../src/art/effects/vfxSheets.ts'
+import { HERO_HEIGHT_SU, HIP_ABOVE_FEET } from '../../src/art/figures/hero.ts'
+import { foeArt } from '../../src/art/manifest.ts'
+import type { HostileKindId } from '../../src/contracts/enemies.ts'
 import type { Clip } from '../../src/battle/effects/clips.ts'
 import { effectsOf } from '../../src/battle/effects/combatEffects.ts'
 import type { BattleEffect, EffectContext } from '../../src/battle/effects/effectTypes.ts'
@@ -98,6 +101,7 @@ export function stage(build: HeroBuild, foes: readonly Foe[] = FOES) {
     const events = arena.run(1).map(({ event }) => event)
     const clips = events.flatMap((event) => clipsOf(effectsOf(event, context)))
     const picture = draw()
+    context.memory.foes.note(arena.sim.snapshot)
     return { tick: arena.sim.snapshot.tick, events, ...picture, clips: [...clips, ...picture.clips] }
   }
 
@@ -125,6 +129,8 @@ export const buffStage = (skillId: BuffSkillId, foes?: readonly Foe[]) =>
 export const sheetKey = (sheet: SheetName) => `${sheet}.webp`
 
 export const radiusDrawn = (sheet: SheetName, sprite: Sprite) => sprite.options.scale! * VFX_SHEETS[sheet].radius
+
+export const foeHip = (kind: HostileKindId) => (foeArt(kind, 'kim').heightSu * HIP_ABOVE_FEET) / HERO_HEIGHT_SU
 
 export const castTickOf = (frames: readonly Frame[]): number =>
   (frames.find(({ events }) =>

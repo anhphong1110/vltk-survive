@@ -15,7 +15,7 @@ import { groundClip, paintBattleClip, sized, type Clip } from './clips.ts'
 import { asEffects, type BattleEffect, type GroundArea } from './effectTypes.ts'
 import { chestAt } from './huyenLoi/shared.ts'
 import { paintSheetClip, sheetClip } from './sheetClips.ts'
-import { recordOf, type BladeSighting, type FieldSighting, type SkillMemory } from './skillMemory.ts'
+import { recordOf, type BladeSighting, type FieldSighting, type HitPoint, type SkillMemory } from './skillMemory.ts'
 import { SKILL_VFX_SPECS, skillDelivery, skillDurationScale, skillExplosionRadiusSu } from './skillVfxCatalog.ts'
 
 const ARRAY_FPS = 14
@@ -185,7 +185,7 @@ function drawBladeArt(layers: BattleLayers, frame: EntityFrame, drawn: Set<numbe
 }
 
 // The burst strikes the living foe nearest the hero, so no other hit of that tick lies closer.
-function dive(frame: EntityFrame, blades: readonly BladeSighting[], hits: readonly GroundPoint[]): void {
+function dive(frame: EntityFrame, blades: readonly BladeSighting[], hits: readonly HitPoint[]): void {
   const { variant, radius } = blades[0]!
   const { hero } = frame.world
   const gap = ({ x, z }: GroundPoint) => Math.hypot(x - hero.x, z - hero.z)

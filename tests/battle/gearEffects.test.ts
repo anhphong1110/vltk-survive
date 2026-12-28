@@ -17,9 +17,9 @@ import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import { createWorldSnapshot, ENTITY_FLAGS, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { GEAR_SET_SPECS } from '../../src/data/gear/sets.ts'
 import { toStage } from '../../src/shell/groundProjection.ts'
-import { createGearArena, seconds, VOLLEY } from '../unit/legendary.harness.ts'
+import { createGearArena, DUMMY, seconds, VOLLEY } from '../unit/legendary.harness.ts'
 import { contextOf, drawAt, EVENT_AT, HERO_AT, legendary, sheetClipOf, type GearEvent } from './gearStage.ts'
-import { clipsOf } from './huyenLoiStage.ts'
+import { clipsOf, foeHip } from './huyenLoiStage.ts'
 import { recordLayers } from './recorder.ts'
 
 const setProc = (setId: 'thienLoi' | 'huyenVu', trigger: 'hit' | 'buffCast' | 'shieldBreak'): GearEvent =>
@@ -29,6 +29,7 @@ const feet = toStage(EVENT_AT.x, EVENT_AT.z)
 const heroFeet = toStage(HERO_AT.x, HERO_AT.z)
 const chest = { x: feet.x, y: feet.y - HIP_ABOVE_FEET }
 const onHip = { x: 0, y: -HIP_ABOVE_FEET }
+const onFoeHip = { x: 0, y: -foeHip(DUMMY) }
 
 const ringRadius = (setId: 'thienLoi' | 'huyenVu', index: number) => {
   const effect = GEAR_SET_SPECS.find(({ id }) => id === setId)!.bonuses[4][index]!
@@ -179,7 +180,7 @@ describe('the blood of Đoạn Hồn Đao', () => {
     const { blood } = fight()
     const [first, ...replays] = blood
 
-    expect(first!.clip).toMatchObject({ ...sheetClipOf('fire/bleed', 27), at: onHip, life: 0.2 })
+    expect(first!.clip).toMatchObject({ ...sheetClipOf('fire/bleed', 27), at: onFoeHip, life: 0.2 })
     expect(first!.clip.extra).toBeFalsy()
     expect(replays.length).toBeGreaterThan(3)
     for (const { clip } of replays) {
@@ -226,6 +227,7 @@ describe('the weapon branch of Âm Dương Bội', () => {
     enemies.x[0] = EVENT_AT.x
     enemies.z[0] = EVENT_AT.z
     enemies.flags[0] = boss ? ENTITY_FLAGS.boss : 0
+    Object.assign(context.world, { hostileKinds: [DUMMY] })
     return gearClips(legendary('amDuongBoi'), context).slice(1)
   }
 
@@ -251,7 +253,7 @@ describe('the weapon branch of Âm Dương Bội', () => {
   test.each([[false, 0.3], [true, 0.09]])('cracks earth on the victim chest (boss %s) for %s s', (boss, life) => {
     const [stone] = branch('tho', boss)
 
-    expect(stone).toMatchObject({ book: BOOKS.burst, width: 54, at: chest })
+    expect(stone).toMatchObject({ book: BOOKS.burst, width: 54, at: { x: feet.x, y: feet.y - foeHip(DUMMY) } })
     expect(stone!.life).toBeCloseTo(life)
   })
 })

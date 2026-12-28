@@ -9,11 +9,13 @@ import { GEAR_SET_SPECS } from '../../data/gear/sets.ts'
 import { toStage, type GroundPoint } from '../../shell/groundProjection.ts'
 import type { HeroBuild } from '../../shell/battleRenderer.ts'
 import { BOSS_CROWD_CONTROL_MULTIPLIER } from '../../sim/skills/hits.ts'
+import { foeHeightSu } from '../draw/foes.ts'
 import { interpolate } from '../draw/interpolate.ts'
 import { sized, type Clip } from './clips.ts'
 import { CALM_LIFE_MS, isCalm, type EffectContext } from './effectTypes.ts'
-import { chestAt, novaRing, onHip, pillar } from './huyenLoi/shared.ts'
+import { chestAt, foeAt, hipRise, novaRing, onHip, pillar } from './huyenLoi/shared.ts'
 import { sheetClip, type SheetCue } from './sheetClips.ts'
+import type { HitPoint } from './skillMemory.ts'
 
 type GearEvent = Extract<SimEvent, { type: 'legendaryTriggered' | 'setTriggered' }>
 type SetEvent = Extract<SimEvent, { type: 'setTriggered' }>
@@ -26,7 +28,7 @@ const GUARD_TINT = 0x80dcff
 const BOSS_REACH_SU = 24
 const FEATHER_PHASE_MS = (4 * 1000) / VFX_SHEETS['thunder/feather'].fps
 
-const atChest = (point: GroundPoint, look: Look): Clip => sheetClip({ ...look, at: chestAt(point) })
+const atChest = (point: HitPoint, look: Look): Clip => sheetClip({ ...look, at: chestAt(point) })
 
 const onGround = ({ x, z }: GroundPoint, look: Look): Clip => sheetClip({ ...look, at: toStage(x, z), ground: true })
 
@@ -64,28 +66,30 @@ function bossAt({ x, z }: GroundPoint, { enemies }: Readonly<WorldSnapshot>): bo
   return false
 }
 
-function weaponBranch(point: GroundPoint, { world, build }: EffectContext): Clip[] {
+function weaponBranch(point: GroundPoint, context: EffectContext): Clip[] {
+  const { world, build } = context
   const control = bossAt(point, world) ? BOSS_CROWD_CONTROL_MULTIPLIER : 1
   switch (build.gear.weaponElement) {
     case 'kim':
-      return [atChest(point, { sheet: 'thunder/echo', radius: 27, angle: 0, lifeMs: 160 })]
+      return [atChest(foeAt(point, context), { sheet: 'thunder/echo', radius: 27, angle: 0, lifeMs: 160 })]
     case 'moc':
       return [onHero({ sheet: 'thunder/twinFish', radius: 22, lifeMs: 240 })]
     case 'thuy':
       return [onGround(point, { sheet: 'thunder/frost', radius: 27, lifeMs: 1500 * control })]
     case 'tho':
-      return [{ ...sized(BOOKS.burst, 54), at: chestAt(point), life: 0.3 * control }]
+      return [{ ...sized(BOOKS.burst, 54), at: chestAt(foeAt(point, context)), life: 0.3 * control }]
     default:
       return []
   }
 }
 
 const LEGENDARY_LOOKS: Record<LegendaryEffectId, LegendaryLook> = {
-  canLongVan: (point) => {
+  canLongVan: (point, context) => {
     const slash: Look = { sheet: 'thunder/echo', radius: 33, lifeMs: 160 }
+    const foe = foeAt(point, context)
     return [
-      atChest(point, { ...slash, angle: -SLASH_ANGLE }),
-      accent(atChest(point, { ...slash, angle: SLASH_ANGLE, delayMs: 60 })),
+      atChest(foe, { ...slash, angle: -SLASH_ANGLE }),
+      accent(atChest(foe, { ...slash, angle: SLASH_ANGLE, delayMs: 60 })),
     ]
   },
   doanHonDao: () => [],
@@ -106,7 +110,7 @@ const LEGENDARY_LOOKS: Record<LegendaryEffectId, LegendaryLook> = {
   ],
   ngocBoiSongNgu: () => [onHero({ sheet: 'thunder/twinFish', radius: 34, lifeMs: 400 })],
   amDuongBoi: (point, context) => [
-    atChest(point, { sheet: 'thunder/twinFish', radius: 25, lifeMs: 300 }),
+    atChest(foeAt(point, context), { sheet: 'thunder/twinFish', radius: 25, lifeMs: 300 }),
     ...weaponBranch(point, context).map(accent),
   ],
 }
@@ -164,30 +168,38 @@ export function burnClips(
     .map((slot) => flame(world, slot, alpha))
 }
 
-function blood(uid: number, { x, z }: GroundPoint, radius: number): Clip {
-  return sheetClip({ sheet: 'fire/bleed', at: onHip, follow: uid, fallback: toStage(x, z), radius, lifeMs: 200 })
+function blood(world: Readonly<WorldSnapshot>, slot: number, radius: number): Clip {
+  const { enemies } = world
+  return sheetClip({
+    sheet: 'fire/bleed',
+    at: { x: 0, y: -hipRise(foeHeightSu(world, slot)) },
+    follow: enemies.uid[slot]!,
+    fallback: toStage(enemies.x[slot]!, enemies.z[slot]!),
+    radius,
+    lifeMs: 200,
+  })
 }
 
 export function bleedClips(
-  { enemies, elapsedSeconds }: Readonly<WorldSnapshot>,
+  world: Readonly<WorldSnapshot>,
   nextDrips: Map<number, number>,
   calm: boolean,
 ): Clip[] {
+  const { enemies, elapsedSeconds } = world
   const { bleedTickSeconds } = LEGENDARY_SPECS_BY_ID.doanHonDao.params
   const clips: Clip[] = []
   const bleeding = new Set<number>()
   for (let slot = 0; slot < enemies.count; slot++) {
     if ((enemies.flags[slot]! & ENTITY_FLAGS.bleeding) === 0) continue
     const uid = enemies.uid[slot]!
-    const foe = { x: enemies.x[slot]!, z: enemies.z[slot]! }
     const due = nextDrips.get(uid)
     bleeding.add(uid)
     if (due === undefined) {
-      const splash = blood(uid, foe, 27)
+      const splash = blood(world, slot, 27)
       clips.push(calm ? calmed(splash) : splash)
       nextDrips.set(uid, elapsedSeconds + bleedTickSeconds)
     } else if (elapsedSeconds > due - FIXED_DT_SECONDS / 2) {
-      if (!calm) clips.push(accent({ ...blood(uid, foe, 14), alpha: 0.68 }))
+      if (!calm) clips.push(accent({ ...blood(world, slot, 14), alpha: 0.68 }))
       nextDrips.set(uid, due + bleedTickSeconds)
     }
   }

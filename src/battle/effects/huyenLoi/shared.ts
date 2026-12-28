@@ -1,12 +1,12 @@
 import { BOOKS } from '../../../art/effects/flipbook.ts'
-import { HIP_ABOVE_FEET } from '../../../art/figures/hero.ts'
+import { HERO_HEIGHT_SU, HIP_ABOVE_FEET } from '../../../art/figures/hero.ts'
 import type { Point } from '../../../art/point.ts'
 import type { SimEvent } from '../../../contracts/simEvents.ts'
 import { toStage, type GroundPoint } from '../../../shell/groundProjection.ts'
 import { sized, type Clip } from '../clips.ts'
 import type { EffectContext, GroundArea } from '../effectTypes.ts'
 import { sheetClip, type SheetCue } from '../sheetClips.ts'
-import type { CastRecord } from '../skillMemory.ts'
+import type { CastRecord, HitPoint } from '../skillMemory.ts'
 
 export type DamageEvent = Extract<SimEvent, { type: 'enemyDamaged' }>
 export type KillEvent = Extract<SimEvent, { type: 'enemyKilled' }>
@@ -25,19 +25,27 @@ const HIT_SECONDS = 0.2
 
 export const onHip: Point = { x: 0, y: -HIP_ABOVE_FEET }
 
-export function chestAt({ x, z }: GroundPoint): Point {
+export const hipRise = (heightSu = HERO_HEIGHT_SU): number => (heightSu * HIP_ABOVE_FEET) / HERO_HEIGHT_SU
+
+export function chestAt({ x, z, heightSu }: HitPoint): Point {
   const feet = toStage(x, z)
-  return { x: feet.x, y: feet.y - HIP_ABOVE_FEET }
+  return { x: feet.x, y: feet.y - hipRise(heightSu) }
 }
 
-export const thunderHit = (point: GroundPoint, width = HIT_WIDTH, delay = 0): Clip => ({
+export const struckFoe = ({ enemyUid, x, z }: DamageEvent, { world, memory }: EffectContext): HitPoint =>
+  ({ x, z, heightSu: memory.foes.heightOf(world, enemyUid) })
+
+export const foeAt = ({ x, z }: GroundPoint, { world, memory }: EffectContext): HitPoint =>
+  ({ x, z, heightSu: memory.foes.heightAt(world, { x, z }) })
+
+export const thunderHit = (point: HitPoint, width = HIT_WIDTH, delay = 0): Clip => ({
   ...sized(BOOKS.burst, width), at: chestAt(point), life: HIT_SECONDS, from: 0.5, delay,
 })
 
-export const accentHit = (point: GroundPoint, width?: number, delay?: number): Clip =>
+export const accentHit = (point: HitPoint, width?: number, delay?: number): Clip =>
   ({ ...thunderHit(point, width, delay), extra: true })
 
-export function boltBetween(from: GroundPoint, to: GroundPoint, delay = 0): Clip[] {
+export function boltBetween(from: HitPoint, to: HitPoint, delay = 0): Clip[] {
   const start = chestAt(from)
   const end = chestAt(to)
   const length = Math.hypot(end.x - start.x, end.y - start.y)

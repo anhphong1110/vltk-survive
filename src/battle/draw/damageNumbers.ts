@@ -4,7 +4,7 @@ import type { SimEvent } from '../../contracts/simEvents.ts'
 import type { WorldSnapshot } from '../../contracts/snapshot.ts'
 import type { MotionSettings } from '../../shell/battleRenderer.ts'
 import { toStage } from '../../shell/groundProjection.ts'
-import { foeHeightSu } from './foes.ts'
+import { createFoeSightings, type FoeSightings } from './foeSightings.ts'
 
 export interface FloatingNumber {
   text: string
@@ -60,15 +60,7 @@ const headOf = (x: number, z: number, heightSu: number) => {
   return { x: feet.x, y: feet.y - heightSu - HEAD_GAP_SU }
 }
 
-function foeHeightOf(world: Readonly<WorldSnapshot>, uid: number): number {
-  const { enemies } = world
-  for (let slot = 0; slot < enemies.count; slot++) {
-    if (enemies.uid[slot] === uid) return foeHeightSu(world, slot)
-  }
-  return ORDINARY_FOE_HEIGHT_SU
-}
-
-export function createDamageNumbers(): DamageNumbers {
+export function createDamageNumbers(sightings: FoeSightings = createFoeSightings()): DamageNumbers {
   const entries: Entry[] = []
   const shown: FloatingNumber[] = []
   const strikes = new Map<number, Strike>()
@@ -126,7 +118,8 @@ export function createDamageNumbers(): DamageNumbers {
     const rank = strike.critical ? Rank.critical : Rank.foe
     const color = strike.critical ? CRITICAL_GOLD : WHITE
     if (strike.entry === null || !entries.includes(strike.entry)) {
-      const at = headOf(event.x, event.z, foeHeightOf(world, event.enemyUid))
+      const height = sightings.heightOf(world, event.enemyUid) ?? ORDINARY_FOE_HEIGHT_SU
+      const at = headOf(event.x, event.z, height)
       strike.entry = push(rank, String(dealt), color, at, nowMs)
       return
     }

@@ -6,6 +6,7 @@ import { createBattleFrameBudget } from './battleFrameBudget.ts'
 import { createDamageNumbers, type NumberSettings } from './draw/damageNumbers.ts'
 import { drawFields, hostileFieldBounds } from './draw/fields.ts'
 import { drawFigures } from './draw/figures.ts'
+import { createFoeSightings } from './draw/foeSightings.ts'
 import { drawGround } from './draw/ground.ts'
 import { createHeroAnimator } from './draw/heroAnimator.ts'
 import { createHeroFall } from './draw/heroFall.ts'
@@ -45,14 +46,15 @@ export function createPhaserBattleRenderer(
   const heroFall = createHeroFall()
   const drawTelegraphs = createTelegraphPainter()
   const budget = createBattleFrameBudget()
-  const numbers = createDamageNumbers()
+  const sightings = createFoeSightings()
+  const numbers = createDamageNumbers(sightings)
   let numberSettings: NumberSettings | undefined
   let battle: Readonly<WorldSnapshot> | null = null
   let lienKetPairs = new LienKetPairs()
   let effects = createEffectPlayer()
   let shake = createShake()
   const shakeOffset = { x: 0, y: 0 }
-  let memory = createSkillMemory()
+  let memory = createSkillMemory(sightings)
   let build = NO_BUILD
   let lowQuality = false
   let reducedMotion = false
@@ -65,7 +67,8 @@ export function createPhaserBattleRenderer(
     lienKetPairs = new LienKetPairs()
     effects = createEffectPlayer()
     shake = createShake()
-    memory = createSkillMemory()
+    sightings.clear()
+    memory = createSkillMemory(sightings)
     build = NO_BUILD
     budget.restart()
     numbers.clear()
@@ -147,6 +150,7 @@ export function createPhaserBattleRenderer(
     render({ world, interpolation }, nowMs) {
       budget.record(nowMs, world.elapsedSeconds)
       enterBattle(world)
+      sightings.note(world)
       const { hero } = world
       camera.follow(
         interpolate(hero.previousX, hero.x, interpolation),

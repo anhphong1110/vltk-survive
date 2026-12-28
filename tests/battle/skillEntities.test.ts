@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'vitest'
 import { BOOKS } from '../../src/art/effects/flipbook.ts'
-import { HIP_ABOVE_FEET } from '../../src/art/figures/hero.ts'
 import { drawFields } from '../../src/battle/draw/fields.ts'
 import { drawProjectiles } from '../../src/battle/draw/projectiles.ts'
 import { fieldKey } from '../../src/battle/effects/skillEntities.ts'
 import { ARENA_BOUNDS } from '../../src/contracts/index.ts'
 import { toStage } from '../../src/shell/groundProjection.ts'
-import { seconds } from '../unit/legendary.harness.ts'
+import { DUMMY, seconds } from '../unit/legendary.harness.ts'
 import {
   activeStage,
+  foeHip,
   FOES,
   learned,
   radiusDrawn,
@@ -182,7 +182,7 @@ describe('the sword array', () => {
 
     expect(playedBy([last], sheetKey('thunder/loiKiemTran'))).toHaveLength(3)
     const bursts = playedBy([last], BOOKS.burst.key).filter(({ width }) => width > 100)
-    expect(bursts.map(({ at }) => at)).toEqual([{ x: foe.x, y: foe.y - HIP_ABOVE_FEET }])
+    expect(bursts.map(({ at }) => at)).toEqual([{ x: foe.x, y: foe.y - foeHip(DUMMY) }])
   })
 
   test('dives when the burst itself ends the wave', () => {
@@ -253,7 +253,7 @@ describe('the chain', () => {
     const frames = scene.run(seconds(0.5))
     const hit = frames.find(({ events }) => events.some(({ type }) => type === 'enemyDamaged'))!
     const chests = hit.events.flatMap((event) =>
-      event.type === 'enemyDamaged' ? [{ x: toStage(event.x, event.z).x, y: toStage(event.x, event.z).y - HIP_ABOVE_FEET }] : [],
+      event.type === 'enemyDamaged' ? [{ x: toStage(event.x, event.z).x, y: toStage(event.x, event.z).y - foeHip(DUMMY) }] : [],
     )
     const contacts = hit.clips.filter(({ book }) => book === BOOKS.burst)
 

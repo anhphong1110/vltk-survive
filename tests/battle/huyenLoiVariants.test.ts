@@ -13,9 +13,9 @@ import type { ActiveSkillId, BuffSkillId, SkillVariantId } from '../../src/contr
 import { createWorldSnapshot, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { ALL_SKILL_SPECS } from '../../src/data/skills/catalog.ts'
 import { toStage } from '../../src/shell/groundProjection.ts'
-import { seconds } from '../unit/legendary.harness.ts'
+import { BOSS, seconds } from '../unit/legendary.harness.ts'
 import { bareBuild } from './bareBuild.ts'
-import { activeStage, clipsOf, FOES, learned, sheetKey, silhouette, type Foe, type Frame } from './huyenLoiStage.ts'
+import { activeStage, clipsOf, foeHip, FOES, learned, sheetKey, silhouette, type Foe, type Frame } from './huyenLoiStage.ts'
 import { recordLayers } from './recorder.ts'
 
 const ACTIVES = ALL_SKILL_SPECS.flatMap((spec) =>
@@ -173,7 +173,7 @@ const DEFINING: Record<string, PathLook> = {
 
       expect(struck.length).toBeGreaterThan(1)
       expect(frames.filter((frame) => marked(frame).length > 0)).toEqual(struck)
-      frames.flatMap(marked).forEach(({ at }) => expect(at).toEqual({ x: chest.x, y: chest.y - HIP_ABOVE_FEET }))
+      frames.flatMap(marked).forEach(({ at }) => expect(at).toEqual({ x: chest.x, y: chest.y - foeHip(BOSS) }))
     },
   },
   'nguLoiOanhDinh-a': {
