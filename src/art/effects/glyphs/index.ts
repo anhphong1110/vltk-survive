@@ -1,6 +1,6 @@
-import { CREATURE_GLYPHS } from './creatures'
-import { NATURE_GLYPHS } from './nature'
-import { WEAPON_GLYPHS } from './weapons'
+import { CREATURE_GLYPHS } from './creatures.ts'
+import { NATURE_GLYPHS } from './nature.ts'
+import { WEAPON_GLYPHS } from './weapons.ts'
 
 export const GLYPHS = { ...WEAPON_GLYPHS, ...NATURE_GLYPHS, ...CREATURE_GLYPHS }
 

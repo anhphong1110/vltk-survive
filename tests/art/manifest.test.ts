@@ -5,10 +5,11 @@ import { BOSS_SPECS } from '../../src/contracts/enemies.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../../src/data/roster.ts'
 import { ALL_SKILL_SPECS } from '../../src/data/skills/catalog.ts'
 
-test('every hostile has a figure', () => {
+test('every hostile has its own figure entry', () => {
+  const fallback = foeArt('enemy:chuaCo', 'tho')
   const bosses = ALL_BOSSES.map(({ id }) => ({ id, element: BOSS_SPECS[id].element }))
   for (const { id, element } of [...ALL_ENEMIES, ...bosses]) {
-    expect(foeArt(id, element === 'shifting' ? 'kim' : element).heightSu, id).toBeGreaterThan(0)
+    expect(foeArt(id, element === 'shifting' ? 'kim' : element), id).not.toBe(fallback)
   }
 })
 

@@ -14,7 +14,8 @@
     "test:perf": "vitest run tests/perf",
     "test:balance": "tsx tests/balance/cli.ts",
     "test:audit": "tsx tests/balance/audit.ts",
-    "test:archetypes": "tsx tests/balance/archetypes/audit.ts"
+    "test:archetypes": "tsx tests/balance/archetypes/audit.ts",
+    "check:browser": "node tools/check-browser/index.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "5.3.1",

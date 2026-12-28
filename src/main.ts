@@ -1,0 +1,118 @@
+import { WebAudioEngine } from "./audio/engine.ts";
+import { createPhaserBattleRenderer } from "./battle/phaserBattleRenderer.ts";
+import type { StorageAdapter } from "./contracts/storage.ts";
+import { MemoryStorageAdapter } from "./save/memoryStorage.ts";
+import { createSaveStore } from "./save/store.ts";
+import { GameShell } from "./shell/gameShell.ts";
+import { ART_ERROR, WEBGL_ERROR, showBootError } from "./ui/bootError.ts";
+import { bindAutoPause } from "./ui/input/autoPause.ts";
+import { Controls } from "./ui/input/controls.ts";
+import { createDomMenu } from "./ui/input/domMenu.ts";
+import { GamepadInput } from "./ui/input/gamepad.ts";
+import { createJoystickView } from "./ui/input/joystickView.ts";
+import { mountApp } from "./ui/screens/AppRoot.tsx";
+
+function browserStorage(): StorageAdapter {
+  try {
+    return window.localStorage;
+  } catch {
+    return new MemoryStorageAdapter();
+  }
+}
+
+function randomSeed(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0]!;
+}
+
+function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement) {
+  try {
+    return createPhaserBattleRenderer(canvas, () => showBootError(root, ART_ERROR));
+  } catch (error) {
+    console.warn(error);
+    root.replaceChildren();
+    showBootError(root, WEBGL_ERROR);
+    return null;
+  }
+}
+
+function bootGame(root: HTMLElement): () => void {
+  const canvas = document.createElement("canvas");
+  canvas.style.display = "block";
+  root.replaceChildren(canvas);
+  const renderer = createRenderer(root, canvas);
+  if (!renderer) return () => root.replaceChildren();
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  const joystick = createJoystickView(root);
+  const audio = new WebAudioEngine({ gestures: window, page: document });
+  const controls = new Controls({
+    keyTarget: window,
+    surface: canvas,
+    projector: renderer.camera,
+    touch,
+    onBack: () => shell.dispatch({ type: "back" }),
+    onPause: () => shell.togglePause(),
+    onRestart: () => shell.dispatch({ type: "restart" }),
+    onInventory: () => shell.dispatch({ type: "toggleInventory" }),
+    onMute: () => shell.dispatch({ type: "toggleMute" }),
+    onJoystick: joystick.render,
+    joystickAnchor: joystick.anchor,
+    gamepad: new GamepadInput(),
+    menu: createDomMenu(root),
+    onInputMode: (mode) => {
+      ui.setInputMode(mode);
+      shell.refresh();
+    },
+  });
+  const ui = mountApp(
+    root,
+    {
+      dispatch: (action) => shell.dispatch(action),
+      toggleAutoAim: () => {
+        controls.toggleAutoAim();
+        shell.refresh();
+      },
+      dash: () => controls.pressDash(),
+      buff: (slot) => controls.pressBuff(slot),
+      testSfx: () => audio.play("uiTest"),
+    },
+    controls.inputMode,
+  );
+  const shell = new GameShell({
+    engine: renderer,
+    controls,
+    ui,
+    store: createSaveStore(browserStorage()),
+    touch,
+    nextSeed: randomSeed,
+    audio,
+  });
+  let disposed = false;
+  let disposeDev = () => {};
+  if (import.meta.env.DEV) {
+    void import("./debug/devHandle.ts").then(({ mountDevHandle }) => {
+      if (!disposed) disposeDev = mountDevHandle(root, shell, renderer);
+    });
+  }
+  const disposeAutoPause = bindAutoPause({
+    page: document,
+    view: window,
+    gamepadActive: () => controls.inputMode === "gamepad",
+    pause: () => shell.dispatch({ type: "pause" }),
+  });
+  shell.start();
+  return () => {
+    disposed = true;
+    disposeAutoPause();
+    disposeDev();
+    shell.dispose();
+    joystick.dispose();
+    canvas.remove();
+  };
+}
+
+const root = document.querySelector<HTMLElement>("#app");
+
+if (root) {
+  const dispose = bootGame(root);
+  import.meta.hot?.dispose(dispose);
+}

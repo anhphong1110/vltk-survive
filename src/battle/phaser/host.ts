@@ -1,0 +1,116 @@
+import { Game, Scale, WEBGL, type Cameras } from 'phaser'
+import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
+import type { StageCamera } from '../geometry/stageCamera.ts'
+import type { BattleLayers } from '../layers.ts'
+import { BattleScene } from './battleScene.ts'
+
+const DESKTOP_DENSITY_CAP = 2
+const TOUCH_DENSITY_CAP = 1.5
+const FIRST_STEP_MS = 1000 / 60
+const LONGEST_STEP_MS = 100
+
+export interface PhaserHost {
+  readonly layers: BattleLayers | null
+  readonly loopRunning: boolean
+  readonly visibleImages: number
+  step(nowMs: number, camera: StageCamera): void
+  dispose(): void
+}
+
+interface Size {
+  width: number
+  height: number
+}
+
+export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera, onArtError: () => void): PhaserHost {
+  const scene = new BattleScene(onArtError)
+  const game = new Game({
+    type: WEBGL,
+    canvas,
+    scene,
+    banner: false,
+    input: { keyboard: false, mouse: false, touch: false, gamepad: false },
+    autoFocus: false,
+    audio: { noAudio: true },
+    scale: { mode: Scale.NONE },
+    render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
+  })
+  const css: Size = { width: 0, height: 0 }
+  const stopWatching = watchSize(canvas.parentElement ?? canvas, (width, height) => {
+    css.width = width
+    css.height = height
+    camera.resize(width, height)
+    fitCanvas(game, canvas, css)
+  })
+  let previousMs = Number.NaN
+  let visibleImages = 0
+
+  return {
+    get layers() {
+      return scene.painters
+    },
+    get loopRunning() {
+      return game.loop.running
+    },
+    get visibleImages() {
+      return visibleImages
+    },
+    step(nowMs) {
+      if (!game.isRunning) return
+      if (game.loop.running) game.loop.stop()
+      const painters = scene.painters && Object.values(scene.painters)
+      if (painters) {
+        visibleImages = painters.reduce((total, painter) => total + painter.end(), 0)
+        aim(scene.cameras.main, camera, canvas, css)
+      }
+      game.step(nowMs, Math.min(nowMs - previousMs || FIRST_STEP_MS, LONGEST_STEP_MS))
+      previousMs = nowMs
+      painters?.forEach((painter) => painter.begin())
+    },
+    dispose() {
+      stopWatching()
+      game.destroy(false)
+      if (!game.isRunning) return
+      game.loop.stop()
+      game.step(performance.now(), 0)
+    },
+  }
+}
+
+function fitCanvas(game: Game, canvas: HTMLCanvasElement, css: Size): void {
+  const cap = window.matchMedia('(pointer: coarse)').matches ? TOUCH_DENSITY_CAP : DESKTOP_DENSITY_CAP
+  const density = Math.min(window.devicePixelRatio, cap)
+  game.scale.resize(Math.round(css.width * density), Math.round(css.height * density))
+  canvas.style.width = `${css.width}px`
+  canvas.style.height = `${css.height}px`
+}
+
+function watchSize(surface: Element, onSize: (width: number, height: number) => void): () => void {
+  const report = () => {
+    const { clientWidth, clientHeight } = surface
+    if (clientWidth > 0 && clientHeight > 0) onSize(clientWidth, clientHeight)
+  }
+  const observer = new ResizeObserver(report)
+  let density: MediaQueryList | null = null
+  const watchDensity = () => {
+    density = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+    density.addEventListener('change', onDensityChange, { once: true })
+  }
+  const onDensityChange = () => {
+    report()
+    watchDensity()
+  }
+  observer.observe(surface)
+  watchDensity()
+  report()
+  return () => {
+    observer.disconnect()
+    density?.removeEventListener('change', onDensityChange)
+  }
+}
+
+function aim(view: Cameras.Scene2D.Camera, camera: StageCamera, canvas: HTMLCanvasElement, css: Size): void {
+  view.setSize(canvas.width, canvas.height)
+  view.setZoom((camera.zoom * canvas.width) / css.width, (camera.zoom * canvas.height) / css.height)
+  view.setScroll(camera.centerX - canvas.width / 2, camera.centerZ * DEPTH_SCALE - canvas.height / 2)
+}

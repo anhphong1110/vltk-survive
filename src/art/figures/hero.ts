@@ -17,8 +17,9 @@ export interface HeroCell {
 }
 
 export const HERO_SCALE = 1
-export const HIP_ABOVE_CENTER = 30
-export const FEET_BELOW_CENTER = 18
+const HIP_ABOVE_CENTER = 30
+const FEET_BELOW_CENTER = 18
+export const HIP_ABOVE_FEET = HIP_ABOVE_CENTER + FEET_BELOW_CENTER
 const STAFF_BEHIND: ReadonlySet<Dir> = new Set<Dir>([4, 5, 6, 7])
 
 let cells: Readonly<Record<string, HeroCell>> = {}
@@ -41,7 +42,7 @@ function layers(pose: Pose): string[] {
   return STAFF_BEHIND.has(aim) ? [lower, staff, upper] : [lower, upper, staff]
 }
 
-const hipOf = (feet: Point): Point => ({ x: feet.x, y: feet.y - FEET_BELOW_CENTER - HIP_ABOVE_CENTER })
+const hipOf = (feet: Point): Point => ({ x: feet.x, y: feet.y - HIP_ABOVE_FEET })
 
 const onCell = (cell: HeroCell, hip: Point, point: Point): Point => ({
   x: hip.x + (point.x - cell.hip.x) * HERO_SCALE,

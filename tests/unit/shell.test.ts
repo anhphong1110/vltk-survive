@@ -103,8 +103,9 @@ function createShell() {
     dispose: vi.fn(),
   };
   const cancel = vi.fn();
+  const engine = createHeadlessRenderer();
   const shell = new GameShell({
-    engine: createHeadlessRenderer(),
+    engine,
     controls,
     ui,
     store: createSaveStore(new MemoryStorageAdapter()),
@@ -121,6 +122,7 @@ function createShell() {
   shell.start();
   return {
     shell,
+    engine,
     controls,
     ui,
     cancel,
@@ -240,6 +242,14 @@ describe("GameShell", () => {
     frame(2000 + STEP_MS);
     expect(tick()).toBe(running + 1);
     expect(dashes.at(-1)).toBe(false);
+  });
+
+  test("renders every frame and forwards sim events to the renderer", () => {
+    const { shell, engine, frame } = createShell();
+    startStage(shell);
+    for (let index = 0; index < 600; index += 1) frame(index * STEP_MS);
+    expect(engine.frames).toBe(600);
+    expect(engine.events.length).toBeGreaterThan(0);
   });
 
   test("dispose cancels the frame and releases input and UI", () => {

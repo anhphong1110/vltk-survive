@@ -195,6 +195,7 @@ Tiến trình của bản cũ được giữ khi mở bằng bản này ở cùn
 ## Kiểm tra (dành cho người sửa game)
 
 - `npm test`: toàn bộ bộ kiểm tra, gồm cả máy tự chơi; chạy khoảng một phút rưỡi.
+- `npm run check:browser`: đóng gói rồi mở game trong Chrome không cửa sổ (cần cài Google Chrome; đường dẫn khác thì đặt `CHROME_PATH`), kiểm tra menu vào trận, đổi cỡ màn hình, ẩn tab, lỗi tải hình và máy không có WebGL.
 - `npm run test:balance`: cho máy tự chơi bằng Trương Cổ, mỗi lối (Phong, Phù) 8 ván ở màn 1–5, rồi 8 ván trọn 20 màn cho mỗi cách mua (tự do, săn bộ Thiên Lôi, săn bộ Huyền Vũ); in số ván thắng, màn thua, thời gian trùm, số hành trùm cuối kịp đánh, màn học tuyệt chiêu và tiến độ bộ. Chạy khoảng một phút rưỡi.
 - `python3 tools/con-lon-art/build.py [tên tấm]`: vẽ lại các tấm hiệu ứng chiêu Huyền Lôi vào `public/assets/art/con-lon` (cần `pip install -r tools/con-lon-art/requirements.txt` và phông Droid Sans Fallback của hệ thống).
 

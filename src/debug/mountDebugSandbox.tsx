@@ -9,11 +9,11 @@ export function mountDebugSandbox(
   parent: HTMLElement,
   shell: GameShell,
   engine: Pick<BattleRenderer, "perf">,
+  sandbox = new SandboxController(shell, engine),
 ): () => void {
   const container = document.createElement("div");
   container.className = "debug-root";
   parent.append(container);
-  const sandbox = new SandboxController(shell, engine);
   sandbox.onChange = () =>
     render(<DebugView sandbox={sandbox} />, container);
   const unlisten = listenForToggle(window, () => sandbox.toggle());

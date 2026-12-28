@@ -42,6 +42,46 @@ test('aims correctly right after the window changes size', () => {
   expect(ground(camera, 1, 0).x).toBeCloseTo(1320, 1)
 })
 
+const drawnAt = (camera: StageCamera, w: number, h: number, x: number, z: number) => ({
+  x: ((x - camera.centerX) * camera.zoom) / (w / 2),
+  y: (-(z - camera.centerZ) * DEPTH_SCALE * camera.zoom) / (h / 2),
+})
+
+const roundTrip = (camera: StageCamera, w: number, h: number, x: number, z: number) => {
+  const ndc = drawnAt(camera, w, h, x, z)
+  return ground(camera, ndc.x, ndc.y)
+}
+
+test.each([[1280, 720], [360, 800]])('the pointer finds a drawn point at a clamped position (%ix%i)', (w, h) => {
+  const camera = at(w, h, -1200, 1200)
+  const found = roundTrip(camera, w, h, -1100, 950)
+  expect(found.x).toBeCloseTo(-1100)
+  expect(found.z).toBeCloseTo(950)
+})
+
+test('the pointer finds a drawn point after a resize', () => {
+  const camera = at(1280, 720, 300, -400)
+  camera.resize(844, 390)
+  camera.follow(300, -400)
+  const found = roundTrip(camera, 844, 390, 410, -260)
+  expect(found.x).toBeCloseTo(410)
+  expect(found.z).toBeCloseTo(-260)
+})
+
+test('re-centres on the hero as soon as the window changes size', () => {
+  const camera = at(1280, 720, 900, -800)
+  camera.resize(360, 800)
+  const fresh = at(360, 800, 900, -800)
+  expect([camera.centerX, camera.centerZ]).toEqual([fresh.centerX, fresh.centerZ])
+})
+
+test('reports the view it shows in stage units', () => {
+  const view = at(1280, 720, 1200, 1200).stageView
+  expect(view.x + view.w).toBeCloseTo(1320)
+  expect(view.y + view.h).toBeCloseTo(1320 * DEPTH_SCALE)
+  expect(view.w / view.h).toBeCloseTo(1280 / 720)
+})
+
 test('keeps the last view while the surface has no size', () => {
   const camera = at(1280, 720)
   camera.resize(0, 0)

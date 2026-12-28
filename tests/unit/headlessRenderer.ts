@@ -20,7 +20,7 @@ export function createHeadlessRenderer(): HeadlessRenderer {
     },
     render(_snapshot, nowMs) {
       this.frames += 1
-      perf.recordFrame(nowMs, 0, 0, 0)
+      perf.recordFrame(nowMs, 1, 0, 0)
     },
     dispose() {},
   }

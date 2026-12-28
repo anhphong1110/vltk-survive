@@ -23,6 +23,11 @@ export function loadArt(scene: Scene): void {
   }
 }
 
+export function missingArt(scene: Scene): readonly string[] {
+  return artFiles().filter((file) =>
+    file === HERO_FRAMES ? !scene.cache.json.exists(file) : !scene.textures.exists(file))
+}
+
 export function prepareArt(scene: Scene): void {
   const frames = scene.cache.json.get(HERO_FRAMES) as Record<string, HeroCell>
   useHeroFrames(frames)

@@ -111,6 +111,7 @@ describe("telemetry", () => {
     const rows = Object.fromEntries(sandbox.telemetry());
     expect(rows["FPS (TB)"]).toBe("60.0");
     expect(rows["Frame p95"]).toBe("16.7 ms");
+    expect(rows["Draw calls"]).toBe("1");
     expect(rows["Quái"]).toMatch(new RegExp(`^\\d+/${MAX_ACTIVE_ENEMIES}$`));
     expect(rows["Phái"]).toBe("Huyền Lôi Tông");
     expect(rows["Màn"]).toBe("1/30 (fighting)");
