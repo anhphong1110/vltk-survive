@@ -93,6 +93,12 @@ async function carryOverV1Options(browser, url) {
     assert.ok(shown.includes(expected), `${expected} missing from ${shown.join(', ')}`)
   }
   assert.equal(shown.indexOf('Giảm chớp sáng: true'), shown.indexOf('Giảm chuyển động: false') + 1)
+  await page.evaluate(`[...document.querySelectorAll('label.toggle')]
+    .find((row) => row.textContent.includes('Giảm chớp sáng')).click()`)
+  await page.waitFor(
+    `JSON.parse(localStorage.getItem('vltk2.settings')).data.reduceFlash === false`,
+    'the turned off flash setting to be saved',
+  )
   assert.equal(await page.evaluate(`localStorage.getItem('docBoGiangHo')`), v1, 'docBoGiangHo changed')
   assert.deepEqual(page.problems, [])
   await page.close()

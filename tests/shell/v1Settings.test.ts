@@ -82,8 +82,24 @@ describe('importV1Settings', () => {
     const saves = createSaveStore(storage)
     const chosen = { ...defaultSettings(), musicVolume: 0.9 }
     saves.save('settings', chosen)
-    importV1Settings(storage, saves)
+    importV1Settings(storage, saves, false)
     expect(saves.load('settings').data).toEqual(chosen)
+  })
+
+  test('imports nothing when only the v1 save cannot be read', () => {
+    const memory = new MemoryStorageAdapter()
+    memory.setItem(V1_KEY, v1Text(V1_SETTINGS))
+    const storage: StorageAdapter = {
+      getItem: (key) => {
+        if (key === V1_KEY) throw new Error('denied')
+        return memory.getItem(key)
+      },
+      setItem: (key, value) => memory.setItem(key, value),
+      removeItem: (key) => memory.removeItem(key),
+    }
+    const saves = createSaveStore(storage)
+    expect(() => importV1Settings(storage, saves, false)).not.toThrow()
+    expect(saves.load('settings').status).toBe('empty')
   })
 
   test('does not throw when storage cannot be read', () => {
@@ -96,7 +112,7 @@ describe('importV1Settings', () => {
       },
       removeItem: () => {},
     }
-    expect(() => importV1Settings(storage, createSaveStore(storage))).not.toThrow()
+    expect(() => importV1Settings(storage, createSaveStore(storage), false)).not.toThrow()
   })
 })
 

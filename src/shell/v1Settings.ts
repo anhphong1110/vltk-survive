@@ -28,7 +28,7 @@ function carriedOver(v1: Record<string, unknown>): Partial<SettingsSave> {
   return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined))
 }
 
-export function importV1Settings(storage: StorageAdapter, saves: SaveStore, touch = false): void {
+export function importV1Settings(storage: StorageAdapter, saves: SaveStore, touch: boolean): void {
   const { status, data } = saves.load('settings')
   if (status !== 'empty') return
   const carried = carriedOver(readV1Settings(storage))

@@ -69,14 +69,14 @@ function onStage(clip: Clip, { world: { hero }, alpha }: Frame): Clip {
 }
 
 function paint(layers: BattleLayers, effect: BattleEffect, elapsedMs: number, frame: Frame): void {
-  const { warnings, lean, reducedMotion } = frame
+  const { warnings, lean, reducedMotion, reduceFlash } = frame
   if (effect.kind === 'cue') {
     const center = followedCenter(effect, frame)
     drawCue(layers.groundEffects, effect, elapsedMs / effect.lifeMs, center, lean || reducedMotion, reducedMotion)
     return
   }
   const age = elapsedMs / 1000 - (effect.clip.delay ?? 0)
-  paintBattleClip(layers, onStage(effect.clip, frame), age, warnings, frame.reduceFlash)
+  paintBattleClip(layers, onStage(effect.clip, frame), age, warnings, reduceFlash)
 }
 
 export function createEffectPlayer(): EffectPlayer {

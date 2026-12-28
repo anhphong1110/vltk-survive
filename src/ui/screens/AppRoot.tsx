@@ -95,7 +95,7 @@ export function AppRoot({
           </div>
           {vm.overlay !== null && <PauseScreen {...props} />}
           {vm.skillTree && <SkillTreeScreen {...props} />}
-          {vm.screen === "results" && <ResultScreen {...props} />}
+          {vm.result && <ResultScreen {...props} />}
           {vm.codex && <CodexScreen {...props} />}
           {vm.history && <HistoryScreen {...props} />}
         </div>

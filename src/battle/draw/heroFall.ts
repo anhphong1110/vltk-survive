@@ -1,9 +1,9 @@
 import { paintHero, type Pose } from '../../art/figures/hero.ts'
 import type { Point } from '../../art/point.ts'
 import type { HeroSnapshot } from '../../contracts/snapshot.ts'
+import { HERO_FALL_MS } from '../../shell/resultHold.ts'
 import type { Painter } from '../layers.ts'
 
-const FALL_MS = 700
 const FALLEN_ANGLE = (78 * Math.PI) / 180
 const SINK_SU = 30
 const FADED_ALPHA = 0.55
@@ -16,7 +16,7 @@ export function createHeroFall() {
       return 0
     }
     fellAtMs ??= nowMs
-    return reducedMotion ? 1 : Math.min((nowMs - fellAtMs) / FALL_MS, 1)
+    return reducedMotion ? 1 : Math.min((nowMs - fellAtMs) / HERO_FALL_MS, 1)
   }
 }
 

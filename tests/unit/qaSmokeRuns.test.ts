@@ -145,7 +145,10 @@ function playToResults(player: Player, plan: Plan): string[] {
   const { shell, vm, frame } = player;
   const seen: string[] = [];
   for (let action = 0; action < MAX_ACTIONS; action += 1) {
-    if (vm().screen === "results") return seen;
+    if (vm().screen === "results") {
+      while (vm().result === null) frame();
+      return seen;
+    }
     expect(vm().error).toBeNull();
     if (shell.session.phase === "fighting") fightWave(player, plan);
     else decide(player, seen);

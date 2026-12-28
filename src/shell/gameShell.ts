@@ -17,6 +17,7 @@ import { HUD_INTERVAL_MS } from "../view-models/hud/hudVm.ts";
 import type { ArtState, BattleRenderer } from "./battleRenderer.ts";
 import { FixedStepClock } from "./fixedStep.ts";
 import { screenAngleOfGround } from "./groundProjection.ts";
+import { ResultHold } from "./resultHold.ts";
 import { ResumeGrace } from "./resumeGrace.ts";
 import { WaveSession } from "./waveSession.ts";
 
@@ -76,6 +77,7 @@ export class GameShell {
   probe: FrameProbe | null = null;
   private readonly clock = new FixedStepClock();
   private readonly grace = new ResumeGrace();
+  private readonly resultHold = new ResultHold();
   private readonly input = createIdleInput();
   private readonly frameSnapshot: {
     world: Readonly<WorldSnapshot>;
@@ -111,6 +113,7 @@ export class GameShell {
   }
 
   dispatch(action: AppAction): void {
+    if (this.resultHold.active) return;
     const serial = this.model.runSerial;
     const wasPaused = this.paused;
     this.model.dispatch(action);
@@ -143,6 +146,7 @@ export class GameShell {
     this.clock.reset();
     this.flushInput();
     this.grace.cancel();
+    this.resultHold.cancel();
     this.model.resuming = false;
     this.syncInput();
     this.publish();
@@ -169,6 +173,7 @@ export class GameShell {
     this.advance(nowMs);
     this.draw();
     this.observeAudio();
+    if (this.resultHold.finishes(nowMs)) this.publish();
     if (this.model.simulating && nowMs - this.lastHudMs >= HUD_INTERVAL_MS) {
       this.publishChanges();
     }
@@ -235,10 +240,19 @@ export class GameShell {
       this.session.step(this.input, this.showEffect);
       controls.consumeActions();
       if (this.model.syncRun()) {
+        if (this.heroIsFalling()) this.resultHold.start(this.nowMs);
         this.syncInput();
         this.publish();
       }
     }
+  }
+
+  private heroIsFalling(): boolean {
+    return (
+      this.model.flow.screen === "results" &&
+      this.session.phase === "defeat" &&
+      !this.model.settings.reducedMotion
+    );
   }
 
   private syncInput(): void {
@@ -295,7 +309,10 @@ export class GameShell {
     const state = this.options.engine.artState;
     if (state !== this.shownArtState) this.syncInput();
     this.shownArtState = state;
-    this.options.ui.update(vm, { state, inBattle: this.model.simulating });
+    this.options.ui.update(this.resultHold.active ? { ...vm, result: null } : vm, {
+      state,
+      inBattle: this.model.simulating,
+    });
   }
 
   private frameStats(): FrameStats {
