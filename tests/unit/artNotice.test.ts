@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import type { VNode } from 'preact'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { ART_ERROR } from '../../src/ui/bootError.ts'
@@ -27,8 +28,8 @@ const texts = (node: unknown): string[] => {
   return texts((node as Node).props.children)
 }
 
-const shown = (artState: 'loading' | 'ready' | 'failed', inBattle: boolean) =>
-  ArtNotice({ art: { state: artState, inBattle } })
+const shown = (artState: 'loading' | 'ready' | 'failed', inBattle: boolean, zoneArtFailed = false) =>
+  ArtNotice({ art: { state: artState, inBattle, zoneArtFailed } })
 
 const click = (view: unknown, label: string) => {
   const button = elements(view).find((element) => element.type === 'button' && texts(element).includes(label))!
@@ -44,6 +45,16 @@ describe('art notice', () => {
   test('says nothing once the art is in', () => {
     expect(shown('ready', true)).toBeNull()
     expect(shown('ready', false)).toBeNull()
+  })
+
+  test('notes a missing scene in battle without covering it or taking input', () => {
+    const view = shown('ready', true, true)
+
+    expect(texts(view)).toEqual(['Một số hình chưa tải được. Bạn vẫn chơi tiếp được.'])
+    expect(elements(view).map((element) => element.props.class)).toEqual(['art-missing'])
+    expect(shown('ready', false, true)).toBeNull()
+    const style = readFileSync('src/ui/styles/t29.css', 'utf8')
+    expect(style.match(/\.art-missing\s*\{([^}]*)\}/)?.[1]).toContain('pointer-events: none')
   })
 
   test('tells a player in battle the art is still coming, but never over menus', () => {

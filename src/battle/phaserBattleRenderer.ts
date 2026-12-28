@@ -1,3 +1,4 @@
+import { groupsForWave } from '../art/artGroups.ts'
 import type { WorldSnapshot } from '../contracts/snapshot.ts'
 import type { BattleRenderer, HeroBuild } from '../shell/battleRenderer.ts'
 import { PerfMonitor } from '../shell/perfMonitor.ts'
@@ -120,6 +121,13 @@ export function createPhaserBattleRenderer(
     host,
     get artState() {
       return host.artState
+    },
+    get zoneArtFailed() {
+      return host.zoneArtFailed
+    },
+    prepareWave(wave) {
+      const { now, next } = groupsForWave(wave)
+      host.art.want([...now, ...next])
     },
     applyMotionSettings(settings) {
       numberSettings = settings

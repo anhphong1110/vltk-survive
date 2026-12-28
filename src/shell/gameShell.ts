@@ -39,6 +39,7 @@ export interface ShellControls {
 export interface ArtStatus {
   readonly state: ArtState;
   readonly inBattle: boolean;
+  readonly zoneArtFailed: boolean;
 }
 
 export interface ShellUi {
@@ -91,6 +92,9 @@ export class GameShell {
   private nowMs = 0;
   private lastHudMs = Number.NEGATIVE_INFINITY;
   private shownArtState: ArtState | null = null;
+  private shownZoneArtFailed = false;
+  private preparedSerial = 0;
+  private preparedWave = 0;
 
   constructor(private readonly options: GameShellOptions) {
     this.scheduler = options.scheduler ?? BROWSER_SCHEDULER;
@@ -182,7 +186,13 @@ export class GameShell {
   };
 
   private watchArt(): void {
-    if (this.options.engine.artState === this.shownArtState) return;
+    const { artState, zoneArtFailed } = this.options.engine;
+    if (
+      artState === this.shownArtState &&
+      zoneArtFailed === this.shownZoneArtFailed
+    ) {
+      return;
+    }
     this.publish();
   }
 
@@ -298,8 +308,19 @@ export class GameShell {
   }
 
   private publish(): void {
+    this.prepareWaveArt();
     this.observeAudio();
     this.show(this.model.view(this.frameStats()));
+  }
+
+  private prepareWaveArt(): void {
+    if (this.model.flow.screen !== "run") return;
+    const { runSerial } = this.model;
+    const { wave } = this.session;
+    if (runSerial === this.preparedSerial && wave === this.preparedWave) return;
+    this.preparedSerial = runSerial;
+    this.preparedWave = wave;
+    this.options.engine.prepareWave(wave);
   }
 
   private publishChanges(): void {
@@ -308,12 +329,14 @@ export class GameShell {
   }
 
   private show(vm: Readonly<AppVm>): void {
-    const state = this.options.engine.artState;
+    const { artState: state, zoneArtFailed } = this.options.engine;
     if (state !== this.shownArtState) this.syncInput();
     this.shownArtState = state;
+    this.shownZoneArtFailed = zoneArtFailed;
     this.options.ui.update(this.resultHold.active ? { ...vm, result: null } : vm, {
       state,
       inBattle: this.model.simulating,
+      zoneArtFailed,
     });
   }
 

@@ -5,8 +5,10 @@ import { PerfMonitor } from '../../src/shell/perfMonitor.ts'
 export interface HeadlessRenderer extends BattleRenderer {
   readonly events: SimEvent[]
   artState: ArtState
+  zoneArtFailed: boolean
   drawCalls: number
   frames: number
+  readonly prepared: { readonly wave: number; readonly framesBefore: number }[]
 }
 
 export function createHeadlessRenderer(): HeadlessRenderer {
@@ -16,8 +18,13 @@ export function createHeadlessRenderer(): HeadlessRenderer {
     perf,
     events,
     artState: 'ready',
+    zoneArtFailed: false,
     drawCalls: 0,
     frames: 0,
+    prepared: [],
+    prepareWave(wave) {
+      this.prepared.push({ wave, framesBefore: this.frames })
+    },
     applyMotionSettings() {},
     showEvent(event) {
       events.push(event)

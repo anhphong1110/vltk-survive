@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { build, runnerImport } from 'vite'
 import { launchChrome, openPage } from './chrome.mjs'
-import { bootError, enterBattle, hud } from './game.mjs'
+import { bootError, enterBattle, enterSandbox, hud } from './game.mjs'
 import { checkMenuLayout, checkSkillTreeLayout } from './layout.mjs'
 import { checkRunLayout } from './runLayout.mjs'
 import { ROOT, closeOnSignals, keepingNodeEnv, startDev, startPreview } from './server.mjs'
@@ -17,9 +17,9 @@ const DESKTOP = { width: 1280, height: 720 }
 const PHONE = { width: 360, height: 800, density: 3, touch: true }
 const ART_WAIT_MS = 30_000
 
-async function artFiles() {
-  const { module } = await runnerImport(join(ROOT, 'src/art/manifest.ts'))
-  return module.artFiles()
+async function artFiles(group = 'common') {
+  const { module } = await runnerImport(join(ROOT, 'src/art/artGroups.ts'))
+  return module.filesOf(group)
 }
 
 async function waitForArt(page, url) {
@@ -151,6 +151,8 @@ const worldTick = `globalThis.__voNhan.shell.session.sim.snapshot.tick`
 const activeImages = `globalThis.__voNhan.renderer.perf.sample().activeInstances`
 const artState = `globalThis.__voNhan?.renderer.artState`
 const artLoading = `document.querySelector('.art-loading')?.textContent`
+const artMissing = `document.querySelector('.art-missing')?.textContent`
+const zoneArt = (scene) => `globalThis.__voNhan.renderer.host.art.has('zone:${scene}')`
 
 async function playDev(browser, url) {
   const page = await openPage(browser, DESKTOP)
@@ -302,6 +304,43 @@ async function playWithBrokenImage(browser, url) {
   await page.close()
 }
 
+async function fetchArtOfAWave(browser, url) {
+  const page = await openPage(browser, DESKTOP)
+  await enterSandbox(page, url)
+  const addresses = (await artFiles('zone:maDien')).map((file) => new URL(`assets/art/${file}`, url).href)
+  assert.deepEqual(addresses.filter((address) => page.responses.has(address)), [], 'wave 1 asked for Ma Điện art')
+
+  await page.evaluate('globalThis.__voNhan.sandbox.jumpToWave(24)')
+  await pressKey(page, 'Escape', 'Escape', 50)
+  await page.waitFor(`document.querySelector('.screen-pause') !== null`, 'the pause menu')
+  await page.waitFor(`${zoneArt('maDien')} === true`, 'the Ma Điện art while paused', ART_WAIT_MS)
+  assert.deepEqual(addresses.filter((address) => page.responses.get(address) !== 200), [])
+  assert.deepEqual(page.problems, [])
+  await page.close()
+}
+
+async function playWithBrokenScene(browser, url) {
+  const page = await openPage(browser, DESKTOP)
+  let attempts = 0
+  page.on('Fetch.requestPaused', ({ requestId }) => {
+    attempts++
+    void fulfillWithGarbage(page, requestId)
+  })
+  await page.send('Fetch.enable', { patterns: [{ urlPattern: '*zones/trucLam/floor.webp' }] })
+  await page.goto(url)
+  await page.waitFor('globalThis.__voNhan !== undefined', 'the dev handle')
+  await enterBattle(page)
+  await page.waitFor(`${artMissing} !== undefined`, 'the note about the missing scene', ART_WAIT_MS)
+  const before = await page.evaluate(worldTick)
+  await sleep(1000)
+  assert.ok((await page.evaluate(worldTick)) > before, 'the missing scene held the battle')
+  assert.equal(await page.evaluate(bootError), undefined)
+  await expectPauseReachable(page)
+  assert.equal(attempts, 2, 'the failed file was not retried exactly once')
+  assertOnlyArtFailures(page)
+  await page.close()
+}
+
 async function openWithoutWebgl(url) {
   const browser = await launchChrome(['--disable-gpu', '--disable-software-rasterizer'])
   try {
@@ -370,6 +409,8 @@ async function run() {
     await check('4a blocked *.png: battle held, reload offered, then runs', () => playWithoutImages(browser, dev.url))
     await check('4b late backdrop: battle held, retried once, then runs', () => playWithLateImage(browser, dev.url))
     await check('4c build, corrupt backdrop: reload offered', () => playWithBrokenImage(browser, built.url))
+    await check('4d dev: a jump to wave 24 fetches its zone while paused', () => fetchArtOfAWave(browser, dev.url))
+    await check('4e dev, corrupt zone floor: note shown, battle goes on', () => playWithBrokenScene(browser, dev.url))
     await check('5 no WebGL: WebGL error shown', () => openWithoutWebgl(built.url))
     await check('6 dist has no debug code and all art', inspectDist)
     await check('9 v1 options carried over, docBoGiangHo untouched', () => carryOverV1Options(browser, built.url))

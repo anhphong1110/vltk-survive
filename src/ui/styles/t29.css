@@ -134,6 +134,22 @@
   transform: translate(-50%, -50%);
 }
 
+.art-missing {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: 80%;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: var(--panel-overlay);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
 .app-ui .screen-art {
   background: transparent;
   pointer-events: none;

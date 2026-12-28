@@ -5,6 +5,7 @@ import type { ShakeOffset } from '../geometry/shake.ts'
 import type { StageCamera } from '../geometry/stageCamera.ts'
 import type { BattleLayers } from '../layers.ts'
 import { BattleScene } from './battleScene.ts'
+import type { ArtLoader } from './artLoader.ts'
 import { countDrawCalls, type DrawingContext } from './drawCalls.ts'
 import type { NumberLabels } from './numberLabels.ts'
 
@@ -16,6 +17,8 @@ const LONGEST_STEP_MS = 100
 export interface PhaserHost {
   readonly layers: BattleLayers | null
   readonly artState: ArtState
+  readonly art: ArtLoader
+  readonly zoneArtFailed: boolean
   readonly loopRunning: boolean
   readonly visibleImages: number
   readonly drawCalls: number
@@ -64,6 +67,10 @@ export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera)
     },
     get artState() {
       return scene.artState
+    },
+    art: scene.art,
+    get zoneArtFailed() {
+      return scene.zoneArtFailed
     },
     get loopRunning() {
       return game.loop.running

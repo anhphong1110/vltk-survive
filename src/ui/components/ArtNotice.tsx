@@ -5,7 +5,13 @@ import { Screen } from './Screen.tsx'
 
 export function ArtNotice({ art }: { art: ArtStatus }) {
   const [dismissed, setDismissed] = useState(false)
-  if (art.state === 'ready') return null
+  if (art.state === 'ready') {
+    return art.zoneArtFailed && art.inBattle ? (
+      <div class="art-missing" role="status">
+        Một số hình chưa tải được. Bạn vẫn chơi tiếp được.
+      </div>
+    ) : null
+  }
   if (art.state === 'loading') {
     return art.inBattle ? (
       <div class="art-loading" role="status">

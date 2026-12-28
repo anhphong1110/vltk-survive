@@ -21,6 +21,8 @@ export type ArtState = 'loading' | 'ready' | 'failed'
 export interface BattleRenderer {
   readonly perf: PerfMonitor
   readonly artState: ArtState
+  readonly zoneArtFailed: boolean
+  prepareWave(wave: number): void
   applyMotionSettings(settings: MotionSettings): void
   showEvent(
     event: SimEvent,

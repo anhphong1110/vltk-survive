@@ -2,6 +2,7 @@ import { Scene } from 'phaser'
 import { loadArt, missingArt, prepareArt } from '../../art/load.ts'
 import type { ArtState } from '../../shell/battleRenderer.ts'
 import { LAYER_ORDER, type LayerName } from '../layers.ts'
+import { createArtLoader } from './artLoader.ts'
 import { createNumberLabels, type NumberLabels } from './numberLabels.ts'
 import { createPainter, type LayerPainter } from './painter.ts'
 import { bakeShapes } from './shapes.ts'
@@ -14,6 +15,11 @@ export class BattleScene extends Scene {
   painters: ScenePainters | null = null
   numbers: NumberLabels | null = null
   artState: ArtState = 'loading'
+  zoneArtFailed = false
+  readonly art = createArtLoader(
+    (files, done) => this.fetchArt(files, done),
+    () => (this.zoneArtFailed = true),
+  )
   private retried = false
 
   constructor() {
@@ -38,6 +44,12 @@ export class BattleScene extends Scene {
     this.load.start()
   }
 
+  private fetchArt(files: readonly string[], done: (missing: readonly string[]) => void): void {
+    loadArt(this, files)
+    this.load.once('complete', () => done(missingArt(this, files)))
+    this.load.start()
+  }
+
   private setStage(): void {
     bakeShapes(this)
     prepareArt(this)
@@ -46,5 +58,6 @@ export class BattleScene extends Scene {
     ) as Record<LayerName, LayerPainter>
     this.numbers = createNumberLabels(this, LAYER_ORDER.length)
     this.artState = 'ready'
+    this.art.commonArrived()
   }
 }

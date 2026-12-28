@@ -3,7 +3,9 @@ import {
   FIXED_DT_SECONDS,
   type SimInput,
 } from "../../src/contracts/index.ts";
-import { createSimulatedGear, createGameContent } from "../../src/sim/index.ts";
+import { createGameContent, createSimulatedGear } from "../../src/sim/index.ts";
+import { createIdleInput } from "../../src/sim/fixture.ts";
+import { SandboxRunFactory } from "../../src/debug/sandboxRun.ts";
 import {
   FixedStepClock,
   MAX_FRAME_SECONDS,
@@ -73,7 +75,7 @@ describe("WaveSession", () => {
   }, 60_000);
 });
 
-function createShell() {
+function createShell(store = createSaveStore(new MemoryStorageAdapter())) {
   let pending: ((nowMs: number) => void) | null = null;
   let latest: Readonly<AppVm> | null = null;
   const dashes: boolean[] = [];
@@ -110,7 +112,7 @@ function createShell() {
     engine,
     controls,
     ui,
-    store: createSaveStore(new MemoryStorageAdapter()),
+    store,
     touch: false,
     nextSeed: () => 7,
     scheduler: {
@@ -273,7 +275,7 @@ describe("GameShell before the battle art is ready", () => {
     const { shell, engine, frame, pressDash, dashes, tick, art, updates } = createShell();
     engine.artState = "loading";
     startStage(shell);
-    expect(art()).toEqual({ state: "loading", inBattle: true });
+    expect(art()).toEqual({ state: "loading", inBattle: true, zoneArtFailed: false });
     pressDash();
     playFrames(frame, 0, 5000);
     expect(tick()).toBe(0);
@@ -282,7 +284,7 @@ describe("GameShell before the battle art is ready", () => {
     const published = updates();
     engine.artState = "ready";
     frame(5010);
-    expect(art()).toEqual({ state: "ready", inBattle: true });
+    expect(art()).toEqual({ state: "ready", inBattle: true, zoneArtFailed: false });
     expect(updates()).toBeGreaterThan(published);
     frame(5010 + STEP_MS);
     expect(tick()).toBeGreaterThan(0);
@@ -311,7 +313,7 @@ describe("GameShell before the battle art is ready", () => {
     shell.dispatch({ type: "toTitle" });
     shell.dispatch({ type: "confirm" });
     expect(vm().screen).toBe("title");
-    expect(art()).toEqual({ state: "loading", inBattle: false });
+    expect(art()).toEqual({ state: "loading", inBattle: false, zoneArtFailed: false });
   });
 
   test("keeps the resume countdown until the art is ready", () => {
@@ -339,7 +341,7 @@ describe("GameShell before the battle art is ready", () => {
     engine.artState = "failed";
     frame(100);
     expect(active()).toBe(false);
-    expect(art()).toEqual({ state: "failed", inBattle: true });
+    expect(art()).toEqual({ state: "failed", inBattle: true, zoneArtFailed: false });
     playFrames(frame, 200, 2000);
     expect(tick()).toBe(0);
   });
@@ -353,5 +355,66 @@ describe("GameShell before the battle art is ready", () => {
     shell.refresh();
     frame(100);
     expect(active()).toBe(false);
+  });
+});
+
+describe("GameShell fetching the art of a wave", () => {
+  const runAt = (wave: number) =>
+    new SandboxRunFactory(createGameContent()).create("huyenLoi", wave);
+
+  test("asks for the saved wave before its first battle frame", () => {
+    const store = createSaveStore(new MemoryStorageAdapter());
+    store.save("runInProgress", runAt(24).checkpoint());
+    const { shell, engine, frame } = createShell(store);
+    frame(0);
+    frame(STEP_MS);
+    expect(engine.prepared).toEqual([]);
+    const framesInMenus = engine.frames;
+
+    shell.dispatch({ type: "continue" });
+
+    expect(engine.prepared).toEqual([{ wave: 24, framesBefore: framesInMenus }]);
+  });
+
+  test("asks once as each run starts and once at each new wave", () => {
+    const { shell, engine, frame } = createShell();
+    const waves = () => engine.prepared.map(({ wave }) => wave);
+    startStage(shell);
+    frame(0);
+    frame(STEP_MS);
+    shell.dispatch({ type: "togglePause" });
+    expect(waves()).toEqual([1]);
+
+    shell.loadRun(runAt(7));
+    shell.session.clearWave();
+    while (shell.session.phase === "fighting") {
+      shell.session.step(createIdleInput(), () => {});
+    }
+    shell.resume();
+    shell.session.run.autoResolveJourney();
+    shell.session.startNextWave();
+    shell.refresh();
+
+    expect(waves()).toEqual([1, 7, 8]);
+  });
+
+  test("asks again for a new run on the same wave", () => {
+    const { shell, engine } = createShell();
+    startStage(shell);
+    shell.loadRun(runAt(1));
+
+    expect(engine.prepared.map(({ wave }) => wave)).toEqual([1, 1]);
+  });
+
+  test("tells the UI when the art of a scene cannot load", () => {
+    const { shell, engine, frame, tick, art } = createShell();
+    startStage(shell);
+    frame(0);
+    engine.zoneArtFailed = true;
+    frame(STEP_MS);
+
+    expect(art()).toEqual({ state: "ready", inBattle: true, zoneArtFailed: true });
+    frame(STEP_MS * 2);
+    expect(tick()).toBeGreaterThan(0);
   });
 });
