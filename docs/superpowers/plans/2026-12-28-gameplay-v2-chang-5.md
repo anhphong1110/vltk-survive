@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - **V2** là `/Users/phtran/orca/workspaces/vltk-survive-v2/skilltree-waves` ở commit `2141b00`, chỉ đọc. **V1** đọc từ tag `v1-20-man`.
-- Không sửa `contracts`, `data`, `rules`, `sim`, `view-models`, `save` trong chặng này.
+- Không sửa `contracts`, `data`, `rules`, `sim`, `view-models`, `save` trong chặng này. Ngoại lệ duy nhất, ở việc 3: cờ hiển thị `ENTITY_FLAGS.sealed`, chỉ để vẽ, không luật nào đọc.
 - Lõi không dùng Phaser, Preact hay DOM. `src/shell` không import `src/battle` hay Phaser. Bộ vẽ không ghi vào snapshot.
 - Code mới theo v1: nháy đơn, không chấm phẩy. Không ghi chú trừ ràng buộc mà code không nói được. Tối đa 500 dòng mỗi file.
 - Bán kính, góc, thời điểm và số lượng lấy từ sự kiện, snapshot hoặc `SKILL_CATALOG`.
@@ -112,7 +112,7 @@ Nhịp chân: pha chạy tăng theo quãng đường tướng thật sự đi tr
 
 **Files:**
 - Create: `src/battle/effects/lietHoa/{shots,strikes,fields,buffs,index}.ts`
-- Modify: `src/battle/effects/{skillLooks,heroAuras}.ts`, `src/art/{artGroups,manifest}.ts`
+- Modify: `src/contracts/snapshot.ts`, `src/sim/systems/enemySystem.ts` (chỉ cờ `sealed`), `src/battle/effects/{skillLooks,heroAuras}.ts`, `src/art/{artGroups,manifest}.ts`
 - Test: `tests/battle/lietHoaVariants.test.ts`, mở rộng `tests/battle/skillEntities.test.ts`
 
 **Interfaces:**
@@ -130,16 +130,18 @@ Nhịp chân: pha chạy tăng theo quãng đường tướng thật sự đi tr
 | `xichViemXung` | bóng lửa lướt một lượt | lướt rộng, để lại vệt lửa | lướt hai lượt | `skillPhaseStarted`, `fields` |
 | `phuongHoangNietBan` | phượng bay lên | phượng lớn, nổ và nền cháy | phượng gọn, bùng khi mục tiêu dưới 30% máu | `skillStrikeLanded` |
 | `hoaLienTram` | một nhát quét | nửa vòng tròn, hai nhát ngược chiều | quạt hẹp, dài, tóe khi trúng giáp | `skillPhaseStarted` lấy góc, tầm |
-| `chuTuocAn` | ấn nổ | ấn lan sang hai mục tiêu | ấn quay nhanh, nổ sớm | theo quái mang ấn; nổ theo `enemyDamaged` |
+| `chuTuocAn` | ấn nổ | ấn lan sang hai mục tiêu | ấn quay nhanh, nổ sớm | quái có cờ `sealed`; nổ theo `enemyDamaged` |
 | `cuuDuongLienHoa` | bốn hoa sen | sáu hoa nhỏ sát người, bắn tia khi hết giờ | ba hoa sát người theo dữ liệu chiêu | `projectiles` bị động, `fields` |
 | `duongViemHoTam` | tim lửa có cánh, nổ khi dưới 40% máu | – | – | `buffStarted`/`buffEnded` |
 | `phanThanQuyet` | vòng lửa và ba đốm chạy quanh | – | – | như trên |
 | `nhienHuyetCong` | lửa máu | – | – | như trên |
 
+Cờ `sealed` là `1 << 9`, bật khi `sealSeconds > 0`, ở chỗ đang đặt cờ `burning`. Quái có cờ `burning` hiện ngọn lửa nhỏ khi người chơi có `hoaLienTram`, dùng chung `burnClips` và cùng giới hạn 140 hiệu ứng.
+
 Nền cháy vẽ theo `fields`, nên không chồng thêm lớp trang trí nào đánh đồng với vùng gây hại. Khi hơn 12 vùng lửa cùng lúc thì độ mờ mỗi vùng nhân 0,6.
 
 - [ ] **Step 1: Viết test hướng** `lietHoaVariants.test.ts` theo đúng cách `huyenLoiVariants.test.ts`: mọi chiêu và hướng có hình; ba dáng của mỗi chiêu khác `silhouette` nhau; số tên và đao vẽ ra bằng số đạn trong snapshot; vòng lửa có bán kính bằng `fields.radius`; `hoaLienTram` phủ đúng góc và tầm của sự kiện.
-- [ ] **Step 2: Mở rộng test sống sót**: đao quay lại bám vị trí snapshot khi tướng lướt; quái mang ấn chết thì ấn biến mất và nổ đúng một lần; 32 vùng lửa cộng một cảnh báo trùm thì mọi vùng nằm dưới lớp `telegraphs`; giảm chuyển động vẫn thấy ranh vùng lửa.
+- [ ] **Step 2: Mở rộng test sống sót**: đao quay lại bám vị trí snapshot khi tướng lướt; cờ `sealed` bật khi ấn được đặt hoặc lan sang và tắt sau khi nổ; quái mang ấn chết thì ấn biến mất và nổ đúng một lần; 32 vùng lửa cộng một cảnh báo trùm thì mọi vùng nằm dưới lớp `telegraphs`; giảm chuyển động vẫn thấy ranh vùng lửa.
 - [ ] **Step 3: Chạy** `npx vitest run tests/battle` → FAIL.
 - [ ] **Step 4: Viết code.** `temporaryArt()` trả về mảng rỗng; test danh sách hình đổi thành đòi hỏi mảng rỗng.
 - [ ] **Step 5: Chạy** `npm test && npm run test:perf && npm run build && npm run check:browser && npm run check:waves && npm run check:fps` → PASS.
