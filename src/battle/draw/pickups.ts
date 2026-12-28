@@ -4,11 +4,11 @@ import { PICKUP_KINDS } from '../../contracts/simEvents.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
 import type { EffectShape } from '../../art/effects/painter.ts'
 import type { BattleLayers, Painter } from '../layers.ts'
+import { INK } from './palette.ts'
 
 const HOVER_SU = 14
 const BOB_SU = 3
 const BOB_RATE = 0.004
-const INK = 0x14110f
 const INK_RIM_SU = 4
 const QUARTER_TURN = Math.PI / 4
 const XP_COLOR = 0x4de3c1

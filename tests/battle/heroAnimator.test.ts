@@ -45,6 +45,15 @@ describe('hero animator', () => {
     expect(animator.update(hero({ skillCooldownSeconds: cooldowns(0) }), 0).motion).toBe('idle')
   })
 
+  test('never replays a cast from the previous battle', () => {
+    const animator = createHeroAnimator()
+    animator.update(hero({ skillCooldownSeconds: cooldowns(0) }), 0)
+    animator.update(hero({ skillCooldownSeconds: cooldowns(1) }), 90_000)
+    animator.update(hero({ skillCooldownSeconds: cooldowns(0) }), 0)
+
+    expect(animator.update(hero({ skillCooldownSeconds: cooldowns(0) }), 90_100).motion).toBe('idle')
+  })
+
   test('shows the dash over everything else', () => {
     const animator = createHeroAnimator()
     animator.update(moving({ skillCooldownSeconds: cooldowns(0) }), 0)

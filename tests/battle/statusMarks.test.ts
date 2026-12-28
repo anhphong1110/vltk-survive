@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { LienKetPairs } from '../../src/battle/draw/lienKetPairs.ts'
 import { drawStatusMarks, statusMarks } from '../../src/battle/draw/statusMarks.ts'
 import { affixBit } from '../../src/contracts/enemies.ts'
 import { createWorldSnapshot, ENTITY_FLAGS, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
@@ -30,9 +31,9 @@ const worldOf = (...foes: Foe[]): WorldSnapshot => {
   return world
 }
 
-const status = (world: WorldSnapshot) => {
+const status = (world: WorldSnapshot, pairs = new LienKetPairs()) => {
   const recorded = recordLayers()
-  drawStatusMarks(recorded.layers, world, 1)
+  drawStatusMarks(recorded.layers, world, 1, pairs)
   return recorded.drawn('status')
 }
 
@@ -82,16 +83,21 @@ describe('status marks', () => {
 
   test('drops the tether once the partner is gone', () => {
     const world = worldOf({ flags: elite, affixMask: affixBit('lienKet') }, { flags: elite, x: 100 })
-    status(world)
+    const pairs = new LienKetPairs()
+    status(world, pairs)
 
     world.enemies.count = 1
 
-    expect(tethers(status(world))).toHaveLength(0)
+    expect(tethers(status(world, pairs))).toHaveLength(0)
   })
 
-  test('does not carry a tether over to new foes that reuse the same ids', () => {
-    status(worldOf({ flags: elite, affixMask: affixBit('lienKet') }, { flags: elite, x: 100 }))
+  test('drops a kept tether when the partner is no longer elite', () => {
+    const world = worldOf({ flags: elite, affixMask: affixBit('lienKet') }, { flags: elite, x: 100 })
+    const pairs = new LienKetPairs()
+    expect(tethers(status(world, pairs))).toHaveLength(1)
 
-    expect(tethers(status(worldOf({}, { x: 100 })))).toHaveLength(0)
+    world.enemies.flags[1] = 0
+
+    expect(tethers(status(world, pairs))).toHaveLength(0)
   })
 })

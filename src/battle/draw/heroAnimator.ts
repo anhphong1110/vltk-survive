@@ -14,6 +14,7 @@ export interface HeroAnimator {
 export function createHeroAnimator(): HeroAnimator {
   let cooldowns: Float32Array | null = null
   let castAt = Number.NEGATIVE_INFINITY
+  let lastMs = 0
   let aim: Dir = 2
 
   const startedSkill = (current: Float32Array): boolean => {
@@ -28,6 +29,8 @@ export function createHeroAnimator(): HeroAnimator {
 
   return {
     update(hero, nowMs) {
+      if (nowMs < lastMs) castAt = Number.NEGATIVE_INFINITY
+      lastMs = nowMs
       if (startedSkill(hero.skillCooldownSeconds)) castAt = nowMs
       aim = face(toStage(Math.cos(hero.facingRadians), Math.sin(hero.facingRadians)), aim)
       const moving = Math.hypot(hero.x - hero.previousX, hero.z - hero.previousZ) > STILL_SU

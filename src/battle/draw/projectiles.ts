@@ -4,14 +4,13 @@ import type { ProjectileBuffer, WorldSnapshot } from '../../contracts/snapshot.t
 import { DEPTH_SCALE, stageAngleOfGround } from '../../shell/groundProjection.ts'
 import type { BattleLayers } from '../layers.ts'
 import { interpolate } from './interpolate.ts'
+import { HOSTILE_COLOR, INK } from './palette.ts'
 
 const MIN_SIZE_SU = 5
 const HERO_FLIGHT_SU = 25
 const HOSTILE_FLIGHT_SU = 30
-const HOSTILE_COLOR = 0xff2d55
 const PULSE_DEPTH = 0.1
 const PULSE_RATE = 0.012
-const INK = 0x14110f
 const SHADOW_COLOR = 0x000000
 const ELEMENT_TINTS = ELEMENTS.map((element) => ELEMENT_COLORS[element])
 

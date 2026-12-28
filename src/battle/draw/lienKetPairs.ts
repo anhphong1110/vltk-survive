@@ -38,6 +38,7 @@ export class LienKetPairs {
       const partner = slotOfUid(enemies, this.partnerUid[index]!);
       if (owner < 0 || partner < 0) continue;
       if ((enemies.affixMask[owner]! & LINK_BIT) === 0) continue;
+      if ((enemies.flags[partner]! & ENTITY_FLAGS.elite) === 0) continue;
       if (distanceSq(enemies, owner, partner) > RANGE_SQ) continue;
       this.add(enemies, owner, partner);
     }

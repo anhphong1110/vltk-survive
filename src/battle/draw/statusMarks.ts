@@ -5,7 +5,8 @@ import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
 import type { BattleLayers, Painter } from '../layers.ts'
 import { foeHeightSu } from './foes.ts'
 import { interpolate } from './interpolate.ts'
-import { LienKetPairs } from './lienKetPairs.ts'
+import type { LienKetPairs } from './lienKetPairs.ts'
+import { HOSTILE_COLOR, INK } from './palette.ts'
 
 export type StatusMark =
   | 'stunned'
@@ -29,8 +30,6 @@ const GLYPH_SU = 15
 const HEAD_GAP_SU = 12
 const TETHER_HEIGHT_SU = 30
 const TETHER_WIDTH_SU = 3
-const TETHER_COLOR = 0xff2d55
-const INK = 0x14110f
 
 const flag = (name: EntityFlag) => (flags: number) => (flags & ENTITY_FLAGS[name]) !== 0
 const affix = (id: AffixId) => (_flags: number, affixMask: number) => (affixMask & affixBit(id)) !== 0
@@ -70,7 +69,6 @@ const BADGES: Readonly<Record<StatusMark, readonly [EffectShape, number]>> = {
 }
 
 const known = new Map<number, readonly StatusMark[]>()
-const pairs = new LienKetPairs()
 
 export function statusMarks(flags: number, affixMask: number): readonly StatusMark[] {
   const key = (flags << 8) | affixMask
@@ -84,8 +82,13 @@ export function statusMarks(flags: number, affixMask: number): readonly StatusMa
   return marks
 }
 
-export function drawStatusMarks(layers: BattleLayers, world: Readonly<WorldSnapshot>, alpha: number): void {
-  drawTethers(layers.status, world, alpha)
+export function drawStatusMarks(
+  layers: BattleLayers,
+  world: Readonly<WorldSnapshot>,
+  alpha: number,
+  pairs: LienKetPairs,
+): void {
+  drawTethers(layers.status, world, alpha, pairs)
   const { enemies } = world
   for (let slot = 0; slot < enemies.count; slot++) {
     const marks = statusMarks(enemies.flags[slot]!, enemies.affixMask[slot]!)
@@ -105,13 +108,13 @@ function drawBadge(painter: Painter, mark: StatusMark, x: number, y: number): vo
   painter.draw(shape, x, y, GLYPH_SU, GLYPH_SU, color)
 }
 
-function drawTethers(painter: Painter, { enemies }: Readonly<WorldSnapshot>, alpha: number): void {
+function drawTethers(painter: Painter, { enemies }: Readonly<WorldSnapshot>, alpha: number, pairs: LienKetPairs): void {
   pairs.update(enemies)
   const chest = (slot: number) => ({
     x: interpolate(enemies.previousX[slot]!, enemies.x[slot]!, alpha),
     y: interpolate(enemies.previousZ[slot]!, enemies.z[slot]!, alpha) * DEPTH_SCALE - TETHER_HEIGHT_SU,
   })
   for (let index = 0; index < pairs.count; index++) {
-    painter.line(chest(pairs.ownerSlot[index]!), chest(pairs.partnerSlot[index]!), TETHER_WIDTH_SU, TETHER_COLOR, 0.85)
+    painter.line(chest(pairs.ownerSlot[index]!), chest(pairs.partnerSlot[index]!), TETHER_WIDTH_SU, HOSTILE_COLOR, 0.85)
   }
 }
