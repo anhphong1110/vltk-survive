@@ -19,9 +19,10 @@ v2 có gameplay sâu hơn: 30 màn, 4 vùng, 24 chiêu, cây kỹ năng, rèn, n
 **Mục tiêu**
 - Mọi hệ thống gameplay của v2 chạy trong v1 với đúng luật và đúng số.
 - Mọi nhân vật, quái, trùm, cảnh, chiêu và vật phẩm có hình theo phong cách v1.
-- Giữ Sân tập và Bộ Sưu Tập, chuyển sang nội dung v2. **[Bạn chọn, cùng phương án A]**
+- Giữ Bộ Sưu Tập, chuyển sang nội dung v2. **[Bạn chọn, cùng phương án A]**
 
 **Không làm**
+- Sân tập. Tính năng này của v1 bị bỏ hẳn, gồm màn chơi, mục trong menu, phím `B` thử đồ, code và test riêng. **[Bạn chọn]**
 - Đồ họa 3D, Three.js, mô hình Tripo.
 - Chỉnh lại cân bằng v2, thêm chiêu, phái hay màn mới.
 - Mang tiến trình 20 màn cũ sang. Hai bản khác luật nên kỷ lục không so được.
@@ -108,19 +109,10 @@ Khi tài liệu và code v2 khác nhau, **code và dữ liệu ở commit đã g
 - Vẻ ngoài theo v1: nền đen nâu `#140f11`, bảng `#211719`, sơn mài đỏ `#4a1714`, viền vàng `#e6c065`, chữ giấy `#f3e6c4`, phông Be Vietnam Pro. Tranh cảnh v1 làm nền trang chính.
 - Màu năm hành theo `src/art/palette.ts` của v1. Thổ là vàng nâu, không dùng tím của v2. Luôn kèm dấu hành để không phân biệt chỉ bằng màu.
 - Tên game vẫn là Võ Nhân.
+- Bảng gỡ lỗi của v2 (nhảy màn, bất tử) chỉ có trong bản phát triển để kiểm tra, không có trong bản đóng gói cho người chơi. **[Đề xuất]**
 - Điều khiển theo v2: bàn phím và chuột, tay cầm, cảm ứng.
 
-### 5.3 Sân tập **[Đề xuất]**
-
-Giữ cách dùng của v1 với nội dung v2:
-- Vào từ menu chính, chọn một trong hai phái, kể cả khi chưa mở Tô Yến.
-- Học, hoàn lại và đổi hướng mọi chiêu tự do, lên tới cấp 6. Việc hoàn lại chỉ có ở đây.
-- Chọn chiêu và buff mang theo; mặc thử trọn từng bộ, phối món, đồ truyền thuyết hoặc tháo hết.
-- 5 hình nộm đứng yên và 5 hình nộm đuổi theo. Bị hạ thì mọc lại. Tướng hết máu thì đầy lại.
-- `K` mở Võ Công, `B` mở Trang Bị.
-- Không tính kỷ lục, lịch sử, sổ tay, mở khóa hay Bộ Sưu Tập, và không ghi đè lượt đang chơi dở.
-
-### 5.4 Bộ Sưu Tập **[Đề xuất]**
+### 5.3 Bộ Sưu Tập **[Đề xuất]**
 
 Sổ tay v2 (Quái, Trang bị, Kỹ năng, Biến cố) mang tên **Bộ Sưu Tập** và dùng hình v1. Phần trang bị thêm hai dấu của v1 cho mỗi bộ: đã sưu tầm đủ, và đã mặc trọn bộ lần đầu bằng nhân vật nào. Hai dấu này ghi ngay khi đạt được, kể cả khi sau đó bỏ lượt chơi, như v1. Phần còn lại của sổ tay ghi theo cách của v2. Chỉ để xem, không cấp sức mạnh. Bốn bảo vật trùm của v1 không còn vì v2 dùng bí kíp thay thế.
 
@@ -222,7 +214,7 @@ Mỗi chặng kết thúc bằng một bản chơi được.
 3. **Huyền Lôi hoàn chỉnh:** 5 hiệu ứng mới, hiệu ứng theo hướng cấp 4, icon.
 4. **Bốn vùng:** cảnh, 9 quái, 2 trùm, dáng lấy đà, dấu tinh anh.
 5. **Tô Yến và Liệt Hỏa:** nhân vật, 12 chiêu, icon.
-6. **Sân tập, Bộ Sưu Tập, dọn dẹp:** icon còn lại, xóa code cũ, viết lại README và CREDITS, kiểm tra toàn bộ, dựng trang xem hình.
+6. **Bộ Sưu Tập, dọn dẹp:** icon còn lại, xóa code cũ, viết lại README và CREDITS, kiểm tra toàn bộ, dựng trang xem hình.
 7. **Chủ dự án chơi và duyệt hình,** sửa theo góp ý, rồi mới gộp vào `main`.
 
 **Phân vai [Bạn chọn]:** Sonnet viết code; Opus lập kế hoạch, soát và cố vấn; Astra làm hình. Dùng Blender khi giúp hình đẹp hơn.
@@ -231,7 +223,7 @@ Mỗi chặng kết thúc bằng một bản chơi được.
 
 - Toàn bộ test lõi v2 mang sang và chạy đạt. Chỉ bỏ test của Three.js; test vòng chạy và menu được giữ hoặc chuyển đổi.
 - Các bài kiểm tra cân bằng của v2 chạy trong v1 cho kết quả bằng v2 tại cùng commit và cùng hạt ngẫu nhiên. Bài nào vốn đã trượt ở v2 thì ghi lại và báo chủ dự án, không tự chỉnh số.
-- Test cho phần mới: đổi tọa độ hai chiều và ngắm, danh sách hình đủ ID, tùy chọn cũ được chuyển, Sân tập không ghi tiến trình, dấu bộ đồ trong Bộ Sưu Tập.
+- Test cho phần mới: đổi tọa độ hai chiều và ngắm, danh sách hình đủ ID, tùy chọn cũ được chuyển, dấu bộ đồ trong Bộ Sưu Tập.
 - Kiểm tra kiểu và bản dựng đạt.
 - Mở trình duyệt xác nhận game tải, vào trận và không có lỗi. Không kiểm thử bằng chụp màn hình, theo `AGENTS.md`. Chủ dự án là người duyệt hình.
 - Menu và trận đánh mở được, bấm được ở khung rộng 360 px; không đặt mức khung hình cho điện thoại.
@@ -244,5 +236,4 @@ Mỗi chặng kết thúc bằng một bản chơi được.
 - Cách nối Phaser với `GameShell`, cách gom sprite và đóng gói hình.
 - Công cụ cho từng hiệu ứng và số khung hình.
 - Phiên bản thư viện, miễn test đạt.
-- Cách dựng hình nộm Sân tập trên lõi v2 mà không đổi luật trận thường.
 - Chi tiết vật trang trí ngoài mép sân.
