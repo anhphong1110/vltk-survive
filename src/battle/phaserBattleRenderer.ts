@@ -15,6 +15,8 @@ import { drawStatusMarks } from './draw/statusMarks.ts'
 import { createTelegraphPainter } from './draw/telegraphs.ts'
 import { effectsOf } from './effects/combatEffects.ts'
 import { createEffectPlayer } from './effects/effectPlayer.ts'
+import { asEffects } from './effects/effectTypes.ts'
+import { bleedClips } from './effects/gearEffects.ts'
 import { drawFrostTrail, drawHeroAuras } from './effects/heroAuras.ts'
 import { drawSkillEntities } from './effects/skillEntities.ts'
 import { createSkillMemory } from './effects/skillMemory.ts'
@@ -86,6 +88,7 @@ export function createPhaserBattleRenderer(
     drawFigures(layers, world, heroAnimator.update(world.hero, battleMs), alpha, battleMs, fall)
     drawProjectiles(layers, world, alpha, battleMs, drawn)
     const effectFrame = { alpha, warnings, lean, reducedMotion, reduceFlash }
+    effects.add(asEffects(bleedClips(world, memory.bleeding, reducedMotion || lowQuality)), nowMs)
     if (fall === 0) {
       drawFrostTrail(layers, world, build, memory.trail, { ...effectFrame, nowMs: battleMs })
       drawHeroAuras(layers, world, build.buffSkills, { ...effectFrame, nowMs: battleMs })

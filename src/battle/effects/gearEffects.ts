@@ -1,5 +1,6 @@
 import { BOOKS } from '../../art/effects/flipbook.ts'
 import { VFX_SHEETS } from '../../art/effects/vfxSheets.ts'
+import { FIXED_DT_SECONDS } from '../../contracts/constants.ts'
 import type { GearSetId, LegendaryEffectId } from '../../contracts/gear.ts'
 import type { SimEvent } from '../../contracts/simEvents.ts'
 import { ENTITY_FLAGS, type WorldSnapshot } from '../../contracts/snapshot.ts'
@@ -90,7 +91,7 @@ const LEGENDARY_LOOKS: Record<LegendaryEffectId, LegendaryLook> = {
       accent(atChest(point, { ...slash, angle: SLASH_ANGLE, delayMs: 60 })),
     ]
   },
-  doanHonDao: (point) => [atChest(point, { sheet: 'fire/bleed', radius: 27, lifeMs: 200 })],
+  doanHonDao: () => [],
   giapVayDong: (point) => [
     onGround(point, { sheet: 'thunder/nova', radius: LEGENDARY_SPECS_BY_ID.giapVayDong.params.novaRadius, lifeMs: 320 }),
     accent(onHero({ sheet: 'thunder/shell', radius: 42, lifeMs: 320 })),
@@ -135,4 +136,37 @@ const calmed = (clip: Clip): Clip =>
 export function gearClips(event: GearEvent, context: EffectContext): Clip[] {
   const clips = event.type === 'setTriggered' ? setClips(event) : LEGENDARY_LOOKS[event.effectId](event, context)
   return isCalm(context) ? clips.slice(0, 1).map(calmed) : clips
+}
+
+function blood(uid: number, { x, z }: GroundPoint, radius: number): Clip {
+  return sheetClip({ sheet: 'fire/bleed', at: onHip, follow: uid, fallback: toStage(x, z), radius, lifeMs: 200 })
+}
+
+export function bleedClips(
+  { enemies, elapsedSeconds }: Readonly<WorldSnapshot>,
+  nextDrips: Map<number, number>,
+  calm: boolean,
+): Clip[] {
+  const { bleedTickSeconds } = LEGENDARY_SPECS_BY_ID.doanHonDao.params
+  const clips: Clip[] = []
+  const bleeding = new Set<number>()
+  for (let slot = 0; slot < enemies.count; slot++) {
+    if ((enemies.flags[slot]! & ENTITY_FLAGS.bleeding) === 0) continue
+    const uid = enemies.uid[slot]!
+    const foe = { x: enemies.x[slot]!, z: enemies.z[slot]! }
+    const due = nextDrips.get(uid)
+    bleeding.add(uid)
+    if (due === undefined) {
+      const splash = blood(uid, foe, 27)
+      clips.push(calm ? calmed(splash) : splash)
+      nextDrips.set(uid, elapsedSeconds + bleedTickSeconds)
+    } else if (elapsedSeconds > due - FIXED_DT_SECONDS / 2) {
+      if (!calm) clips.push(accent({ ...blood(uid, foe, 14), alpha: 0.68 }))
+      nextDrips.set(uid, due + bleedTickSeconds)
+    }
+  }
+  for (const uid of nextDrips.keys()) {
+    if (!bleeding.has(uid)) nextDrips.delete(uid)
+  }
+  return clips
 }

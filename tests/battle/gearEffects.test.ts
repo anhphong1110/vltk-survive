@@ -6,8 +6,9 @@ import type { Clip } from '../../src/battle/effects/clips.ts'
 import { effectsOf } from '../../src/battle/effects/combatEffects.ts'
 import type { EffectContext } from '../../src/battle/effects/effectTypes.ts'
 import { createEffectPlayer, type EffectPlayer } from '../../src/battle/effects/effectPlayer.ts'
-import { gearClips } from '../../src/battle/effects/gearEffects.ts'
+import { bleedClips, gearClips } from '../../src/battle/effects/gearEffects.ts'
 import { drawFrostTrail } from '../../src/battle/effects/heroAuras.ts'
+import { isSheetClip } from '../../src/battle/effects/sheetClips.ts'
 import { createSkillMemory } from '../../src/battle/effects/skillMemory.ts'
 import { skillRadiusSu } from '../../src/battle/effects/skillVfxCatalog.ts'
 import { LEGENDARY_EFFECTS, type LegendaryEffectId } from '../../src/contracts/gear.ts'
@@ -16,7 +17,7 @@ import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import { createWorldSnapshot, ENTITY_FLAGS, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { GEAR_SET_SPECS } from '../../src/data/gear/sets.ts'
 import { toStage } from '../../src/shell/groundProjection.ts'
-import { createGearArena, seconds } from '../unit/legendary.harness.ts'
+import { createGearArena, seconds, VOLLEY } from '../unit/legendary.harness.ts'
 import { clipsOf } from './huyenLoiStage.ts'
 import { recordLayers } from './recorder.ts'
 
@@ -69,7 +70,6 @@ const PROCS: [string, GearEvent, object[]][] = [
     { ...sheetClipOf('thunder/echo', 33), at: chest, angle: (-35 * Math.PI) / 180, delay: 0, life: 0.16 },
     { ...sheetClipOf('thunder/echo', 33), at: chest, angle: (35 * Math.PI) / 180, delay: 0.06, life: 0.16 },
   ]],
-  ['doanHonDao', legendary('doanHonDao'), [{ ...sheetClipOf('fire/bleed', 27), at: chest, life: 0.2 }]],
   ['giapVayDong', legendary('giapVayDong'), [
     { ...sheetClipOf('thunder/nova', 110), at: feet, layer: 'ground', life: 0.32 },
     { ...sheetClipOf('thunder/shell', 42), at: onHip, follow: true, life: 0.32 },
@@ -156,6 +156,86 @@ describe('the look of each gear proc', () => {
     }
 
     expect(player.size).toBeLessThanOrEqual(140)
+  })
+})
+
+describe('the blood of Đoạn Hồn Đao', () => {
+  const fight = (calm = false) => {
+    const arena = createGearArena({ legendaries: ['doanHonDao'], actives: [VOLLEY], critChance: 1 })
+    const world = arena.sim.snapshot
+    const { uid } = arena.spawn(world.hero.x + 80, world.hero.z)
+    const context: EffectContext = {
+      world,
+      build: {
+        activeSkills: [{ skillId: VOLLEY, level: 1, variantId: null }],
+        buffSkills: [],
+        gear: { legendaryEffectIds: ['doanHonDao'], weaponElement: null },
+      },
+      quality: 'medium',
+      reducedMotion: false,
+      memory: createSkillMemory(),
+    }
+    const blood: { tick: number; clip: Clip }[] = []
+    for (let tick = 0; tick < seconds(4); tick++) {
+      const fromEvents = arena.run(1).flatMap(({ event }) => clipsOf(effectsOf(event, context)))
+      for (const clip of [...fromEvents, ...bleedClips(world, context.memory.bleeding, calm)]) {
+        if (isSheetClip(clip) && clip.sheet === 'fire/bleed') blood.push({ tick, clip })
+      }
+    }
+    return { uid, blood }
+  }
+
+  test('draws nothing for the trigger itself, which the core places on the hero', () => {
+    expect(gearClips(legendary('doanHonDao'), contextOf())).toEqual([])
+  })
+
+  test('bleeds on the struck foe and never on the hero', () => {
+    const { uid, blood } = fight()
+
+    expect(blood.length).toBeGreaterThan(1)
+    expect(blood.map(({ clip }) => clip.follow)).toEqual(blood.map(() => uid))
+  })
+
+  test('splashes R27 when the wound opens, then R14 on every bleed tick', () => {
+    const { blood } = fight()
+    const [first, ...replays] = blood
+
+    expect(first!.clip).toMatchObject({ ...sheetClipOf('fire/bleed', 27), at: onHip, life: 0.2 })
+    expect(first!.clip.extra).toBeFalsy()
+    expect(replays.length).toBeGreaterThan(3)
+    for (const { clip } of replays) {
+      expect(clip).toMatchObject({ ...sheetClipOf('fire/bleed', 14), alpha: 0.68, extra: true })
+    }
+    expect(replays.map(({ tick }, index) => tick - blood[index]!.tick)).toEqual(replays.map(() => seconds(0.5)))
+  })
+
+  test('keeps only the first splash when calm', () => {
+    const { blood } = fight(true)
+
+    expect(blood).toHaveLength(1)
+    expect(blood[0]!.clip).toMatchObject({ ...sheetClipOf('fire/bleed', 27), glow: 0 })
+    expect(blood[0]!.clip.life).toBeLessThanOrEqual(0.25)
+  })
+
+  test('knows a foe by uid, not by slot, and forgets it when the wound closes or it leaves', () => {
+    const world = createWorldSnapshot()
+    const { bleeding } = createSkillMemory()
+    const splashed = (...foes: [uid: number, bleeds: boolean][]) => {
+      world.enemies.count = foes.length
+      foes.forEach(([uid, bleeds], slot) => {
+        world.enemies.uid[slot] = uid
+        world.enemies.flags[slot] = bleeds ? ENTITY_FLAGS.bleeding : 0
+      })
+      return bleedClips(world, bleeding, false).map(({ follow }) => follow)
+    }
+
+    expect(splashed([7, true], [8, false])).toEqual([7])
+    expect(splashed([8, false], [7, true])).toEqual([])
+    expect(splashed([8, true], [7, true])).toEqual([8])
+    expect(splashed([7, false])).toEqual([])
+    expect(splashed([7, true])).toEqual([7])
+    expect(splashed()).toEqual([])
+    expect(splashed([7, true])).toEqual([7])
   })
 })
 
@@ -246,7 +326,7 @@ describe('the blood shield shell', () => {
 
   test('is not pushed out by a crowd of other effects', () => {
     const { context, player } = shielded()
-    for (let count = 0; count < 200; count++) player.add(effectsOf(legendary('doanHonDao'), context), 10)
+    for (let count = 0; count < 200; count++) player.add(effectsOf(legendary('muLongHac'), context), 10)
 
     expect(player.size).toBeLessThanOrEqual(140)
     expect(drawAt(player, context, 1000)).not.toEqual([])
