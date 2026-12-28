@@ -4,13 +4,20 @@ import type {
   ShopVm,
 } from "../../view-models/shop/shopForgeVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
+import { ArtIcon } from "../components/ArtIcon.tsx";
 import { PriceButton } from "../components/PriceButton.tsx";
 import { StatsPanel } from "../inventory/StatsPanel.tsx";
 
 function PillCard({ pill, onBuy }: { pill: PillCardVm; onBuy: () => void }) {
   return (
     <li class="pill-card">
-      <h3>{pill.name}</h3>
+      <h3>
+        <ArtIcon
+          icon={{ group: "potion", id: pill.potionId }}
+          fallback={null}
+        />{" "}
+        {pill.name}
+      </h3>
       <span class="tip-muted">{pill.effect}</span>
       <span class="pill-step">
         {pill.statLabel}: {pill.before}

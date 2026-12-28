@@ -6,6 +6,7 @@ import type {
 import type { EventResultVm } from "../../view-models/journey/eventResultVm.ts";
 import type { ScreenViewProps } from "../screens/TitleScreen.tsx";
 import { moveChoiceFocus } from "./arrowNav.ts";
+import { ArtIcon } from "./ArtIcon.tsx";
 import { NodeIcon } from "./nodeIcons.tsx";
 import { ResultRow } from "./ResultRow.tsx";
 import { Screen } from "./Screen.tsx";
@@ -194,7 +195,15 @@ export function EventModal({ vm, dispatch }: ScreenViewProps) {
   return (
     <Screen label={event.title} variant="event" noBack>
       <h1>
-        <NodeIcon id="event" /> {event.title}
+        {event.kind === "offer" ? (
+          <ArtIcon
+            icon={{ group: "event", id: event.eventId }}
+            fallback={<NodeIcon id="event" />}
+          />
+        ) : (
+          <NodeIcon id="event" />
+        )}{" "}
+        {event.title}
       </h1>
       {event.kind === "offer" ? (
         <Offer key="offer" event={event} dispatch={dispatch} />

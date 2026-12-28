@@ -1,5 +1,7 @@
+import type { IconRef } from "../../art/iconIndex.ts";
 import type { ItemDetailVm } from "../../view-models/inventory/inventoryVm.ts";
 import type { ResultVm } from "../../view-models/report/resultVm.ts";
+import { ArtIcon } from "../components/ArtIcon.tsx";
 import { GearButton } from "../components/GearButton.tsx";
 import { SkillList } from "./RunLists.tsx";
 
@@ -55,20 +57,48 @@ function Gear({ result, selectedId, onOpen }: ResultBuildProps) {
   );
 }
 
+interface TextEntry {
+  readonly text: string;
+  readonly icon?: IconRef;
+}
+
+const textOnly = (text: string): TextEntry => ({ text });
+
+function EntryText({ text, icon }: TextEntry) {
+  if (!icon) return <>{text}</>;
+  return (
+    <span class="art-label">
+      <ArtIcon icon={icon} fallback={null} />
+      {text}
+    </span>
+  );
+}
+
 function TextList({
   title,
+  titleIcon,
   entries,
 }: {
   title: string;
-  entries: readonly string[];
+  titleIcon?: IconRef;
+  entries: readonly TextEntry[];
 }) {
   if (entries.length === 0) return null;
   return (
     <section>
-      <h2>{title}</h2>
+      <h2>
+        {titleIcon && (
+          <>
+            <ArtIcon icon={titleIcon} fallback={null} />{" "}
+          </>
+        )}
+        {title}
+      </h2>
       <ul class="build-list">
         {entries.map((entry) => (
-          <li key={entry}>{entry}</li>
+          <li key={entry.text}>
+            <EntryText {...entry} />
+          </li>
         ))}
       </ul>
     </section>
@@ -86,21 +116,23 @@ export function ResultBuild(props: ResultBuildProps) {
       <Gear {...props} />
       <TextList
         title="Bí Kíp"
-        entries={manuals.map(
-          (manual) => `${manual.name}: ${manual.effects.join(", ")}`,
-        )}
+        entries={manuals.map((manual) => ({
+          text: `${manual.name}: ${manual.effects.join(", ")}`,
+          icon: { group: "manual", id: manual.manualId },
+        }))}
       />
       {relic && (
         <TextList
           title={`Di vật: ${relic.name}`}
+          titleIcon={{ group: "relic", id: relic.relicId }}
           entries={[
-            ...relic.benefits.map((text) => `Lợi: ${text}`),
-            ...relic.drawbacks.map((text) => `Hại: ${text}`),
+            ...relic.benefits.map((text) => textOnly(`Lợi: ${text}`)),
+            ...relic.drawbacks.map((text) => textOnly(`Hại: ${text}`)),
           ]}
         />
       )}
-      <TextList title="Ngã rẽ" entries={forks} />
-      <TextList title="Biến cố" entries={events} />
+      <TextList title="Ngã rẽ" entries={forks.map(textOnly)} />
+      <TextList title="Biến cố" entries={events.map(textOnly)} />
     </>
   );
 }

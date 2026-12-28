@@ -4,6 +4,7 @@ import type {
   SkillNodeVm,
   SkillTreeVm,
 } from "../../view-models/journey/skillTreeVm.ts";
+import { ArtIcon, variantMark } from "../components/ArtIcon.tsx";
 import { HoldPress } from "../components/gestures.ts";
 
 interface PeekHandlers {
@@ -65,7 +66,14 @@ export function SkillNode({
         if (!peek.consumeClick()) onPick(node.skillId);
       }}
     >
-      <span class="skill-name">{node.name}</span>
+      <span class="skill-title">
+        <ArtIcon
+          icon={{ group: "skills", id: node.skillId }}
+          fallback={<span aria-hidden="true">{node.glyph}</span>}
+          mark={variantMark(node.variant)}
+        />
+        <span class="skill-name">{node.name}</span>
+      </span>
       <span class="skill-meta" aria-hidden="true">
         {locked && <span class="skill-lock">🔒 {node.lockProgress}</span>}
         {node.state === "maxed" ? (
@@ -73,7 +81,6 @@ export function SkillNode({
         ) : (
           (!locked || node.level > 0) && <span>{node.level}/6</span>
         )}
-        {node.variant && <span class="skill-tag">{node.variant}</span>}
         {node.slot && <span class="skill-tag">Ô {node.slot}</span>}
         {node.reserve && <span class="skill-tag">Dự bị</span>}
         {node.kind === "buff" && <span class="skill-kind">BUFF</span>}

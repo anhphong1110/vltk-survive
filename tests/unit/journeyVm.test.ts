@@ -253,6 +253,7 @@ describe("event view", () => {
     expect(vault!.gains).toEqual(["1 món [TRUYỀN THUYẾT]"]);
     expect(vault!.hpCost!.danger).toBe(true);
     expect(event.restFollows).toBe(true);
+    expect(event.eventId).toBe("khoBauHoangPhe");
     expect(hall!.goldCost).toBe(0);
   });
 

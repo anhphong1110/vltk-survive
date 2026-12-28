@@ -5,6 +5,7 @@ import type {
   SkillSlotTargetVm,
   SkillTreeVm,
 } from "../../view-models/journey/skillTreeVm.ts";
+import { ArtIcon, variantMark } from "../components/ArtIcon.tsx";
 import { ConfirmSpend } from "./SkillDetail.tsx";
 
 export interface SlotBarProps {
@@ -45,7 +46,15 @@ function Slot({
       onClick={() => onSlot(slot)}
     >
       <kbd>{slot.key}</kbd>
-      <span aria-hidden="true">{skill?.glyph ?? "–"}</span>
+      {skill ? (
+        <ArtIcon
+          icon={{ group: "skills", id: skill.skillId }}
+          fallback={<span aria-hidden="true">{skill.glyph}</span>}
+          mark={variantMark(skill.variant)}
+        />
+      ) : (
+        <span aria-hidden="true">–</span>
+      )}
       <small aria-hidden="true">{skill ? skill.level : ""}</small>
     </button>
   );
@@ -122,6 +131,11 @@ export function SlotBar(props: SlotBarProps) {
               disabled={swap !== null}
               onClick={() => props.onReserve(skill.skillId)}
             >
+              <ArtIcon
+                icon={{ group: "skills", id: skill.skillId }}
+                fallback={<span aria-hidden="true">{skill.glyph}</span>}
+                mark={variantMark(skill.variant)}
+              />{" "}
               {named(skill)}
               {skill.kind === "buff" && <span class="skill-kind">BUFF</span>}
             </button>

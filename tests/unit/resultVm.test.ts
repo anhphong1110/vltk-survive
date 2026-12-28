@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { rerollShop } from "../../src/rules/shop.ts";
 import { resultVm } from "../../src/view-models/report/resultVm.ts";
 import { gear, inventoryWith } from "./inventory.fixtures.ts";
@@ -108,6 +108,18 @@ describe("result view model", () => {
     ]);
     expect(vm.seed).toBe(42);
     expect(vm.summaryText).toContain("Seed: 42");
+  });
+
+  test("names the manual and relic behind their icons", () => {
+    const run = playedRun();
+    run.journey = { ...run.journey, manualIds: ["manual:chanCoPho"] };
+    vi.spyOn(run, "state").mockReturnValue({
+      ...run.state(),
+      relicId: "relic:hoLoGom",
+    });
+    const vm = resultVm(run);
+    expect(vm.manuals).toMatchObject([{ manualId: "manual:chanCoPho" }]);
+    expect(vm.relic).toMatchObject({ relicId: "relic:hoLoGom" });
   });
 
   test("lists chosen forks and events", () => {

@@ -6,6 +6,7 @@ import type {
   CodexVm,
 } from "../../view-models/codex/codexVm.ts";
 import type { RecordsVm } from "../../view-models/report/recordsVm.ts";
+import { ArtIcon } from "../components/ArtIcon.tsx";
 import { GearButton } from "../components/GearButton.tsx";
 import { ElementDisc } from "../components/GearTile.tsx";
 import { Screen } from "../components/Screen.tsx";
@@ -40,6 +41,7 @@ function Entry({
       {!entry.seen && <span class="codex-silhouette" aria-hidden="true" />}
       <div class="codex-text">
         <h3>
+          {entry.icon && <ArtIcon icon={entry.icon} fallback={null} />}
           {entry.elements.map((element) => (
             <ElementDisc key={element.id} element={element} />
           ))}
@@ -90,7 +92,13 @@ function Affixes({ affixes }: { affixes: CodexVm["affixes"] }) {
       <ul class="build-list">
         {affixes.map((affix) => (
           <li key={affix.name}>
-            <span>{affix.name}</span>
+            <span class="art-label">
+              <ArtIcon
+                icon={{ group: "affix", id: affix.id }}
+                fallback={null}
+              />
+              {affix.name}
+            </span>
             <span class="build-detail">{affix.behavior}</span>
           </li>
         ))}

@@ -17,8 +17,7 @@
   font-size: 12px;
 }
 
-.app-ui .skill-level,
-.app-ui .skill-variant {
+.app-ui .skill-level {
   font: 500 12px/12px var(--body-font);
 }
 

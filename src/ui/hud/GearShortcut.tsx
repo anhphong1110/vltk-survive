@@ -1,4 +1,5 @@
 import type { LegendaryBadgeVm } from "../../view-models/hud/hudVm.ts";
+import { ArtIcon } from "../components/ArtIcon.tsx";
 import { BagIcon, RarityShapeIcon } from "../components/gearIcons.tsx";
 import { keepFocus } from "./keepFocus.ts";
 
@@ -46,7 +47,10 @@ export function GearShortcut({
             aria-label={badge.name}
           >
             <RarityShapeIcon shape="seal" />
-            <span aria-hidden="true">{badge.glyph}</span>
+            <ArtIcon
+              icon={{ group: "legendary", id: badge.effectId }}
+              fallback={<span aria-hidden="true">{badge.glyph}</span>}
+            />
           </li>
         ))}
       </ul>

@@ -1,5 +1,6 @@
 import type { CommandRejection } from "../../contracts/commands.ts";
 import type { PotionId } from "../../contracts/economy.ts";
+import type { EventId } from "../../contracts/routes.ts";
 import { EVENT_SPECS_BY_ID } from "../../data/events.ts";
 import { POTION_CATALOG } from "../../data/gear/potions.ts";
 import type {
@@ -44,6 +45,7 @@ export interface EventOptionVm {
 
 export interface EventOfferVm extends VitalsVm {
   readonly kind: "offer";
+  readonly eventId: EventId;
   readonly title: string;
   readonly description: readonly string[];
   readonly restFollows: boolean;
@@ -168,6 +170,7 @@ export function eventVm(run: Run): EventOfferVm | null {
   return {
     ...vitalsVm(run),
     kind: "offer",
+    eventId: offer.eventId,
     title: spec.name,
     description: spec.description.split("\n"),
     restFollows: run.journey.pendingRest,

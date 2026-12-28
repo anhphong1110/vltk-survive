@@ -1,6 +1,8 @@
 import {
   SET_BONUS_PIECES,
+  type GearDefId,
   type GearSlot,
+  type LegendaryEffectId,
   type SlotEnhance,
 } from "../../contracts/gear.ts";
 import { scaledBaseStats } from "../../data/gear/aggregate.ts";
@@ -30,6 +32,8 @@ const UNENHANCED: SlotEnhance = {
 export interface TemplateDetailVm {
   readonly label: typeof TEMPLATE_LABEL;
   readonly instanceId: number;
+  readonly templateId: GearDefId;
+  readonly legendaryId: LegendaryEffectId | null;
   readonly name: string;
   readonly slot: GearSlot;
   readonly slotLabel: string;
@@ -91,6 +95,8 @@ export function templateDetail(
   return {
     label: TEMPLATE_LABEL,
     instanceId,
+    templateId: defId,
+    legendaryId: template.legendaryEffectId,
     name: template.name,
     slot,
     slotLabel: SLOT_LABELS[slot],

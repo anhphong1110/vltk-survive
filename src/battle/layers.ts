@@ -1,6 +1,8 @@
 import type { EffectPainter } from '../art/effects/painter.ts'
 import type { Point } from '../art/point.ts'
 
+export const WHOLE_IMAGE = '__BASE'
+
 export const LAYER_ORDER = [
   'backdrop',
   'playerFields',

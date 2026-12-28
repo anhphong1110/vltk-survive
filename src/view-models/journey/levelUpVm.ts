@@ -19,6 +19,7 @@ import {
   type SkillCatalog,
 } from "../shared/labels.ts";
 import { legendarySeals } from "../shared/legendaryVm.ts";
+import type { IconVm } from "../shared/iconVm.ts";
 import {
   activeForm,
   buffUpgradeDetails,
@@ -32,6 +33,7 @@ export interface LevelUpCardVm {
   readonly key: string;
   readonly kind: LevelUpOption["kind"];
   readonly elementId: ElementId;
+  readonly icon: IconVm;
   readonly name: string;
   readonly glyph: string;
   readonly levels: string;
@@ -91,6 +93,7 @@ function variantCard(
     key: option.variantId,
     kind: "variant",
     elementId: found?.spec.element ?? SECT_SPECS[hero.sectId].element,
+    icon: { group: "skills", id: found?.spec.id ?? option.variantId },
     name,
     glyph: skillGlyph(name),
     levels: `${found?.spec.name ?? ""} · Cấp 3 → ${SKILL_VARIANT_LEVEL}`,
@@ -144,6 +147,7 @@ function cardFor(
   const base = {
     kind: option.kind,
     elementId: spec?.element ?? skillElement(skillId),
+    icon: { group: "skills" as const, id: skillId },
     glyph: skillGlyph(name),
     name,
     tags,

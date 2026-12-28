@@ -1,4 +1,9 @@
-import { GEAR_RARITIES, type GearInstance } from "../../contracts/gear.ts";
+import {
+  GEAR_RARITIES,
+  type GearInstance,
+  type ManualId,
+  type RelicId,
+} from "../../contracts/gear.ts";
 import type { RingStatusVm } from "../inventory/inventoryVm.ts";
 import {
   DAMAGE_SOURCES,
@@ -96,10 +101,11 @@ export interface ResultVm extends PauseVm {
   readonly gearGroups: readonly GearGroupVm[];
   readonly ring: RingStatusVm;
   readonly manuals: readonly {
+    readonly manualId: ManualId;
     readonly name: string;
     readonly effects: readonly string[];
   }[];
-  readonly relic: RelicCardVm | null;
+  readonly relic: (RelicCardVm & { readonly relicId: RelicId }) | null;
   readonly forks: readonly string[];
   readonly events: readonly string[];
   readonly summaryText: string;
@@ -237,15 +243,15 @@ function manualList(run: Run): ResultVm["manuals"] {
   return run.journey.manualIds.flatMap((manualId) => {
     const spec = MANUAL_SPECS.find((entry) => entry.id === manualId);
     return spec
-      ? [{ name: spec.name, effects: spec.effects.map(contentEffectText) }]
+      ? [{ manualId, name: spec.name, effects: spec.effects.map(contentEffectText) }]
       : [];
   });
 }
 
-function relicOf(run: Run): RelicCardVm | null {
+function relicOf(run: Run): ResultVm["relic"] {
   const { relicId } = run.state();
   const spec = RELIC_SPECS.find((entry) => entry.id === relicId);
-  return spec ? relicCard(spec) : null;
+  return spec ? { relicId: spec.id, ...relicCard(spec) } : null;
 }
 
 function forkList(run: Run): string[] {

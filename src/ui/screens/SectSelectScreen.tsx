@@ -1,9 +1,29 @@
 import { moveArrowFocus } from "../components/arrowNav.ts";
+import { ArtIcon } from "../components/ArtIcon.tsx";
 import { ElementMark } from "../components/icons.tsx";
 import { Screen } from "../components/Screen.tsx";
-import type { SectId } from "../../contracts/skills.ts";
+import { SECT_SPECS, type SectId } from "../../contracts/skills.ts";
 import type { SectCardVm } from "../../view-models/app/sectSelectVm.ts";
+import { skillGlyph, skillName } from "../../view-models/shared/labels.ts";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
+
+function SectSkillIcons({ card }: { card: SectCardVm }) {
+  const ids = SECT_SPECS[card.sectId].activeSkills;
+  return (
+    <div class="sect-icons" aria-hidden="true">
+      {card.skills.map((name) => (
+        <ArtIcon
+          key={name}
+          icon={{
+            group: "skills",
+            id: ids.find((id) => skillName(id) === name) ?? name,
+          }}
+          fallback={skillGlyph(name)}
+        />
+      ))}
+    </div>
+  );
+}
 
 function SectCard({
   card,
@@ -38,7 +58,10 @@ function SectCard({
       </p>
       <p>{card.style}</p>
       {card.playable ? (
-        <p class="sect-skills">{card.skills.join(" · ")}</p>
+        <>
+          <SectSkillIcons card={card} />
+          <p class="sect-skills">{card.skills.join(" · ")}</p>
+        </>
       ) : (
         <p class="sect-lock">🔒 {card.lockText}</p>
       )}

@@ -5,6 +5,7 @@ import type {
   SocketVm,
 } from "../../view-models/shop/shopForgeVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
+import { ArtIcon } from "../components/ArtIcon.tsx";
 import { PriceButton } from "../components/PriceButton.tsx";
 import type { ForgeTabProps } from "./forgeProps.ts";
 import { ItemBench } from "./ItemBench.tsx";
@@ -51,6 +52,7 @@ function GemOptions({
             )
           }
         >
+          <ArtIcon icon={{ group: "gem", id: option.gemId }} fallback={null} />{" "}
           Khảm {option.name} ×{option.count}
           <small>{option.effect}</small>
         </button>
@@ -69,7 +71,8 @@ function SocketRow(props: SocketRowProps) {
       {locked === null && gem && (
         <>
           <span>
-            ◆ {gem.name} · {gem.effect}
+            <ArtIcon icon={{ group: "gem", id: gem.gemId }} fallback="◆" />{" "}
+            {gem.name} · {gem.effect}
           </span>
           {remove && (
             <PriceButton

@@ -109,6 +109,19 @@ describe("forge view model", () => {
     expect(common.bench!.sockets[1]!.locked).not.toBeNull();
   });
 
+  test("names the gem behind each gem icon", () => {
+    const state = campState({
+      shop: {
+        rerollCount: 0,
+        offers: [{ kind: "gem", gemId: "moc-1", price: 40, sold: false }],
+      },
+    });
+    expect(shopVm(state).cards[0]).toMatchObject({ kind: "gem", gemId: "moc-1" });
+    expect(forge({ tab: "gems" }).bench!.sockets[0]!.gem).toMatchObject({
+      gemId: expect.stringMatching(/^(kim|moc|thuy|hoa|tho)-[123]$/),
+    });
+  });
+
   test("previews the ring before a gem is socketed", () => {
     const vm = forge({
       tab: "gems",

@@ -412,6 +412,7 @@ describe("skill texts", () => {
     expect(card.details).toContainEqual({
       text: "Sát thương ×1.4 khi máu địch từ 30% trở xuống",
     });
+    expect(card.icon).toEqual({ group: "skills", id: "thienTeTanLoi" });
   });
 });
 

@@ -4,6 +4,7 @@ import type {
   HudVm,
   SkillSlotVm,
 } from "../../view-models/hud/hudVm.ts";
+import { ArtIcon, variantMark } from "../components/ArtIcon.tsx";
 import { LegendarySeal } from "../components/gearIcons.tsx";
 import { AutoAimButton } from "./AutoAimButton.tsx";
 import { pointerAction } from "./keepFocus.ts";
@@ -32,9 +33,12 @@ function SkillIndicator({ slot }: { slot: Readonly<SkillSlotVm> }) {
       title={slotLabel(slot)}
       aria-label={slotLabel(slot)}
     >
-      <span>{slot.glyph}</span>
+      <ArtIcon
+        icon={{ group: "skills", id: slot.skillId }}
+        fallback={<span>{slot.glyph}</span>}
+        mark={variantMark(slot.variant)}
+      />
       <small class="skill-level">{slot.level}</small>
-      {slot.variant && <small class="skill-variant">{slot.variant}</small>}
       <Cooldown cooldown={slot} />
       {slot.seal && <LegendarySeal />}
     </li>
@@ -67,7 +71,14 @@ function BuffButton({
       {slot.activeSeconds > 0 && (
         <span class="buff-arc" style={{ "--active": slot.activeRatio }} />
       )}
-      <span>{slot.glyph || "—"}</span>
+      {slot.skillId === null ? (
+        <span>{slot.glyph || "—"}</span>
+      ) : (
+        <ArtIcon
+          icon={{ group: "skills", id: slot.skillId }}
+          fallback={<span>{slot.glyph || "—"}</span>}
+        />
+      )}
       {keyName && <kbd>{keyName}</kbd>}
       <kbd class="pad-key" aria-hidden="true">
         {padName}

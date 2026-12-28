@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { iconFile } from '../../src/art/iconIndex.ts'
 import { drawPickups } from '../../src/battle/draw/pickups.ts'
 import { GEAR_RARITIES } from '../../src/contracts/gear.ts'
 import { createWorldSnapshot } from '../../src/contracts/snapshot.ts'
@@ -10,6 +11,10 @@ import { recordLayers, type Drawn } from './recorder.ts'
 const INK = 0x14110f
 
 type Shape = Extract<Drawn, { kind: 'shape' }>
+type Sprite = Extract<Drawn, { kind: 'sprite' }>
+
+const isShape = (item: Drawn): item is Shape => item.kind === 'shape'
+const isSprite = (item: Drawn): item is Sprite => item.kind === 'sprite'
 
 const paint = (kind: (typeof PICKUP_KINDS)[number], rarity = 0) => {
   const world = createWorldSnapshot()
@@ -20,32 +25,47 @@ const paint = (kind: (typeof PICKUP_KINDS)[number], rarity = 0) => {
   world.pickups.z[0] = 200
   const recorded = recordLayers()
   drawPickups(recorded.layers, world.pickups, 0)
-  return recorded.drawn('pickups') as readonly Shape[]
+  return recorded.drawn('pickups')
 }
 
-const sixKinds = () => [
-  paint('xp'),
-  paint('gold'),
-  ...GEAR_RARITIES.map((_, rarity) => paint('gear', rarity)),
-]
+const gearTiers = () => GEAR_RARITIES.map((_, rarity) => paint('gear', rarity))
 
-const silhouette = (drawn: readonly Shape[]) =>
-  drawn.map(({ shape, x, y, width, height, angle }) => [shape, x - drawn[0]!.x, y - drawn[0]!.y, width, height, angle].join()).join('|')
+const sixKinds = () => [paint('xp'), paint('gold'), ...gearTiers()]
 
-const colour = (drawn: readonly Shape[]) => drawn.find((item) => item.color !== INK)!.color
+const silhouette = (drawn: readonly Drawn[]) => {
+  const [first] = drawn.filter(isSprite)
+  return drawn.map((item) => {
+    if (isSprite(item)) return [item.key, item.options.width, item.options.height].join()
+    if (!isShape(item)) return item.kind
+    return [item.shape, item.x - first!.x, item.y - first!.y, item.width, item.height, item.angle].join()
+  }).join('|')
+}
+
+const badge = (drawn: readonly Drawn[]) => drawn.filter(isShape)
+
+const colour = (drawn: readonly Drawn[]) => badge(drawn).find((item) => item.color !== INK)!.color
 
 describe('pickups', () => {
+  test('paints each kind with its own icon', () => {
+    for (const kind of PICKUP_KINDS) {
+      expect(paint(kind).filter(isSprite)).toMatchObject([{ key: iconFile({ group: 'pickup', id: kind }), frame: '__BASE' }])
+    }
+  })
+
   test('gives all six kinds their own silhouette, not just their own colour', () => {
     expect(new Set(sixKinds().map(silhouette)).size).toBe(6)
   })
 
-  test('colours gems by rarity and keeps xp and gold apart from common gear', () => {
-    expect(new Set(sixKinds().map(colour)).size).toBe(6)
+  test('badges dropped gear with a shape and a colour for each rarity', () => {
+    const tiers = gearTiers()
+    expect(new Set(tiers.map((drawn) => silhouette(drawn))).size).toBe(4)
+    expect(new Set(tiers.map(colour)).size).toBe(4)
+    expect(tiers.every((drawn) => isSprite(drawn[0]!))).toBe(true)
   })
 
   test('lies on the ground where it dropped', () => {
     for (const drawn of sixKinds()) {
-      for (const { x, y } of drawn) {
+      for (const { x, y } of [...drawn.filter(isShape), ...drawn.filter(isSprite)]) {
         expect(Math.abs(x - 120)).toBeLessThan(12)
         expect(Math.abs(y - (200 * DEPTH_SCALE - 14))).toBeLessThan(12)
       }

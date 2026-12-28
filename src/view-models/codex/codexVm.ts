@@ -1,3 +1,4 @@
+import type { AffixId } from "../../contracts/enemies.ts";
 import type { CodexSave, HistorySave, MetaSave } from "../../contracts/storage.ts";
 import { SECT_SPECS, SECTS } from "../../contracts/skills.ts";
 import { EVENT_SPECS } from "../../data/events.ts";
@@ -9,6 +10,7 @@ import { ALL_BOSSES, ALL_ENEMIES } from "../../data/roster.ts";
 import type { BossSpec, EnemySpec, SkillSpec } from "../../data/schema.ts";
 import type { RelicSpec } from "../../data/schema/progression.ts";
 import { elementVm, type ElementVm } from "../shared/gearLabels.ts";
+import type { IconVm } from "../shared/iconVm.ts";
 import { skillName, skillSpec, zoneName } from "../shared/labels.ts";
 import { recordsVm, type RecordsVm } from "../report/recordsVm.ts";
 import { relicCard } from "../shared/relicText.ts";
@@ -33,6 +35,7 @@ export interface CodexEntryVm {
   readonly lines: readonly string[];
   readonly elements: readonly ElementVm[];
   readonly template: TemplateDetailVm | null;
+  readonly icon: IconVm | null;
 }
 
 export interface CodexSectionVm {
@@ -53,6 +56,7 @@ export interface CodexVm {
   readonly seen: number;
   readonly total: number;
   readonly affixes: readonly {
+    readonly id: AffixId;
     readonly name: string;
     readonly behavior: string;
   }[];
@@ -80,6 +84,7 @@ function entry(id: string, seen: boolean, details: EntryDetails): CodexEntryVm {
     lines: [],
     elements: [],
     template: null,
+    icon: null,
     ...shown,
   };
 }
@@ -157,6 +162,7 @@ function legendaryEntries(known: ReadonlySet<string>): CodexEntryVm[] {
         name: legendary.name,
         subtitle: spec.name,
         lines: [legendary.mechanic, legendary.cooldown],
+        icon: { group: "legendary", id: spec.legendaryEffectId! },
       }),
     ];
   });
@@ -188,6 +194,7 @@ function skillSections(known: ReadonlySet<string>): CodexSectionVm[] {
           subtitle: spec.kind === "buff" ? "Buff" : "Chiêu chủ động",
           elements: [elementVm(sect.element)],
           lines: skillLines(spec),
+          icon: { group: "skills", id: skillId },
         });
       }),
     };
@@ -215,6 +222,7 @@ function relicEntry(spec: RelicSpec, meta: MetaSave): CodexEntryVm {
       ...benefits.map((text) => `Lợi: ${text}`),
       ...drawbacks.map((text) => `Hại: ${text}`),
     ],
+    icon: { group: "relic", id: spec.id },
   });
   return unlocked ? details : { ...details, subtitle: hint };
 }
@@ -233,6 +241,7 @@ function eventSections(
             spec.description,
             ...spec.choices.map((choice) => `• ${choice.label}`),
           ],
+          icon: { group: "event", id: spec.id },
         }),
       ),
     },
@@ -289,7 +298,8 @@ export function codexVm(
     tabs,
     seen: tabs.reduce((sum, item) => sum + item.seen, 0),
     total: tabs.reduce((sum, item) => sum + item.total, 0),
-    affixes: ELITE_AFFIX_SPECS.map(({ name, behavior }) => ({
+    affixes: ELITE_AFFIX_SPECS.map(({ id, name, behavior }) => ({
+      id,
       name,
       behavior,
     })),

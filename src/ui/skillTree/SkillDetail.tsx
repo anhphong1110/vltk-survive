@@ -3,6 +3,7 @@ import type { SkillVariantKey } from "../../contracts/skills.ts";
 import type { SkillDetailVm } from "../../view-models/journey/skillDetailVm.ts";
 import type { PendingSpend } from "../../view-models/journey/skillTreeState.ts";
 import type { DetailLineVm } from "../../view-models/shared/skillText.ts";
+import { ArtIcon, variantMark } from "../components/ArtIcon.tsx";
 import { isCloseSwipe } from "../components/gestures.ts";
 import { useOpenGuard } from "../components/useOpenGuard.ts";
 
@@ -167,7 +168,11 @@ export function SkillDetail(props: SkillDetailProps) {
     >
       <header class="skill-detail-head" {...swipe}>
         <span class="skill-glyph" aria-hidden="true">
-          {node.glyph}
+          <ArtIcon
+            icon={{ group: "skills", id: node.skillId }}
+            fallback={node.glyph}
+            mark={variantMark(node.variant)}
+          />
         </span>
         <h2>{node.name}</h2>
         <p>{detail.meta}</p>

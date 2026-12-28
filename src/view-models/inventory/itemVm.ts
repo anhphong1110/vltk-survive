@@ -2,8 +2,10 @@ import {
   GEAR_SLOTS,
   MAX_ENHANCE_LEVEL,
   SET_BONUS_PIECES,
+  type GearDefId,
   type GearInstance,
   type GearSlot,
+  type LegendaryEffectId,
 } from "../../contracts/gear.ts";
 import type { HeroState } from "../../contracts/hero.ts";
 import type { RunInventory } from "../../contracts/run.ts";
@@ -41,6 +43,8 @@ import { effectText, resonanceText } from "../shared/effectText.ts";
 
 export interface ItemTileVm {
   readonly instanceId: number;
+  readonly templateId: GearDefId;
+  readonly legendaryId: LegendaryEffectId | null;
   readonly name: string;
   readonly slot: GearSlot;
   readonly slotLabel: string;
@@ -88,9 +92,12 @@ export function itemTile(
   item: GearInstance,
   inventory: RunInventory,
 ): ItemTileVm {
+  const template = gearTemplate(item.defId);
   return {
     instanceId: item.instanceId,
-    name: gearTemplate(item.defId).name,
+    templateId: item.defId,
+    legendaryId: template.legendaryEffectId,
+    name: template.name,
     slot: item.slot,
     slotLabel: SLOT_LABELS[item.slot],
     rarity: rarityVm(item.rarity),

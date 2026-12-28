@@ -1,9 +1,11 @@
+import type { IconRef } from "../../art/iconIndex.ts";
 import type { GearSlot } from "../../contracts/gear.ts";
 import type {
   ElementVm,
   ItemTileVm,
   RarityVm,
 } from "../../view-models/inventory/inventoryVm.ts";
+import { ArtIcon } from "./ArtIcon.tsx";
 import { RarityShapeIcon, SlotIcon } from "./gearIcons.tsx";
 import { ElementMark } from "./icons.tsx";
 import "../styles/gear.css";
@@ -37,8 +39,17 @@ export function ElementDisc({ element }: { element: ElementVm }) {
   );
 }
 
-export type TileItem = Pick<ItemTileVm, "slot" | "rarity"> &
+export type TileItem = Pick<
+  ItemTileVm,
+  "slot" | "rarity" | "templateId" | "legendaryId"
+> &
   Partial<Pick<ItemTileVm, "element" | "enhance">>;
+
+function gearIcon({ templateId, legendaryId }: TileItem): IconRef {
+  return legendaryId
+    ? { group: "legendary", id: legendaryId }
+    : { group: "gear", id: templateId };
+}
 
 export function GearTile({ item }: { item: TileItem }) {
   return (
@@ -46,7 +57,7 @@ export function GearTile({ item }: { item: TileItem }) {
       class={`gear-tile rarity-${item.rarity.id}`}
       style={rarityStyle(item.rarity)}
     >
-      <SlotIcon slot={item.slot} />
+      <ArtIcon icon={gearIcon(item)} fallback={<SlotIcon slot={item.slot} />} />
       <span class="rarity-disc" aria-hidden="true">
         <RarityShapeIcon shape={item.rarity.shape} />
       </span>

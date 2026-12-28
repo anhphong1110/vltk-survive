@@ -15,6 +15,7 @@ import {
 } from "../components/GearTile.tsx";
 import { PriceButton } from "../components/PriceButton.tsx";
 import type { useItemSheet } from "../components/useItemSheet.ts";
+import { ArtIcon } from "../components/ArtIcon.tsx";
 
 type Sheet = ReturnType<typeof useItemSheet>;
 
@@ -90,7 +91,10 @@ export function GemCard({
   return (
     <li class="shelf-card">
       <span class="gem-mark">
-        <ElementDisc element={card.element} />
+        <ArtIcon
+          icon={{ group: "gem", id: card.gemId }}
+          fallback={<ElementDisc element={card.element} />}
+        />
       </span>
       <strong>{card.name}</strong>
       <span class="tip-muted">{card.effect}</span>

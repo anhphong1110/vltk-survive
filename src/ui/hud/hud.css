@@ -247,8 +247,7 @@
   color: var(--text-2);
 }
 
-.skill-level,
-.skill-variant {
+.skill-level {
   position: absolute;
   bottom: 0;
   right: 0;
@@ -257,12 +256,6 @@
   background: var(--panel);
   font: 500 10px/11px var(--body-font);
   color: var(--text);
-}
-
-.skill-variant {
-  top: 0;
-  bottom: auto;
-  color: var(--gold);
 }
 
 .cooldown {

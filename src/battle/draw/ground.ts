@@ -15,9 +15,8 @@ import type { WorldSnapshot } from '../../contracts/snapshot.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
 import { STRONGEST_SHAKE_SU } from '../geometry/shake.ts'
 import { ARENA_MARGIN_SU, type StageView } from '../geometry/stageCamera.ts'
-import type { BattleLayers, Painter } from '../layers.ts'
+import { WHOLE_IMAGE, type BattleLayers, type Painter } from '../layers.ts'
 
-const WHOLE_IMAGE = '__BASE'
 const RAIN_STREAK = { x: -6, y: 22 }
 const RAIN_WIDTH = 2
 const RAIN_COLOR = 0xafcde6

@@ -1,17 +1,29 @@
 import type { LegendaryBlockVm } from "../../view-models/inventory/inventoryVm.ts";
+import { ArtIcon } from "./ArtIcon.tsx";
 import { LegendarySeal } from "./gearIcons.tsx";
 
 export function LegendaryBlock({ block }: { block: LegendaryBlockVm }) {
   return (
     <section class="legend-block" aria-label={`Truyền Thuyết ${block.name}`}>
       <h4>
-        <LegendarySeal /> {block.name}
+        <ArtIcon
+          icon={{ group: "legendary", id: block.effectId }}
+          fallback={<LegendarySeal />}
+        />{" "}
+        {block.name}
       </h4>
       <ul class="legend-skills" aria-label="Chiêu bị thay đổi">
         {block.skills.map((skill) => (
           <li key={skill.name} class={`element-${skill.elementId}`}>
             <span class="legend-glyph" aria-hidden="true">
-              {skill.glyph}
+              {skill.skillId ? (
+                <ArtIcon
+                  icon={{ group: "skills", id: skill.skillId }}
+                  fallback={skill.glyph}
+                />
+              ) : (
+                skill.glyph
+              )}
             </span>
             {skill.name}
             {!skill.learned && " (chưa học)"}

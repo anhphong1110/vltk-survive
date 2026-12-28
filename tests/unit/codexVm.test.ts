@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { CodexSave, MetaSave } from "../../src/contracts/index.ts";
+import { ELITE_AFFIX_SPECS } from "../../src/data/enemies/affixes.ts";
 import { createSaveStore, MemoryStorageAdapter } from "../../src/save/index.ts";
 import { codexVm, UNKNOWN_NAME } from "../../src/view-models/codex/codexVm.ts";
 import { historyEntry, waveResult } from "./report.fixtures.ts";
@@ -59,6 +60,30 @@ describe("codex view model", () => {
     expect(gear.template).not.toHaveProperty("enhance");
     expect(gear.template).not.toHaveProperty("sockets");
     expect(gear.template!.legendary).not.toBeNull();
+  });
+
+  test("points seen entries at their painted icon", () => {
+    const codex: CodexSave = {
+      hostiles: ["traiChuHacLam"],
+      gear: [],
+      skills: ["loiTrong"],
+      events: ["thuongNhanHacThi"],
+    };
+    const icons = new Map(entries(codex).map((entry) => [entry.id, entry.icon]));
+    expect(icons.get("loiTrong")).toEqual({ group: "skills", id: "loiTrong" });
+    expect(icons.get("thuongNhanHacThi")).toEqual({
+      group: "event",
+      id: "thuongNhanHacThi",
+    });
+    expect(icons.get("traiChuHacLam")).toBeNull();
+    expect(
+      entries(EMPTY)
+        .filter((entry) => !entry.seen)
+        .every((entry) => entry.icon === null),
+    ).toBe(true);
+    expect(codexVm(EMPTY, META, NO_HISTORY).affixes.map(({ id }) => id)).toEqual(
+      ELITE_AFFIX_SPECS.map((spec) => spec.id),
+    );
   });
 
   test("computes records from history", () => {

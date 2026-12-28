@@ -1,5 +1,6 @@
 import type { ResultRowVm } from "../../view-models/journey/eventResultVm.ts";
 import type { ItemDetailVm } from "../../view-models/inventory/inventoryVm.ts";
+import { ArtIcon } from "./ArtIcon.tsx";
 import { ElementDisc, GearTile, RarityBadge } from "./GearTile.tsx";
 import { ItemFacts } from "./Tooltip.tsx";
 import "../styles/inventory.css";
@@ -34,7 +35,10 @@ export function ResultRow({ row }: { row: ResultRowVm }) {
       return (
         <li class="result-card result-head">
           <span class="gem-mark">
-            <ElementDisc element={row.element} />
+            <ArtIcon
+              icon={{ group: "gem", id: row.gemId }}
+              fallback={<ElementDisc element={row.element} />}
+            />
           </span>
           <div>
             <strong>{row.name}</strong>

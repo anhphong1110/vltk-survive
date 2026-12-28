@@ -31,6 +31,7 @@ export interface ShopGearCardVm {
 export interface ShopGemCardVm {
   readonly kind: "gem";
   readonly index: number;
+  readonly gemId: RunState["gems"][number];
   readonly name: string;
   readonly element: ElementVm;
   readonly tier: number;
@@ -60,6 +61,7 @@ export function gemLabel(gemId: RunState["gems"][number]) {
   const spec = GEM_SPECS.find((entry) => entry.element === element)!;
   const line = gemStat(gemId);
   return {
+    gemId,
     name: `${spec.name} bậc ${tier}`,
     element: elementVm(spec.element),
     tier: Number(tier),

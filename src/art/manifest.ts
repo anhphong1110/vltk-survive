@@ -1,10 +1,12 @@
 import type { ElementId } from '../contracts/elements.ts'
 import type { HostileKindId } from '../contracts/enemies.ts'
+import { PICKUP_KINDS } from '../contracts/simEvents.ts'
 import type { SkillId } from '../contracts/skills.ts'
 import { zoneOfWave, type ZoneId } from '../contracts/waves.ts'
 import { BOOKS } from './effects/flipbook.ts'
 import { COMMON_SHEETS, sheetFile, type SheetName } from './effects/vfxSheets.ts'
 import { SHEETS, type FoeKey } from './figures/foes.ts'
+import { iconFile } from './iconIndex.ts'
 import { BACKDROPS, type SceneKey } from './scenery/stage.ts'
 import { HERO_FRAMES, HERO_SHEETS } from './sheets.ts'
 
@@ -114,6 +116,7 @@ export function artFiles(): readonly string[] {
     ...Object.values(SHEETS).flatMap(({ art, mask }) => [art, mask]),
     ...Object.values(BOOKS).map(({ key }) => key),
     ...COMMON_SHEETS.map(sheetFile),
+    ...PICKUP_KINDS.map((id) => iconFile({ group: 'pickup', id })),
   ])]
 }
 

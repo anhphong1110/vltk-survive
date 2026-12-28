@@ -3,6 +3,7 @@ import type {
   StageMark,
   StageTimesVm,
 } from "../../view-models/report/runSummaryVm.ts";
+import { ArtIcon } from "../components/ArtIcon.tsx";
 
 const MARK_TEXT: Readonly<Record<NonNullable<StageMark>, string>> = {
   fastest: "Nhanh nhất",
@@ -29,6 +30,7 @@ export function StageList({ times }: { times: StageTimesVm }) {
 export function SkillName({ skill }: { skill: SkillCardVm }) {
   return (
     <span class={`report-skill element-${skill.element.id}`}>
+      <ArtIcon icon={{ group: "skills", id: skill.skillId }} fallback={null} />
       <span class="report-element">{skill.element.name}</span> {skill.name}
       {skill.variant && <small> · {skill.variant}</small>}
     </span>

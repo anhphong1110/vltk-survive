@@ -22,7 +22,11 @@ export interface GemOptionVm {
 
 export interface SocketVm {
   readonly index: number;
-  readonly gem: { readonly name: string; readonly effect: string } | null;
+  readonly gem: {
+    readonly gemId: GemId;
+    readonly name: string;
+    readonly effect: string;
+  } | null;
   readonly locked: string | null;
   readonly remove: PriceVm | null;
 }

@@ -115,6 +115,19 @@ describe("item tooltip", () => {
     expect(resale).toEqual([40, 96, 192, 340]);
   });
 
+  test("names the painted icon of a tile", () => {
+    expect(detailOf(gear(1, "gear:thietKiem", "kim"))).toMatchObject({
+      templateId: "gear:thietKiem",
+      legendaryId: null,
+    });
+    expect(
+      detailOf(gear(2, "gear:canLongVan", "kim", "legendary")),
+    ).toMatchObject({
+      templateId: "gear:canLongVan",
+      legendaryId: "canLongVan",
+    });
+  });
+
   test("flags a second copy of a legendary effect only across slots", () => {
     const worn = gear(1, "gear:canLongVan", "kim", "legendary");
     const spare = gear(2, "gear:canLongVan", "moc", "legendary");
@@ -164,6 +177,10 @@ describe("legendary indicators", () => {
     expect(levelUpVm(hero, [option], worn).cards[0]!.legendary).toBe(
       "Bị đổi bởi Mũ Lông Hạc",
     );
+    expect(levelUpVm(hero, [option], worn).cards[0]!.icon).toEqual({
+      group: "skills",
+      id: skillId,
+    });
     expect(
       levelUpCard(hero, option, undefined, inventoryWith([])).legendary,
     ).toBeNull();
