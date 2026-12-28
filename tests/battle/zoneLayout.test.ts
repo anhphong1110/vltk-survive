@@ -20,13 +20,42 @@ const overlap = (from: number, to: number, half: number) => Math.max(0, Math.min
 const intrusion = ({ at, width, height }: PlacedProp) =>
   Math.min(overlap(at.x - width / 2, at.x + width / 2, HALF_WIDTH), overlap(at.y - height, at.y, HALF_DEPTH))
 
+const SIDES = ['far', 'near', 'left', 'right'] as const
+
+const pastEdge = ({ side, at }: PlacedProp) =>
+  ({ far: -at.y - HALF_DEPTH, near: at.y - HALF_DEPTH, left: -at.x - HALF_WIDTH, right: at.x - HALF_WIDTH })[side]
+
+const alongEdge = ({ side, at, width, height }: PlacedProp) =>
+  side === 'far' || side === 'near'
+    ? { centre: at.x, extent: width, half: HALF_WIDTH }
+    : { centre: at.y - height / 2, extent: height, half: HALF_DEPTH }
+
+const rowsOf = (zone: ZoneSceneId, side: PlacedProp['side']) => {
+  const onSide = zoneProps(zone).filter((prop) => prop.side === side)
+  return {
+    banks: onSide.filter((prop) => artOf(zone, prop).role !== 'filler'),
+    fillers: onSide.filter((prop) => artOf(zone, prop).role === 'filler'),
+  }
+}
+
+function largestGap(line: readonly PlacedProp[]) {
+  const spans = line.map(alongEdge).sort((a, b) => a.centre - a.extent / 2 - (b.centre - b.extent / 2))
+  const half = spans[0]!.half
+  let covered = -half
+  let largest = 0
+  for (const { centre, extent } of spans) {
+    largest = Math.max(largest, Math.min(centre - extent / 2, half) - covered)
+    covered = Math.max(covered, centre + extent / 2)
+  }
+  return Math.max(largest, half - covered)
+}
+
 describe.each(ZONES)('props of %s', (zone) => {
   const props = zoneProps(zone)
 
   test('stand with their feet at least 30 su past the edge they are named for', () => {
-    for (const { at, side } of props) {
-      const past = { far: -at.y - HALF_DEPTH, near: at.y - HALF_DEPTH, left: -at.x - HALF_WIDTH, right: at.x - HALF_WIDTH }
-      expect(past[side], `${side} ${at.x} ${at.y}`).toBeGreaterThanOrEqual(30)
+    for (const prop of props) {
+      expect(pastEdge(prop), `${prop.side} ${prop.at.x} ${prop.at.y}`).toBeGreaterThanOrEqual(30)
     }
   })
 
@@ -54,23 +83,46 @@ describe.each(ZONES)('props of %s', (zone) => {
     expect(landmarks.map(({ side, at }) => [side, at.x])).toEqual([['far', 0]])
   })
 
-  test('stand at least half a width apart', () => {
-    props.forEach((a, index) => {
-      for (const b of props.slice(index + 1)) {
-        expect(Math.hypot(a.at.x - b.at.x, a.at.y - b.at.y)).toBeGreaterThanOrEqual((a.width + b.width) / 4)
-      }
-    })
+  test('line every edge with both banks and some fillers', () => {
+    const borders = new Set(zones[zone].props.filter(({ role }) => role === 'border').map(({ file }) => file))
+    for (const side of SIDES) {
+      const { banks, fillers } = rowsOf(zone, side)
+      const files = banks.map((prop) => artOf(zone, prop)).filter(({ role }) => role === 'border')
+      expect(new Set(files.map(({ file }) => file)), side).toEqual(borders)
+      expect(fillers.length, side).toBeGreaterThan(0)
+    }
   })
 
-  test('line every edge with both banks and set fillers behind them', () => {
-    const borders = new Set(zones[zone].props.filter(({ role }) => role === 'border').map(({ file }) => file))
-    for (const side of ['far', 'near', 'left', 'right'] as const) {
-      const banks = props.filter((prop) => prop.side === side && artOf(zone, prop).role === 'border')
-      expect(new Set(banks.map((prop) => artOf(zone, prop).file)), side).toEqual(borders)
-      expect(props.some((prop) => prop.side === side && artOf(zone, prop).role === 'filler'), side).toBe(true)
+  test('join the banks of every edge with no gap over the arena', () => {
+    const gaps = Object.fromEntries(SIDES.map((side) => [side, largestGap(rowsOf(zone, side).banks)]))
+
+    expect(gaps).toEqual({ far: 0, near: 0, left: 0, right: 0 })
+  })
+
+  test('stand the fillers farther out than the banks', () => {
+    for (const side of SIDES) {
+      const { banks, fillers } = rowsOf(zone, side)
+      expect(Math.min(...fillers.map(pastEdge)), side).toBeGreaterThan(Math.max(...banks.map(pastEdge)))
     }
-    const roles = props.map((prop) => artOf(zone, prop).role)
-    expect(roles.lastIndexOf('filler')).toBeLessThan(roles.findIndex((role) => role !== 'filler'))
+  })
+
+  test('keep the props of one row half their mean extent apart', () => {
+    for (const side of SIDES) {
+      for (const row of Object.values(rowsOf(zone, side))) {
+        const spans = row.map(alongEdge)
+        spans.forEach((a, index) => {
+          for (const b of spans.slice(index + 1)) {
+            expect(Math.abs(a.centre - b.centre), side).toBeGreaterThanOrEqual((a.extent + b.extent) / 4)
+          }
+        })
+      }
+    }
+  })
+
+  test('paint in the order their feet stand', () => {
+    const feet = props.map(({ at }) => at.y)
+
+    expect(feet).toEqual(feet.toSorted((a, b) => a - b))
   })
 
   test('are placed the same way every time', async () => {

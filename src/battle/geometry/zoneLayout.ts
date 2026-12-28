@@ -1,6 +1,6 @@
 import type { ZoneSceneId } from '../../art/artGroups.ts'
 import type { Point } from '../../art/point.ts'
-import { FLOOR_TILE, PAINTED_PIXEL_SU, ZONE_SCENERY, type PropRole, type ZoneProp } from '../../art/scenery/zones.ts'
+import { FLOOR_TILE, PAINTED_PIXEL_SU, ZONE_SCENERY, type ZoneProp } from '../../art/scenery/zones.ts'
 import { ARENA_HALF_DEPTH_SU, ARENA_HALF_WIDTH_SU } from '../../contracts/constants.ts'
 import { createRng, seedRngState, type Rng } from '../../contracts/rng.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
@@ -24,72 +24,94 @@ const MOST_INTRUSION_SU = 40
 const TALLEST_NEAR_SU = 320
 const CORNER_OVERRUN_SU = 150
 const JITTER_SU = 15
-const FILLER_SETBACK_SU = 40
-const NUDGE_SU = 10
+const FILLER_SETBACK_SU = 20
+const LANDMARK_TUCK_SU = 40
 
 interface Edge {
   readonly side: Side
-  readonly reach: number
+  readonly half: number
   readonly tallest: number
-  readonly footAt: (along: number, prop: ZoneProp, setback: number) => Point
+  readonly extent: (art: ZoneProp) => number
+  readonly clearance: (art: ZoneProp) => number
+  readonly footAt: (centre: number, past: number, art: ZoneProp) => Point
 }
 
 const behind = (intrusion: number) => Math.max(CLEARANCE_SU, intrusion - MOST_INTRUSION_SU)
 
 const sideEdge = (side: Side, outward: -1 | 1): Edge => ({
   side,
-  reach: HALF_DEPTH + CORNER_OVERRUN_SU,
+  half: HALF_DEPTH,
   tallest: Infinity,
-  footAt: (along, { width }, setback) => ({ x: outward * (HALF_WIDTH + behind(width / 2) + setback), y: along }),
+  extent: ({ height }) => height,
+  clearance: ({ width }) => behind(width / 2),
+  footAt: (centre, past, { height }) => ({ x: outward * (HALF_WIDTH + past), y: centre + height / 2 }),
 })
 
 const FAR_EDGE: Edge = {
   side: 'far',
-  reach: HALF_WIDTH + CORNER_OVERRUN_SU,
+  half: HALF_WIDTH,
   tallest: Infinity,
-  footAt: (along, _, setback) => ({ x: along, y: -HALF_DEPTH - CLEARANCE_SU - setback }),
+  extent: ({ width }) => width,
+  clearance: () => CLEARANCE_SU,
+  footAt: (centre, past) => ({ x: centre, y: -HALF_DEPTH - past }),
 }
 
 const NEAR_EDGE: Edge = {
   side: 'near',
-  reach: HALF_WIDTH + CORNER_OVERRUN_SU,
+  half: HALF_WIDTH,
   tallest: TALLEST_NEAR_SU,
-  footAt: (along, { height }, setback) => ({ x: along, y: HALF_DEPTH + behind(height) + setback }),
+  extent: ({ width }) => width,
+  clearance: ({ height }) => behind(height),
+  footAt: (centre, past) => ({ x: centre, y: HALF_DEPTH + past }),
 }
 
 const EDGES: readonly Edge[] = [FAR_EDGE, sideEdge('left', -1), sideEdge('right', 1), NEAR_EDGE]
 
-interface Placement {
-  readonly prop: PlacedProp
-  readonly role: PropRole
-}
-
-const crowds = (a: PlacedProp, b: PlacedProp) =>
-  Math.hypot(a.at.x - b.at.x, a.at.y - b.at.y) < (a.width + b.width) / 4
-
-function standing(edge: Edge, along: number, art: ZoneProp, rng: Rng): PlacedProp {
-  const setback = rng.nextFloat() * JITTER_SU + (art.role === 'filler' ? FILLER_SETBACK_SU : 0)
+function standing(edge: Edge, centre: number, past: number, art: ZoneProp, mirror: boolean): PlacedProp {
   const { file, width, height } = art
-  return { file, width, height, side: edge.side, at: edge.footAt(along, art, setback), mirror: rng.nextFloat() < 0.5 }
+  return { file, width, height, mirror, side: edge.side, at: edge.footAt(centre, past, art) }
 }
 
-function lineEdge(placed: Placement[], edge: Edge, props: readonly ZoneProp[], rng: Rng): void {
+function inTurn(arts: readonly ZoneProp[]): () => ZoneProp {
+  let used = 0
+  return () => arts[used++ % arts.length]!
+}
+
+function walk(from: number, to: number, edge: Edge, nextArt: () => ZoneProp, stride: () => number) {
+  const steps: { art: ZoneProp; centre: number }[] = []
+  let start = from
+  let covered = from
+  while (covered < to) {
+    const art = nextArt()
+    const extent = edge.extent(art)
+    steps.push({ art, centre: start + extent / 2 })
+    covered = start + extent
+    start += extent * stride()
+  }
+  return steps
+}
+
+function lineEdge(edge: Edge, props: readonly ZoneProp[], rng: Rng, landmark?: ZoneProp): PlacedProp[] {
   const borders = props.filter(({ role }) => role === 'border')
   const fillers = props.filter(({ role, height }) => role === 'filler' && height <= edge.tallest)
-  let bordersUsed = 0
-  let fillersUsed = 0
-  let along = -edge.reach
-  for (let step = 0; along <= edge.reach; step++) {
-    const art = step % 3 === 2 ? fillers[fillersUsed++ % fillers.length]! : borders[bordersUsed++ % borders.length]!
-    let prop = standing(edge, along, art, rng)
-    while (placed.some((other) => crowds(prop, other.prop)) && along <= edge.reach) {
-      along += NUDGE_SU
-      prop = standing(edge, along, art, rng)
-    }
-    if (along > edge.reach) return
-    placed.push({ prop, role: art.role })
-    along += art.width * (0.4 + rng.nextFloat() * 0.2)
-  }
+  const reach = edge.half + CORNER_OVERRUN_SU
+  const bankLine = Math.max(...borders.map(edge.clearance)) + JITTER_SU
+  const nextBank = inTurn(borders)
+  const bankRun = (from: number) => walk(from, reach, edge, nextBank, () => 0.75 + rng.nextFloat() * 0.15)
+  const place = (centre: number, past: number, art: ZoneProp) =>
+    standing(edge, centre, past + rng.nextFloat() * JITTER_SU, art, rng.nextFloat() < 0.5)
+
+  const banks = landmark
+    ? [-1, 1].flatMap((way) => bankRun(landmark.width / 2 - LANDMARK_TUCK_SU)
+      .map(({ art, centre }) => ({ art, centre: way * centre })))
+    : bankRun(-reach)
+  const backRow = walk(-reach, reach, edge, inTurn(fillers), () => 1.2 + rng.nextFloat() * 0.6)
+
+  return [
+    ...banks.map(({ art, centre }) => place(centre, edge.clearance(art), art)),
+    ...backRow.map(({ art, centre }) =>
+      place(centre, Math.max(edge.clearance(art), bankLine) + FILLER_SETBACK_SU, art)),
+  ]
 }
 
 function seedOf(name: string): number {
@@ -100,12 +122,10 @@ function layOut(zone: ZoneSceneId): readonly PlacedProp[] {
   const rng = createRng(seedRngState(seedOf(zone), 'route'))
   const { props } = ZONE_SCENERY[zone]
   const landmark = props.find(({ role }) => role === 'landmark')!
-  const middle = { ...standing(FAR_EDGE, 0, landmark, rng), mirror: false }
-  const placed: Placement[] = [{ prop: middle, role: 'landmark' }]
-  for (const edge of EDGES) lineEdge(placed, edge, props, rng)
-  const inPaintingOrder = placed.sort((a, b) =>
-    Number(a.role !== 'filler') - Number(b.role !== 'filler') || a.prop.at.y - b.prop.at.y)
-  return inPaintingOrder.map(({ prop }) => prop)
+  return [
+    standing(FAR_EDGE, 0, CLEARANCE_SU, landmark, false),
+    ...EDGES.flatMap((edge) => lineEdge(edge, props, rng, edge === FAR_EDGE ? landmark : undefined)),
+  ].sort((a, b) => a.at.y - b.at.y)
 }
 
 const layouts = new Map<ZoneSceneId, readonly PlacedProp[]>()
