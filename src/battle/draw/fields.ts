@@ -1,20 +1,20 @@
-import { BOOKS, type Flipbook } from '../../art/effects/flipbook.ts'
 import { ELEMENT_COLORS } from '../../art/palette.ts'
+import type { BookName } from '../../art/manifest.ts'
 import { ELEMENTS } from '../../contracts/elements.ts'
 import type { EffectKindId, WorldSnapshot } from '../../contracts/snapshot.ts'
-import { DEPTH_SCALE, toStage } from '../../shell/groundProjection.ts'
+import { toStage } from '../../shell/groundProjection.ts'
+import { groundClip } from '../effects/clips.ts'
 import { shapePatches } from '../geometry/telegraphShape.ts'
 import type { BattleLayers, Painter } from '../layers.ts'
 import { HOSTILE_COLOR, INK } from './palette.ts'
 
-const ARRAY_FOOTPRINT = { width: 360, height: 258 }
 const ARRAY_FPS = 12
 const FILL_ALPHA = 0.22
 const RIM_ALPHA = 0.85
 const INK_WIDTH_SU = 5
 const RIM_WIDTH_SU = 2
 
-const OWN_ARRAYS: Partial<Record<EffectKindId, Flipbook>> = { tranPhu: BOOKS.array, thienLoiVong: BOOKS.arrayJade }
+const OWN_ARRAYS: Partial<Record<EffectKindId, BookName>> = { tranPhu: 'array', thienLoiVong: 'arrayJade' }
 const HAZARD_COLORS: Partial<Record<EffectKindId, number>> = {
   'hazard:stake': 0xb08d57,
   'hazard:fire': 0xff6a1f,
@@ -39,12 +39,10 @@ export function drawFields(layers: BattleLayers, world: Readonly<WorldSnapshot>,
   }
 }
 
-function drawArray(painter: Painter, book: Flipbook, x: number, z: number, radius: number, nowMs: number): void {
-  const center = toStage(x, z)
+function drawArray(painter: Painter, name: BookName, x: number, z: number, radius: number, nowMs: number): void {
+  const { book, at, width, height } = groundClip(name, { x, z, radius })
   const frame = book.first + (Math.floor((nowMs / 1000) * ARRAY_FPS) % book.frames)
-  const width = (radius * 2 * book.width) / ARRAY_FOOTPRINT.width
-  const height = (radius * 2 * DEPTH_SCALE * book.height) / ARRAY_FOOTPRINT.height
-  painter.sprite(book.key, frame, center.x, center.y, { width, height })
+  painter.sprite(book.key, frame, at.x, at.y, { width, height })
 }
 
 function drawEllipse(painter: Painter, x: number, z: number, radius: number, color: number, hostile: boolean): void {

@@ -5,6 +5,9 @@ import { drawFields } from '../../src/battle/draw/fields.ts'
 import { ELEMENTS, type ElementId } from '../../src/contracts/elements.ts'
 import { createWorldSnapshot, type EffectKindId, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { DEPTH_SCALE } from '../../src/shell/groundProjection.ts'
+import { updateFields } from '../../src/sim/systems/areaSystem.ts'
+import { HERO_RADIUS_SU } from '../../src/sim/systems/heroSystem.ts'
+import { createGearArena } from '../unit/legendary.harness.ts'
 import { recordLayers, type Drawn } from './recorder.ts'
 
 interface Area {
@@ -70,6 +73,31 @@ describe('ground fields', () => {
     expect(fill!.color).toBe(ELEMENT_COLORS.tho)
     expect([left, right]).toEqual([expect.closeTo(-60), expect.closeTo(120)])
     expect([top, bottom]).toEqual([expect.closeTo(10 * DEPTH_SCALE), expect.closeTo(190 * DEPTH_SCALE)])
+  })
+
+  test('draws an enemy field as far as the sim reaches once the hero ring is added', () => {
+    const { rt } = createGearArena()
+    const { fields, snapshot } = rt
+    const { hero } = snapshot
+    const slot = fields.add()
+    fields.buffer.radius[slot] = 90
+    fields.buffer.hostile[slot] = 1
+    fields.lifeSeconds[slot] = fields.durationSeconds[slot] = 100
+    fields.tickSeconds[slot] = 100
+    fields.damage[slot] = 10
+    const [fill] = polygons(draw(worldOf({ kind: 'enemy:hoaBinh', hostile: true, radius: 90 })).drawn('hostileFields'))
+    const reach = extent(fill!).right + HERO_RADIUS_SU
+    const hurtAt = (distance: number) => {
+      fields.buffer.x[slot] = hero.x - distance
+      fields.buffer.z[slot] = hero.z
+      fields.tickTimer[slot] = 0
+      const before = hero.hp
+      updateFields(rt)
+      return hero.hp < before
+    }
+
+    expect(hurtAt(reach + 0.1)).toBe(false)
+    expect(hurtAt(reach - 0.1)).toBe(true)
   })
 
   test.each([

@@ -111,6 +111,14 @@ describe('telegraph shapes', () => {
   test('has nothing filled before the wind-up starts', () => {
     for (const extents of SHAPES) expect(shapePatches({ ...extents, x: 0, z: 0, facing: 0 }, 0)).toEqual([])
   })
+
+  test('keeps a cone with no width on finite points', () => {
+    const shape: GroundShape = { kind: 'cone', x: 10, z: 20, facing: 0, extentA: 100, extentB: 0 }
+    const coordinates = [...shapePatches(shape), ...shapeEdges(shape)].flat().flatMap(({ x, z }) => [x, z])
+
+    expect(coordinates.every(Number.isFinite)).toBe(true)
+    expect(shapeBounds(shape).right).toBeCloseTo(110)
+  })
 })
 
 interface Mark extends Extents {

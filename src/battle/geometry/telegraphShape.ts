@@ -49,17 +49,17 @@ export function shapeEdges(shape: GroundShape): GroundPoint[][] {
   return shapePatches(shape)
 }
 
-export function shapeBounds(shape: GroundShape): Bounds {
-  const points = shapeEdges(shape)
-    .flat()
-    .map(({ x, z }) => toStage(x, z))
+export const shapeBounds = (shape: GroundShape): Bounds => edgeBounds(shapeEdges(shape))
+
+export function edgeBounds(edges: readonly GroundPoint[][]): Bounds {
+  const points = edges.flat().map(({ x, z }) => toStage(x, z))
   const xs = points.map(({ x }) => x)
   const ys = points.map(({ y }) => y)
   return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) }
 }
 
 function arc({ x, z }: GroundShape, radius: number, from: number, sweep: number): GroundPoint[] {
-  const steps = Math.ceil(sweep / ARC_STEP)
+  const steps = Math.max(1, Math.ceil(sweep / ARC_STEP))
   return Array.from({ length: steps + 1 }, (_, index) => {
     const angle = from + (sweep * index) / steps
     return { x: x + Math.cos(angle) * radius, z: z + Math.sin(angle) * radius }

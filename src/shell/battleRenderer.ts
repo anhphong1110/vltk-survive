@@ -4,7 +4,7 @@ import type { RenderSnapshot, WorldSnapshot } from '../contracts/snapshot.ts'
 import type { SettingsSave } from '../contracts/storage.ts'
 import type { PerfMonitor } from './perfMonitor.ts'
 
-export type HeroBuild = Pick<HeroState, 'activeSkills'>
+export type HeroBuild = Pick<HeroState, 'activeSkills' | 'buffSkills'>
 
 export type MotionSettings = Pick<SettingsSave, 'graphicsQuality' | 'reducedMotion'>
 
