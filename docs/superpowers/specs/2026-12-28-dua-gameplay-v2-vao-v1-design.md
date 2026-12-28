@@ -27,6 +27,7 @@ v2 có gameplay sâu hơn: 30 màn, 4 vùng, 24 chiêu, cây kỹ năng, rèn, n
 - Mang tiến trình 20 màn cũ sang. Hai bản khác luật nên kỷ lục không so được.
 - Tám nhân vật dự kiến còn lại của v1. Dữ liệu của họ vẫn còn trong bản đánh dấu ở mục 4.4.
 - Đăng game lên mạng.
+- Cam kết độ mượt trên điện thoại. Máy tính là chính; cảm ứng và màn hình nhỏ vẫn dùng được. **[Bạn chọn]**
 
 **Điều phải tránh**
 - Luật chơi lệch v2 vì viết lại thay vì mang sang.
@@ -79,6 +80,7 @@ Khi tài liệu và code v2 khác nhau, **code và dữ liệu ở commit đã g
 ### 4.3 Lưu game **[Đề xuất]**
 
 - Dùng khóa và cấu trúc lưu của v2.
+- Bản lưu có thêm một tùy chọn riêng **Giảm chớp sáng** của v1, đứng cạnh **Giảm chuyển động** của v2 vì hai tùy chọn có tác dụng khác nhau.
 - Lần chạy đầu lấy từ v1 bốn tùy chọn: âm lượng nhạc, âm lượng tiếng động, giảm chớp, rung màn hình.
 - Không xóa hay sửa bản lưu cũ `docBoGiangHo`.
 
@@ -92,10 +94,10 @@ Khi tài liệu và code v2 khác nhau, **code và dữ liệu ở commit đã g
 
 ### 5.1 Khung nhìn trong trận **[Đề xuất]**
 
-- Sân giữ nguyên 2.400 × 2.400 su. Camera chạy theo tướng và dừng ở mép sân.
-- Trục x của luật là chiều ngang màn hình. Trục z là chiều dọc, **nén còn 0,75** để có góc nhìn chếch từ trên. Vòng tròn trong luật thành hình bầu dục trên màn hình. Cách này khớp hiệu ứng Côn Lôn và cho thấy nhiều sân hơn theo chiều dọc.
-- Ở tỉ lệ 16:9, khung nhìn rộng 1.280 su và cao 960 su mặt đất. Khung hẹp hơn vẫn phải thấy ít nhất 800 su mặt đất theo chiều dọc và 500 su theo chiều ngang, đúng mức tối thiểu của v2.
-- Người cao khoảng 100 su, nên cỡ trên màn hình gần bằng v1 hiện tại. Trùm lớn hơn theo bảng ở mục 6.
+- Sân giữ nguyên 2.400 × 2.400 su. Camera chạy theo tướng và được lấn ra ngoài mép sân tối đa 120 su để thấy vật trang trí viền.
+- Trục x của luật là chiều ngang màn hình. Trục z là chiều dọc, **nén còn khoảng 0,69** để có góc nhìn chếch từ trên. Vòng tròn trong luật thành hình bầu dục trên màn hình. Cách này khớp hiệu ứng Côn Lôn và cho thấy nhiều sân hơn theo chiều dọc.
+- Ở tỉ lệ 16:9, khung nhìn rộng 1.280 su và sâu khoảng 1.044 su mặt đất. Mọi khung hình phải thấy ít nhất 1.044 su theo chiều sâu và 500 su theo chiều ngang. Đây là mức tối thiểu của v2: 800 su đo vuông góc với hướng nhìn, camera chếch 50°, tức khoảng 1.044 su trên mặt đất.
+- Người cao khoảng 100 su, nên cỡ trên màn hình gần bằng v1 hiện tại. Trùm cao 1,35–1,8 lần người, theo từng phiếu ở mục 5 trong `docs/asset-prompts.md` của v2.
 - Vùng cảnh báo, vùng cháy, độc, băng và tầm chiêu vẽ đúng phạm vi thật sau khi nén.
 - Ngắm chuột, cần ảo và mũi tên chỉ hướng quái phải đổi ngược cùng phép nén, để đánh đúng chỗ người chơi chỉ.
 - Cảnh báo luôn nằm trên nền và hiệu ứng mặt đất, dưới người. Hiệu ứng sáng không được che cảnh báo.
@@ -120,7 +122,7 @@ Giữ cách dùng của v1 với nội dung v2:
 
 ### 5.4 Bộ Sưu Tập **[Đề xuất]**
 
-Sổ tay v2 (Quái, Trang bị, Kỹ năng, Biến cố) mang tên **Bộ Sưu Tập** và dùng hình v1. Phần trang bị thêm hai dấu của v1 cho mỗi bộ: đã sưu tầm đủ, và đã mặc trọn bộ lần đầu bằng nhân vật nào. Chỉ để xem, không cấp sức mạnh. Bốn bảo vật trùm của v1 không còn vì v2 dùng bí kíp thay thế.
+Sổ tay v2 (Quái, Trang bị, Kỹ năng, Biến cố) mang tên **Bộ Sưu Tập** và dùng hình v1. Phần trang bị thêm hai dấu của v1 cho mỗi bộ: đã sưu tầm đủ, và đã mặc trọn bộ lần đầu bằng nhân vật nào. Hai dấu này ghi ngay khi đạt được, kể cả khi sau đó bỏ lượt chơi, như v1. Phần còn lại của sổ tay ghi theo cách của v2. Chỉ để xem, không cấp sức mạnh. Bốn bảo vật trùm của v1 không còn vì v2 dùng bí kíp thay thế.
 
 ## 6. Hình ảnh
 
@@ -140,7 +142,7 @@ Sổ tay v2 (Quái, Trang bị, Kỹ năng, Biến cố) mang tên **Bộ Sưu T
 | Trương Cổ | Dùng nguyên bộ tám hướng đã duyệt, vẫn cầm trượng. Bỏ mô tả cầm kiếm của v2 |
 | Tô Yến | Vẽ mới theo phiếu H2: áo đỏ gạch, tóc đuôi ngựa cao, giáp vai phải, đoản đao cánh én |
 
-Tô Yến cần tám hướng, đủ đứng, chạy, ra chiêu, vừa chạy vừa ra chiêu và lướt, mượt ngang Trương Cổ. Dự án không còn công cụ đã dựng khung hình Trương Cổ, nên phải làm lại quy trình này. Có thể dựng dáng bằng Blender rồi vẽ đè. Đây là phần hình rủi ro nhất, nên thử một hướng chạy trước khi làm đủ tám hướng.
+Tô Yến cần tám hướng, đủ đứng, chạy, ra chiêu, vừa chạy vừa ra chiêu và lướt, mượt ngang Trương Cổ. Dự án không còn công cụ đã dựng khung hình Trương Cổ, nên phải làm lại quy trình này. Có thể dựng dáng bằng Blender rồi vẽ đè. Đây là phần hình rủi ro nhất, nên thử một hướng chạy và để Opus soát trước khi làm đủ tám hướng.
 
 ### 6.3 Quái và trùm
 
@@ -213,12 +215,15 @@ Bộ điều phối âm thanh v2 quyết định lúc nào phát tiếng. Tiến
 
 Mỗi chặng kết thúc bằng một bản chơi được.
 
+**Duyệt hình một lần, trước khi gộp vào `main`. [Bạn chọn]** Các chặng không dừng chờ duyệt hình. Để giảm nguy cơ vẽ lại, Opus soát mẫu đầu của mỗi nhóm so với hình v1 rồi mới vẽ cả nhóm **[Đề xuất]**. Chủ dự án duyệt hình trong game, cộng một trang xem riêng gom mọi nhân vật, quái, hiệu ứng và icon mới để khỏi phải chơi hết 30 màn mới thấy đủ **[Đề xuất]**.
+
 1. **Lõi và khung:** đánh dấu bản cũ, chép lõi và test, chạy đủ 30 màn với Huyền Lôi bằng menu v2 và hình v1 sẵn có, hình tạm cho phần thiếu.
 2. **Giao diện v1:** đổi vẻ ngoài menu và HUD, âm thanh, lưu game.
 3. **Huyền Lôi hoàn chỉnh:** 5 hiệu ứng mới, hiệu ứng theo hướng cấp 4, icon.
 4. **Bốn vùng:** cảnh, 9 quái, 2 trùm, dáng lấy đà, dấu tinh anh.
 5. **Tô Yến và Liệt Hỏa:** nhân vật, 12 chiêu, icon.
-6. **Sân tập, Bộ Sưu Tập, dọn dẹp:** icon còn lại, xóa code cũ, viết lại README và CREDITS, kiểm tra toàn bộ.
+6. **Sân tập, Bộ Sưu Tập, dọn dẹp:** icon còn lại, xóa code cũ, viết lại README và CREDITS, kiểm tra toàn bộ, dựng trang xem hình.
+7. **Chủ dự án chơi và duyệt hình,** sửa theo góp ý, rồi mới gộp vào `main`.
 
 **Phân vai [Bạn chọn]:** Sonnet viết code; Opus lập kế hoạch, soát và cố vấn; Astra làm hình. Dùng Blender khi giúp hình đẹp hơn.
 
@@ -229,6 +234,7 @@ Mỗi chặng kết thúc bằng một bản chơi được.
 - Test cho phần mới: đổi tọa độ hai chiều và ngắm, danh sách hình đủ ID, tùy chọn cũ được chuyển, Sân tập không ghi tiến trình, dấu bộ đồ trong Bộ Sưu Tập.
 - Kiểm tra kiểu và bản dựng đạt.
 - Mở trình duyệt xác nhận game tải, vào trận và không có lỗi. Không kiểm thử bằng chụp màn hình, theo `AGENTS.md`. Chủ dự án là người duyệt hình.
+- Menu và trận đánh mở được, bấm được ở khung rộng 360 px; không đặt mức khung hình cho điện thoại.
 - Mục tiêu 60 khung hình/giây trên máy tính khi có 80 quái, 100 đạn và 32 vùng hiệu ứng.
 - Không còn Three.js, hình tạm hay code lõi v1 bị thay.
 
