@@ -7,7 +7,7 @@ export interface Note {
   voice: 'pluck' | 'flute' | 'drum'
 }
 
-type Pick = <T>(items: readonly T[]) => T
+type Picker = <T>(items: readonly T[]) => T
 
 interface Style {
   tonic: number
@@ -78,7 +78,7 @@ const STYLES: Record<V1TrackId, Style> = {
   },
 }
 
-function seededPick(seed: number): Pick {
+function seededPick(seed: number): Picker {
   let state = seed >>> 0
   const next = () => {
     state = (state + 0x6d2b79f5) >>> 0
@@ -125,7 +125,7 @@ interface Step {
   degree: number
 }
 
-function phrase(style: Style, pick: Pick, from: number): Step[] {
+function phrase(style: Style, pick: Picker, from: number): Step[] {
   let degree = from
   return pick(style.melody).map((length) => {
     const next = degree + pick(LEAPS)
@@ -138,7 +138,7 @@ function cadence(bar: Step[], degree: number): Step[] {
   return [...bar.slice(0, -1), { length: bar[bar.length - 1]!.length, degree }]
 }
 
-function melody(id: V1TrackId, pick: Pick): Note[] {
+function melody(id: V1TrackId, pick: Picker): Note[] {
   const style = STYLES[id]
   const opening = phrase(style, pick, 2)
   const answer = phrase(style, pick, 3)
@@ -155,7 +155,7 @@ function melody(id: V1TrackId, pick: Pick): Note[] {
   })
 }
 
-function accompaniment(id: V1TrackId, pick: Pick): Note[] {
+function accompaniment(id: V1TrackId, pick: Picker): Note[] {
   const style = STYLES[id]
   const roots = [0, pick([3, 4]), 0, pick([1, 3]), pick([2, 4]), pick([1, 2]), pick([3, 4]), 0]
   return roots.flatMap((root, bar) =>

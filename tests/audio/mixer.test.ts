@@ -17,7 +17,6 @@ import { SFX_SPECS } from "../../src/audio/sfxSpecs.ts";
 import { SFX_IDS, type SfxId } from "../../src/audio/types.ts";
 import { FakeParam } from "./fakeAudioContext.ts";
 
-
 function voices(mixer: SfxMixer): SfxId[] {
   return Array.from({ length: MAX_VOICES }, (_, slot) =>
     mixer.voiceAt(slot),
@@ -75,7 +74,7 @@ describe("SfxMixer tiers", () => {
     const silent = SFX_IDS.filter(
       (id) => SFX_SPECS[id].tier === 1 && !SFX_SPECS[id].ducks,
     );
-    expect(silent).toEqual([]);
+    expect(silent).toEqual(["heroHit"]);
   });
 
   test("never drops tier 1: it evicts the oldest combat voice at cap", () => {

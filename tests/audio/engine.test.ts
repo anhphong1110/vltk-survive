@@ -206,6 +206,21 @@ describe("WebAudioEngine mix", () => {
     expect(chain(audio.context.shots[1]!)).not.toContain(combatDuck);
   });
 
+  test("leaves the mix level alone however often the hero is hit", async () => {
+    const audio = setup();
+    await audio.gesture();
+    const { musicDuck } = buses(audio.context);
+    audio.engine.play("hit");
+    const combatDuck = chain(audio.context.shots[0]!)[0]!;
+    for (let blow = 1; blow <= 5; blow += 1) {
+      audio.context.currentTime = blow * 0.45;
+      audio.engine.play("heroHit");
+    }
+    expect(audio.context.shots).toHaveLength(6);
+    expect(musicDuck.gain.events).toEqual([]);
+    expect(combatDuck.gain.events).toEqual([]);
+  });
+
   test("lowers music during intermission and restores it", async () => {
     const audio = setup();
     await audio.gesture();

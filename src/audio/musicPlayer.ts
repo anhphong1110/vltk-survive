@@ -74,7 +74,7 @@ export class MusicPlayer {
           this.loops.set(track, loop);
           if (this.wanted === track) this.crossfade(track, loop);
         },
-        () => {},
+        (error) => console.warn(`music ${track} failed to render`, error),
       );
       this.builds.set(track, build);
     }

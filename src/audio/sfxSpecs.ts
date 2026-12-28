@@ -44,7 +44,7 @@ export const SFX_SPECS: Readonly<Record<SfxId, SfxSpec>> = {
   crit: spec(3, 200, { cooldownMs: 70, maxVoices: 3 }),
   kill: spec(3, 240, { cooldownMs: 60, maxVoices: 3, pitchJitter: 0.05 }),
   hit: spec(3, 110, { cooldownMs: 50, maxVoices: 3, pitchJitter: 0.05 }),
-  heroHit: spec(1, 240, { cooldownMs: 100, ducks: true }),
+  heroHit: spec(1, 240, { cooldownMs: 100 }),
   cast: spec(3, 220, { cooldownMs: 80 }),
   strike: spec(3, 200, { cooldownMs: 80 }),
   blast: spec(3, 600, { cooldownMs: 80 }),
