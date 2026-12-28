@@ -2,8 +2,20 @@ import { rampGain } from "./ducking.ts";
 import { renderMusic } from "./musicSynth.ts";
 import { toAudioBuffer } from "./sampleBuffer.ts";
 import type { MusicTrackId } from "./types.ts";
+import { renderV1Loop, type CreateOfflineContext } from "./v1/render.ts";
+import type { V1TrackId } from "./v1/score.ts";
 
 export const CROSSFADE_SECONDS = 1.2;
+
+const V1_SONGS: Readonly<
+  Record<Exclude<MusicTrackId, "zone4">, V1TrackId>
+> = {
+  menu: "menu",
+  zone1: "trucLam",
+  zone2: "coTran",
+  zone3: "tuyetSon",
+  boss: "boss",
+};
 
 interface LoopBuffers {
   readonly base: AudioBuffer;
@@ -18,19 +30,20 @@ interface Deck {
 
 export class MusicPlayer {
   private readonly loops = new Map<MusicTrackId, LoopBuffers>();
+  private readonly builds = new Map<MusicTrackId, Promise<void>>();
   private deck: Deck | null = null;
   private track: MusicTrackId | null = null;
+  private wanted: MusicTrackId | null = null;
   private climax = false;
 
   constructor(
     private readonly context: AudioContext,
     private readonly output: AudioNode,
+    private readonly createOfflineContext: CreateOfflineContext,
   ) {}
 
   play(track: MusicTrackId, climax: boolean): void {
-    if (track !== this.track) {
-      this.crossfade(track, climax);
-    } else if (climax !== this.climax && this.deck) {
+    if (climax !== this.climax && this.deck) {
       rampGain(
         this.deck.climaxGain.gain,
         climax ? 1 : 0,
@@ -39,19 +52,36 @@ export class MusicPlayer {
       );
     }
     this.climax = climax;
+    this.wanted = track;
+    if (track === this.track) return;
+    const loop = this.loops.get(track);
+    if (loop) this.crossfade(track, loop);
+    else void this.preload(track);
   }
 
   stop(): void {
     for (const source of this.deck?.sources ?? []) source.stop();
     this.deck = null;
     this.track = null;
+    this.wanted = null;
   }
 
-  preload(track: MusicTrackId): void {
-    this.loop(track);
+  preload(track: MusicTrackId): Promise<void> {
+    let build = this.builds.get(track);
+    if (!build) {
+      build = this.render(track).then(
+        (loop) => {
+          this.loops.set(track, loop);
+          if (this.wanted === track) this.crossfade(track, loop);
+        },
+        () => {},
+      );
+      this.builds.set(track, build);
+    }
+    return build;
   }
 
-  private crossfade(track: MusicTrackId, climax: boolean): void {
+  private crossfade(track: MusicTrackId, loop: LoopBuffers): void {
     const now = this.context.currentTime;
     const previous = this.deck;
     if (previous) {
@@ -60,7 +90,7 @@ export class MusicPlayer {
         source.stop(now + CROSSFADE_SECONDS);
       }
     }
-    this.deck = this.startDeck(this.loop(track), climax);
+    this.deck = this.startDeck(loop, this.climax);
     this.track = track;
   }
 
@@ -90,15 +120,14 @@ export class MusicPlayer {
     return source;
   }
 
-  private loop(track: MusicTrackId): LoopBuffers {
-    const cached = this.loops.get(track);
-    if (cached) return cached;
-    const { base, climax } = renderMusic(track);
-    const loop = {
+  private async render(track: MusicTrackId): Promise<LoopBuffers> {
+    const { base, climax } =
+      track === "zone4"
+        ? { base: renderMusic(), climax: null }
+        : await renderV1Loop(V1_SONGS[track], this.createOfflineContext);
+    return {
       base: toAudioBuffer(this.context, base),
       climax: climax && toAudioBuffer(this.context, climax),
     };
-    this.loops.set(track, loop);
-    return loop;
   }
 }

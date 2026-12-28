@@ -210,9 +210,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.skill-max,
-.skill-seal {
+.skill-max {
   color: var(--gold);
+}
+
+.skill-seal {
+  color: var(--rarity-legendary);
 }
 
 .skill-tag {
@@ -404,9 +407,12 @@
   color: var(--text-2);
 }
 
-.skill-reason,
-.skill-legendary {
+.skill-reason {
   color: var(--gold);
+}
+
+.skill-legendary {
+  color: var(--rarity-legendary);
 }
 
 .skill-lines {

@@ -24,7 +24,11 @@ export class SfxMixer {
 
   constructor(private readonly random: () => number = Math.random) {}
 
-  request(id: SfxId, nowMs: number): number {
+  request(
+    id: SfxId,
+    nowMs: number,
+    durationMs: number = SFX_SPECS[id].durationMs,
+  ): number {
     const spec = SFX_SPECS[id];
     const index = SFX_INDEX[id];
     const sinceLast = nowMs - this.lastStartMs[index]!;
@@ -36,7 +40,7 @@ export class SfxMixer {
     this.lastStartMs[index] = nowMs;
     this.voiceSfx[slot] = index;
     this.voiceStartMs[slot] = nowMs;
-    this.voiceEndMs[slot] = nowMs + spec.durationMs / this.rate;
+    this.voiceEndMs[slot] = nowMs + durationMs / this.rate;
     return slot;
   }
 

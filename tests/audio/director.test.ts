@@ -3,13 +3,15 @@ import {
   AudioDirector,
   type AudioModelView,
   type AudioRunView,
-} from "../../../src/audio/director.ts";
-import type { AudioPort, SfxId } from "../../../src/audio/types.ts";
-import { GEAR_RARITIES, type GearRarity } from "../../../src/contracts/gear.ts";
-import type { RunPhase } from "../../../src/contracts/run.ts";
-import type { PickupKind } from "../../../src/contracts/simEvents.ts";
-import { ENTITY_FLAGS } from "../../../src/contracts/snapshot.ts";
-import { defaultSettings } from "../../../src/save/codecs.ts";
+} from "../../src/audio/director.ts";
+import type { AudioPort, SfxId } from "../../src/audio/types.ts";
+import { GEAR_RARITIES, type GearRarity } from "../../src/contracts/gear.ts";
+import type { RunPhase } from "../../src/contracts/run.ts";
+import type { PickupKind, SimEvent } from "../../src/contracts/simEvents.ts";
+import type { SkillId } from "../../src/contracts/skills.ts";
+import { ENTITY_FLAGS } from "../../src/contracts/snapshot.ts";
+import { ALL_SKILL_SPECS } from "../../src/data/skills/catalog.ts";
+import { defaultSettings } from "../../src/save/codecs.ts";
 
 function setup() {
   const played: SfxId[] = [];
@@ -100,6 +102,24 @@ describe("AudioDirector music", () => {
     );
     audio.observe();
     expect(audio.music.at(-1)).toEqual(["boss", false, false]);
+  });
+
+  test.each(["title", "sectSelect", "settings"] as const)(
+    "plays the menu track on the %s screen",
+    (screen) => {
+      const audio = setup();
+      audio.director.observe({ ...audio.model, flow: { screen } }, audio.run);
+      expect(audio.music.at(-1)).toEqual(["menu", false, false]);
+    },
+  );
+
+  test("never plays the menu track during a run or on its results", () => {
+    const audio = setup();
+    audio.director.observe(
+      { ...audio.model, flow: { screen: "results" } },
+      audio.run,
+    );
+    expect(audio.music.map(([track]) => track)).not.toContain("menu");
   });
 
   test.each(["shop", "forge", "pathMap", "rest"] as const)(
@@ -211,4 +231,66 @@ describe("AudioDirector cues", () => {
       expect(gained.played).toEqual(dropped.played);
     },
   );
+});
+
+const skillOf = (element: string): SkillId =>
+  ALL_SKILL_SPECS.find((spec) => spec.element === element)!.id as SkillId;
+
+const heroDamaged = (amount: number): SimEvent => ({
+  type: "heroDamaged",
+  amount,
+  absorbedByShield: 5,
+  sourceUid: 1,
+  source: "attack" as never,
+});
+
+const castPhase = (phase: "windup" | "active" | "recovery"): SimEvent => ({
+  type: "skillPhaseStarted",
+  skillId: skillOf("hoa"),
+  phase,
+  x: 0,
+  z: 0,
+  facingRadians: 0,
+  targetX: 0,
+  targetZ: 0,
+  radiusScale: 1,
+  coneHalfAngleRadians: 0,
+  range: 0,
+});
+
+const strikeLanded = (element: string): SimEvent => ({
+  type: "skillStrikeLanded",
+  skillId: skillOf(element),
+  x: 0,
+  z: 0,
+  radiusScale: 1,
+});
+
+const healed = (amount: number): SimEvent => ({ type: "heroHealed", amount });
+
+describe("AudioDirector v1 cues", () => {
+  test.each([
+    ["damage taken", heroDamaged(3), ["heroHit"]],
+    ["a fully shielded hit", heroDamaged(0), []],
+    ["an active skill phase", castPhase("active"), ["cast"]],
+    ["a windup", castPhase("windup"), []],
+    ["a recovery", castPhase("recovery"), []],
+    ["an earth strike", strikeLanded("tho"), ["strike"]],
+    ["a fire strike", strikeLanded("hoa"), ["blast"]],
+    [
+      "a buff",
+      {
+        type: "buffStarted",
+        skillId: "kimTrongTrao",
+        radiusScale: 1,
+      } as never,
+      ["heal"],
+    ],
+    ["a heal of 5% health", healed(5), ["heal"]],
+    ["a heal under 5% health", healed(4.9), []],
+  ] as [string, SimEvent, SfxId[]][])("on %s", (_, event, cues) => {
+    const audio = setup();
+    audio.director.event(event, audio.run);
+    expect(audio.played).toEqual(cues);
+  });
 });

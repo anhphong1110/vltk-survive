@@ -32,6 +32,8 @@
   --meter-track: #000a;
   --cooldown-shade: #000c;
   --cooldown-ready-shade: #0004;
+  --joystick-base-bg: #140f1155;
+  --joystick-knob-bg: #f3e6c4aa;
   --shield-stripe: #2f6d8a;
   --ring-muted: #978a7c;
   --legend: #ffd05b;
@@ -225,7 +227,7 @@ body {
   width: 112px;
   height: 112px;
   border: 2px solid var(--badge-line);
-  background: #140f1155;
+  background: var(--joystick-base-bg);
 }
 
 .joystick-knob {
@@ -233,7 +235,7 @@ body {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 34px);
   width: 44px;
   height: 44px;
-  background: #f3e6c4aa;
+  background: var(--joystick-knob-bg);
 }
 
 @media (max-height: 359px) and (max-width: 399px) {

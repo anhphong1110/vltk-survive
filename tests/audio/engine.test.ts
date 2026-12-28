@@ -3,13 +3,16 @@ import {
   COMBAT_DUCK_GAIN,
   INTERMISSION_GAIN,
   MUSIC_DUCK_GAIN,
-} from "../../../src/audio/ducking.ts";
-import { WebAudioEngine } from "../../../src/audio/engine.ts";
-import { CROSSFADE_SECONDS } from "../../../src/audio/musicPlayer.ts";
-import { renderMusic } from "../../../src/audio/musicSynth.ts";
-import { renderSfx } from "../../../src/audio/sfxSynth.ts";
-import { MUSIC_TRACK_IDS, SFX_IDS } from "../../../src/audio/types.ts";
+} from "../../src/audio/ducking.ts";
+import { WebAudioEngine } from "../../src/audio/engine.ts";
+import { CROSSFADE_SECONDS } from "../../src/audio/musicPlayer.ts";
+import { renderMusic } from "../../src/audio/musicSynth.ts";
+import { renderSfx } from "../../src/audio/sfxSynth.ts";
+import { MUSIC_TRACK_IDS, SFX_IDS } from "../../src/audio/types.ts";
 import { chain, FakeAudioContext } from "./fakeAudioContext.ts";
+import { fakeOfflineContexts } from "./fakeOfflineContext.ts";
+
+const flush = () => new Promise((done) => setTimeout(done, 0));
 
 class FakePage extends EventTarget {
   hidden = false;
@@ -29,16 +32,29 @@ function setup() {
       created += 1;
       return context as unknown as AudioContext;
     },
+    createOfflineContext: fakeOfflineContexts().create,
+    load: () => Promise.reject(new Error("offline")),
   });
+  const gesture = async (type = "pointerdown") => {
+    gestures.dispatchEvent(new Event(type));
+    await flush();
+  };
   return {
     engine,
     context,
     page,
     created: () => created,
-    runDeferred: () => {
-      while (deferred.length) deferred.shift()!();
+    preloadEverything: async () => {
+      while (deferred.length) {
+        deferred.shift()!();
+        await flush();
+      }
     },
-    gesture: (type = "pointerdown") => gestures.dispatchEvent(new Event(type)),
+    gesture,
+    setMusic: async (...music: Parameters<WebAudioEngine["setMusic"]>) => {
+      engine.setMusic(...music);
+      await flush();
+    },
     visibility: (hidden: boolean) => {
       page.hidden = hidden;
       page.dispatchEvent(new Event("visibilitychange"));
@@ -62,22 +78,22 @@ function buses(context: FakeAudioContext) {
 describe("WebAudioEngine lifecycle", () => {
   test.each(["pointerdown", "keydown", "touchstart"])(
     "creates the context only after a %s gesture",
-    (type) => {
+    async (type) => {
       const audio = setup();
       audio.engine.play("levelUp");
       audio.engine.setMusic("zone2", false, false);
       expect(audio.created()).toBe(0);
-      audio.gesture(type);
-      audio.gesture(type);
+      await audio.gesture(type);
+      await audio.gesture(type);
       expect(audio.created()).toBe(1);
       expect(audio.context.state).toBe("running");
       expect(audio.context.loops).toHaveLength(1);
     },
   );
 
-  test("suspends while the tab is hidden and resumes after", () => {
+  test("suspends while the tab is hidden and resumes after", async () => {
     const audio = setup();
-    audio.gesture();
+    await audio.gesture();
     audio.visibility(true);
     expect(audio.context.state).toBe("suspended");
     audio.engine.play("levelUp");
@@ -86,12 +102,12 @@ describe("WebAudioEngine lifecycle", () => {
     expect(audio.context.state).toBe("running");
   });
 
-  test("closes the context and ignores gestures after dispose", () => {
+  test("closes the context and ignores gestures after dispose", async () => {
     const audio = setup();
-    audio.gesture();
+    await audio.gesture();
     audio.engine.dispose();
     expect(audio.context.state).toBe("closed");
-    audio.gesture();
+    await audio.gesture();
     audio.engine.play("hit");
     expect(audio.created()).toBe(1);
     expect(audio.context.shots).toHaveLength(0);
@@ -127,11 +143,11 @@ describe("WebAudioEngine lifecycle", () => {
 });
 
 describe("WebAudioEngine mix", () => {
-  test("applies volumes and mute without losing the volumes", () => {
+  test("applies volumes and mute without losing the volumes", async () => {
     const audio = setup();
     const settings = { masterVolume: 0.5, musicVolume: 0.4, sfxVolume: 0.3 };
     audio.engine.applySettings(settings);
-    audio.gesture();
+    await audio.gesture();
     const bus = buses(audio.context);
     expect(bus.master.gain.value).toBe(0.5);
     expect(bus.musicBus.gain.value).toBe(0.4);
@@ -141,11 +157,11 @@ describe("WebAudioEngine mix", () => {
     expect(bus.master.gain.value).toBe(0.5);
   });
 
-  test("creates no source for sounds while muted", () => {
+  test("creates no source for sounds while muted", async () => {
     const audio = setup();
     const settings = { masterVolume: 1, musicVolume: 1, sfxVolume: 1 };
     audio.engine.applySettings({ ...settings, muted: true });
-    audio.gesture();
+    await audio.gesture();
     audio.engine.play("levelUp");
     expect(audio.context.shots).toHaveLength(0);
     audio.engine.applySettings({ ...settings, muted: false });
@@ -153,25 +169,25 @@ describe("WebAudioEngine mix", () => {
     expect(audio.context.shots).toHaveLength(1);
   });
 
-  test("routes the whole mix through one output limiter", () => {
+  test("routes the whole mix through one output limiter", async () => {
     const audio = setup();
-    audio.gesture();
+    await audio.gesture();
     expect(audio.context.compressors).toHaveLength(1);
     const [limiter] = audio.context.compressors;
     expect(buses(audio.context).mute.output).toBe(limiter);
     expect(limiter!.output).toBe(audio.context.destination);
   });
 
-  test("connects straight to the output without a compressor", () => {
+  test("connects straight to the output without a compressor", async () => {
     const audio = setup();
     delete audio.context.createDynamicsCompressor;
-    audio.gesture();
+    await audio.gesture();
     expect(buses(audio.context).mute.output).toBe(audio.context.destination);
   });
 
-  test("ducks music and combat sounds for big moments only", () => {
+  test("ducks music and combat sounds for big moments only", async () => {
     const audio = setup();
-    audio.gesture();
+    await audio.gesture();
     const { musicDuck } = buses(audio.context);
     audio.engine.play("hit");
     expect(musicDuck.gain.events).toEqual([]);
@@ -190,25 +206,25 @@ describe("WebAudioEngine mix", () => {
     expect(chain(audio.context.shots[1]!)).not.toContain(combatDuck);
   });
 
-  test("lowers music during intermission and restores it", () => {
+  test("lowers music during intermission and restores it", async () => {
     const audio = setup();
-    audio.gesture();
+    await audio.gesture();
     const { musicScene } = buses(audio.context);
-    audio.engine.setMusic("zone1", false, true);
+    await audio.setMusic("zone1", false, true);
     expect(musicScene.gain.lastRamp?.[1]).toBe(INTERMISSION_GAIN);
-    audio.engine.setMusic("zone1", false, false);
+    await audio.setMusic("zone1", false, false);
     expect(musicScene.gain.lastRamp?.[1]).toBe(1);
   });
 
-  test("crossfades between every zone track and the boss track", () => {
+  test("crossfades between every zone track and the boss track", async () => {
     const audio = setup();
-    audio.gesture();
+    await audio.gesture();
     expect(CROSSFADE_SECONDS).toBe(1.2);
     for (const track of MUSIC_TRACK_IDS.slice(1)) {
       audio.context.currentTime += 5;
       const now = audio.context.currentTime;
       const previous = audio.context.loops.filter((s) => !s.stops.length);
-      audio.engine.setMusic(track, false, false);
+      await audio.setMusic(track, false, false);
       const next = audio.context.loops.filter((s) => !s.stops.length);
       expect(next).toHaveLength(track === "boss" ? 2 : 1);
       for (const source of previous) {
@@ -224,25 +240,26 @@ describe("WebAudioEngine mix", () => {
     }
   });
 
-  test("renders every track ahead of the first switch to it", () => {
+  test("renders every track ahead of the first switch to it", async () => {
     const audio = setup();
-    audio.gesture();
-    audio.runDeferred();
+    await audio.gesture();
+    await audio.preloadEverything();
     const rendered = audio.context.createBuffers;
     for (const track of MUSIC_TRACK_IDS) {
       audio.engine.setMusic(track, false, false);
+      expect(audio.context.loops.at(-1)!.stops).toEqual([]);
     }
     expect(audio.context.createBuffers).toBe(rendered);
   });
 
-  test("fades the boss climax layer in without restarting the track", () => {
+  test("fades the boss climax layer in without restarting the track", async () => {
     const audio = setup();
-    audio.gesture();
-    audio.engine.setMusic("boss", false, false);
+    await audio.gesture();
+    await audio.setMusic("boss", false, false);
     const count = audio.context.sources.length;
     const climax = chain(audio.context.loops.at(-1)!)[0]!;
     expect(climax.gain.value).toBe(0);
-    audio.engine.setMusic("boss", true, false);
+    await audio.setMusic("boss", true, false);
     expect(audio.context.sources).toHaveLength(count);
     expect(climax.gain.lastRamp?.[1]).toBe(1);
   });
@@ -259,14 +276,9 @@ describe("procedural synthesis", () => {
     expect(level).toBeLessThanOrEqual(1);
   });
 
-  test("renders five distinct loops with a climax only for the boss", () => {
-    const fingerprints = MUSIC_TRACK_IDS.map((track) => {
-      const { base, climax } = renderMusic(track);
-      expect(peak(base)).toBeGreaterThan(0.05);
-      expect(peak(base)).toBeLessThanOrEqual(1);
-      expect(climax !== null).toBe(track === "boss");
-      return `${base.length}:${base.reduce((sum, v) => sum + Math.abs(v), 0)}`;
-    });
-    expect(new Set(fingerprints).size).toBe(MUSIC_TRACK_IDS.length);
+  test("renders an audible, unclipped zone 4 loop", () => {
+    const level = peak(renderMusic());
+    expect(level).toBeGreaterThan(0.05);
+    expect(level).toBeLessThanOrEqual(1);
   });
 });

@@ -6,16 +6,17 @@ import {
   INTERMISSION_GAIN,
   MUSIC_DUCK_GAIN,
   scheduleDuck,
-} from "../../../src/audio/ducking.ts";
+} from "../../src/audio/ducking.ts";
 import {
   GOLD_STREAK_MAX,
   GOLD_STREAK_STEP,
   MAX_VOICES,
   SfxMixer,
-} from "../../../src/audio/mixer.ts";
-import { SFX_SPECS } from "../../../src/audio/sfxSpecs.ts";
-import { SFX_IDS, type SfxId } from "../../../src/audio/types.ts";
+} from "../../src/audio/mixer.ts";
+import { SFX_SPECS } from "../../src/audio/sfxSpecs.ts";
+import { SFX_IDS, type SfxId } from "../../src/audio/types.ts";
 import { FakeParam } from "./fakeAudioContext.ts";
+
 
 function voices(mixer: SfxMixer): SfxId[] {
   return Array.from({ length: MAX_VOICES }, (_, slot) =>
@@ -47,8 +48,27 @@ describe("SfxMixer tiers", () => {
       "lowHp",
       "shieldBreak",
       "heroDied",
+      "heroHit",
     ]);
-    expect(tiers(3)).toEqual(["crit", "kill", "hit"]);
+    expect(tiers(3)).toEqual(["crit", "kill", "hit", "cast", "strike", "blast"]);
+  });
+
+  test.each(SFX_IDS)("%s has a voice limit", (id) => {
+    const mixer = new SfxMixer(() => 0.5);
+    const { cooldownMs, maxVoices, durationMs } = SFX_SPECS[id];
+    expect(maxVoices).toBeGreaterThan(0);
+    expect(durationMs).toBeGreaterThan(0);
+    for (let step = 0; step < 40; step += 1) {
+      mixer.request(id, step * cooldownMs);
+      expect(voices(mixer).length).toBeLessThanOrEqual(maxVoices);
+    }
+  });
+
+  test("holds a voice for the length it is told", () => {
+    const mixer = new SfxMixer(() => 0.5);
+    const first = mixer.request("hit", 0, 900);
+    expect(mixer.request("hit", 500)).not.toBe(first);
+    expect(voices(mixer)).toHaveLength(2);
   });
 
   test("every tier 1 warning ducks the mix", () => {
@@ -112,6 +132,11 @@ describe("SfxMixer limits", () => {
     ["crit", 70],
     ["lowHp", 2000],
     ["telegraph", 100],
+    ["heroHit", 100],
+    ["cast", 80],
+    ["strike", 80],
+    ["blast", 80],
+    ["heal", 250],
   ] as const)("%s waits %i ms between starts", (id, cooldown) => {
     const mixer = new SfxMixer();
     expect(mixer.request(id, 0)).toBeGreaterThanOrEqual(0);

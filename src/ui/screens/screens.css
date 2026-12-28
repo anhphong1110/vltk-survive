@@ -243,6 +243,7 @@
   height: 40px;
   border: 1px solid var(--element);
   border-radius: 8px;
+  background: var(--card);
   color: var(--element);
   font: 700 16px var(--title-font);
 }

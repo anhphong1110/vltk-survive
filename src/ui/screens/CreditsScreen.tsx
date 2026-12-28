@@ -7,8 +7,8 @@ export function CreditsScreen({ dispatch }: ScreenViewProps) {
     <Screen label="Ghi công" variant="credits">
       <h1>Ghi công</h1>
       <p class="hint">
-        Âm thanh và hình ảnh đều do dự án tự tạo. Không dùng Suno hay
-        ElevenLabs.
+        Hình ảnh và nhạc do dự án tự tạo, tiếng thu lấy từ hai bộ CC0. Không
+        dùng Suno hay ElevenLabs.
       </p>
       {CREDIT_SECTIONS.map((section) => (
         <section key={section.heading}>

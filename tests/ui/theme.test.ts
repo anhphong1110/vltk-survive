@@ -15,6 +15,15 @@ function token(name: string): string {
 
 const tokensWithValue = (value: string) => [...tokens.keys()].filter((name) => token(name) === value)
 
+function rule(sheet: 'screens' | 'skillTree', selector: string): string {
+  const source = readFileSync(`src/ui/screens/${sheet}.css`, 'utf8')
+  const blocks = [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  return blocks
+    .filter(([, selectors]) => selectors!.split(',').some((part) => part.trim() === selector))
+    .map(([, , body]) => body!)
+    .join('')
+}
+
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((at) => {
     const channel = Number.parseInt(hex.slice(at, at + 2), 16) / 255
@@ -51,5 +60,20 @@ describe('theme', () => {
 
   test('hostile red is not reused', () => {
     expect(tokensWithValue('#ff1f5a')).toEqual(['--danger'])
+  })
+
+  test('paints only with tokens', () => {
+    const declarations = css.split('\n').filter((line) => !line.trimStart().startsWith('--'))
+    expect(declarations.filter((line) => /#[0-9a-f]{3,8}\b/i.test(line))).toEqual([])
+  })
+
+  test.each(['--kim', '--moc', '--thuy', '--hoa', '--tho'])('a level glyph keeps %s readable on a hovered card', (ink) => {
+    const surface = /background:\s*var\((--[\w-]+)\)/.exec(rule('screens', '.level-glyph'))?.[1]
+    expect(surface).toBeDefined()
+    expect(contrast(token(ink), token(surface!))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  test.each(['.skill-seal', '.skill-legendary'])('%s wears the legendary colour', (selector) => {
+    expect(rule('skillTree', selector)).toContain('color: var(--rarity-legendary)')
   })
 })

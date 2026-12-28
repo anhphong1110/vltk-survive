@@ -24,6 +24,15 @@ function own(title: string, source: string, note: string): CreditEntry {
   };
 }
 
+function cc0(
+  title: string,
+  author: string,
+  source: string,
+  note: string,
+): CreditEntry {
+  return { title, author, license: "CC0 1.0", source, note };
+}
+
 export const CREDIT_SECTIONS: readonly CreditSection[] = [
   {
     heading: "Âm thanh",
@@ -31,21 +40,38 @@ export const CREDIT_SECTIONS: readonly CreditSection[] = [
       own(
         "Bộ hiệu ứng âm thanh",
         "src/audio/sfxSynth.ts",
-        "18 hiệu ứng tổng hợp bằng mã",
+        "18 hiệu ứng tổng hợp bằng mã, cũng thay khi tiếng thu không nạp được",
+      ),
+      cc0(
+        "80 CC0 RPG SFX",
+        "rubberduck",
+        "https://opengameart.org/content/80-cc0-rpg-sfx",
+        "Tiếng thu: đánh trúng, chí mạng, hạ quái, chiêu, khiên, hồi máu",
+      ),
+      cc0(
+        "RPG Sound Pack",
+        "artisticdude",
+        "https://opengameart.org/content/rpg-sound-pack",
+        "Tiếng thu: nhặt vàng, ra chiêu, cảnh báo, bấm nút",
+      ),
+      own(
+        "Nhạc màn hình chính",
+        "src/audio/v1/score.ts (menu)",
+        "Vòng lặp ngũ cung",
       ),
       own(
         "Nhạc vùng 1",
-        "src/audio/musicScores.ts (zone1)",
-        "Vòng lặp ngũ cung cho ải 1–7 và màn hình chính",
+        "src/audio/v1/score.ts (trucLam)",
+        "Vòng lặp ngũ cung cho ải 1–7",
       ),
       own(
         "Nhạc vùng 2",
-        "src/audio/musicScores.ts (zone2)",
+        "src/audio/v1/score.ts (coTran)",
         "Vòng lặp ngũ cung cho ải 8–15",
       ),
       own(
         "Nhạc vùng 3",
-        "src/audio/musicScores.ts (zone3)",
+        "src/audio/v1/score.ts (tuyetSon)",
         "Vòng lặp ngũ cung cho ải 16–23",
       ),
       own(
@@ -55,7 +81,7 @@ export const CREDIT_SECTIONS: readonly CreditSection[] = [
       ),
       own(
         "Nhạc trùm",
-        "src/audio/musicScores.ts (boss)",
+        "src/audio/v1/score.ts (boss)",
         "Vòng lặp trận trùm, thêm lớp cao trào từ pha 2",
       ),
     ],

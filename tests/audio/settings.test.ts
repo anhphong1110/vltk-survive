@@ -1,20 +1,20 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test, vi } from "vitest";
-import { SAVE_KEYS } from "../../../src/contracts/index.ts";
-import { WaveSession } from "../../../src/shell/waveSession.ts";
+import { SAVE_KEYS } from "../../src/contracts/index.ts";
+import { WaveSession } from "../../src/shell/waveSession.ts";
 import {
   MemoryStorageAdapter,
   createSaveStore,
   defaultSettings,
-} from "../../../src/save/index.ts";
+} from "../../src/save/index.ts";
 import {
   createGameContent,
   createSimulatedGear,
-} from "../../../src/sim/index.ts";
-import { moveVerticalFocus } from "../../../src/ui/components/arrowNav.ts";
-import { CREDIT_SECTIONS } from "../../../src/ui/screens/credits.ts";
-import { AppModel } from "../../../src/view-models/app/appModel.ts";
-import { flowAt, nextFlow } from "../../../src/view-models/app/screenFlow.ts";
+} from "../../src/sim/index.ts";
+import { moveVerticalFocus } from "../../src/ui/components/arrowNav.ts";
+import { CREDIT_SECTIONS } from "../../src/ui/screens/credits.ts";
+import { AppModel } from "../../src/view-models/app/appModel.ts";
+import { flowAt, nextFlow } from "../../src/view-models/app/screenFlow.ts";
 
 const LEGACY = {
   masterVolume: 0.35,

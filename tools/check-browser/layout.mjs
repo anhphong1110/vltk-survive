@@ -27,7 +27,7 @@ const LAYOUT = `(() => {
     overflowing: [...new Set([...spills, ...scrollers.filter((el) => el.scrollWidth > width)])].map(describe),
     small: buttons.filter((el) => {
       const box = el.getBoundingClientRect()
-      return box.width < 43.5 || box.height < 43.5
+      return box.width < 43.99 || box.height < 43.99
     }).map(describe),
     buttons: buttons.length,
   }

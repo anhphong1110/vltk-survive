@@ -83,10 +83,16 @@ export class FakeAudioContext {
   }
 
   createBuffers = 0;
+  sampleSeconds = 0.3;
 
   createBuffer(_channels: number, length: number) {
     this.createBuffers += 1;
     return { length, copyToChannel: () => {} };
+  }
+
+  async decodeAudioData(data: ArrayBuffer) {
+    const url = new TextDecoder().decode(data);
+    return { url, duration: this.sampleSeconds, length: data.byteLength };
   }
 
   async resume(): Promise<void> {

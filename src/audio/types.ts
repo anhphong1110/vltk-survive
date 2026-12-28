@@ -19,12 +19,18 @@ export const SFX_IDS = [
   "crit",
   "kill",
   "hit",
+  "heroHit",
+  "cast",
+  "strike",
+  "blast",
+  "heal",
+  "click",
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 export type SfxTier = 1 | 2 | 3;
 
 export const ZONE_TRACKS = ["zone1", "zone2", "zone3", "zone4"] as const;
-export const MUSIC_TRACK_IDS = [...ZONE_TRACKS, "boss"] as const;
+export const MUSIC_TRACK_IDS = ["menu", ...ZONE_TRACKS, "boss"] as const;
 export type MusicTrackId = (typeof MUSIC_TRACK_IDS)[number];
 
 export type AudioSettings = Pick<

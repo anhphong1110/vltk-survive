@@ -1,12 +1,15 @@
+import type { ElementId } from "../contracts/elements.ts";
 import type { GearInstance } from "../contracts/gear.ts";
 import { GEAR_RARITIES } from "../contracts/gear.ts";
 import type { RunPhase } from "../contracts/run.ts";
 import type { SimEvent } from "../contracts/simEvents.ts";
+import type { SkillId } from "../contracts/skills.ts";
 import { ENTITY_FLAGS, type EnemyBuffer } from "../contracts/snapshot.ts";
 import type { SettingsSave } from "../contracts/storage.ts";
 import { isBossWave, zoneOfWave } from "../contracts/waves.ts";
 import type { AppAction } from "../view-models/app/appTypes.ts";
 import type { Screen } from "../view-models/app/screenFlow.ts";
+import { skillElement } from "../view-models/shared/labels.ts";
 import {
   ZONE_TRACKS,
   type AudioPort,
@@ -57,6 +60,12 @@ const DROP_CUES: readonly SfxId[] = [
   "dropLegendary",
 ];
 const LEGENDARY_RARITY_INDEX = GEAR_RARITIES.indexOf("legendary");
+const HEAL_CUE_RATIO = 0.05;
+
+const STRIKE_CUES: Readonly<Partial<Record<ElementId, SfxId>>> = {
+  tho: "strike",
+  hoa: "blast",
+};
 
 const ACTION_CUES: Readonly<Partial<Record<AppAction["type"], SfxId>>> = {
   buyOffer: "shopBuy",
@@ -155,7 +164,29 @@ export class AudioDirector {
       case "waveCleared":
         this.bossPhase = 0;
         break;
+      case "heroDamaged":
+        if (event.amount > 0) this.port.play("heroHit");
+        break;
+      case "skillPhaseStarted":
+        if (event.phase === "active") this.port.play("cast");
+        break;
+      case "skillStrikeLanded":
+        this.cueStrike(event.skillId);
+        break;
+      case "buffStarted":
+        this.port.play("heal");
+        break;
+      case "heroHealed":
+        if (event.amount >= run.sim.snapshot.hero.maxHp * HEAL_CUE_RATIO) {
+          this.port.play("heal");
+        }
+        break;
     }
+  }
+
+  private cueStrike(skillId: SkillId): void {
+    const cue = STRIKE_CUES[skillElement(skillId)];
+    if (cue) this.port.play(cue);
   }
 
   private rebase(run: AudioRunView, serial: number): void {
@@ -198,7 +229,7 @@ export class AudioDirector {
 
   private updateMusic(screen: Screen, run: AudioRunView): void {
     if (screen !== "run" && screen !== "results") {
-      this.port.setMusic("zone1", false, false);
+      this.port.setMusic("menu", false, false);
       return;
     }
     const bossFight = run.phase === "combat" && isBossWave(run.wave);

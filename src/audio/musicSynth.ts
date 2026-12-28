@@ -1,11 +1,5 @@
-import { CLIMAX_SCORE, SCORES, type Lead, type Score } from "./musicScores.ts";
+import { ZONE4_SCORE, type Score } from "./musicScores.ts";
 import { addDrone, addTone, SAMPLE_RATE, softClip } from "./synth/tone.ts";
-import type { MusicTrackId } from "./types.ts";
-
-export interface MusicLoop {
-  readonly base: Float32Array<ArrayBuffer>;
-  readonly climax: Float32Array<ArrayBuffer> | null;
-}
 
 function pitch(score: Score, symbol: string): number {
   const degree = Number.parseInt(symbol, 36);
@@ -14,31 +8,16 @@ function pitch(score: Score, symbol: string): number {
   return score.rootHz * 2 ** (semitones / 12);
 }
 
-function addLead(
-  target: Float32Array,
-  lead: Lead,
-  freq: number,
-  at: number,
-): void {
-  if (lead === "flute") {
-    const flute = { wave: "sine", freq, at, vibrato: 0.008 } as const;
-    addTone(target, {
-      ...flute,
-      length: 1.3,
-      gain: 0.16,
-      attack: 0.09,
-      decay: 1,
-    });
-    return;
-  }
-  addTone(target, { wave: "triangle", freq, at, length: 1.1, gain: 0.2 });
+function addFlute(target: Float32Array, freq: number, at: number): void {
   addTone(target, {
     wave: "sine",
-    freq: freq * 2,
+    freq,
     at,
-    length: 0.5,
-    gain: 0.08,
-    decay: 3,
+    vibrato: 0.008,
+    length: 1.3,
+    gain: 0.16,
+    attack: 0.09,
+    decay: 1,
   });
 }
 
@@ -58,7 +37,7 @@ function renderScore(score: Score): Float32Array {
     Math.round(score.melody.length * step * SAMPLE_RATE),
   );
   addPattern(score.melody, step, (symbol, at) =>
-    addLead(samples, score.lead, pitch(score, symbol), at),
+    addFlute(samples, pitch(score, symbol), at),
   );
   addPattern(score.bass, step, (symbol, at) =>
     addTone(samples, {
@@ -91,13 +70,10 @@ function renderScore(score: Score): Float32Array {
   return samples;
 }
 
-export function renderMusic(track: MusicTrackId): MusicLoop {
-  const score = SCORES[track];
-  const base = renderScore(score);
-  addDrone(base, score.rootHz / 4, 0.09, 1);
-  addDrone(base, (score.rootHz / 4) * 1.5, 0.05, 2);
-  return {
-    base: softClip(base),
-    climax: track === "boss" ? softClip(renderScore(CLIMAX_SCORE)) : null,
-  };
+export function renderMusic(): Float32Array<ArrayBuffer> {
+  const { rootHz } = ZONE4_SCORE;
+  const base = renderScore(ZONE4_SCORE);
+  addDrone(base, rootHz / 4, 0.09, 1);
+  addDrone(base, (rootHz / 4) * 1.5, 0.05, 2);
+  return softClip(base);
 }

@@ -27,7 +27,7 @@ function chime(
   ]);
 }
 
-const SFX_TONES: Readonly<Record<SfxId, readonly Tone[]>> = {
+const SFX_TONES: Readonly<Record<OwnToneId, readonly Tone[]>> = {
   telegraph: [
     tone("triangle", 370, 0, 0.24, 0.45, { endFreq: 415, decay: 1 }),
     tone("triangle", 494, 0.22, 0.32, 0.5, { endFreq: 554, decay: 1 }),
@@ -108,9 +108,26 @@ const SFX_TONES: Readonly<Record<SfxId, readonly Tone[]>> = {
   ],
 };
 
+const NEAREST_TONE = {
+  heroHit: "kill",
+  cast: "waveStart",
+  strike: "crit",
+  blast: "shieldBreak",
+  heal: "gemSocket",
+  click: "uiTest",
+} as const satisfies Partial<Record<SfxId, SfxId>>;
+
+type OwnToneId = Exclude<SfxId, keyof typeof NEAREST_TONE>;
+
+function tonesOf(id: SfxId): readonly Tone[] {
+  return SFX_TONES[id in NEAREST_TONE
+    ? NEAREST_TONE[id as keyof typeof NEAREST_TONE]
+    : (id as OwnToneId)];
+}
+
 export function renderSfx(id: SfxId): Float32Array<ArrayBuffer> {
   const length = Math.round((SFX_SPECS[id].durationMs / 1000) * SAMPLE_RATE);
   const samples = new Float32Array(length);
-  for (const layer of SFX_TONES[id]) addTone(samples, layer);
+  for (const layer of tonesOf(id)) addTone(samples, layer);
   return softClip(samples);
 }
