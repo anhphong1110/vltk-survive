@@ -7,10 +7,23 @@ import type { Point } from '../../src/art/point.ts'
 import { createWorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { recordLayers, type Drawn } from './recorder.ts'
 
-const paint = (wave: number, lean = false, view?: Point & Area) => {
+const paint = (wave: number, lean = false, view?: Point & Area, seconds = 3) => {
   const recorded = recordLayers()
-  drawGround(recorded.layers, { ...createWorldSnapshot(), wave }, 3, lean, view)
+  drawGround(recorded.layers, { ...createWorldSnapshot(), wave }, seconds, lean, view)
   return recorded
+}
+
+const fallSpeeds = (wave: number) => {
+  const view = { x: 0, y: 0, w: 1280, h: 720 }
+  const dt = 0.05
+  const heights = (seconds: number) =>
+    paint(wave, false, view, seconds).drawn('weather').map((item) => {
+      if (item.kind === 'line') return item.from.y
+      if (item.kind === 'shape') return item.y
+      throw new Error(`unexpected ${item.kind}`)
+    })
+  const later = heights(3 + dt)
+  return heights(3).map((y, index) => (((later[index]! - y) % view.h) + view.h) % view.h / dt)
 }
 
 const only = <Kind extends Drawn['kind']>(drawn: readonly Drawn[], kind: Kind) =>
@@ -52,9 +65,19 @@ describe('weather', () => {
     expect(only(paint(16, true).drawn('weather'), 'shape').length).toBeGreaterThan(0)
     for (const { shape, width, height, color, alpha } of flakes) {
       expect([shape, color, alpha]).toEqual(['disc', 0xe8f0f6, 0.6])
-      expect(width >= 8 && width <= 12.8 && height === width).toBe(true)
+      expect(width >= 4 && width <= 6.4 && height === width).toBe(true)
     }
     expect(only(paint(16).drawn('weather'), 'line')).toEqual([])
+  })
+
+  test.each([
+    ['rain', 5, 760, 1000],
+    ['snow', 16, 52, 106],
+  ])('%s falls at its stage speed', (_, wave, slowest, fastest) => {
+    const speeds = fallSpeeds(wave)
+
+    expect(Math.min(...speeds)).toBeCloseTo(slowest)
+    expect(Math.max(...speeds)).toBeCloseTo(fastest)
   })
 
   test.each([1, 8, 24])('wave %i is dry', (wave) => {
