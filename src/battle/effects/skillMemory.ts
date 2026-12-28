@@ -39,9 +39,8 @@ export interface BladeSighting {
   variant: SkillVariantId | null
   x: number
   z: number
-  orbitRadius: number
   radius: number
-  tick: number
+  born: number
 }
 
 export interface SkillMemory {
@@ -54,6 +53,7 @@ export interface SkillMemory {
   elites: Set<number>
   fields: Map<number, FieldSighting>
   blades: Map<number, BladeSighting>
+  orbitHits: GroundPoint[]
 }
 
 export const createSkillMemory = (): SkillMemory => ({
@@ -66,6 +66,7 @@ export const createSkillMemory = (): SkillMemory => ({
   elites: new Set(),
   fields: new Map(),
   blades: new Map(),
+  orbitHits: [],
 })
 
 export function variantOf(build: HeroBuild, skillId: SkillId): SkillVariantId | null {

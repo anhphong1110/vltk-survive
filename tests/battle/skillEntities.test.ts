@@ -4,6 +4,7 @@ import { HIP_ABOVE_FEET } from '../../src/art/figures/hero.ts'
 import { drawFields } from '../../src/battle/draw/fields.ts'
 import { drawProjectiles } from '../../src/battle/draw/projectiles.ts'
 import { fieldKey } from '../../src/battle/effects/skillEntities.ts'
+import { ARENA_BOUNDS } from '../../src/contracts/index.ts'
 import { toStage } from '../../src/shell/groundProjection.ts'
 import { seconds } from '../unit/legendary.harness.ts'
 import {
@@ -49,6 +50,39 @@ describe('fields drawn from the snapshot', () => {
     const after = scene.runUntil(fieldIsGone(scene)).at(-1)!
     expect(drawnWith(after, BOOKS.array.key)).toEqual([])
     expect(playedBy([after], BOOKS.burst.key)).toEqual([])
+  })
+
+  test.each([
+    ['thienLoiVong-b', 'thienLoiVong-a'],
+    ['thienLoiVong-a', 'thienLoiVong-b'],
+  ] as const)('keeps the %s look on a live net after a recast as %s', (born, recast) => {
+    const scene = activeStage('thienLoiVong', born, [{ dx: 60, dz: 0, boss: true }, { dx: -290, dz: 0, boss: true }])
+    const { fields, hero } = scene.arena.sim.snapshot
+    Object.assign(scene.arena.rt.stats, { attackSpeedMultiplier: 2 })
+    const birth = scene.runUntil(fieldIsUp(scene))
+    const [oldUid, oldX, oldZ] = [fields.uid[0]!, fields.x[0]!, fields.z[0]!]
+    scene.context.build = { activeSkills: [learned('thienLoiVong', recast)], buffSkills: [] }
+    scene.arena.rt.skillBar.active[0]!.variantId = recast
+    hero.x = hero.previousX = hero.x - 250
+
+    let overlapped = 0
+    const frames = [...birth, ...scene.runUntil(() => {
+      if (fields.count === 2) overlapped++
+      return !fields.uid.subarray(0, fields.count).includes(oldUid)
+    })]
+
+    const feet = toStage(oldX, oldZ)
+    const struck = frames.map(({ events }) =>
+      events.some((event) => event.type === 'enemyDamaged' && event.enemyUid === scene.enemies[0]!.uid),
+    )
+    const marked = frames.map((frame) =>
+      playedBy([frame], BOOKS.burst.key).some(({ at, width }) => width === 47 && at.x === feet.x),
+    )
+    const gusted = frames.map((frame) => playedBy([frame], BOOKS.gust.key).some(({ at }) => at.x === feet.x))
+
+    expect(overlapped).toBeGreaterThan(30)
+    expect(marked).toEqual(struck.map((hit) => hit && born === 'thienLoiVong-b'))
+    expect(gusted).toEqual(struck.map((hit) => hit && born === 'thienLoiVong-a'))
   })
 
   test('spreads the thunder net over the rule radius', () => {
@@ -132,7 +166,51 @@ describe('the sword array', () => {
     expect(swords.every(({ travel, life }) => travel !== undefined && life === 0.12)).toBe(true)
     expect(bursts.map(({ width }) => width)).toEqual([58 * 2.4])
   })
+
+  test('dives on the real burst while the arena wall squeezes the blades', () => {
+    const scene = activeStage('loiKiemTran', 'loiKiemTran-b', [])
+    const { hero } = scene.arena.sim.snapshot
+    hero.x = hero.previousX = ARENA_BOUNDS.minX + 20
+    const near = scene.arena.spawn(hero.x + 100, hero.z)
+    scene.arena.spawn(hero.x + 130, hero.z)
+    scene.runUntil(() => scene.arena.sim.snapshot.projectiles.count > 0)
+    const last = scene.runUntil(() => scene.arena.sim.snapshot.projectiles.count === 0).at(-1)!
+    const { x, z } = scene.arena.rt.enemies.buffer
+    const foe = toStage(x[near.slot]!, z[near.slot]!)
+
+    expect(playedBy([last], sheetKey('thunder/loiKiemTran'))).toHaveLength(3)
+    const bursts = playedBy([last], BOOKS.burst.key).filter(({ width }) => width > 100)
+    expect(bursts.map(({ at }) => at)).toEqual([{ x: foe.x, y: foe.y - HIP_ABOVE_FEET }])
+  })
+
+  test('dives when the burst itself ends the wave', () => {
+    const scene = activeStage('loiKiemTran', 'loiKiemTran-b', [{ dx: 90, dz: 0 }])
+    scene.runUntil(() => scene.arena.sim.snapshot.projectiles.count > 0)
+    scene.run(seconds(3.7))
+    endWaveWithNextHit(scene)
+    const last = scene.runUntil(() => scene.arena.sim.snapshot.projectiles.count === 0).at(-1)!
+
+    expect(last.events.map(({ type }) => type)).toContain('waveCleared')
+    expect(playedBy([last], sheetKey('thunder/loiKiemTran'))).toHaveLength(3)
+  })
+
+  test('does not mistake the blade hit that ends the wave for the burst', () => {
+    const scene = activeStage('loiKiemTran', 'loiKiemTran-b', [{ dx: 90, dz: 0 }])
+    scene.runUntil(() => scene.arena.sim.snapshot.projectiles.count > 0)
+    scene.run(seconds(2.6))
+    endWaveWithNextHit(scene)
+    const frames = scene.runUntil(() => scene.arena.sim.snapshot.projectiles.count === 0)
+
+    expect(frames.at(-1)!.events.map(({ type }) => type)).toContain('waveCleared')
+    expect(frames.at(-1)!.events.map(({ type }) => type)).toContain('enemyDamaged')
+    expect(playedBy(frames, sheetKey('thunder/loiKiemTran'))).toEqual([])
+  })
 })
+
+function endWaveWithNextHit({ arena, enemies }: ReturnType<typeof activeStage>) {
+  const { hp } = arena.rt.enemies
+  for (let slot = 0; slot < arena.sim.snapshot.enemies.count; slot++) hp[slot] = slot === enemies[0]!.slot ? 1 : 0
+}
 
 describe('the chain', () => {
   test('still reaches the spot of a foe it kills on the way', () => {

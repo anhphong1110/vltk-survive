@@ -3,6 +3,7 @@ import { flashAlpha } from '../../art/effects/painter.ts'
 import { VFX_SHEETS } from '../../art/effects/vfxSheets.ts'
 import { ELEMENT_COLORS } from '../../art/palette.ts'
 import type { Point } from '../../art/point.ts'
+import { FIXED_DT_SECONDS } from '../../contracts/constants.ts'
 import type { SkillId, SkillVariantId } from '../../contracts/skills.ts'
 import { ENTITY_FLAGS, type WorldSnapshot } from '../../contracts/snapshot.ts'
 import type { HeroBuild } from '../../shell/battleRenderer.ts'
@@ -138,6 +139,12 @@ function lifted({ x, z }: GroundPoint): Point {
   return { x: stage.x, y: stage.y - BLADE_LIFT }
 }
 
+function ranFullCourse({ variant, born }: BladeSighting, tick: number): boolean {
+  const delivery = skillDelivery('loiKiemTran', variant)
+  if (delivery?.kind !== 'orbit') return false
+  return (tick - born) * FIXED_DT_SECONDS >= delivery.durationSeconds - delivery.tickSeconds / 2
+}
+
 function drawBladeArt(layers: BattleLayers, frame: EntityFrame, drawn: Set<number>): void {
   const { world, build, memory, alpha, seconds, warnings, calm, reduceFlash } = frame
   const { projectiles, hero } = world
@@ -151,13 +158,13 @@ function drawBladeArt(layers: BattleLayers, frame: EntityFrame, drawn: Set<numbe
     const x = interpolate(projectiles.previousX[slot]!, projectiles.x[slot]!, alpha)
     const z = interpolate(projectiles.previousZ[slot]!, projectiles.z[slot]!, alpha)
     const radius = projectiles.radius[slot]!
+    const known = memory.blades.get(uid)
     memory.blades.set(uid, {
-      variant: memory.blades.get(uid)?.variant ?? recordOf(memory, build, 'loiKiemTran').variant,
+      variant: known?.variant ?? recordOf(memory, build, 'loiKiemTran').variant,
       x,
       z,
-      orbitRadius: Math.hypot(x - heroX, z - heroZ),
       radius,
-      tick: world.tick,
+      born: known?.born ?? world.tick,
     })
     seen.add(uid)
     drawn.add(uid)
@@ -167,33 +174,22 @@ function drawBladeArt(layers: BattleLayers, frame: EntityFrame, drawn: Set<numbe
     const clip = { ...sheetClip(cue), still: calm }
     paintBattleClip(layers, clip, seconds + offset, warnings, reduceFlash)
   })
-  const gone: BladeSighting[] = []
+  const hits = memory.orbitHits.splice(0)
+  const expired: BladeSighting[] = []
   for (const [uid, sighting] of memory.blades) {
     if (seen.has(uid)) continue
     memory.blades.delete(uid)
-    if (sighting.variant === 'loiKiemTran-b') gone.push(sighting)
+    if (sighting.variant === 'loiKiemTran-b' && ranFullCourse(sighting, world.tick)) expired.push(sighting)
   }
-  if (gone.length) dive(frame, gone)
+  if (expired.length) dive(frame, expired, hits)
 }
 
-function nearestFoe({ world, memory }: EntityFrame, reach: number, since: number): GroundPoint | undefined {
-  const { hero, enemies, tick } = world
-  const distance = ({ x, z }: GroundPoint) => Math.hypot(x - hero.x, z - hero.z)
-  const alive = Array.from({ length: enemies.count }, (_, slot) => ({
-    x: enemies.x[slot]!,
-    z: enemies.z[slot]!,
-    radius: enemies.radius[slot]!,
-  }))
-  const { deaths } = memory
-  const fallen = deaths.tick > since && deaths.tick <= tick ? deaths.points.map((point) => ({ ...point, radius: 0 })) : []
-  return [...alive, ...fallen]
-    .filter((foe) => distance(foe) <= reach + foe.radius)
-    .sort((a, b) => distance(a) - distance(b))[0]
-}
-
-function dive(frame: EntityFrame, blades: readonly BladeSighting[]): void {
-  const { variant, orbitRadius, radius, tick } = blades[0]!
-  const focus = nearestFoe(frame, orbitRadius + radius, tick)
+// The burst strikes the living foe nearest the hero, so no other hit of that tick lies closer.
+function dive(frame: EntityFrame, blades: readonly BladeSighting[], hits: readonly GroundPoint[]): void {
+  const { variant, radius } = blades[0]!
+  const { hero } = frame.world
+  const gap = ({ x, z }: GroundPoint) => Math.hypot(x - hero.x, z - hero.z)
+  const [focus] = hits.toSorted((a, b) => gap(a) - gap(b))
   const delivery = skillDelivery('loiKiemTran', variant)
   if (!focus || delivery?.kind !== 'orbit') return
   const chest = chestAt(focus)

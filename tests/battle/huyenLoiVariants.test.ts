@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { BOOKS } from '../../src/art/effects/flipbook.ts'
-import { VFX_SHEETS } from '../../src/art/effects/vfxSheets.ts'
+import { VFX_SHEETS, type SheetName } from '../../src/art/effects/vfxSheets.ts'
 import { HIP_ABOVE_FEET } from '../../src/art/figures/hero.ts'
 import type { Clip } from '../../src/battle/effects/clips.ts'
 import { effectsOf } from '../../src/battle/effects/combatEffects.ts'
@@ -35,15 +35,192 @@ const activeCast = (frame: Frame, skillId: ActiveSkillId) =>
 const playedBy = (frames: readonly Frame[], key: string) =>
   frames.flatMap(({ clips }) => clips.filter(({ book }) => book.key === key))
 
-const castOnce = (skillId: ActiveSkillId, variantId: SkillVariantId | null, ticks = seconds(1)) => {
-  const scene = activeStage(skillId, variantId, STAGES[skillId])
+const castOnce = (
+  skillId: ActiveSkillId,
+  variantId: SkillVariantId | null,
+  ticks = seconds(1),
+  foes = STAGES[skillId],
+) => {
+  const scene = activeStage(skillId, variantId, foes)
   const frames = scene.runUntil((frame) => activeCast(frame, skillId) !== undefined)
   return { ...scene, frames: [...frames, ...scene.run(ticks)] }
 }
 
+const radiusOf = (sheet: SheetName, { width }: Clip) => (width / VFX_SHEETS[sheet].width) * VFX_SHEETS[sheet].radius
+
+const hitTicks = (frames: readonly Frame[], skillId: ActiveSkillId) =>
+  frames.filter(({ events }) =>
+    events.some((event) => event.type === 'enemyDamaged' && event.skillId === skillId),
+  ).length
+
+const reverseGusts = (frames: readonly Frame[]) => playedBy(frames, BOOKS.gust.key).filter(({ reverse }) => reverse)
+
+const PAIR: readonly Foe[] = [{ dx: 70, dz: 0 }, { dx: 130, dz: 20 }]
+
+interface PathLook {
+  skillId: ActiveSkillId
+  ticks?: number
+  foes?: readonly Foe[]
+  shows(frames: readonly Frame[], scene: ReturnType<typeof castOnce>): void
+}
+
+const pulls = (skillId: 'tranPhu' | 'thienLoiVong'): PathLook => ({
+  skillId,
+  ticks: seconds(4),
+  shows: (frames) => {
+    expect(hitTicks(frames, skillId)).toBeGreaterThan(1)
+    expect(reverseGusts(frames)).toHaveLength(hitTicks(frames, skillId))
+  },
+})
+
+const DEFINING: Record<string, PathLook> = {
+  'lienLoi-a': {
+    skillId: 'lienLoi',
+    ticks: seconds(0.5),
+    shows: (frames) => expect(playedBy(frames, BOOKS.bolt.key)).toHaveLength(8),
+  },
+  'lienLoi-b': {
+    skillId: 'lienLoi',
+    ticks: seconds(0.5),
+    foes: PAIR,
+    shows: (frames) => {
+      const hits = playedBy(frames, BOOKS.bolt.key).length
+      const returns = playedBy(frames, BOOKS.slant.key)
+
+      expect(hits).toBeGreaterThan(PAIR.length)
+      expect(returns.map(({ width }) => width)).toEqual(Array(hits - PAIR.length).fill(52))
+    },
+  },
+  'loiTrong-a': {
+    skillId: 'loiTrong',
+    shows: (frames) => expect(playedBy(frames, sheetKey('thunder/nova'))).toHaveLength(3),
+  },
+  'loiTrong-b': {
+    skillId: 'loiTrong',
+    shows: (frames) => expect(playedBy(frames, BOOKS.clap.key).map(({ width }) => width)).toEqual([142]),
+  },
+  'tranPhu-a': pulls('tranPhu'),
+  'tranPhu-b': {
+    skillId: 'tranPhu',
+    ticks: seconds(4),
+    shows: (frames) => {
+      expect(playedBy(frames, BOOKS.burst.key).map(({ width }) => width).filter((width) => width > 100))
+        .toEqual([58 * 2.4])
+      expect(reverseGusts(frames)).toEqual([])
+    },
+  },
+  'thienTeTanLoi-a': {
+    skillId: 'thienTeTanLoi',
+    foes: [{ dx: 70, dz: 0 }, { dx: -150, dz: 0 }, { dx: 0, dz: 200 }],
+    shows: (frames) => {
+      const pillars = playedBy(frames, BOOKS.pillar.key)
+
+      expect(pillars).toHaveLength(3)
+      expect(new Set(pillars.map(({ at }) => `${at.x}:${at.y}`)).size).toBe(3)
+    },
+  },
+  'thienTeTanLoi-b': {
+    skillId: 'thienTeTanLoi',
+    ticks: 0,
+    shows: (frames) => {
+      const slants = playedBy(frames, BOOKS.slant.key)
+
+      expect(slants.map(({ flip }) => flip ?? false).sort()).toEqual([false, true])
+      expect(slants[0]!.at).toEqual(slants[1]!.at)
+    },
+  },
+  'lietDiaChan-a': {
+    skillId: 'lietDiaChan',
+    shows: (frames) => expect(playedBy(frames, sheetKey('thunder/lietDiaChan'))).toHaveLength(5),
+  },
+  'lietDiaChan-b': {
+    skillId: 'lietDiaChan',
+    shows: (frames) => {
+      const beats = frames.filter((frame) => playedBy([frame], sheetKey('thunder/lietDiaChan')).length > 0)
+
+      expect(playedBy(frames, sheetKey('thunder/lietDiaChan'))).toHaveLength(3)
+      expect(beats).toHaveLength(3)
+    },
+  },
+  'loiTruongTran-a': {
+    skillId: 'loiTruongTran',
+    shows: (frames) =>
+      expect(playedBy(frames, sheetKey('thunder/loiTruongTran')).map(({ life }) => life)).toEqual([0.16, 0.16, 0.16]),
+  },
+  'loiTruongTran-b': {
+    skillId: 'loiTruongTran',
+    shows: (frames) => {
+      const [staff] = playedBy(frames, sheetKey('thunder/loiTruongTran'))
+      const [ring] = playedBy(frames, sheetKey('thunder/nova'))
+
+      expect(ring!.at).toEqual(staff!.at)
+      expect(radiusOf('thunder/nova', ring!)).toBeCloseTo(radiusOf('thunder/loiTruongTran', staff!))
+    },
+  },
+  'thienLoiVong-a': pulls('thienLoiVong'),
+  'thienLoiVong-b': {
+    skillId: 'thienLoiVong',
+    ticks: seconds(4),
+    shows: (frames, { arena, enemies }) => {
+      const boss = enemies.at(-1)!.slot
+      const chest = toStage(arena.rt.enemies.buffer.x[boss]!, arena.rt.enemies.buffer.z[boss]!)
+      const marked = (frame: Frame) => playedBy([frame], BOOKS.burst.key).filter(({ width }) => width === 47)
+      const struck = frames.filter(({ events }) =>
+        events.some((event) => event.type === 'enemyDamaged' && event.enemyUid === enemies.at(-1)!.uid),
+      )
+
+      expect(struck.length).toBeGreaterThan(1)
+      expect(frames.filter((frame) => marked(frame).length > 0)).toEqual(struck)
+      frames.flatMap(marked).forEach(({ at }) => expect(at).toEqual({ x: chest.x, y: chest.y - HIP_ABOVE_FEET }))
+    },
+  },
+  'nguLoiOanhDinh-a': {
+    skillId: 'nguLoiOanhDinh',
+    shows: (frames) => {
+      expect(playedBy(frames, BOOKS.slant.key)).toHaveLength(7)
+      expect(playedBy(frames, sheetKey('thunder/nova')).map((ring) => Math.round(radiusOf('thunder/nova', ring))))
+        .toEqual([150])
+    },
+  },
+  'nguLoiOanhDinh-b': {
+    skillId: 'nguLoiOanhDinh',
+    shows: (frames) => {
+      expect(playedBy(frames, BOOKS.pillar.key).map(({ width }) => width)).toEqual([92, 92, 92, 92, 92])
+      expect(playedBy(frames, BOOKS.slant.key)).toEqual([])
+      expect(playedBy(frames, sheetKey('thunder/nova'))).toEqual([])
+    },
+  },
+  'loiKiemTran-a': {
+    skillId: 'loiKiemTran',
+    ticks: seconds(1),
+    shows: (frames) => {
+      const swords = frames.at(-1)!.sprites.filter(({ key }) => key === sheetKey('thunder/loiKiemTran'))
+
+      expect(swords).toHaveLength(5)
+    },
+  },
+  'loiKiemTran-b': {
+    skillId: 'loiKiemTran',
+    ticks: seconds(4.2),
+    shows: (frames) => {
+      const dives = playedBy(frames, sheetKey('thunder/loiKiemTran')).filter(({ travel }) => travel)
+
+      expect(dives).toHaveLength(3)
+    },
+  },
+}
+
 describe('every Huyền Lôi path has its own look', () => {
-  test('covers the eighteen level four paths', () => {
-    expect(ACTIVES.flatMap(({ variants }) => variants)).toHaveLength(18)
+  test('names a defining visual for every level four path', () => {
+    const paths = ACTIVES.flatMap(({ variants }) => variants.map(({ id }) => id))
+
+    expect(Object.keys(DEFINING).sort()).toEqual([...paths].sort())
+  })
+
+  test.each(Object.entries(DEFINING))('%s draws its defining visual', (path, { skillId, ticks, foes, shows }) => {
+    const scene = castOnce(skillId, path as SkillVariantId, ticks, foes)
+
+    shows(scene.frames, scene)
   })
 
   test.each(ACTIVES.map(({ id, variants }) => [id, variants.map((variant) => variant.id)] as const))(
@@ -88,20 +265,21 @@ describe('paths read from the rule', () => {
     radii.forEach((radius, pulse) => expect(radius).toBeCloseTo(delivery.radius + delivery.radiusStep * pulse, 3))
   })
 
-  test('thienTeTanLoi-b crosses two mirrored slants where an execute kills', () => {
-    const { frames } = castOnce('thienTeTanLoi', 'thienTeTanLoi-b', 0)
-    const slants = playedBy(frames, BOOKS.slant.key)
+  const drumRadii = (frames: readonly Frame[]) =>
+    playedBy(frames, sheetKey('thunder/nova')).map((ring) => Math.round(radiusOf('thunder/nova', ring)))
 
-    expect(slants.map(({ flip }) => flip ?? false).sort()).toEqual([false, true])
-    expect(slants[0]!.at).toEqual(slants[1]!.at)
-  })
+  test.each([
+    ['only the last pulse reaches', 172, 1, [95, 165]],
+    ['the first pulse misses', 125, 1, [95, 130, 165]],
+    ['a hasted cast reaches late', 172, 2.5, [95, 165]],
+  ])('loiTrong-a rings the pulse that happened when %s a foe', (_case, distance, attackSpeed, radii) => {
+    const scene = activeStage('loiTrong', 'loiTrong-a', [{ dx: 60, dz: 0 }, { dx: distance, dz: 0 }])
+    Object.assign(scene.arena.rt.stats, { attackSpeedMultiplier: attackSpeed })
+    scene.runUntil(({ events }) => events.some(({ type }) => type === 'skillPhaseStarted'))
+    scene.arena.rt.enemies.hp[scene.enemies[0]!.slot] = 0
+    const frames = scene.runUntil((frame) => activeCast(frame, 'loiTrong') !== undefined)
 
-  test('nguLoiOanhDinh-b drops one wide pillar per strike and no nova', () => {
-    const { frames } = castOnce('nguLoiOanhDinh', 'nguLoiOanhDinh-b')
-
-    expect(playedBy(frames, BOOKS.pillar.key).map(({ width }) => width)).toEqual([92, 92, 92, 92, 92])
-    expect(playedBy(frames, BOOKS.slant.key)).toEqual([])
-    expect(playedBy(frames, sheetKey('thunder/nova'))).toEqual([])
+    expect(drumRadii([...frames, ...scene.run(30)])).toEqual(radii)
   })
 })
 

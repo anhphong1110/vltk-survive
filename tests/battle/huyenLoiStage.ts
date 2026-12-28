@@ -124,9 +124,15 @@ export const sheetKey = (sheet: SheetName) => `${sheet}.webp`
 
 export const radiusDrawn = (sheet: SheetName, sprite: Sprite) => sprite.options.scale! * VFX_SHEETS[sheet].radius
 
+export const castTickOf = (frames: readonly Frame[]): number =>
+  (frames.find(({ events }) =>
+    events.some((event) => event.type === 'skillPhaseStarted' && event.phase === 'active'),
+  ) ?? frames[0]!).tick
+
 export function silhouette(frames: readonly Frame[]): string[] {
-  const seen = frames.flatMap(({ clips, sprites }) => {
-    const names = [
+  const cast = castTickOf(frames)
+  return frames.flatMap(({ tick, clips, sprites }) =>
+    [
       ...clips.map(
         ({ book, width, life, delay = 0 }) =>
           `${book.key} w${Math.round(width)} l${life.toFixed(2)} d${delay.toFixed(2)}`,
@@ -134,8 +140,6 @@ export function silhouette(frames: readonly Frame[]): string[] {
       ...sprites.map(
         ({ key, options }) => `${key} w${Math.round(options.width ?? options.scale! * 100)}`,
       ),
-    ]
-    return [...new Set(names)].map((name) => `${name} x${names.filter((other) => other === name).length}`)
-  })
-  return [...new Set(seen)].sort()
+    ].sort().map((name) => `t${tick - cast} ${name}`),
+  )
 }

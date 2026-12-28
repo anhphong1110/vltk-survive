@@ -1,5 +1,7 @@
 import { BOOKS } from '../../../art/effects/flipbook.ts'
 import { VFX_SHEETS } from '../../../art/effects/vfxSheets.ts'
+import { FIXED_DT_SECONDS } from '../../../contracts/constants.ts'
+import type { WorldSnapshot } from '../../../contracts/snapshot.ts'
 import { DEPTH_SCALE, toStage, type GroundPoint } from '../../../shell/groundProjection.ts'
 import { groundMatrix } from '../../geometry/groundTransform.ts'
 import { sized, type Clip } from '../clips.ts'
@@ -14,6 +16,9 @@ const RETURN_SLANT_WIDTH = 52
 const FISSURE_ART_HALF_ANGLE = 0.26
 const FISSURE_MS = 300
 const PILLAR_SECONDS = 0.24
+const ROUNDING = 1e-6
+
+type NovaDelivery = Extract<NonNullable<ReturnType<typeof skillDelivery>>, { kind: 'nova' }>
 
 function chainHit(event: DamageEvent, context: EffectContext): Clip[] {
   const { world, memory } = context
@@ -38,6 +43,18 @@ function drumRing(center: GroundPoint, record: CastRecord): Clip[] {
   return [novaRing(center, radius)]
 }
 
+// Haste only brings a pulse forward, so the tick gives the earliest pulse this can be.
+function pulseByTiming(intervalSeconds: number, elapsedTicks: number): number {
+  return Math.floor(((elapsedTicks - 1) * FIXED_DT_SECONDS) / intervalSeconds + ROUNDING) + 1
+}
+
+function pulseByReach(delivery: NovaDelivery, scale: number, hit: DamageEvent, { hero, enemies }: WorldSnapshot): number {
+  const slot = enemies.uid.subarray(0, enemies.count).indexOf(hit.enemyUid)
+  if (slot < 0) return 0
+  const short = Math.hypot(hit.x - hero.x, hit.z - hero.z) - enemies.radius[slot]! - delivery.radius * scale
+  return Math.ceil(short / (delivery.radiusStep * scale) - ROUNDING)
+}
+
 function drumClap(center: GroundPoint): Clip {
   return { ...sized(BOOKS.clap, 142), at: toStage(center.x, center.z), life: 0.32, from: 0.6 }
 }
@@ -47,12 +64,17 @@ const loiTrong: SkillLook = {
     const rings = drumRing(area, record)
     return record.variant === 'loiTrong-b' ? [...rings, drumClap(area)] : rings
   },
-  damaged: (_event, { world, build, memory }) => {
+  damaged: (event, { world, build, memory }) => {
     const record = recordOf(memory, build, 'loiTrong')
     const delivery = skillDelivery('loiTrong', record.variant)
     if (delivery?.kind !== 'nova' || record.beat + 1 >= delivery.pulses) return []
     if (world.tick <= record.tick || !firstThisTick(memory, 'loiTrong', world.tick)) return []
-    record.beat += 1
+    const pulse = Math.max(
+      record.beat + 1,
+      pulseByTiming(delivery.pulseIntervalSeconds, world.tick - record.tick),
+      pulseByReach(delivery, record.radiusScale, event, world),
+    )
+    record.beat = Math.min(delivery.pulses - 1, pulse)
     return drumRing(world.hero, record)
   },
 }
