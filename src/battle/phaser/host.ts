@@ -6,6 +6,7 @@ import type { StageCamera } from '../geometry/stageCamera.ts'
 import type { BattleLayers } from '../layers.ts'
 import { BattleScene } from './battleScene.ts'
 import { countDrawCalls, type DrawingContext } from './drawCalls.ts'
+import type { NumberLabels } from './numberLabels.ts'
 
 const DESKTOP_DENSITY_CAP = 2
 const TOUCH_DENSITY_CAP = 1.5
@@ -18,6 +19,7 @@ export interface PhaserHost {
   readonly loopRunning: boolean
   readonly visibleImages: number
   readonly drawCalls: number
+  readonly numbers: NumberLabels | null
   step(nowMs: number, shake: Readonly<ShakeOffset>): void
   dispose(): void
 }
@@ -56,6 +58,9 @@ export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera)
   return {
     get layers() {
       return scene.painters
+    },
+    get numbers() {
+      return scene.numbers
     },
     get artState() {
       return scene.artState

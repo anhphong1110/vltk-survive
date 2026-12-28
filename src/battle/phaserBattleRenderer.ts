@@ -2,6 +2,7 @@ import type { WorldSnapshot } from '../contracts/snapshot.ts'
 import type { BattleRenderer, HeroBuild } from '../shell/battleRenderer.ts'
 import { PerfMonitor } from '../shell/perfMonitor.ts'
 import { createBattleFrameBudget } from './battleFrameBudget.ts'
+import { createDamageNumbers, type NumberSettings } from './draw/damageNumbers.ts'
 import { drawFields } from './draw/fields.ts'
 import { drawFigures } from './draw/figures.ts'
 import { drawGround } from './draw/ground.ts'
@@ -37,6 +38,8 @@ export function createPhaserBattleRenderer(
   const heroFall = createHeroFall()
   const drawTelegraphs = createTelegraphPainter()
   const budget = createBattleFrameBudget()
+  const numbers = createDamageNumbers()
+  let numberSettings: NumberSettings | undefined
   let battle: Readonly<WorldSnapshot> | null = null
   let lienKetPairs = new LienKetPairs()
   let effects = createEffectPlayer()
@@ -58,6 +61,7 @@ export function createPhaserBattleRenderer(
     memory = createSkillMemory()
     build = NO_BUILD
     budget.restart()
+    numbers.clear()
   }
 
   const shakeAt = (nowMs: number) => {
@@ -95,6 +99,7 @@ export function createPhaserBattleRenderer(
     }
     effects.draw(layers, { ...effectFrame, nowMs, world })
     drawStatusMarks(layers, world, alpha, lienKetPairs)
+    host.numbers?.show(numbers.at(nowMs, numberSettings))
   }
 
   return {
@@ -105,6 +110,7 @@ export function createPhaserBattleRenderer(
       return host.artState
     },
     applyMotionSettings(settings) {
+      numberSettings = settings
       lowQuality = settings.graphicsQuality === 'low'
       reducedMotion = settings.reducedMotion ?? false
       reduceFlash = settings.reduceFlash ?? false
@@ -116,6 +122,7 @@ export function createPhaserBattleRenderer(
       const context = { world, build, quality, reducedMotion, memory }
       effects.add(effectsOf(event, context), nowMs)
       shake.add(event, nowMs)
+      numbers.add(event, world, nowMs)
     },
     render({ world, interpolation }, nowMs) {
       budget.record(nowMs, world.elapsedSeconds)

@@ -23,6 +23,7 @@ vi.mock('../../src/art/load.ts', () => ({
   prepareArt: () => {},
 }))
 
+vi.mock('../../src/battle/phaser/numberLabels.ts', () => ({ createNumberLabels: () => ({}) }))
 vi.mock('../../src/battle/phaser/painter.ts', () => ({ createPainter: () => ({}) }))
 vi.mock('../../src/battle/phaser/shapes.ts', () => ({ bakeShapes: () => {} }))
 

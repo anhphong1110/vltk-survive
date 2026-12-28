@@ -2,6 +2,7 @@ import { Scene } from 'phaser'
 import { loadArt, missingArt, prepareArt } from '../../art/load.ts'
 import type { ArtState } from '../../shell/battleRenderer.ts'
 import { LAYER_ORDER, type LayerName } from '../layers.ts'
+import { createNumberLabels, type NumberLabels } from './numberLabels.ts'
 import { createPainter, type LayerPainter } from './painter.ts'
 import { bakeShapes } from './shapes.ts'
 
@@ -11,6 +12,7 @@ export type ScenePainters = Readonly<Record<LayerName, LayerPainter>>
 
 export class BattleScene extends Scene {
   painters: ScenePainters | null = null
+  numbers: NumberLabels | null = null
   artState: ArtState = 'loading'
   private retried = false
 
@@ -42,6 +44,7 @@ export class BattleScene extends Scene {
     this.painters = Object.fromEntries(
       LAYER_ORDER.map((name, depth) => [name, createPainter(this, depth, { glow: GLOW_LAYERS.has(name) })]),
     ) as Record<LayerName, LayerPainter>
+    this.numbers = createNumberLabels(this, LAYER_ORDER.length)
     this.artState = 'ready'
   }
 }

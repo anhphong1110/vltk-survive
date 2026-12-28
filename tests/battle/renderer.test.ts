@@ -8,12 +8,19 @@ import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import { createWorldSnapshot, ENTITY_FLAGS, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { recordLayers, type Drawn } from './recorder.ts'
 
-const host = vi.hoisted(() => ({ layers: null as unknown, drawCalls: 0 }))
+const host = vi.hoisted(() => ({
+  layers: null as unknown,
+  drawCalls: 0,
+  numbers: null as { show(numbers: readonly { text: string; y: number }[]): void } | null,
+}))
 
 vi.mock('../../src/battle/phaser/host.ts', () => ({
   createPhaserHost: () => ({
     get layers() {
       return host.layers
+    },
+    get numbers() {
+      return host.numbers
     },
     get drawCalls() {
       return host.drawCalls
@@ -202,6 +209,29 @@ describe('battle renderer', () => {
     const drawn = render(renderer, world, 15_000)
 
     expect((['groundEffects', 'groundGlow', 'air', 'airGlow'] as const).flatMap((layer) => drawn(layer))).toEqual([])
+  })
+
+  test('floats damage numbers that keep the comfort settings and end with the battle', () => {
+    let shown: { text: string; y: number }[] = []
+    host.numbers = { show: (numbers) => void (shown = numbers.map(({ text, y }) => ({ text, y }))) }
+    const renderer = createRenderer()
+    renderer.applyMotionSettings({ graphicsQuality: 'low', screenShake: true, reducedMotion: true })
+    const world = createWorldSnapshot()
+    const struck = (enemyUid: number, critical: boolean): SimEvent =>
+      ({ type: 'enemyDamaged', enemyUid, amount: 9, critical, element: 'kim', skillId: null, x: 0, z: 0 })
+    show(renderer, world, struck(1, false), 1000)
+    show(renderer, world, struck(2, true), 1000)
+
+    render(renderer, world, 1000)
+    const first = shown
+    render(renderer, world, 1400)
+
+    expect(first.map(({ text }) => text)).toEqual(['9'])
+    expect(shown).toEqual(first)
+
+    render(renderer, createWorldSnapshot(), 1400)
+    expect(shown).toEqual([])
+    host.numbers = null
   })
 })
 

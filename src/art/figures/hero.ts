@@ -20,6 +20,7 @@ export const HERO_SCALE = 1
 const HIP_ABOVE_CENTER = 30
 const FEET_BELOW_CENTER = 18
 export const HIP_ABOVE_FEET = HIP_ABOVE_CENTER + FEET_BELOW_CENTER
+export const HERO_HEIGHT_SU = HIP_ABOVE_FEET * 2
 const STAFF_BEHIND: ReadonlySet<Dir> = new Set<Dir>([4, 5, 6, 7])
 
 let cells: Readonly<Record<string, HeroCell>> = {}
