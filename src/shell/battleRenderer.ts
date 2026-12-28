@@ -23,6 +23,7 @@ export interface BattleRenderer {
   readonly artState: ArtState
   readonly zoneArtFailed: boolean
   prepareWave(wave: number): void
+  prepareAhead(wave: number): void
   applyMotionSettings(settings: MotionSettings): void
   showEvent(
     event: SimEvent,

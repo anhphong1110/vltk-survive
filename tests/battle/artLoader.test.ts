@@ -122,6 +122,34 @@ describe('art loader', () => {
     expect(loader.currentFailed).toBe(false)
   })
 
+  test('fetches the scenes added ahead after the current one', () => {
+    const { loader, answer, asked } = openLoader()
+    const [broken] = filesOf('zone:coTran')
+
+    loader.want(['common', 'zone:trucLam'])
+    loader.wantAlso(['zone:coTran'])
+    expect(asked()).toEqual([filesOf('zone:trucLam')])
+    answer()
+    answer([broken!])
+    answer([broken!])
+
+    expect(asked()).toEqual([filesOf('zone:trucLam'), filesOf('zone:coTran'), [broken]])
+    expect(loader.currentFailed).toBe(false)
+  })
+
+  test('does not try a broken scene again when scenes are added ahead', () => {
+    const { loader, answer, asked } = openLoader()
+    const [broken] = filesOf('zone:coTran')
+    loader.want(['common', 'zone:coTran'])
+    answer([broken!])
+    answer([broken!])
+
+    loader.wantAlso(['zone:maDien'])
+
+    expect(asked()).toEqual([filesOf('zone:coTran'), [broken], filesOf('zone:maDien')])
+    expect(loader.currentFailed).toBe(true)
+  })
+
   test('drops the retry of a scene no longer wanted and fetches the current one', () => {
     const { loader, answer, asked } = openLoader()
     const [broken] = filesOf('zone:coTran')

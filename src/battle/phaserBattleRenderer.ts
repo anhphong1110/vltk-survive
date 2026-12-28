@@ -129,8 +129,10 @@ export function createPhaserBattleRenderer(
       return host.zoneArtFailed
     },
     prepareWave(wave) {
-      const { now, next } = groupsForWave(wave)
-      host.art.want([...now, ...next])
+      host.art.want(groupsForWave(wave).now)
+    },
+    prepareAhead(wave) {
+      host.art.wantAlso(groupsForWave(wave).next)
     },
     applyMotionSettings(settings) {
       numberSettings = settings

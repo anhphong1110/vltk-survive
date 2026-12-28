@@ -93,8 +93,10 @@ export class GameShell {
   private lastHudMs = Number.NEGATIVE_INFINITY;
   private shownArtState: ArtState | null = null;
   private shownZoneArtFailed = false;
+  private menuArtAsked = false;
   private preparedSerial = 0;
   private preparedWave = 0;
+  private preparedAhead = false;
 
   constructor(private readonly options: GameShellOptions) {
     this.scheduler = options.scheduler ?? BROWSER_SCHEDULER;
@@ -316,13 +318,31 @@ export class GameShell {
   }
 
   private prepareWaveArt(): void {
-    if (this.model.flow.screen !== "run") return;
+    const { screen } = this.model.flow;
+    if (screen === "title") this.prepareMenuArt();
+    else if (screen === "run") this.prepareRunArt();
+  }
+
+  private prepareMenuArt(): void {
+    if (this.menuArtAsked) return;
+    this.menuArtAsked = true;
+    const saved = this.options.store.load("runInProgress").data;
+    this.options.engine.prepareWave(saved?.wave ?? 1);
+  }
+
+  private prepareRunArt(): void {
+    this.menuArtAsked = false;
     const { runSerial } = this.model;
-    const { wave } = this.session;
-    if (runSerial === this.preparedSerial && wave === this.preparedWave) return;
-    this.preparedSerial = runSerial;
-    this.preparedWave = wave;
-    this.options.engine.prepareWave(wave);
+    const { wave, phase } = this.session;
+    if (runSerial !== this.preparedSerial || wave !== this.preparedWave) {
+      this.preparedSerial = runSerial;
+      this.preparedWave = wave;
+      this.preparedAhead = false;
+      this.options.engine.prepareWave(wave);
+    }
+    if (this.preparedAhead || phase === "fighting") return;
+    this.preparedAhead = true;
+    this.options.engine.prepareAhead(wave);
   }
 
   private publishChanges(): void {

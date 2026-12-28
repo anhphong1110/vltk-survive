@@ -9,6 +9,7 @@ export interface HeadlessRenderer extends BattleRenderer {
   drawCalls: number
   frames: number
   readonly prepared: { readonly wave: number; readonly framesBefore: number }[]
+  readonly ahead: number[]
 }
 
 export function createHeadlessRenderer(): HeadlessRenderer {
@@ -24,6 +25,10 @@ export function createHeadlessRenderer(): HeadlessRenderer {
     prepared: [],
     prepareWave(wave) {
       this.prepared.push({ wave, framesBefore: this.frames })
+    },
+    ahead: [],
+    prepareAhead(wave) {
+      this.ahead.push(wave)
     },
     applyMotionSettings() {},
     showEvent(event) {

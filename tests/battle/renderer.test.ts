@@ -13,6 +13,7 @@ const host = vi.hoisted(() => ({
   layers: null as unknown,
   drawCalls: 0,
   numbers: null as { show(numbers: readonly { text: string; y: number }[]): void } | null,
+  asked: [] as { call: string; groups: readonly string[] }[],
 }))
 
 vi.mock('../../src/battle/phaser/host.ts', () => ({
@@ -27,7 +28,11 @@ vi.mock('../../src/battle/phaser/host.ts', () => ({
       return host.drawCalls
     },
     visibleImages: 0,
-    art: { has: () => false },
+    art: {
+      has: () => false,
+      want: (groups: readonly string[]) => host.asked.push({ call: 'want', groups }),
+      wantAlso: (groups: readonly string[]) => host.asked.push({ call: 'wantAlso', groups }),
+    },
     step() {},
     dispose() {},
   }),
@@ -69,6 +74,17 @@ const tetherEnds = (drawn: (layer: 'status') => Drawn[]) =>
     .map(({ from, to }) => [from.x, to.x])
 
 describe('battle renderer', () => {
+  test('asks for the zone of the wave alone, and for the coming ones only when told', () => {
+    const renderer = createRenderer()
+    host.asked.length = 0
+
+    renderer.prepareWave(7)
+    expect(host.asked).toEqual([{ call: 'want', groups: ['common', 'zone:trucLam'] }])
+
+    renderer.prepareAhead(7)
+    expect(host.asked.slice(1)).toEqual([{ call: 'wantAlso', groups: ['zone:coTran'] }])
+  })
+
   test('reports the draws the screen took', () => {
     const renderer = createRenderer()
     host.drawCalls = 7

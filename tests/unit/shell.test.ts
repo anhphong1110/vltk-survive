@@ -1,23 +1,15 @@
 import { describe, expect, test, vi } from "vitest";
-import {
-  FIXED_DT_SECONDS,
-  type SimInput,
-} from "../../src/contracts/index.ts";
+import { FIXED_DT_SECONDS } from "../../src/contracts/index.ts";
 import { createGameContent, createSimulatedGear } from "../../src/sim/index.ts";
-import { createIdleInput } from "../../src/sim/fixture.ts";
-import { SandboxRunFactory } from "../../src/debug/sandboxRun.ts";
 import {
   FixedStepClock,
   MAX_FRAME_SECONDS,
 } from "../../src/shell/fixedStep.ts";
 import { WaveSession } from "../../src/shell/waveSession.ts";
 import type { AudioPort } from "../../src/audio/types.ts";
-import { GameShell, type ArtStatus } from "../../src/shell/gameShell.ts";
-import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
-import type { AppVm } from "../../src/view-models/app/appModel.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
 import { spendSkillPoints } from "../balance/spendPoints.ts";
-import { createHeadlessRenderer } from "./headlessRenderer.ts";
+import { createShell, startStage } from "./shellStage.ts";
 
 const STEP_MS = FIXED_DT_SECONDS * 1000;
 
@@ -75,81 +67,6 @@ describe("WaveSession", () => {
     expect(session.enemiesRemaining).toBe(total);
   }, 60_000);
 });
-
-function createShell(
-  store = createSaveStore(new MemoryStorageAdapter()),
-  audio?: AudioPort,
-) {
-  let pending: ((nowMs: number) => void) | null = null;
-  let latest: Readonly<AppVm> | null = null;
-  const dashes: boolean[] = [];
-  let dashQueued = false;
-  let active = true;
-  const controls = {
-    autoAim: true,
-    applyAutoAim: () => {},
-    sample(input: SimInput) {
-      input.dash = dashQueued;
-      dashes.push(dashQueued);
-    },
-    consumeActions: () => {
-      dashQueued = false;
-    },
-    setActive: (next: boolean) => {
-      active = next;
-    },
-    dispose: vi.fn(),
-  };
-  let updates = 0;
-  let art: ArtStatus | undefined;
-  const ui = {
-    update: (vm: Readonly<AppVm>, status: ArtStatus) => {
-      latest = vm;
-      art = status;
-      updates += 1;
-    },
-    dispose: vi.fn(),
-  };
-  const cancel = vi.fn();
-  const engine = createHeadlessRenderer();
-  const shell = new GameShell({
-    engine,
-    controls,
-    ui,
-    store,
-    audio,
-    touch: false,
-    nextSeed: () => 7,
-    scheduler: {
-      request: (frame) => {
-        pending = frame;
-        return 1;
-      },
-      cancel,
-    },
-  });
-  shell.start();
-  return {
-    shell,
-    engine,
-    controls,
-    ui,
-    cancel,
-    dashes,
-    frame: (nowMs: number) => pending?.(nowMs),
-    pressDash: () => (dashQueued = true),
-    tick: () => shell.session.sim.snapshot.tick,
-    active: () => active,
-    vm: () => latest!,
-    art: () => art!,
-    updates: () => updates,
-  };
-}
-
-function startStage(shell: GameShell): void {
-  shell.dispatch({ type: "newRun" });
-  shell.dispatch({ type: "chooseSect", sectId: "huyenLoi" });
-}
 
 describe("GameShell", () => {
   test("stays frozen on the title and school screens", () => {
@@ -385,66 +302,5 @@ describe("GameShell before the battle art is ready", () => {
     shell.refresh();
     frame(100);
     expect(active()).toBe(false);
-  });
-});
-
-describe("GameShell fetching the art of a wave", () => {
-  const runAt = (wave: number) =>
-    new SandboxRunFactory(createGameContent()).create("huyenLoi", wave);
-
-  test("asks for the saved wave before its first battle frame", () => {
-    const store = createSaveStore(new MemoryStorageAdapter());
-    store.save("runInProgress", runAt(24).checkpoint());
-    const { shell, engine, frame } = createShell(store);
-    frame(0);
-    frame(STEP_MS);
-    expect(engine.prepared).toEqual([]);
-    const framesInMenus = engine.frames;
-
-    shell.dispatch({ type: "continue" });
-
-    expect(engine.prepared).toEqual([{ wave: 24, framesBefore: framesInMenus }]);
-  });
-
-  test("asks once as each run starts and once at each new wave", () => {
-    const { shell, engine, frame } = createShell();
-    const waves = () => engine.prepared.map(({ wave }) => wave);
-    startStage(shell);
-    frame(0);
-    frame(STEP_MS);
-    shell.dispatch({ type: "togglePause" });
-    expect(waves()).toEqual([1]);
-
-    shell.loadRun(runAt(7));
-    shell.session.clearWave();
-    while (shell.session.phase === "fighting") {
-      shell.session.step(createIdleInput(), () => {});
-    }
-    shell.resume();
-    shell.session.run.autoResolveJourney();
-    shell.session.startNextWave();
-    shell.refresh();
-
-    expect(waves()).toEqual([1, 7, 8]);
-  });
-
-  test("asks again for a new run on the same wave", () => {
-    const { shell, engine } = createShell();
-    startStage(shell);
-    shell.loadRun(runAt(1));
-
-    expect(engine.prepared.map(({ wave }) => wave)).toEqual([1, 1]);
-  });
-
-  test("tells the UI when the art of a scene cannot load", () => {
-    const { shell, engine, frame, tick, art } = createShell();
-    startStage(shell);
-    frame(0);
-    engine.zoneArtFailed = true;
-    frame(STEP_MS);
-
-    expect(art()).toEqual({ state: "ready", inBattle: true, zoneArtFailed: true });
-    frame(STEP_MS * 2);
-    expect(tick()).toBeGreaterThan(0);
   });
 });

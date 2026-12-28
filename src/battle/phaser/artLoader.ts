@@ -2,6 +2,7 @@ import { filesOf, type ArtGroup } from '../../art/artGroups.ts'
 
 export interface ArtLoader {
   want(groups: readonly ArtGroup[]): void
+  wantAlso(groups: readonly ArtGroup[]): void
   has(group: ArtGroup): boolean
 }
 
@@ -35,6 +36,10 @@ export function createArtLoader(request: RequestArt) {
     want(groups: readonly ArtGroup[]) {
       wanted = groups
       failed.clear()
+      fetchNext()
+    },
+    wantAlso(groups: readonly ArtGroup[]) {
+      wanted = [...wanted, ...groups]
       fetchNext()
     },
     has: (group: ArtGroup) => loaded.has(group),
