@@ -108,7 +108,7 @@ export function drawFrostTrail(
   { warnings, lean, reducedMotion, reduceFlash }: AuraFrame,
 ): void {
   const { trailRadius, trailSeconds } = LEGENDARY_SPECS_BY_ID.hanBangLy.params
-  const worn = build.gear?.legendaryEffectIds.includes('hanBangLy')
+  const worn = build.gear.legendaryEffectIds.includes('hanBangLy')
   if (worn && (hero.x !== hero.previousX || hero.z !== hero.previousZ)) {
     const latest = trail.at(-1)
     if (latest && Math.hypot(hero.x - latest.x, hero.z - latest.z) < PATCH_SPACING_SU) latest.born = elapsedSeconds

@@ -7,6 +7,7 @@ import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import type { SkillId } from '../../src/contracts/skills.ts'
 import { createWorldSnapshot, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
 import type { MotionSettings } from '../../src/shell/battleRenderer.ts'
+import { bareBuild } from './bareBuild.ts'
 import { recordLayers } from './recorder.ts'
 
 const host = vi.hoisted(() => ({ layers: null as unknown, shake: { x: 0, y: 0 } }))
@@ -117,7 +118,7 @@ describe('the shaking battle view', () => {
       return reach(host.shake)
     }
     const strikeHero = (nowMs: number) =>
-      renderer.showEvent(hit(), world, { activeSkills: [], buffSkills: [] }, nowMs, 'medium')
+      renderer.showEvent(hit(), world, bareBuild(), nowMs, 'medium')
     return { renderer, render, strikeHero }
   }
 

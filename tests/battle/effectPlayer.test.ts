@@ -9,6 +9,7 @@ import type { BattleLayers, LayerName } from '../../src/battle/layers.ts'
 import { createWorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { DEPTH_SCALE } from '../../src/shell/groundProjection.ts'
 import { createGearArena, type GearLoadout } from '../unit/legendary.harness.ts'
+import { bareBuild } from './bareBuild.ts'
 import { recordLayers, type Drawn } from './recorder.ts'
 
 type Frame = Parameters<EffectPlayer['draw']>[1]
@@ -216,12 +217,12 @@ describe('a long fight', () => {
     }
     const context: EffectContext = {
       world: arena.sim.snapshot,
-      build: {
+      build: bareBuild({
         activeSkills: loadout.actives!.map((skill) =>
           typeof skill === 'string' ? { skillId: skill, level: 1, variantId: null } : skill,
         ),
         buffSkills: loadout.buffs!.map((skillId) => ({ skillId, level: 1 })),
-      },
+      }),
       quality: 'high',
       reducedMotion: false,
       memory: createSkillMemory(),

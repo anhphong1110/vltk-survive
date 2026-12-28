@@ -7,6 +7,7 @@ import { createPhaserBattleRenderer } from '../../src/battle/phaserBattleRendere
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import type { HeroBuild } from '../../src/shell/battleRenderer.ts'
 import { createWorstCaseWorld } from '../unit/render.fixtures.ts'
+import { bareBuild } from '../battle/bareBuild.ts'
 
 const WARM_UP_FRAMES = 120
 const MEASURED_FRAMES = 600
@@ -54,7 +55,7 @@ function createCountingLayers() {
   }
 }
 
-const build: HeroBuild = { activeSkills: [], buffSkills: [{ skillId: 'hoTheLoiCuong', level: 1 }] }
+const build: HeroBuild = bareBuild({ buffSkills: [{ skillId: 'hoTheLoiCuong', level: 1 }] })
 
 const thunder: SimEvent = { type: 'skillStrikeLanded', skillId: 'thienTeTanLoi', x: 0, z: 0, radiusScale: 1 }
 const chainedCrit: SimEvent = {

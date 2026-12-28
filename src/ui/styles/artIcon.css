@@ -43,9 +43,12 @@
 .gear-tile > .art-icon,
 .hud-skill > .art-icon {
   position: absolute;
-  inset: 6%;
   width: auto;
   height: auto;
+}
+
+.gear-tile > .art-icon {
+  inset: 6%;
 }
 
 .hud-skill > .art-icon {

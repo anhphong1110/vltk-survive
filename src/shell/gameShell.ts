@@ -17,7 +17,7 @@ import { HUD_INTERVAL_MS } from "../view-models/hud/hudVm.ts";
 import type { ArtState, BattleRenderer } from "./battleRenderer.ts";
 import { FixedStepClock } from "./fixedStep.ts";
 import { screenAngleOfGround } from "./groundProjection.ts";
-import { heroBuildOf } from "./heroBuild.ts";
+import { createHeroBuildCache } from "./heroBuild.ts";
 import { ResultHold } from "./resultHold.ts";
 import { ResumeGrace } from "./resumeGrace.ts";
 import { WaveSession } from "./waveSession.ts";
@@ -79,6 +79,7 @@ export class GameShell {
   private readonly clock = new FixedStepClock();
   private readonly grace = new ResumeGrace();
   private readonly resultHold = new ResultHold();
+  private readonly buildOf = createHeroBuildCache();
   private readonly input = createIdleInput();
   private readonly frameSnapshot: {
     world: Readonly<WorldSnapshot>;
@@ -280,7 +281,7 @@ export class GameShell {
     this.options.engine.showEvent(
       event,
       this.session.sim.snapshot,
-      heroBuildOf(this.session.run),
+      this.buildOf(this.session.run),
       this.nowMs,
       this.model.settings.graphicsQuality,
     );

@@ -2,23 +2,26 @@ import { moveArrowFocus } from "../components/arrowNav.ts";
 import { ArtIcon } from "../components/ArtIcon.tsx";
 import { ElementMark } from "../components/icons.tsx";
 import { Screen } from "../components/Screen.tsx";
-import { SECT_SPECS, type SectId } from "../../contracts/skills.ts";
+import {
+  SECT_SPECS,
+  TREE_ONLY_SKILLS,
+  type SectId,
+} from "../../contracts/skills.ts";
 import type { SectCardVm } from "../../view-models/app/sectSelectVm.ts";
 import { skillGlyph, skillName } from "../../view-models/shared/labels.ts";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
 
-function SectSkillIcons({ card }: { card: SectCardVm }) {
-  const ids = SECT_SPECS[card.sectId].activeSkills;
+function SectSkillIcons({ sectId }: { sectId: SectId }) {
+  const ids = SECT_SPECS[sectId].activeSkills.filter(
+    (id) => !TREE_ONLY_SKILLS.includes(id),
+  );
   return (
     <div class="sect-icons" aria-hidden="true">
-      {card.skills.map((name) => (
+      {ids.map((id) => (
         <ArtIcon
-          key={name}
-          icon={{
-            group: "skills",
-            id: ids.find((id) => skillName(id) === name) ?? name,
-          }}
-          fallback={skillGlyph(name)}
+          key={id}
+          icon={{ group: "skills", id }}
+          fallback={skillGlyph(skillName(id))}
         />
       ))}
     </div>
@@ -59,7 +62,7 @@ function SectCard({
       <p>{card.style}</p>
       {card.playable ? (
         <>
-          <SectSkillIcons card={card} />
+          <SectSkillIcons sectId={card.sectId} />
           <p class="sect-skills">{card.skills.join(" · ")}</p>
         </>
       ) : (

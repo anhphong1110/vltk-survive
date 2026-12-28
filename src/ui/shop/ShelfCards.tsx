@@ -90,7 +90,11 @@ export function GemCard({
 }) {
   return (
     <li class="shelf-card">
-      <span class="gem-mark">
+      <span
+        class="gem-mark"
+        role="img"
+        aria-label={`Hành ${card.element.name}`}
+      >
         <ArtIcon
           icon={{ group: "gem", id: card.gemId }}
           fallback={<ElementDisc element={card.element} />}

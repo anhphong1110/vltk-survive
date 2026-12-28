@@ -15,6 +15,7 @@ import {
 } from '../../src/contracts/skills.ts'
 import type { HeroBuild } from '../../src/shell/battleRenderer.ts'
 import { BOSS, createGearArena, DUMMY } from '../unit/legendary.harness.ts'
+import { bareBuild } from './bareBuild.ts'
 import { recordLayers, type Drawn } from './recorder.ts'
 
 export interface Foe {
@@ -116,10 +117,10 @@ export function stage(build: HeroBuild, foes: readonly Foe[] = FOES) {
 }
 
 export const activeStage = (skillId: ActiveSkillId, variantId: SkillVariantId | null, foes?: readonly Foe[]) =>
-  stage({ activeSkills: [learned(skillId, variantId)], buffSkills: [] }, foes)
+  stage(bareBuild({ activeSkills: [learned(skillId, variantId)] }), foes)
 
 export const buffStage = (skillId: BuffSkillId, foes?: readonly Foe[]) =>
-  stage({ activeSkills: [], buffSkills: [{ skillId, level: 1 }] }, foes)
+  stage(bareBuild({ buffSkills: [{ skillId, level: 1 }] }), foes)
 
 export const sheetKey = (sheet: SheetName) => `${sheet}.webp`
 

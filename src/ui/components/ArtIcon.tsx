@@ -15,10 +15,10 @@ function IconImage({ url, fallback }: ImageProps) {
       {state !== 'loaded' && fallback}
       {url !== null && state !== 'failed' && (
         <img
-          src={url}
-          alt=""
           loading="lazy"
           decoding="async"
+          src={url}
+          alt=""
           onLoad={() => setState('loaded')}
           onError={() => setState('failed')}
         />

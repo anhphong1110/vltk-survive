@@ -73,7 +73,10 @@ const measureWaveFrames = `(async () => {
 
 const drawWorstCase = `(async () => {
   const { renderer } = globalThis.__voNhan
-  const { createWorstCaseWorld } = await import(new URL('/tests/unit/render.fixtures.ts', location.href).href)
+  const load = (path) => import(new URL(path, location.href).href)
+  const { createWorstCaseWorld } = await load('/tests/unit/render.fixtures.ts')
+  const { LEGENDARY_EFFECTS } = await load('/src/contracts/gear.ts')
+  const { ENTITY_FLAGS } = await load('/src/contracts/snapshot.ts')
   const world = createWorstCaseWorld()
   const render = renderer.render.bind(renderer)
   const showEvent = renderer.showEvent.bind(renderer)
@@ -98,18 +101,37 @@ const drawWorstCase = `(async () => {
   }
   const { enemies, projectiles, telegraphs, fields, pickups } = world
   for (const buffer of [enemies, projectiles, telegraphs, fields, pickups]) spread(buffer)
+  for (let slot = 0; slot < enemies.count; slot++) enemies.flags[slot] |= ENTITY_FLAGS.bleeding
 
-  const build = { activeSkills: [], buffSkills: [{ skillId: 'hoTheLoiCuong', level: 1 }] }
-  const thunder = { type: 'skillStrikeLanded', skillId: 'thienTeTanLoi', x: 0, z: 0, radiusScale: 1 }
-  const chainedCrit = {
-    type: 'enemyDamaged', enemyUid: 1, x: 40, z: 40, amount: 1, element: 'tho', critical: true, skillId: 'lienLoi',
+  const build = {
+    activeSkills: [],
+    buffSkills: [{ skillId: 'hoTheLoiCuong', level: 1 }],
+    gear: { legendaryEffectIds: LEGENDARY_EFFECTS, weaponElement: 'hoa' },
+    manualIds: [],
   }
+  const thunder = { type: 'skillStrikeLanded', skillId: 'thienTeTanLoi', x: 0, z: 0, radiusScale: 1 }
+  const struck = (slot, critical) => ({
+    type: 'enemyDamaged', enemyUid: enemies.uid[slot], x: enemies.x[slot], z: enemies.z[slot],
+    amount: 10 + (world.tick % 90), element: 'tho', critical, skillId: 'lienLoi',
+  })
+  const wounded = { type: 'heroDamaged', amount: 7, absorbedByShield: 0, sourceUid: 1 }
+  const healed = { type: 'heroHealed', amount: 3 }
+  const proc = () => ({
+    type: 'legendaryTriggered', effectId: LEGENDARY_EFFECTS[world.tick % LEGENDARY_EFFECTS.length],
+    x: world.hero.x, z: world.hero.z,
+  })
   const startMs = performance.now()
   const frame = (nowMs) => {
     world.tick++
     world.elapsedSeconds = Math.max(0, nowMs - startMs) / 1000
     world.hero.buffRemainingSeconds[0] = 60
-    for (const event of [thunder, thunder, chainedCrit]) showEvent(event, world, build, nowMs, 'high')
+    world.hero.shield = 40
+    world.hero.previousX = world.hero.x
+    world.hero.x = 120 * Math.sin(world.elapsedSeconds * 2)
+    const hits = [1, 2, 3, 4, 5, 6].map((step) => struck((world.tick * 7 + step * 11) % enemies.count, step === 1))
+    for (const event of [thunder, thunder, proc(), ...hits, wounded, healed]) {
+      showEvent(event, world, build, nowMs, 'high')
+    }
     render({ world, interpolation: 0.5 }, nowMs)
     requestAnimationFrame(frame)
   }

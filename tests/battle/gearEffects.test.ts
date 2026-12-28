@@ -1,63 +1,34 @@
 import { describe, expect, test } from 'vitest'
 import { BOOKS } from '../../src/art/effects/flipbook.ts'
-import { VFX_SHEETS, type SheetName } from '../../src/art/effects/vfxSheets.ts'
+import { VFX_SHEETS } from '../../src/art/effects/vfxSheets.ts'
 import { HIP_ABOVE_FEET } from '../../src/art/figures/hero.ts'
 import type { Clip } from '../../src/battle/effects/clips.ts'
 import { effectsOf } from '../../src/battle/effects/combatEffects.ts'
+import { createEffectPlayer } from '../../src/battle/effects/effectPlayer.ts'
 import type { EffectContext } from '../../src/battle/effects/effectTypes.ts'
-import { createEffectPlayer, type EffectPlayer } from '../../src/battle/effects/effectPlayer.ts'
 import { bleedClips, gearClips } from '../../src/battle/effects/gearEffects.ts'
 import { drawFrostTrail } from '../../src/battle/effects/heroAuras.ts'
 import { isSheetClip } from '../../src/battle/effects/sheetClips.ts'
 import { createSkillMemory } from '../../src/battle/effects/skillMemory.ts'
 import { skillRadiusSu } from '../../src/battle/effects/skillVfxCatalog.ts'
-import { LEGENDARY_EFFECTS, type LegendaryEffectId } from '../../src/contracts/gear.ts'
+import { type LegendaryEffectId } from '../../src/contracts/gear.ts'
 import type { ElementId } from '../../src/contracts/elements.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import { createWorldSnapshot, ENTITY_FLAGS, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { GEAR_SET_SPECS } from '../../src/data/gear/sets.ts'
 import { toStage } from '../../src/shell/groundProjection.ts'
 import { createGearArena, seconds, VOLLEY } from '../unit/legendary.harness.ts'
+import { contextOf, drawAt, EVENT_AT, HERO_AT, legendary, sheetClipOf, type GearEvent } from './gearStage.ts'
 import { clipsOf } from './huyenLoiStage.ts'
 import { recordLayers } from './recorder.ts'
 
-type GearEvent = Parameters<typeof gearClips>[0]
-
-const EVENT_AT = { x: 300, z: 140 }
-
-const legendary = (effectId: LegendaryEffectId, at = EVENT_AT): GearEvent =>
-  ({ type: 'legendaryTriggered', effectId, ...at })
 const setProc = (setId: 'thienLoi' | 'huyenVu', trigger: 'hit' | 'buffCast' | 'shieldBreak'): GearEvent =>
-  ({ type: 'setTriggered', setId, trigger, ...EVENT_AT })
+  ({ type: 'setTriggered', setId, trigger, ...(trigger === 'hit' ? EVENT_AT : HERO_AT) })
 
 const feet = toStage(EVENT_AT.x, EVENT_AT.z)
+const heroFeet = toStage(HERO_AT.x, HERO_AT.z)
 const chest = { x: feet.x, y: feet.y - HIP_ABOVE_FEET }
 const onHip = { x: 0, y: -HIP_ABOVE_FEET }
-
-function contextOf(overrides: Partial<EffectContext> = {}, weaponElement: ElementId | null = 'kim'): EffectContext {
-  const world = createWorldSnapshot()
-  world.hero.x = world.hero.previousX = 200
-  world.hero.z = world.hero.previousZ = 100
-  const memory = createSkillMemory()
-  memory.lastImpactRadius = 80
-  return {
-    world,
-    build: {
-      activeSkills: [],
-      buffSkills: [],
-      gear: { legendaryEffectIds: [...LEGENDARY_EFFECTS], weaponElement },
-    },
-    quality: 'medium',
-    reducedMotion: false,
-    memory,
-    ...overrides,
-  }
-}
-
-const sheetClipOf = (sheet: SheetName, radius: number) => ({
-  sheet,
-  width: expect.closeTo((VFX_SHEETS[sheet].width * radius) / VFX_SHEETS[sheet].radius),
-})
 
 const ringRadius = (setId: 'thienLoi' | 'huyenVu', index: number) => {
   const effect = GEAR_SET_SPECS.find(({ id }) => id === setId)!.bonuses[4][index]!
@@ -71,7 +42,7 @@ const PROCS: [string, GearEvent, object[]][] = [
     { ...sheetClipOf('thunder/echo', 33), at: chest, angle: (35 * Math.PI) / 180, delay: 0.06, life: 0.16 },
   ]],
   ['giapVayDong', legendary('giapVayDong'), [
-    { ...sheetClipOf('thunder/nova', 110), at: feet, layer: 'ground', life: 0.32 },
+    { ...sheetClipOf('thunder/nova', 110), at: heroFeet, layer: 'ground', life: 0.32 },
     { ...sheetClipOf('thunder/shell', 42), at: onHip, follow: true, life: 0.32 },
   ]],
   ['huyetTamY', legendary('huyetTamY'), [
@@ -84,7 +55,7 @@ const PROCS: [string, GearEvent, object[]][] = [
     { ...sheetClipOf('thunder/nova', 80), at: feet, layer: 'ground', delay: 0.08, life: 0.24, alpha: 0.72 },
   ]],
   ['ungCuoiGio', legendary('ungCuoiGio'), [
-    { book: BOOKS.gust, width: 130, height: 90, at: feet, layer: 'ground', life: 0.3 },
+    { book: BOOKS.gust, width: 130, height: 90, at: heroFeet, layer: 'ground', life: 0.3 },
     { ...sheetClipOf('thunder/feather', 16), at: { x: -23, y: -13 }, follow: true, flip: true, life: 2.5 },
     { ...sheetClipOf('thunder/feather', 16), at: { x: 23, y: -13 }, follow: true, flip: false, life: 2.5 },
   ]],
@@ -104,7 +75,7 @@ const PROCS: [string, GearEvent, object[]][] = [
     { ...sheetClipOf('thunder/shell', 48), at: onHip, follow: true, tint: 0x80dcff, life: 0.6 },
   ]],
   ['huyenVu shieldBreak', setProc('huyenVu', 'shieldBreak'), [
-    { ...sheetClipOf('thunder/nova', ringRadius('huyenVu', 1)), at: feet, layer: 'ground', tint: 0x80dcff, life: 0.4 },
+    { ...sheetClipOf('thunder/nova', ringRadius('huyenVu', 1)), at: heroFeet, layer: 'ground', tint: 0x80dcff, life: 0.4 },
   ]],
 ]
 
@@ -124,9 +95,16 @@ describe('the look of each gear proc', () => {
   })
 
   test('gives no two procs the same silhouette', () => {
-    const shapes = PROCS.map(([, event]) => shapeOf(gearClips(event, contextOf())))
+    const bleeding = createWorldSnapshot()
+    bleeding.enemies.count = 1
+    bleeding.enemies.flags[0] = ENTITY_FLAGS.bleeding
+    const looks = PROCS.map(([, event]) => gearClips(event, contextOf()))
+    const doanHonDao = bleedClips(bleeding, new Map(), false)
 
-    expect(new Set(shapes).size).toBe(PROCS.length)
+    const shapes = [...looks, doanHonDao].map(shapeOf)
+
+    expect(doanHonDao).not.toEqual([])
+    expect(new Set(shapes).size).toBe(PROCS.length + 1)
   })
 
   test.each([{ quality: 'low' as const }, { reducedMotion: true }])('keeps one short undelayed layer with %o', (calm) => {
@@ -170,6 +148,7 @@ describe('the blood of Đoạn Hồn Đao', () => {
         activeSkills: [{ skillId: VOLLEY, level: 1, variantId: null }],
         buffSkills: [],
         gear: { legendaryEffectIds: ['doanHonDao'], weaponElement: null },
+        manualIds: [],
       },
       quality: 'medium',
       reducedMotion: false,
@@ -265,8 +244,8 @@ describe('the weapon branch of Âm Dương Bội', () => {
     expect(frost!.life).toBeCloseTo(life)
   })
 
-  test('sets the victim alight for a fire weapon', () => {
-    expect(branch('hoa')).toMatchObject([{ ...sheetClipOf('fire/burning', 15), at: feet, life: 2, alpha: 0.85 }])
+  test('leaves the fire branch to the burning foe itself', () => {
+    expect(branch('hoa')).toEqual([])
   })
 
   test.each([[false, 0.3], [true, 0.09]])('cracks earth on the victim chest (boss %s) for %s s', (boss, life) => {
@@ -274,81 +253,6 @@ describe('the weapon branch of Âm Dương Bội', () => {
 
     expect(stone).toMatchObject({ book: BOOKS.burst, width: 54, at: chest })
     expect(stone!.life).toBeCloseTo(life)
-  })
-})
-
-function drawAt(player: EffectPlayer, context: EffectContext, nowMs: number) {
-  const record = recordLayers()
-  player.draw(record.layers, {
-    nowMs,
-    alpha: 1,
-    world: context.world,
-    warnings: [],
-    lean: false,
-    reducedMotion: false,
-    reduceFlash: false,
-  })
-  return record.drawn('air')
-}
-
-describe('the blood shield shell', () => {
-  const shielded = () => {
-    const context = contextOf()
-    const world = context.world as WorldSnapshot
-    world.hero.shield = 40
-    const player = createEffectPlayer()
-    const trigger = (nowMs: number) => player.add(effectsOf(legendary('huyetTamY'), context), nowMs)
-    trigger(0)
-    return { context, world, player, trigger }
-  }
-
-  test('stays on the hero while the shield holds and leaves with it', () => {
-    const { context, world, player } = shielded()
-
-    expect(drawAt(player, context, 3000)).not.toEqual([])
-    world.hero.shield = 0
-    expect(drawAt(player, context, 3010)).toEqual([])
-    expect(player.size).toBe(0)
-  })
-
-  test('never stacks when the shield is announced again', () => {
-    const { player, trigger } = shielded()
-    trigger(4000)
-
-    expect(player.size).toBe(1)
-  })
-
-  test('is drawn for as long as the core holds the shield, announced only once', () => {
-    const arena = createGearArena({ legendaries: ['huyetTamY'], actives: [VOLLEY], lifeSteal: 20 })
-    const world = arena.sim.snapshot
-    const foe = arena.spawn(world.hero.x + 80, world.hero.z)
-    const context = { ...contextOf(), world }
-    const player = createEffectPlayer()
-    const frames: { up: boolean; drawn: boolean }[] = []
-    let announced = 0
-    for (let tick = 0; tick < seconds(30); tick++) {
-      if (tick === seconds(20)) arena.rt.enemies.buffer.x[foe.slot] = 2000
-      const nowMs = (tick * 1000) / 60
-      for (const { event } of arena.run(1)) {
-        if (event.type !== 'legendaryTriggered') continue
-        announced++
-        player.add(effectsOf(event, context), nowMs)
-      }
-      frames.push({ up: world.hero.shield > 0, drawn: drawAt(player, context, nowMs).length > 0 })
-    }
-
-    expect(announced).toBe(1)
-    expect(frames.filter(({ up }) => up).length).toBeGreaterThan(seconds(18))
-    expect(frames.at(-1)!.up).toBe(false)
-    expect(frames.map(({ drawn }) => drawn)).toEqual(frames.map(({ up }) => up))
-  })
-
-  test('is not pushed out by a crowd of other effects', () => {
-    const { context, player } = shielded()
-    for (let count = 0; count < 200; count++) player.add(effectsOf(legendary('muLongHac'), context), 10)
-
-    expect(player.size).toBeLessThanOrEqual(140)
-    expect(drawAt(player, context, 1000)).not.toEqual([])
   })
 })
 
@@ -406,7 +310,7 @@ describe('the blast of Vô Ảnh Quan', () => {
     arena.spawn(hero.x + 80, hero.z)
     const context: EffectContext = {
       world: arena.sim.snapshot,
-      build: { activeSkills: [{ skillId: 'thienTeTanLoi', level: 1, variantId: null }], buffSkills: [] },
+      build: { ...contextOf().build, activeSkills: [{ skillId: 'thienTeTanLoi', level: 1, variantId: null }] },
       quality: 'medium',
       reducedMotion: false,
       memory: createSkillMemory(),

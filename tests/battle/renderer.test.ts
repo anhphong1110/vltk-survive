@@ -6,6 +6,7 @@ import { createPhaserBattleRenderer } from '../../src/battle/phaserBattleRendere
 import { affixBit } from '../../src/contracts/enemies.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import { createWorldSnapshot, ENTITY_FLAGS, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
+import { bareBuild } from './bareBuild.ts'
 import { recordLayers, type Drawn } from './recorder.ts'
 
 const host = vi.hoisted(() => ({
@@ -96,7 +97,7 @@ describe('battle renderer', () => {
     expect(tetherEnds(render(renderer, elitesAt(0, 50, 100)))).toEqual([[0, 50]])
   })
 
-  const build = { activeSkills: [], buffSkills: [{ skillId: 'hoTheLoiCuong', level: 1 }] } as const
+  const build = bareBuild({ buffSkills: [{ skillId: 'hoTheLoiCuong', level: 1 }] })
 
   const show = (renderer: ReturnType<typeof createRenderer>, world: WorldSnapshot, event: SimEvent, nowMs = 0) =>
     renderer.showEvent(event, world, build, nowMs, 'medium')
@@ -306,7 +307,7 @@ describe('battle renderer frame budget', () => {
     }
     const runsLean = () => {
       const strike: SimEvent = { type: 'skillStrikeLanded', skillId: 'thienTeTanLoi', x: 0, z: 0, radiusScale: 1 }
-      renderer.showEvent(strike, world, { activeSkills: [], buffSkills: [] }, nowMs, 'medium')
+      renderer.showEvent(strike, world, bareBuild(), nowMs, 'medium')
       const drawn = render(renderer, world, nowMs + 150)
       return !drawn('air').some((item) => item.kind === 'sprite' && item.key === BOOKS.burst.key)
     }

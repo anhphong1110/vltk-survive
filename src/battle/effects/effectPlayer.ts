@@ -22,6 +22,7 @@ export interface EffectPlayer {
       world: Readonly<WorldSnapshot>
       warnings: readonly Bounds[]
       lean: boolean
+      lowGraphics?: boolean
       reducedMotion: boolean
       reduceFlash: boolean
     },
@@ -71,6 +72,11 @@ function calmed(effect: BattleEffect): BattleEffect | null {
 
 const lifeMsOf = (effect: BattleEffect) =>
   effect.kind === 'cue' ? effect.lifeMs : ((effect.clip.delay ?? 0) + effect.clip.life) * 1000
+
+const isHeld = (effect: BattleEffect) => effect.kind === 'clip' && effect.clip.holds !== undefined
+
+const settles = (effect: BattleEffect, { reducedMotion, lowGraphics }: Frame) =>
+  reducedMotion || (lowGraphics === true && isHeld(effect))
 
 const released = (effect: BattleEffect, { world }: Frame) =>
   effect.kind === 'clip' && effect.clip.holds?.(world) === false
@@ -128,7 +134,7 @@ export function createEffectPlayer(): EffectPlayer {
     },
     draw(layers, frame) {
       playing = playing.flatMap((item) => {
-        const effect = frame.reducedMotion ? calmed(item.effect) : item.effect
+        const effect = settles(item.effect, frame) ? calmed(item.effect) : item.effect
         if (!effect || (frame.lean && isExtra(item)) || released(effect, frame)) return []
         const elapsedMs = frame.nowMs - item.startMs
         if (elapsedMs >= lifeMsOf(effect)) return []

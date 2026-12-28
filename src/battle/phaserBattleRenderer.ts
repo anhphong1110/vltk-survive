@@ -17,7 +17,7 @@ import { createTelegraphPainter } from './draw/telegraphs.ts'
 import { effectsOf } from './effects/combatEffects.ts'
 import { createEffectPlayer } from './effects/effectPlayer.ts'
 import { asEffects } from './effects/effectTypes.ts'
-import { bleedClips } from './effects/gearEffects.ts'
+import { bleedClips, burnClips } from './effects/gearEffects.ts'
 import { drawFrostTrail, drawHeroAuras } from './effects/heroAuras.ts'
 import { drawSkillEntities } from './effects/skillEntities.ts'
 import { createSkillMemory } from './effects/skillMemory.ts'
@@ -26,7 +26,12 @@ import { StageCamera } from './geometry/stageCamera.ts'
 import type { BattleLayers } from './layers.ts'
 import { createPhaserHost, type PhaserHost } from './phaser/host.ts'
 
-const NO_BUILD: HeroBuild = { activeSkills: [], buffSkills: [] }
+const NO_BUILD: HeroBuild = {
+  activeSkills: [],
+  buffSkills: [],
+  gear: { legendaryEffectIds: [], weaponElement: null },
+  manualIds: [],
+}
 
 export function createPhaserBattleRenderer(
   canvas: HTMLCanvasElement,
@@ -91,8 +96,11 @@ export function createPhaserBattleRenderer(
     const fall = heroFall(world.hero, nowMs, reducedMotion)
     drawFigures(layers, world, heroAnimator.update(world.hero, battleMs), alpha, battleMs, fall)
     drawProjectiles(layers, world, alpha, battleMs, drawn)
-    const effectFrame = { alpha, warnings, lean, reducedMotion, reduceFlash }
-    effects.add(asEffects(bleedClips(world, memory.bleeding, reducedMotion || lowQuality)), nowMs)
+    const effectFrame = { alpha, warnings, lean, lowGraphics: lowQuality, reducedMotion, reduceFlash }
+    effects.add(asEffects([
+      ...bleedClips(world, memory.bleeding, reducedMotion || lowQuality),
+      ...burnClips(world, build, memory.burning, reducedMotion || lean),
+    ]), nowMs)
     if (fall === 0) {
       drawFrostTrail(layers, world, build, memory.trail, { ...effectFrame, nowMs: battleMs })
       drawHeroAuras(layers, world, build.buffSkills, { ...effectFrame, nowMs: battleMs })

@@ -16,6 +16,7 @@ import {
   stage,
   type Frame,
 } from './huyenLoiStage.ts'
+import { bareBuild } from './bareBuild.ts'
 import { recordLayers } from './recorder.ts'
 
 const playedBy = (frames: readonly Frame[], key: string) =>
@@ -30,7 +31,7 @@ describe('fields drawn from the snapshot', () => {
   test('keeps the path a field was cast on until the field ends', () => {
     const scene = activeStage('tranPhu', 'tranPhu-b')
     scene.runUntil(fieldIsUp(scene))
-    scene.context.build = { activeSkills: [learned('tranPhu', 'tranPhu-a')], buffSkills: [] }
+    scene.context.build = bareBuild({ activeSkills: [learned('tranPhu', 'tranPhu-a')] })
 
     const frames = scene.runUntil(fieldIsGone(scene))
 
@@ -62,7 +63,7 @@ describe('fields drawn from the snapshot', () => {
     Object.assign(scene.arena.rt.stats, { attackSpeedMultiplier: 2 })
     const birth = scene.runUntil(fieldIsUp(scene))
     const [oldUid, oldX, oldZ] = [fields.uid[0]!, fields.x[0]!, fields.z[0]!]
-    scene.context.build = { activeSkills: [learned('thienLoiVong', recast)], buffSkills: [] }
+    scene.context.build = bareBuild({ activeSkills: [learned('thienLoiVong', recast)] })
     scene.arena.rt.skillBar.active[0]!.variantId = recast
     hero.x = hero.previousX = hero.x - 250
 
@@ -210,7 +211,7 @@ describe('the sword array', () => {
   test('waits out the swords that Kiếm Luân Kinh keeps longer', () => {
     const manualled = () => {
       const scene = stage(
-        { activeSkills: [learned('loiKiemTran', 'loiKiemTran-b')], buffSkills: [], manualIds: ['manual:kiemLuanKinh'] },
+        bareBuild({ activeSkills: [learned('loiKiemTran', 'loiKiemTran-b')], manualIds: ['manual:kiemLuanKinh'] }),
         [{ dx: 90, dz: 0 }],
       )
       scene.runUntil(() => scene.arena.sim.snapshot.projectiles.count > 0)

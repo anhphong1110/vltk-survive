@@ -14,6 +14,7 @@ import { createWorldSnapshot, type WorldSnapshot } from '../../src/contracts/sna
 import { ALL_SKILL_SPECS } from '../../src/data/skills/catalog.ts'
 import { toStage } from '../../src/shell/groundProjection.ts'
 import { seconds } from '../unit/legendary.harness.ts'
+import { bareBuild } from './bareBuild.ts'
 import { activeStage, clipsOf, FOES, learned, sheetKey, silhouette, type Foe, type Frame } from './huyenLoiStage.ts'
 import { recordLayers } from './recorder.ts'
 
@@ -298,7 +299,7 @@ function groundReach({ matrix }: Clip & { matrix?: { spin: number; scaleX: numbe
 
 const context = (overrides: Partial<EffectContext> = {}): EffectContext => ({
   world: createWorldSnapshot(),
-  build: { activeSkills: [], buffSkills: [] },
+  build: bareBuild(),
   quality: 'medium',
   reducedMotion: false,
   memory: createSkillMemory(),
@@ -405,7 +406,7 @@ describe('cues that must not repeat or run ahead', () => {
   })
 
   const netOf = (variantId: SkillVariantId) => {
-    const shared = context({ build: { activeSkills: [learned('thienLoiVong', variantId)], buffSkills: [] } })
+    const shared = context({ build: bareBuild({ activeSkills: [learned('thienLoiVong', variantId)] }) })
     const sighting = { skillId: 'thienLoiVong', variant: variantId, x: 0, z: 0, radius: 120, remainingRatio: 1 } as const
     shared.memory.fields.set(1, sighting)
     return shared

@@ -9,6 +9,7 @@ import { SKILL_VARIANT_LEVEL } from '../../src/contracts/skills.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import { DEPTH_SCALE } from '../../src/shell/groundProjection.ts'
 import { createGearArena, seconds, type GearLoadout } from '../unit/legendary.harness.ts'
+import { bareBuild } from './bareBuild.ts'
 
 const TARGET_OFFSET_SU = 80
 
@@ -36,7 +37,7 @@ const activeCasts = (events: readonly { readonly event: SimEvent }[]) =>
 function areaCues(arena: ReturnType<typeof arenaFor>, skill: LearnedActiveSkill, events: readonly SimEvent[]) {
   const context: EffectContext = {
     world: arena.sim.snapshot,
-    build: { activeSkills: [skill], buffSkills: [] },
+    build: bareBuild({ activeSkills: [skill] }),
     quality: 'medium',
     reducedMotion: false,
     memory: createSkillMemory(),

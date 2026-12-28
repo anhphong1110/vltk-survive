@@ -11,10 +11,11 @@ import type { BuffSkillId, SkillId, SkillPhase } from '../../src/contracts/skill
 import { createWorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { ALL_SKILL_SPECS } from '../../src/data/skills/catalog.ts'
 import { toStage } from '../../src/shell/groundProjection.ts'
+import { bareBuild } from './bareBuild.ts'
 
 const context = (overrides: Partial<EffectContext> = {}): EffectContext => ({
   world: createWorldSnapshot(),
-  build: { activeSkills: [], buffSkills: [] },
+  build: bareBuild(),
   quality: 'medium',
   reducedMotion: false,
   memory: createSkillMemory(),

@@ -7,11 +7,11 @@ import type { SettingsSave } from '../contracts/storage.ts'
 import type { PerfMonitor } from './perfMonitor.ts'
 
 export type HeroBuild = Pick<HeroState, 'activeSkills' | 'buffSkills'> & {
-  readonly gear?: {
+  readonly gear: {
     readonly legendaryEffectIds: readonly LegendaryEffectId[]
     readonly weaponElement: ElementId | null
   }
-  readonly manualIds?: readonly ManualId[]
+  readonly manualIds: readonly ManualId[]
 }
 
 export type MotionSettings = Pick<SettingsSave, 'graphicsQuality' | 'reducedMotion' | 'reduceFlash' | 'screenShake'>

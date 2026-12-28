@@ -141,7 +141,7 @@ function lifted({ x, z }: GroundPoint): Point {
 function ranFullCourse({ variant, born }: BladeSighting, { world, build }: EntityFrame): boolean {
   const delivery = skillDelivery('loiKiemTran', variant)
   if (delivery?.kind !== 'orbit') return false
-  const seconds = delivery.durationSeconds * skillDurationScale('loiKiemTran', variant, build.manualIds ?? [])
+  const seconds = delivery.durationSeconds * skillDurationScale('loiKiemTran', variant, build.manualIds)
   return (world.tick - born) * FIXED_DT_SECONDS >= seconds - delivery.tickSeconds / 2
 }
 

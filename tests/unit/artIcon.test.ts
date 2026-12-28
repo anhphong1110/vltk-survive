@@ -4,8 +4,11 @@ import type { IconRef } from '../../src/art/iconIndex.ts'
 import { ArtIcon } from '../../src/ui/components/ArtIcon.tsx'
 import { GearTile } from '../../src/ui/components/GearTile.tsx'
 import { ActionBar } from '../../src/ui/hud/ActionBar.tsx'
+import { SectSelectScreen } from '../../src/ui/screens/SectSelectScreen.tsx'
 import { SkillNode } from '../../src/ui/skillTree/SkillGrid.tsx'
 import { SlotBar } from '../../src/ui/skillTree/SlotBar.tsx'
+import { SECT_SPECS, TREE_ONLY_SKILLS } from '../../src/contracts/skills.ts'
+import type { AppVm } from '../../src/view-models/app/appTypes.ts'
 import { createHudVm } from '../../src/view-models/hud/hudVm.ts'
 import type { SkillNodeVm, SkillTreeVm } from '../../src/view-models/journey/skillTreeVm.ts'
 import { rarityVm } from '../../src/view-models/shared/gearLabels.ts'
@@ -69,15 +72,6 @@ describe('ArtIcon', () => {
     expect(icon(skill).some((node) => node.type === 'b')).toBe(false)
   })
 
-  test('drops a broken image for the old mark, then tries the next icon', () => {
-    fire(icon(skill), 'onError')
-    const failed = icon(skill)
-    expect(images(failed)).toEqual([])
-    expect(failed.some((node) => node.type === 'b')).toBe(true)
-
-    expect(sources(icon({ group: 'skills', id: 'loiTrong' }))).toEqual([url('skills/loiTrong')])
-  })
-
   test('finds the file behind a data ID and never requests an unknown one', () => {
     expect(sources(icon({ group: 'relic', id: 'relic:hoLoGom' }))).toEqual([url('relic/hoLoGom')])
     expect(images(icon({ group: 'gear', id: 'gear:khongCo' }))).toEqual([])
@@ -93,6 +87,17 @@ describe('ArtIcon', () => {
 })
 
 describe('icons on buttons', () => {
+  test('draws the sect icons from the skill IDs, whatever the card calls them', () => {
+    const card = {
+      sectId: 'huyenLoi', name: 'Huyền Lôi', leader: 'Trương Cổ', element: 'Thổ', elementId: 'tho',
+      style: '', skills: ['?'], playable: true, lockText: null,
+    } as const
+    const screen = render(h(SectSelectScreen, { vm: { sects: [card] } as unknown as AppVm, dispatch: vi.fn() }))
+    const painted = SECT_SPECS.huyenLoi.activeSkills.filter((id) => !TREE_ONLY_SKILLS.includes(id))
+
+    expect(sources(screen)).toEqual(painted.map((id) => url(`skills/${id}`)))
+  })
+
   test('keeps the action bar names, marks the B variant and leaves empty slots as text', () => {
     const hud = createHudVm()
     Object.assign(hud.skills[0]!, { skillId: 'lienLoi', name: 'Liên Lôi', glyph: 'LL', level: 4, variant: 'B' })

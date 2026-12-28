@@ -7,6 +7,7 @@ import { ENTITY_FLAGS, type WorldSnapshot } from '../../contracts/snapshot.ts'
 import { LEGENDARY_SPECS_BY_ID } from '../../data/gear/legendaries.ts'
 import { GEAR_SET_SPECS } from '../../data/gear/sets.ts'
 import { toStage, type GroundPoint } from '../../shell/groundProjection.ts'
+import type { HeroBuild } from '../../shell/battleRenderer.ts'
 import { BOSS_CROWD_CONTROL_MULTIPLIER } from '../../sim/skills/hits.ts'
 import { sized, type Clip } from './clips.ts'
 import { CALM_LIFE_MS, isCalm, type EffectContext } from './effectTypes.ts'
@@ -26,8 +27,6 @@ const FEATHER_PHASE_MS = (4 * 1000) / VFX_SHEETS['thunder/feather'].fps
 
 const atChest = (point: GroundPoint, look: Look): Clip => sheetClip({ ...look, at: chestAt(point) })
 
-const atFeet = ({ x, z }: GroundPoint, look: Look): Clip => sheetClip({ ...look, at: toStage(x, z) })
-
 const onGround = ({ x, z }: GroundPoint, look: Look): Clip => sheetClip({ ...look, at: toStage(x, z), ground: true })
 
 const onHero = (look: Look, at = onHip): Clip => sheetClip({ ...look, at, follow: 'hero' })
@@ -38,7 +37,7 @@ function bloodShield(): Clip {
   return {
     ...onHero({ sheet: 'thunder/shell', radius: 39, lifeMs: Infinity, tint: BLOOD_TINT, alpha: 0.8 }),
     channel: 'bloodShield',
-    holds: ({ hero }) => hero.shield > 0,
+    holds: ({ hero }) => hero.hp > 0 && hero.shield > 0,
   }
 }
 
@@ -66,15 +65,13 @@ function bossAt({ x, z }: GroundPoint, { enemies }: Readonly<WorldSnapshot>): bo
 
 function weaponBranch(point: GroundPoint, { world, build }: EffectContext): Clip[] {
   const control = bossAt(point, world) ? BOSS_CROWD_CONTROL_MULTIPLIER : 1
-  switch (build.gear?.weaponElement) {
+  switch (build.gear.weaponElement) {
     case 'kim':
       return [atChest(point, { sheet: 'thunder/echo', radius: 27, angle: 0, lifeMs: 160 })]
     case 'moc':
       return [onHero({ sheet: 'thunder/twinFish', radius: 22, lifeMs: 240 })]
     case 'thuy':
       return [onGround(point, { sheet: 'thunder/frost', radius: 27, lifeMs: 1500 * control })]
-    case 'hoa':
-      return [atFeet(point, { sheet: 'fire/burning', radius: 15, lifeMs: 2000, alpha: 0.85 })]
     case 'tho':
       return [{ ...sized(BOOKS.burst, 54), at: chestAt(point), life: 0.3 * control }]
     default:
@@ -135,6 +132,43 @@ const calmed = (clip: Clip): Clip =>
 export function gearClips(event: GearEvent, context: EffectContext): Clip[] {
   const clips = event.type === 'setTriggered' ? setClips(event) : LEGENDARY_LOOKS[event.effectId](event, context)
   return isCalm(context) ? clips.slice(0, 1).map(calmed) : clips
+}
+
+function burns({ enemies }: Readonly<WorldSnapshot>, uid: number): boolean {
+  const slot = enemies.uid.subarray(0, enemies.count).indexOf(uid)
+  return slot >= 0 && (enemies.flags[slot]! & ENTITY_FLAGS.burning) !== 0
+}
+
+function flame(uid: number, { x, z }: GroundPoint): Clip {
+  const clip = sheetClip({
+    sheet: 'fire/burning', at: { x: 0, y: 0 }, follow: uid, fallback: toStage(x, z),
+    radius: 15, lifeMs: Infinity, alpha: 0.85,
+  })
+  return accent({ ...clip, holds: (world) => burns(world, uid) })
+}
+
+export function burnClips(
+  world: Readonly<WorldSnapshot>,
+  { gear }: HeroBuild,
+  lit: Set<number>,
+  calm: boolean,
+): Clip[] {
+  if (calm || gear.weaponElement !== 'hoa' || !gear.legendaryEffectIds.includes('amDuongBoi')) {
+    lit.clear()
+    return []
+  }
+  for (const uid of lit) {
+    if (!burns(world, uid)) lit.delete(uid)
+  }
+  const { enemies } = world
+  const clips: Clip[] = []
+  for (let slot = 0; slot < enemies.count; slot++) {
+    const uid = enemies.uid[slot]!
+    if ((enemies.flags[slot]! & ENTITY_FLAGS.burning) === 0 || lit.has(uid)) continue
+    lit.add(uid)
+    clips.push(flame(uid, { x: enemies.x[slot]!, z: enemies.z[slot]! }))
+  }
+  return clips
 }
 
 function blood(uid: number, { x, z }: GroundPoint, radius: number): Clip {
