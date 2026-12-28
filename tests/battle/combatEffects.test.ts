@@ -4,7 +4,6 @@ import { HIP_ABOVE_FEET } from '../../src/art/figures/hero.ts'
 import type { Clip } from '../../src/battle/effects/clips.ts'
 import { effectsOf } from '../../src/battle/effects/combatEffects.ts'
 import type { BattleEffect, CueLook, EffectContext } from '../../src/battle/effects/effectTypes.ts'
-import { skillRadiusSu } from '../../src/battle/effects/skillVfxCatalog.ts'
 import { DAMAGE_SOURCES } from '../../src/contracts/run.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import type { BuffSkillId, SkillId, SkillPhase } from '../../src/contracts/skills.ts'
@@ -60,11 +59,29 @@ const clips = (effects: readonly BattleEffect[]): Clip[] =>
 
 const booksOf = (effects: readonly BattleEffect[]) => clips(effects).map(({ book }) => book)
 
-describe('skill effects', () => {
-  test.each(ALL_SKILL_SPECS.map((spec) => [spec.id, spec.kind] as const))('shows %s when it goes off', (skillId, kind) => {
-    const effects = effectsOf(kind === 'buff' ? buff(skillId) : cast(skillId), context())
+const WITHOUT_RADIUS: readonly SkillId[] = ['lienLoi', 'danLoiQuyNguyen', 'nhienHuyetCong']
 
-    if (skillRadiusSu(skillId, null) !== undefined) expect(effects).not.toEqual([])
+describe('skill effects', () => {
+  test.each(ALL_SKILL_SPECS.filter(({ id }) => !WITHOUT_RADIUS.includes(id)).map((spec) => [spec.id, spec.kind] as const))(
+    'shows %s when it goes off',
+    (skillId, kind) => {
+      expect(effectsOf(kind === 'buff' ? buff(skillId) : cast(skillId), context())).not.toEqual([])
+    },
+  )
+
+  test('leaves Liên Lôi to the lightning of each hit', () => {
+    expect(effectsOf(cast('lienLoi'), context())).toEqual([])
+  })
+
+  test('shows Dẫn Lôi Quy Nguyên on the hero only, having no area to mark', () => {
+    const effects = effectsOf(buff('danLoiQuyNguyen'), context())
+
+    expect(booksOf(effects)).toEqual([BOOKS.orb, BOOKS.cast])
+    expect(cues(effects)).toEqual([])
+  })
+
+  test('shows nothing yet for Nhiên Huyết Công, which has no area and no art', () => {
+    expect(effectsOf(buff('nhienHuyetCong'), context())).toEqual([])
   })
 
   test('stays silent until the active phase', () => {

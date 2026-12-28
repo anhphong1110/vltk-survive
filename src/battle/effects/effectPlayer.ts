@@ -1,11 +1,11 @@
 import type { WorldSnapshot } from '../../contracts/snapshot.ts'
 import { toStage } from '../../shell/groundProjection.ts'
+import { interpolate } from '../draw/interpolate.ts'
 import type { Bounds } from '../geometry/telegraphShape.ts'
 import type { BattleLayers } from '../layers.ts'
 import { paintBattleClip, type Clip } from './clips.ts'
 import { drawCue } from './cueLooks.ts'
 import { CALM_LIFE_MS, type BattleEffect } from './effectTypes.ts'
-
 const MAX_EFFECTS = 140
 
 export interface EffectPlayer {
@@ -15,6 +15,7 @@ export interface EffectPlayer {
     layers: BattleLayers,
     frame: {
       nowMs: number
+      alpha: number
       world: Readonly<WorldSnapshot>
       warnings: readonly Bounds[]
       lean: boolean
@@ -47,27 +48,32 @@ function calmed(effect: BattleEffect): BattleEffect | null {
 const lifeMsOf = (effect: BattleEffect) =>
   effect.kind === 'cue' ? effect.lifeMs : ((effect.clip.delay ?? 0) + effect.clip.life) * 1000
 
-function followedCenter({ area, followUid }: Extract<BattleEffect, { kind: 'cue' }>, { enemies }: Frame['world']) {
+function followedCenter({ area, followUid }: Extract<BattleEffect, { kind: 'cue' }>, { world, alpha }: Frame) {
   if (followUid === undefined) return area
+  const { enemies } = world
   const index = enemies.uid.subarray(0, enemies.count).indexOf(followUid)
-  return index < 0 ? area : { x: enemies.x[index]!, z: enemies.z[index]! }
+  if (index < 0) return area
+  return {
+    x: interpolate(enemies.previousX[index]!, enemies.x[index]!, alpha),
+    z: interpolate(enemies.previousZ[index]!, enemies.z[index]!, alpha),
+  }
 }
 
-function onStage(clip: Clip, { hero }: Frame['world']): Clip {
+function onStage(clip: Clip, { world: { hero }, alpha }: Frame): Clip {
   if (!clip.follow) return clip
-  const feet = toStage(hero.x, hero.z)
+  const feet = toStage(interpolate(hero.previousX, hero.x, alpha), interpolate(hero.previousZ, hero.z, alpha))
   return { ...clip, at: { x: feet.x + clip.at.x, y: feet.y + clip.at.y } }
 }
 
 function paint(layers: BattleLayers, effect: BattleEffect, elapsedMs: number, frame: Frame): void {
-  const { world, warnings, lean, reducedMotion } = frame
+  const { warnings, lean, reducedMotion } = frame
   if (effect.kind === 'cue') {
-    const center = followedCenter(effect, world)
+    const center = followedCenter(effect, frame)
     drawCue(layers.groundEffects, effect, elapsedMs / effect.lifeMs, center, lean || reducedMotion, reducedMotion)
     return
   }
   const age = elapsedMs / 1000 - (effect.clip.delay ?? 0)
-  paintBattleClip(layers, onStage(effect.clip, world), age, warnings, reducedMotion)
+  paintBattleClip(layers, onStage(effect.clip, frame), age, warnings, reducedMotion)
 }
 
 export function createEffectPlayer(): EffectPlayer {

@@ -11,50 +11,37 @@ import type { SkillVfxAnchor, SkillVfxSpec } from "./vfxTypes.ts";
 export const SHIELD_BREAK_PULSE_SU = 110;
 export const M30_SWAP_CUE_MS = 1600;
 
-type SkillVfxStyle = Pick<
-  SkillVfxSpec,
-  "kind" | "layers" | "lifetimeMs" | "reducedMotionMode"
->;
+type SkillVfxStyle = Pick<SkillVfxSpec, "kind" | "lifetimeMs">;
 
 const SKILL_VFX_STYLES: Readonly<Record<SkillId, SkillVfxStyle>> = {
-  lienLoi: style("projectile", 2, 160),
-  loiTrong: style("aoe", 2, 320),
-  tranPhu: style("ground", 2, 340),
-  thienTeTanLoi: style("aoe", 2, 240),
-  loiKiemTran: style("projectile", 2, 200),
-  lietDiaChan: style("aoe", 2, 300),
-  hoTheLoiCuong: style("buff", 2, 340),
-  danLoiQuyNguyen: style("buff", 2, 300),
-  hoaTienLienChau: style("projectile", 2, 200),
-  phiDaoHoiToan: style("projectile", 2, 260),
-  viemBocTram: style("aoe", 2, 240),
-  hoaVuManThien: style("ground", 3, 380),
-  xichViemXung: style("aoe", 3, 300),
-  phuongHoangNietBan: style("aoe", 3, 380),
-  phanThanQuyet: style("buff", 2, 360),
-  nhienHuyetCong: style("buff", 2, 320),
-  loiTruongTran: style("aoe", 2, 260),
-  thienLoiVong: style("ground", 2, 340),
-  nguLoiOanhDinh: style("aoe", 2, 240),
-  banThachLoiGiap: style("buff", 2, 320),
-  hoaLienTram: style("aoe", 2, 240),
-  chuTuocAn: style("aoe", 2, 320),
-  cuuDuongLienHoa: style("projectile", 2, 260),
-  duongViemHoTam: style("buff", 2, 360),
+  lienLoi: style("projectile", 160),
+  loiTrong: style("aoe", 320),
+  tranPhu: style("ground", 340),
+  thienTeTanLoi: style("aoe", 240),
+  loiKiemTran: style("projectile", 200),
+  lietDiaChan: style("aoe", 300),
+  hoTheLoiCuong: style("buff", 340),
+  danLoiQuyNguyen: style("buff", 300),
+  hoaTienLienChau: style("projectile", 200),
+  phiDaoHoiToan: style("projectile", 260),
+  viemBocTram: style("aoe", 240),
+  hoaVuManThien: style("ground", 380),
+  xichViemXung: style("aoe", 300),
+  phuongHoangNietBan: style("aoe", 380),
+  phanThanQuyet: style("buff", 360),
+  nhienHuyetCong: style("buff", 320),
+  loiTruongTran: style("aoe", 260),
+  thienLoiVong: style("ground", 340),
+  nguLoiOanhDinh: style("aoe", 240),
+  banThachLoiGiap: style("buff", 320),
+  hoaLienTram: style("aoe", 240),
+  chuTuocAn: style("aoe", 320),
+  cuuDuongLienHoa: style("projectile", 260),
+  duongViemHoTam: style("buff", 360),
 };
 
-function style(
-  kind: SkillVfxSpec["kind"],
-  layers: SkillVfxSpec["layers"],
-  lifetimeMs: number,
-): SkillVfxStyle {
-  const moving = kind === "projectile" || kind === "buff";
-  return {
-    kind,
-    layers,
-    lifetimeMs,
-    reducedMotionMode: moving ? "fadeOnly" : "staticRing",
-  };
+function style(kind: SkillVfxSpec["kind"], lifetimeMs: number): SkillVfxStyle {
+  return { kind, lifetimeMs };
 }
 
 function hitboxRadiusSu(

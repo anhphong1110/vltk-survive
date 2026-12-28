@@ -1,6 +1,7 @@
 import type { WorldSnapshot } from '../contracts/snapshot.ts'
 import type { BattleRenderer, HeroBuild } from '../shell/battleRenderer.ts'
 import { PerfMonitor } from '../shell/perfMonitor.ts'
+import { createBattleFrameBudget } from './battleFrameBudget.ts'
 import { drawFields } from './draw/fields.ts'
 import { drawFigures } from './draw/figures.ts'
 import { drawGround } from './draw/ground.ts'
@@ -14,7 +15,6 @@ import { drawTelegraphs } from './draw/telegraphs.ts'
 import { effectsOf } from './effects/combatEffects.ts'
 import { createEffectPlayer } from './effects/effectPlayer.ts'
 import { drawHeroAuras } from './effects/heroAuras.ts'
-import { createFrameBudget } from './frameBudget.ts'
 import { StageCamera } from './geometry/stageCamera.ts'
 import type { BattleLayers } from './layers.ts'
 import { createPhaserHost, type PhaserHost } from './phaser/host.ts'
@@ -27,7 +27,7 @@ export function createPhaserBattleRenderer(
   const host = createPhaserHost(canvas, camera, onArtError)
   const perf = new PerfMonitor()
   const heroAnimator = createHeroAnimator()
-  const budget = createFrameBudget()
+  const budget = createBattleFrameBudget()
   let battle: Readonly<WorldSnapshot> | null = null
   let lienKetPairs = new LienKetPairs()
   let effects = createEffectPlayer()
@@ -35,7 +35,6 @@ export function createPhaserBattleRenderer(
   let buffSkills: HeroBuild['buffSkills'] = []
   let lowQuality = false
   let reducedMotion = false
-  let lastFrameMs: number | null = null
 
   const enterBattle = (world: Readonly<WorldSnapshot>) => {
     if (world === battle) return
@@ -43,10 +42,10 @@ export function createPhaserBattleRenderer(
     lienKetPairs = new LienKetPairs()
     effects = createEffectPlayer()
     chain = { tick: -1, x: 0, z: 0 }
-    budget.interrupt(2)
+    budget.restart()
   }
 
-  const drawBattle = (layers: BattleLayers, world: Readonly<WorldSnapshot>, alpha: number) => {
+  const drawBattle = (layers: BattleLayers, world: Readonly<WorldSnapshot>, alpha: number, nowMs: number) => {
     const battleMs = world.elapsedSeconds * 1000
     const lean = lowQuality || budget.lean
     drawGround(layers, world, world.elapsedSeconds, lean, camera.stageView)
@@ -55,9 +54,9 @@ export function createPhaserBattleRenderer(
     drawPickups(layers, world.pickups, battleMs)
     drawFigures(layers, world, heroAnimator.update(world.hero, battleMs), alpha, battleMs)
     drawProjectiles(layers, world, alpha, battleMs)
-    const effectFrame = { nowMs: battleMs, warnings, lean, reducedMotion }
-    drawHeroAuras(layers, world, buffSkills, effectFrame)
-    effects.draw(layers, { ...effectFrame, world })
+    const effectFrame = { alpha, warnings, lean, reducedMotion }
+    drawHeroAuras(layers, world, buffSkills, { ...effectFrame, nowMs: battleMs })
+    effects.draw(layers, { ...effectFrame, nowMs, world })
     drawStatusMarks(layers, world, alpha, lienKetPairs)
   }
 
@@ -69,22 +68,21 @@ export function createPhaserBattleRenderer(
       lowQuality = settings.graphicsQuality === 'low'
       reducedMotion = settings.reducedMotion ?? false
     },
-    showEvent(event, world, build, _nowMs, quality) {
+    showEvent(event, world, build, nowMs, quality) {
       enterBattle(world)
       buffSkills = build.buffSkills
       const context = { world, build, quality, reducedMotion, chain }
-      effects.add(effectsOf(event, context), world.elapsedSeconds * 1000)
+      effects.add(effectsOf(event, context), nowMs)
     },
     render({ world, interpolation }, nowMs) {
-      if (lastFrameMs !== null) budget.record(nowMs - lastFrameMs)
-      lastFrameMs = nowMs
+      budget.record(nowMs, world.elapsedSeconds)
       enterBattle(world)
       const { hero } = world
       camera.follow(
         interpolate(hero.previousX, hero.x, interpolation),
         interpolate(hero.previousZ, hero.z, interpolation),
       )
-      if (host.layers) drawBattle(host.layers, world, interpolation)
+      if (host.layers) drawBattle(host.layers, world, interpolation, nowMs)
       host.step(nowMs)
       perf.recordFrame(nowMs, 0, 0, host.visibleImages)
     },

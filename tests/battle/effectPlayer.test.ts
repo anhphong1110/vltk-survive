@@ -15,6 +15,7 @@ type Frame = Parameters<EffectPlayer['draw']>[1]
 
 const frame = (overrides: Partial<Frame> = {}): Frame => ({
   nowMs: 0,
+  alpha: 1,
   world: createWorldSnapshot(),
   warnings: [],
   lean: false,
@@ -120,30 +121,36 @@ describe('effect player', () => {
     expect([top, bottom]).toEqual([expect.closeTo(10 * DEPTH_SCALE), expect.closeTo(190 * DEPTH_SCALE)])
   })
 
-  test('keeps a following cue on its boss', () => {
+  test('keeps a following cue on its boss between two sim steps', () => {
     const world = createWorldSnapshot()
     world.enemies.count = 1
     world.enemies.uid[0] = 4
+    world.enemies.previousX[0] = 400
     world.enemies.x[0] = 500
+    world.enemies.previousZ[0] = 100
+    world.enemies.z[0] = 200
     const player = createEffectPlayer()
     player.add([{ kind: 'cue', look: 'swap', area: { x: 0, z: 0, radius: 90 }, element: 'kim', lifeMs: 1600, followUid: 4 }], 0)
 
-    const { left, right } = extent(drawOnce(player, { nowMs: 800, world })('groundEffects'))
+    const { left, right, top, bottom } = extent(drawOnce(player, { nowMs: 800, alpha: 0.5, world })('groundEffects'))
 
-    expect((left + right) / 2).toBeCloseTo(500)
+    expect((left + right) / 2).toBeCloseTo(450)
+    expect((top + bottom) / 2).toBeCloseTo(150 * DEPTH_SCALE)
   })
 
-  test('keeps a following clip on the hero', () => {
+  test('keeps a following clip on the hero between two sim steps', () => {
     const world = createWorldSnapshot()
+    world.hero.previousX = 100
     world.hero.x = 300
+    world.hero.previousZ = 100
     world.hero.z = 200
     const player = createEffectPlayer()
     player.add([clip({ book: BOOKS.cast, follow: true, at: { x: 0, y: -48 } })], 0)
 
-    const [sprite] = drawOnce(player, { nowMs: 50, world })('air') as Sprite[]
+    const [sprite] = drawOnce(player, { nowMs: 50, alpha: 0.5, world })('air') as Sprite[]
 
-    expect(sprite!.x).toBeCloseTo(300)
-    expect(sprite!.y).toBeCloseTo(200 * DEPTH_SCALE - 48)
+    expect(sprite!.x).toBeCloseTo(200)
+    expect(sprite!.y).toBeCloseTo(150 * DEPTH_SCALE - 48)
   })
 })
 

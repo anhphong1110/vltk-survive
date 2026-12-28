@@ -3,6 +3,7 @@ import { HIP_ABOVE_FEET } from '../../art/figures/hero.ts'
 import type { WorldSnapshot } from '../../contracts/snapshot.ts'
 import type { HeroBuild } from '../../shell/battleRenderer.ts'
 import { toStage } from '../../shell/groundProjection.ts'
+import { interpolate } from '../draw/interpolate.ts'
 import type { Bounds } from '../geometry/telegraphShape.ts'
 import type { BattleLayers } from '../layers.ts'
 import { paintBattleClip, sized } from './clips.ts'
@@ -17,12 +18,16 @@ export function drawHeroAuras(
   layers: BattleLayers,
   world: Readonly<WorldSnapshot>,
   buffSkills: HeroBuild['buffSkills'],
-  frame: { nowMs: number; warnings: readonly Bounds[]; lean: boolean; reducedMotion: boolean },
+  frame: { nowMs: number; alpha: number; warnings: readonly Bounds[]; lean: boolean; reducedMotion: boolean },
 ): void {
   const slot = buffSkills.findIndex(({ skillId }) => skillId === 'hoTheLoiCuong')
-  const remaining = world.hero.buffRemainingSeconds[slot] ?? 0
+  const { hero } = world
+  const remaining = hero.buffRemainingSeconds[slot] ?? 0
   if (remaining <= 0) return
-  const feet = toStage(world.hero.x, world.hero.z)
+  const feet = toStage(
+    interpolate(hero.previousX, hero.x, frame.alpha),
+    interpolate(hero.previousZ, hero.z, frame.alpha),
+  )
   const at = { x: feet.x, y: feet.y - HIP_ABOVE_FEET + GUARD_BELOW_HIP }
   const halves = [[BOOKS.guardBack, 'ground'], [BOOKS.guardFront, 'air']] as const
   for (const [book, layer] of halves) {

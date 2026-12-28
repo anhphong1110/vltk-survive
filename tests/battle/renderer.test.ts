@@ -27,10 +27,10 @@ beforeAll(() => {
 
 const createRenderer = () => createPhaserBattleRenderer({} as HTMLCanvasElement, () => {})
 
-const render = (renderer: ReturnType<typeof createRenderer>, world: WorldSnapshot) => {
+const render = (renderer: ReturnType<typeof createRenderer>, world: WorldSnapshot, nowMs = 0, interpolation = 1) => {
   const recorded = recordLayers()
   host.layers = recorded.layers
-  renderer.render({ world, interpolation: 1 }, 0)
+  renderer.render({ world, interpolation }, nowMs)
   return recorded.drawn
 }
 
@@ -78,8 +78,8 @@ describe('battle renderer', () => {
 
   const build = { activeSkills: [], buffSkills: [{ skillId: 'hoTheLoiCuong', level: 1 }] } as const
 
-  const show = (renderer: ReturnType<typeof createRenderer>, world: WorldSnapshot, event: SimEvent) =>
-    renderer.showEvent(event, world, build, 0, 'medium')
+  const show = (renderer: ReturnType<typeof createRenderer>, world: WorldSnapshot, event: SimEvent, nowMs = 0) =>
+    renderer.showEvent(event, world, build, nowMs, 'medium')
 
   const thunder = (x: number): SimEvent => ({ type: 'skillStrikeLanded', skillId: 'thienTeTanLoi', x, z: 0, radiusScale: 1 })
 
@@ -134,5 +134,92 @@ describe('battle renderer', () => {
     expect(guards()).toEqual([0, 0])
     world.hero.buffRemainingSeconds[0] = 2
     expect(guards().every((count) => count > 0)).toBe(true)
+  })
+
+  test('keeps the guard on the hero between two sim steps', () => {
+    const renderer = createRenderer()
+    const world = createWorldSnapshot()
+    show(renderer, world, { type: 'buffEnded', skillId: 'danLoiQuyNguyen' })
+    world.hero.buffRemainingSeconds[0] = 2
+    world.hero.x = 100
+
+    const drawn = render(renderer, world, 0, 0.5)
+
+    const guardXs = [...drawn('groundEffects'), ...drawn('air')].flatMap((item) =>
+      item.kind === 'sprite' && item.key === BOOKS.guardFront.key ? [item.x] : [],
+    )
+    expect(new Set(guardXs)).toEqual(new Set([50]))
+  })
+
+  test('lets one-shot effects finish while the battle clock stands still', () => {
+    const renderer = createRenderer()
+    const world = createWorldSnapshot()
+    show(renderer, world, thunder(0), 10_000)
+    expect(render(renderer, world, 10_050)('air')).not.toEqual([])
+
+    const drawn = render(renderer, world, 15_000)
+
+    expect((['groundEffects', 'groundGlow', 'air', 'airGlow'] as const).flatMap((layer) => drawn(layer))).toEqual([])
+  })
+})
+
+describe('battle renderer frame budget', () => {
+  const fight = () => {
+    const renderer = createRenderer()
+    const world = createWorldSnapshot()
+    let nowMs = 0
+    const frames = (count: number, frameMs: number, clock: 'moving' | 'still') => {
+      for (let index = 0; index < count; index++) {
+        nowMs += frameMs
+        if (clock === 'moving') world.elapsedSeconds += 1 / 60
+        render(renderer, world, nowMs)
+      }
+    }
+    const runsLean = () => {
+      const strike: SimEvent = { type: 'skillStrikeLanded', skillId: 'thienTeTanLoi', x: 0, z: 0, radiusScale: 1 }
+      renderer.showEvent(strike, world, { activeSkills: [], buffSkills: [] }, nowMs, 'medium')
+      const drawn = render(renderer, world, nowMs + 150)
+      return !drawn('groundEffects').some((item) => item.kind === 'sprite' && item.key === BOOKS.scorch.key)
+    }
+    return { frames, runsLean }
+  }
+
+  test('sheds extra effects when the fight itself runs slow', () => {
+    const { frames, runsLean } = fight()
+
+    frames(60, 30, 'moving')
+
+    expect(runsLean()).toBe(true)
+  })
+
+  test('does not count slow menu or pause frames', () => {
+    const { frames, runsLean } = fight()
+    frames(60, 16, 'moving')
+
+    frames(100, 40, 'still')
+    frames(10, 16, 'moving')
+
+    expect(runsLean()).toBe(false)
+  })
+
+  test('starts a fresh window after a pause', () => {
+    const { frames, runsLean } = fight()
+    frames(22, 40, 'moving')
+
+    frames(10, 16, 'still')
+    frames(20, 16, 'moving')
+
+    expect(runsLean()).toBe(false)
+  })
+
+  test('does not read a high refresh frame without a sim step as a pause', () => {
+    const { frames, runsLean } = fight()
+
+    for (let pair = 0; pair < 60; pair++) {
+      frames(1, 20, 'moving')
+      frames(1, 8, 'still')
+    }
+
+    expect(runsLean()).toBe(true)
   })
 })
