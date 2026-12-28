@@ -4,6 +4,7 @@ import type { BookName } from '../../art/manifest.ts'
 import type { Point } from '../../art/point.ts'
 import { DEPTH_SCALE, toStage } from '../../shell/groundProjection.ts'
 import type { Bounds } from '../geometry/telegraphShape.ts'
+import { rectBounds, turned } from '../geometry/rectBounds.ts'
 import type { BattleLayers } from '../layers.ts'
 import type { GroundArea } from './effectTypes.ts'
 import { isSheetClip, paintSheetClip, sheetBounds } from './sheetClips.ts'
@@ -22,7 +23,7 @@ export interface Clip {
   reverse?: boolean
   travel?: Point
   follow?: boolean | number
-  still?: boolean
+  fallback?: Point
   extra?: boolean
   glow?: number
   alpha?: number
@@ -43,9 +44,8 @@ const LOOP_FADE_IN = 0.08
 const DEFAULT_GLOW = 0.22
 
 const PAINTED_FOOTPRINTS: Partial<Record<BookName, { width: number; height: number }>> = {
-  gust: { width: 352, height: 256 },
-  array: { width: 360, height: 258 },
-  arrayJade: { width: 360, height: 258 },
+  gust: { width: 368, height: 268 },
+  array: { width: 364, height: 262 },
 }
 
 export const sized = (book: Flipbook, width: number) => ({ book, width, height: (width * book.height) / book.width })
@@ -66,12 +66,13 @@ function punched(from: number, progress: number): number {
   return from + (1 - from) * (1 + 2.7 * left ** 3 + 1.7 * left ** 2)
 }
 
-function placed({ book, at, width, height, life, travel, from = 1 }: Clip, age: number) {
+function placed({ book, at, width, height, life, travel, flip, from = 1 }: Clip, age: number) {
   const progress = age / life
   const scale = punched(from, progress)
   const eased = 1 - (1 - progress) ** 2
+  const footX = flip ? 1 - book.footX : book.footX
   return {
-    x: at.x + (travel?.x ?? 0) * eased + (0.5 - book.footX) * width * scale,
+    x: at.x + (travel?.x ?? 0) * eased + (0.5 - footX) * width * scale,
     y: at.y + (travel?.y ?? 0) * eased,
     width: width * scale,
     height: height * scale,
@@ -80,18 +81,8 @@ function placed({ book, at, width, height, life, travel, from = 1 }: Clip, age: 
 
 function clipBounds(clip: Clip, age: number): Bounds {
   const { x, y, width, height } = placed(clip, age)
-  const { footY } = clip.book
-  const cos = Math.cos(clip.angle ?? 0)
-  const sin = Math.sin(clip.angle ?? 0)
-  const corners = [-0.5, 0.5].flatMap((across) =>
-    [-footY, 1 - footY].map((down) => ({
-      x: x + across * width * cos - down * height * sin,
-      y: y + across * width * sin + down * height * cos,
-    })),
-  )
-  const xs = corners.map((corner) => corner.x)
-  const ys = corners.map((corner) => corner.y)
-  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) }
+  const pivot = { x: 0.5, y: clip.book.footY }
+  return rectBounds({ x, y }, { width, height }, pivot, (corner) => turned(corner, clip.angle ?? 0))
 }
 
 const overlaps = (a: Bounds, b: Bounds) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
@@ -129,7 +120,7 @@ export function paintBattleClip(
 ): void {
   if (age < 0 || age >= clip.life) return
   const sheet = isSheetClip(clip) ? clip : null
-  const bounds = sheet ? sheetBounds(sheet) : clipBounds(clip, age)
+  const bounds = sheet ? sheetBounds(sheet, age) : clipBounds(clip, age)
   const covering = warnings.some((warning) => overlaps(bounds, warning))
   const painters = {
     ground: layers.groundEffects,

@@ -1,6 +1,5 @@
+import type { GroundMatrix } from '../../art/effects/painter.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
-
-export type GroundMatrix = { spin: number; scaleX: number; scaleY: number; tilt: number }
 
 const QUARTER_TURN = Math.PI / 2
 

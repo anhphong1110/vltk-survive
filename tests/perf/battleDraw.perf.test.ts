@@ -60,7 +60,8 @@ const thunder: SimEvent = { type: 'skillStrikeLanded', skillId: 'thienTeTanLoi',
 const chainedCrit: SimEvent = {
   type: 'enemyDamaged', enemyUid: 1, x: 40, z: 40, amount: 1, element: 'tho', critical: true, skillId: 'lienLoi',
 }
-const EVENTS = [thunder, thunder, chainedCrit]
+const STRIKES_PER_FRAME = 8
+const EVENTS = [...Array.from({ length: STRIKES_PER_FRAME }, () => thunder), chainedCrit]
 
 test('draws the worst case battle within the frame budget without piling up work', () => {
   const counting = createCountingLayers()

@@ -3,6 +3,7 @@ import { BOOKS } from '../../src/art/effects/flipbook.ts'
 import { groundClip } from '../../src/battle/effects/clips.ts'
 import { effectsOf } from '../../src/battle/effects/combatEffects.ts'
 import type { BattleEffect, EffectContext } from '../../src/battle/effects/effectTypes.ts'
+import { createSkillMemory } from '../../src/battle/effects/skillMemory.ts'
 import type { LearnedActiveSkill, ActiveSkillId, SkillVariantId } from '../../src/contracts/skills.ts'
 import { SKILL_VARIANT_LEVEL } from '../../src/contracts/skills.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
@@ -38,7 +39,7 @@ function areaCues(arena: ReturnType<typeof arenaFor>, skill: LearnedActiveSkill,
     build: { activeSkills: [skill], buffSkills: [] },
     quality: 'medium',
     reducedMotion: false,
-    chain: { tick: -1, x: 0, z: 0 },
+    memory: createSkillMemory(),
   }
   return events
     .flatMap((event): BattleEffect[] => effectsOf(event, context))
@@ -115,7 +116,7 @@ describe('the area cue matches the rule', () => {
     const { book, width, height } = groundClip('gust', { x: 0, z: 0, radius: 110 })
 
     expect(book).toBe(BOOKS.gust)
-    expect((width * 352) / book.width).toBeCloseTo(220)
-    expect((height * 256) / book.height).toBeCloseTo(220 * DEPTH_SCALE)
+    expect((width * 368) / book.width).toBeCloseTo(220)
+    expect((height * 268) / book.height).toBeCloseTo(220 * DEPTH_SCALE)
   })
 })

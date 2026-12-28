@@ -1,8 +1,8 @@
-import { flashAlpha, type EffectPainter } from '../../art/effects/painter.ts'
+import { flashAlpha, type EffectPainter, type GroundMatrix } from '../../art/effects/painter.ts'
 import { sheetFile, VFX_SHEETS, type SheetName, type VfxSheet } from '../../art/effects/vfxSheets.ts'
 import type { Point } from '../../art/point.ts'
-import type { GroundMatrix } from '../geometry/groundTransform.ts'
-import { boundsOf, type Bounds } from '../geometry/telegraphShape.ts'
+import { rectBounds, turned } from '../geometry/rectBounds.ts'
+import type { Bounds } from '../geometry/telegraphShape.ts'
 import type { Clip } from './clips.ts'
 
 const LOOP_FADE_SECONDS = 0.12
@@ -30,6 +30,7 @@ export interface SheetClip extends Clip {
   scale: number
   originX: number
   matrix?: GroundMatrix
+  still?: boolean
 }
 
 export const isSheetClip = (clip: Clip): clip is SheetClip => 'sheet' in clip
@@ -46,12 +47,12 @@ export function sheetFrame(sheet: SheetName, ageMs: number, lifeMs?: number): nu
   return Math.floor(sheetPosition(sheet, ageMs, lifeMs))
 }
 
-export function sheetClip(cue: SheetCue): Clip {
+export function sheetClip(cue: SheetCue): SheetClip {
   const { sheet, radius, mirror = false, follow } = cue
   const art = VFX_SHEETS[sheet]
   const { width, height, frames, footX, footY, soft } = art
   const scale = radius / art.radius
-  const clip: SheetClip = {
+  return {
     sheet,
     book: { key: sheetFile(sheet), width, height, frames, footX, footY, first: 0, soft },
     at: cue.at,
@@ -70,11 +71,6 @@ export function sheetClip(cue: SheetCue): Clip {
     follow: follow === 'hero' ? true : follow,
     extra: cue.extra,
   }
-  return clip
-}
-
-function turned({ x, y }: Point, angle: number): Point {
-  return { x: x * Math.cos(angle) - y * Math.sin(angle), y: x * Math.sin(angle) + y * Math.cos(angle) }
 }
 
 function onCanvas(local: Point, angle: number, matrix?: GroundMatrix): Point {
@@ -83,18 +79,21 @@ function onCanvas(local: Point, angle: number, matrix?: GroundMatrix): Point {
   return turned({ x: tilted.x * matrix.scaleX, y: tilted.y * matrix.scaleY }, matrix.spin)
 }
 
-export function sheetBounds({ at, width, height, originX, book, angle = 0, matrix }: SheetClip): Bounds {
-  const corners = [-originX, 1 - originX].flatMap((across) =>
-    [-book.footY, 1 - book.footY].map((down) => {
-      const corner = onCanvas({ x: across * width, y: down * height }, angle, matrix)
-      return { x: at.x + corner.x, y: at.y + corner.y }
-    }),
-  )
-  return boundsOf([corners])
+function movedAt({ at, travel, life }: SheetClip, age: number): Point {
+  if (!travel) return at
+  const share = Math.min(1, age / life)
+  return { x: at.x + travel.x * share, y: at.y + travel.y * share }
+}
+
+export function sheetBounds(clip: SheetClip, age: number): Bounds {
+  const { width, height, originX, book, angle = 0, matrix } = clip
+  const pivot = { x: originX, y: book.footY }
+  return rectBounds(movedAt(clip, age), { width, height }, pivot, (corner) => onCanvas(corner, angle, matrix))
 }
 
 export function paintSheetClip(painter: EffectPainter, clip: SheetClip, age: number, reduceFlash: boolean): void {
-  const { sheet, book, at, life, scale, originX, angle, alpha = 1, tint, flip, matrix, still } = clip
+  const { sheet, book, life, scale, originX, angle, alpha = 1, tint, flip, matrix, still } = clip
+  const at = movedAt(clip, age)
   const { loop, soft, frames } = VFX_SHEETS[sheet]
   const position = still ? Math.floor(frames / 2) : sheetPosition(sheet, age * 1000, life * 1000)
   const frame = Math.floor(position)

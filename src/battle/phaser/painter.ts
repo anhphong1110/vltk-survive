@@ -1,6 +1,6 @@
 import { BlendModes, type GameObjects, type Math as PhaserMath, type Scene } from 'phaser'
 import { GLYPH_ATLAS, isGlyph } from '../../art/effects/glyphs/index.ts'
-import type { GroundMatrix } from '../geometry/groundTransform.ts'
+import type { GroundMatrix } from '../../art/effects/painter.ts'
 import type { Painter } from '../layers.ts'
 
 export interface LayerPainter extends Painter {

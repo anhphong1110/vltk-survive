@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest'
-import { BOOKS } from '../../src/art/effects/flipbook.ts'
 import { ELEMENT_COLORS } from '../../src/art/palette.ts'
 import { drawFields } from '../../src/battle/draw/fields.ts'
 import { ELEMENTS, type ElementId } from '../../src/contracts/elements.ts'
@@ -36,17 +35,15 @@ const worldOf = (...areas: Area[]): WorldSnapshot => {
   return world
 }
 
-const draw = (world: WorldSnapshot, nowMs = 0) => {
+const draw = (world: WorldSnapshot) => {
   const recorded = recordLayers()
-  drawFields(recorded.layers, world, nowMs)
+  drawFields(recorded.layers, world)
   return recorded
 }
 
 type Polygon = Extract<Drawn, { kind: 'polygon' }>
-type Sprite = Extract<Drawn, { kind: 'sprite' }>
 
 const polygons = (drawn: readonly Drawn[]) => drawn.filter((item): item is Polygon => item.kind === 'polygon')
-const sprites = (drawn: readonly Drawn[]) => drawn.filter((item): item is Sprite => item.kind === 'sprite')
 
 const extent = ({ points }: Polygon) => {
   const xs = points.map(({ x }) => x)
@@ -98,29 +95,6 @@ describe('ground fields', () => {
 
     expect(hurtAt(reach + 0.1)).toBe(false)
     expect(hurtAt(reach - 0.1)).toBe(true)
-  })
-
-  test.each([
-    ['tranPhu', BOOKS.array],
-    ['thienLoiVong', BOOKS.arrayJade],
-  ] as const)('lays the %s array so its painted circle meets the radius', (kind, book) => {
-    const [art] = sprites(draw(worldOf({ kind, radius: 110, x: 30, z: 100 })).drawn('playerFields'))
-
-    expect(art).toMatchObject({ key: book.key, x: 30, y: 100 * DEPTH_SCALE })
-    expect((art!.options.width! * 360) / book.width).toBeCloseTo(220)
-    expect((art!.options.height! * 258) / book.height).toBeCloseTo(220 * DEPTH_SCALE)
-  })
-
-  test('animates the array within its frames', () => {
-    const frameAt = (nowMs: number) => sprites(draw(worldOf({ kind: 'tranPhu' }), nowMs).drawn('playerFields'))[0]!.frame
-    const frames = Array.from({ length: 100 }, (_, index) => frameAt(index * 50) as number)
-
-    expect(new Set(frames).size).toBe(BOOKS.array.frames)
-    expect(Math.max(...frames)).toBe(BOOKS.array.frames - 1)
-  })
-
-  test('never lays the array for an enemy', () => {
-    expect(sprites(draw(worldOf({ kind: 'tranPhu', hostile: true })).drawn('hostileFields'))).toEqual([])
   })
 
   test('gives every trap its own colour', () => {

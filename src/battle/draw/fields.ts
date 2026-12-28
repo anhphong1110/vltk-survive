@@ -1,48 +1,33 @@
 import { ELEMENT_COLORS } from '../../art/palette.ts'
-import type { BookName } from '../../art/manifest.ts'
 import { ELEMENTS } from '../../contracts/elements.ts'
 import type { EffectKindId, WorldSnapshot } from '../../contracts/snapshot.ts'
 import { toStage } from '../../shell/groundProjection.ts'
-import { groundClip } from '../effects/clips.ts'
+import { fieldKey } from '../effects/skillEntities.ts'
 import { shapePatches } from '../geometry/telegraphShape.ts'
 import type { BattleLayers, Painter } from '../layers.ts'
 import { HOSTILE_COLOR, INK } from './palette.ts'
 
-const ARRAY_FPS = 12
 const FILL_ALPHA = 0.22
 const RIM_ALPHA = 0.85
 const INK_WIDTH_SU = 5
 const RIM_WIDTH_SU = 2
 
-const OWN_ARRAYS: Partial<Record<EffectKindId, BookName>> = { tranPhu: 'array', thienLoiVong: 'arrayJade' }
 const HAZARD_COLORS: Partial<Record<EffectKindId, number>> = {
   'hazard:stake': 0xb08d57,
   'hazard:fire': 0xff6a1f,
   'hazard:ice': 0x9fe4ff,
 }
 
-export function drawFields(layers: BattleLayers, world: Readonly<WorldSnapshot>, nowMs: number): void {
+export function drawFields(layers: BattleLayers, world: Readonly<WorldSnapshot>, skip?: ReadonlySet<number>): void {
   const { fields } = world
   for (let slot = 0; slot < fields.count; slot++) {
+    if (skip?.has(fieldKey(fields.uid[slot]!))) continue
     const kind = world.effectKinds[fields.kindIndex[slot]!]!
-    const x = fields.x[slot]!
-    const z = fields.z[slot]!
-    const radius = fields.radius[slot]!
     const hostile = fields.hostile[slot] !== 0
     const painter = hostile ? layers.hostileFields : layers.playerFields
-    const array = hostile ? undefined : OWN_ARRAYS[kind]
-    if (array) drawArray(painter, array, x, z, radius, nowMs)
-    else {
-      const color = HAZARD_COLORS[kind] ?? ELEMENT_COLORS[ELEMENTS[fields.elementIndex[slot]!]!]
-      drawEllipse(painter, x, z, radius, color, hostile)
-    }
+    const color = HAZARD_COLORS[kind] ?? ELEMENT_COLORS[ELEMENTS[fields.elementIndex[slot]!]!]
+    drawEllipse(painter, fields.x[slot]!, fields.z[slot]!, fields.radius[slot]!, color, hostile)
   }
-}
-
-function drawArray(painter: Painter, name: BookName, x: number, z: number, radius: number, nowMs: number): void {
-  const { book, at, width, height } = groundClip(name, { x, z, radius })
-  const frame = book.first + (Math.floor((nowMs / 1000) * ARRAY_FPS) % book.frames)
-  painter.sprite(book.key, frame, at.x, at.y, { width, height })
 }
 
 function drawEllipse(painter: Painter, x: number, z: number, radius: number, color: number, hostile: boolean): void {

@@ -16,10 +16,14 @@ import { createTelegraphPainter } from './draw/telegraphs.ts'
 import { effectsOf } from './effects/combatEffects.ts'
 import { createEffectPlayer } from './effects/effectPlayer.ts'
 import { drawHeroAuras } from './effects/heroAuras.ts'
+import { drawSkillEntities } from './effects/skillEntities.ts'
+import { createSkillMemory } from './effects/skillMemory.ts'
 import { createShake } from './geometry/shake.ts'
 import { StageCamera } from './geometry/stageCamera.ts'
 import type { BattleLayers } from './layers.ts'
 import { createPhaserHost, type PhaserHost } from './phaser/host.ts'
+
+const NO_BUILD: HeroBuild = { activeSkills: [], buffSkills: [] }
 
 export function createPhaserBattleRenderer(
   canvas: HTMLCanvasElement,
@@ -36,8 +40,8 @@ export function createPhaserBattleRenderer(
   let effects = createEffectPlayer()
   let shake = createShake()
   const shakeOffset = { x: 0, y: 0 }
-  let chain = { tick: -1, x: 0, z: 0 }
-  let buffSkills: HeroBuild['buffSkills'] = []
+  let memory = createSkillMemory()
+  let build = NO_BUILD
   let lowQuality = false
   let reducedMotion = false
   let reduceFlash = false
@@ -49,7 +53,8 @@ export function createPhaserBattleRenderer(
     lienKetPairs = new LienKetPairs()
     effects = createEffectPlayer()
     shake = createShake()
-    chain = { tick: -1, x: 0, z: 0 }
+    memory = createSkillMemory()
+    build = NO_BUILD
     budget.restart()
   }
 
@@ -63,14 +68,25 @@ export function createPhaserBattleRenderer(
     const battleMs = world.elapsedSeconds * 1000
     const lean = lowQuality || budget.lean
     drawGround(layers, world, world.elapsedSeconds, lean, camera.stageView)
-    drawFields(layers, world, battleMs)
     const warnings = drawTelegraphs(layers, world.telegraphs)
+    const drawn = drawSkillEntities(layers, {
+      world,
+      build,
+      memory,
+      alpha,
+      seconds: world.elapsedSeconds,
+      warnings,
+      calm: reducedMotion || lowQuality,
+      reduceFlash,
+      play: (played) => effects.add(played, nowMs),
+    })
+    drawFields(layers, world, drawn)
     drawPickups(layers, world.pickups, battleMs)
     const fall = heroFall(world.hero, nowMs, reducedMotion)
     drawFigures(layers, world, heroAnimator.update(world.hero, battleMs), alpha, battleMs, fall)
-    drawProjectiles(layers, world, alpha, battleMs)
+    drawProjectiles(layers, world, alpha, battleMs, drawn)
     const effectFrame = { alpha, warnings, lean, reducedMotion, reduceFlash }
-    if (fall === 0) drawHeroAuras(layers, world, buffSkills, { ...effectFrame, nowMs: battleMs })
+    if (fall === 0) drawHeroAuras(layers, world, build.buffSkills, { ...effectFrame, nowMs: battleMs })
     effects.draw(layers, { ...effectFrame, nowMs, world })
     drawStatusMarks(layers, world, alpha, lienKetPairs)
   }
@@ -88,10 +104,10 @@ export function createPhaserBattleRenderer(
       reduceFlash = settings.reduceFlash ?? false
       screenShake = settings.screenShake
     },
-    showEvent(event, world, build, nowMs, quality) {
+    showEvent(event, world, heroBuild, nowMs, quality) {
       enterBattle(world)
-      buffSkills = build.buffSkills
-      const context = { world, build, quality, reducedMotion, chain }
+      build = heroBuild
+      const context = { world, build, quality, reducedMotion, memory }
       effects.add(effectsOf(event, context), nowMs)
       shake.add(event, nowMs)
     },

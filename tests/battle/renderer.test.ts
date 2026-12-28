@@ -278,7 +278,7 @@ describe('battle renderer frame budget', () => {
       const strike: SimEvent = { type: 'skillStrikeLanded', skillId: 'thienTeTanLoi', x: 0, z: 0, radiusScale: 1 }
       renderer.showEvent(strike, world, { activeSkills: [], buffSkills: [] }, nowMs, 'medium')
       const drawn = render(renderer, world, nowMs + 150)
-      return !drawn('groundEffects').some((item) => item.kind === 'sprite' && item.key === BOOKS.scorch.key)
+      return !drawn('air').some((item) => item.kind === 'sprite' && item.key === BOOKS.burst.key)
     }
     return { frames, runsLean }
   }

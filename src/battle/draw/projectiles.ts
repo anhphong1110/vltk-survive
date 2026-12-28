@@ -14,11 +14,18 @@ const PULSE_RATE = 0.012
 const SHADOW_COLOR = 0x000000
 const ELEMENT_TINTS = ELEMENTS.map((element) => ELEMENT_COLORS[element])
 
-export function drawProjectiles(layers: BattleLayers, world: Readonly<WorldSnapshot>, alpha: number, nowMs: number): void {
+export function drawProjectiles(
+  layers: BattleLayers,
+  world: Readonly<WorldSnapshot>,
+  alpha: number,
+  nowMs: number,
+  skip?: ReadonlySet<number>,
+): void {
   const { projectiles } = world
   for (let slot = 0; slot < projectiles.count; slot++) {
     const radius = projectiles.radius[slot]!
     if (projectiles.passive[slot] && radius === 0) continue
+    if (skip?.has(projectiles.uid[slot]!)) continue
     const x = interpolate(projectiles.previousX[slot]!, projectiles.x[slot]!, alpha)
     const groundY = interpolate(projectiles.previousZ[slot]!, projectiles.z[slot]!, alpha) * DEPTH_SCALE
     const size = Math.max(radius, MIN_SIZE_SU)

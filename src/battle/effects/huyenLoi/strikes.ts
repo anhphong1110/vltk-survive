@@ -1,0 +1,141 @@
+import { BOOKS } from '../../../art/effects/flipbook.ts'
+import { VFX_SHEETS } from '../../../art/effects/vfxSheets.ts'
+import { DEPTH_SCALE, toStage, type GroundPoint } from '../../../shell/groundProjection.ts'
+import { groundMatrix } from '../../geometry/groundTransform.ts'
+import { sized, type Clip } from '../clips.ts'
+import { isCalm, type EffectContext } from '../effectTypes.ts'
+import { sheetClip } from '../sheetClips.ts'
+import { firstThisTick, recordOf, type CastRecord } from '../skillMemory.ts'
+import { skillDelivery, skillNovaRadiusSu, SKILL_VFX_SPECS } from '../skillVfxCatalog.ts'
+import { accentHit, boltBetween, novaRing, pillar, slant, type DamageEvent, type KillEvent, type SkillLook } from './shared.ts'
+
+const HOP_SECONDS = 0.03
+const RETURN_SLANT_WIDTH = 52
+const FISSURE_ART_HALF_ANGLE = 0.26
+const FISSURE_MS = 300
+const PILLAR_SECONDS = 0.24
+
+function chainHit(event: DamageEvent, context: EffectContext): Clip[] {
+  const { world, memory } = context
+  const { chain } = memory
+  if (event.element !== SKILL_VFX_SPECS.lienLoi.element) return []
+  if (chain.tick !== world.tick) {
+    Object.assign(chain, { tick: world.tick, x: world.hero.x, z: world.hero.z, hops: 0, struck: new Set() })
+  }
+  const delay = isCalm(context) ? 0 : chain.hops * HOP_SECONDS
+  const returning = chain.struck.has(event.enemyUid)
+  const clips = [...boltBetween(chain, event, delay), accentHit(event, undefined, delay)]
+  if (returning) clips.push(slant(event, RETURN_SLANT_WIDTH, false, 0.18))
+  chain.struck.add(event.enemyUid)
+  Object.assign(chain, { x: event.x, z: event.z, hops: chain.hops + 1 })
+  return clips
+}
+
+function drumRing(center: GroundPoint, record: CastRecord): Clip[] {
+  const delivery = skillDelivery('loiTrong', record.variant)
+  if (delivery?.kind !== 'nova') return []
+  const radius = (delivery.radius + delivery.radiusStep * record.beat) * record.radiusScale
+  return [novaRing(center, radius)]
+}
+
+function drumClap(center: GroundPoint): Clip {
+  return { ...sized(BOOKS.clap, 142), at: toStage(center.x, center.z), life: 0.32, from: 0.6 }
+}
+
+const loiTrong: SkillLook = {
+  landed: (area, record) => {
+    const rings = drumRing(area, record)
+    return record.variant === 'loiTrong-b' ? [...rings, drumClap(area)] : rings
+  },
+  damaged: (_event, { world, build, memory }) => {
+    const record = recordOf(memory, build, 'loiTrong')
+    const delivery = skillDelivery('loiTrong', record.variant)
+    if (delivery?.kind !== 'nova' || record.beat + 1 >= delivery.pulses) return []
+    if (world.tick <= record.tick || !firstThisTick(memory, 'loiTrong', world.tick)) return []
+    record.beat += 1
+    return drumRing(world.hero, record)
+  },
+}
+
+function fissures(center: GroundPoint, record: CastRecord): Clip[] {
+  const { facing, halfAngle, range } = record
+  if (halfAngle <= 0) return []
+  const lanes = Math.ceil(halfAngle / FISSURE_ART_HALF_ANGLE - 1e-6)
+  const laneHalf = halfAngle / lanes
+  const art = VFX_SHEETS['thunder/lietDiaChan']
+  const along = range / art.radius
+  const across = (along * Math.tan(laneHalf)) / Math.tan(FISSURE_ART_HALF_ANGLE) / DEPTH_SCALE
+  return Array.from({ length: lanes }, (_, lane) =>
+    sheetClip({
+      sheet: 'thunder/lietDiaChan',
+      at: toStage(center.x, center.z),
+      radius: art.radius,
+      matrix: groundMatrix(facing - halfAngle + (lane * 2 + 1) * laneHalf, along, across),
+      lifeMs: FISSURE_MS,
+      ground: true,
+    }),
+  )
+}
+
+const lietDiaChan: SkillLook = {
+  landed: (area, record) => fissures(area, record),
+  damaged: (_event, { world, build, memory }) => {
+    const record = recordOf(memory, build, 'lietDiaChan')
+    const delivery = skillDelivery('lietDiaChan', record.variant)
+    if (delivery?.kind !== 'cone' || record.beat + 1 >= delivery.hits) return []
+    if (world.tick <= record.tick || !firstThisTick(memory, 'lietDiaChan', world.tick)) return []
+    record.beat += 1
+    return fissures(world.hero, record)
+  },
+}
+
+const thienTeTanLoi: SkillLook = {
+  landed: (area, record) => {
+    const ring = record.beat === 0 ? [novaRing(area, area.radius, { lifeMs: 240 })] : []
+    return [pillar(area, 82, PILLAR_SECONDS), ...ring, accentHit(area)]
+  },
+  damaged: ({ enemyUid }, { world, memory }) => {
+    memory.beatTicks.set(`thienTeTanLoi:${enemyUid}`, world.tick)
+    return []
+  },
+  killed: ({ enemyUid, x, z }: KillEvent, { world, build, memory }) => {
+    const { variant } = recordOf(memory, build, 'thienTeTanLoi')
+    const struck = memory.beatTicks.get(`thienTeTanLoi:${enemyUid}`) === world.tick
+    if (variant !== 'thienTeTanLoi-b' || !struck) return []
+    return [false, true].map((mirrored) => slant({ x, z }, 72, mirrored, 0.2))
+  },
+}
+
+const nguLoiOanhDinh: SkillLook = {
+  landed: (area, record) => {
+    const strike = record.variant === 'nguLoiOanhDinh-b'
+      ? pillar(area, 92, PILLAR_SECONDS)
+      : slant(area, 68, record.beat % 2 === 1, 0.2)
+    const nova = skillNovaRadiusSu('nguLoiOanhDinh', record.variant)
+    const ring = record.beat === 0 && nova !== undefined
+      ? [novaRing(area, nova * record.radiusScale, { lifeMs: 320 })]
+      : []
+    return [strike, ...ring, accentHit(area, 74)]
+  },
+}
+
+const loiTruongTran: SkillLook = {
+  landed: (area, record) => {
+    const staff = sheetClip({
+      sheet: 'thunder/loiTruongTran',
+      at: toStage(area.x, area.z),
+      radius: area.radius,
+      lifeMs: record.variant === 'loiTruongTran-a' ? 160 : 240,
+    })
+    return record.variant === 'loiTruongTran-b' ? [staff, novaRing(area, area.radius, { lifeMs: 300 })] : [staff]
+  },
+}
+
+export const STRIKE_LOOKS = {
+  lienLoi: { damaged: chainHit },
+  loiTrong,
+  lietDiaChan,
+  thienTeTanLoi,
+  nguLoiOanhDinh,
+  loiTruongTran,
+} satisfies Record<string, SkillLook>

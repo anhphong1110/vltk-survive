@@ -3,7 +3,7 @@ import type { HostileKindId } from '../contracts/enemies.ts'
 import type { SkillId } from '../contracts/skills.ts'
 import { zoneOfWave, type ZoneId } from '../contracts/waves.ts'
 import { BOOKS } from './effects/flipbook.ts'
-import { COMMON_SHEETS, sheetFile } from './effects/vfxSheets.ts'
+import { COMMON_SHEETS, sheetFile, type SheetName } from './effects/vfxSheets.ts'
 import { SHEETS, type FoeKey } from './figures/foes.ts'
 import { BACKDROPS, type SceneKey } from './scenery/stage.ts'
 import { HERO_FRAMES, HERO_SHEETS } from './sheets.ts'
@@ -19,6 +19,7 @@ export interface FoeArt {
 
 export interface SkillArt {
   readonly books: readonly BookName[]
+  readonly sheets: readonly SheetName[]
   readonly temporary: boolean
 }
 
@@ -60,22 +61,23 @@ export function foeArt(kind: HostileKindId, element: ElementId): FoeArt {
   return FOES[kind] ?? UNKNOWN_FOE
 }
 
-const skill = (...books: BookName[]): SkillArt => ({ books, temporary: false })
-const standInSkill = (...books: BookName[]): SkillArt => ({ books, temporary: true })
+const skill = (books: readonly BookName[], sheets: readonly SheetName[] = []): SkillArt =>
+  ({ books, sheets, temporary: false })
+const standInSkill = (): SkillArt => ({ books: [], sheets: [], temporary: true })
 
 export const SKILL_ART: Readonly<Record<SkillId, SkillArt>> = {
-  lienLoi: skill('bolt', 'burst'),
-  loiTrong: skill('gust', 'vortex'),
-  tranPhu: skill('array', 'judgement'),
-  thienTeTanLoi: skill('pillar', 'clap', 'scorch', 'slant'),
-  nguLoiOanhDinh: skill('judgement', 'pillar'),
-  hoTheLoiCuong: skill('cast', 'guardBack', 'guardFront'),
-  danLoiQuyNguyen: skill('orb', 'cast'),
-  loiKiemTran: standInSkill('orb'),
-  lietDiaChan: standInSkill('clap'),
-  loiTruongTran: standInSkill('pillar'),
-  thienLoiVong: standInSkill('arrayJade'),
-  banThachLoiGiap: standInSkill('ward'),
+  lienLoi: skill(['cast', 'bolt', 'burst', 'slant']),
+  loiTrong: skill(['cast', 'clap'], ['thunder/nova']),
+  tranPhu: skill(['cast', 'array', 'ward', 'gust', 'burst']),
+  thienTeTanLoi: skill(['cast', 'pillar', 'burst', 'slant'], ['thunder/nova']),
+  nguLoiOanhDinh: skill(['cast', 'slant', 'pillar', 'burst'], ['thunder/nova']),
+  hoTheLoiCuong: skill(['guardBack', 'guardFront'], ['thunder/nova']),
+  danLoiQuyNguyen: skill(['cast', 'orb']),
+  loiKiemTran: skill(['cast', 'burst'], ['thunder/loiKiemTran']),
+  lietDiaChan: skill(['cast'], ['thunder/lietDiaChan']),
+  loiTruongTran: skill(['cast'], ['thunder/loiTruongTran', 'thunder/nova']),
+  thienLoiVong: skill(['cast', 'bolt', 'burst', 'gust'], ['thunder/thienLoiVong']),
+  banThachLoiGiap: skill([], ['thunder/banThachLoiGiap', 'thunder/nova']),
   hoaTienLienChau: standInSkill(),
   phiDaoHoiToan: standInSkill(),
   viemBocTram: standInSkill(),

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { groundMatrix, type GroundMatrix } from '../../src/battle/geometry/groundTransform.ts'
+import type { GroundMatrix } from '../../src/art/effects/painter.ts'
+import { groundMatrix } from '../../src/battle/geometry/groundTransform.ts'
 import type { Point } from '../../src/art/point.ts'
 import { DEPTH_SCALE } from '../../src/shell/groundProjection.ts'
 

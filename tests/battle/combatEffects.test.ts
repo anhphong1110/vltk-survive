@@ -4,6 +4,7 @@ import { HIP_ABOVE_FEET } from '../../src/art/figures/hero.ts'
 import type { Clip } from '../../src/battle/effects/clips.ts'
 import { effectsOf } from '../../src/battle/effects/combatEffects.ts'
 import type { BattleEffect, CueLook, EffectContext } from '../../src/battle/effects/effectTypes.ts'
+import { createSkillMemory } from '../../src/battle/effects/skillMemory.ts'
 import { DAMAGE_SOURCES } from '../../src/contracts/run.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import type { BuffSkillId, SkillId, SkillPhase } from '../../src/contracts/skills.ts'
@@ -16,7 +17,7 @@ const context = (overrides: Partial<EffectContext> = {}): EffectContext => ({
   build: { activeSkills: [], buffSkills: [] },
   quality: 'medium',
   reducedMotion: false,
-  chain: { tick: -1, x: 0, z: 0 },
+  memory: createSkillMemory(),
   ...overrides,
 })
 
@@ -76,7 +77,7 @@ describe('skill effects', () => {
   test('shows Dẫn Lôi Quy Nguyên on the hero only, having no area to mark', () => {
     const effects = effectsOf(buff('danLoiQuyNguyen'), context())
 
-    expect(booksOf(effects)).toEqual([BOOKS.orb, BOOKS.cast])
+    expect(booksOf(effects)).toEqual([BOOKS.cast])
     expect(cues(effects)).toEqual([])
   })
 
@@ -84,31 +85,28 @@ describe('skill effects', () => {
     expect(effectsOf(buff('nhienHuyetCong'), context())).toEqual([])
   })
 
-  test('stays silent until the active phase', () => {
-    expect(effectsOf(cast('loiTrong', 'windup'), context())).toEqual([])
+  test('flares through the windup and stays silent in recovery', () => {
+    expect(booksOf(effectsOf(cast('loiTrong', 'windup'), context()))).toEqual([BOOKS.cast])
     expect(effectsOf(cast('loiTrong', 'recovery'), context())).toEqual([])
   })
 
-  test('dresses the strike with a pillar, clap, scorch and a late slanting bolt', () => {
+  test('drops a pillar and a burst with one ring where the strike lands', () => {
     const effects = effectsOf(cast('thienTeTanLoi'), context())
 
-    expect(booksOf(effects)).toEqual([BOOKS.pillar, BOOKS.clap, BOOKS.scorch, BOOKS.slant])
-    expect(clips(effects).at(-1)!.delay).toBeCloseTo(0.07)
+    expect(booksOf(effects).map(({ key }) => key)).toEqual([BOOKS.pillar.key, 'thunder/nova.webp', BOOKS.burst.key])
     expect(clips(effects)[0]!.at).toEqual(toStage(200, 100))
   })
 
   test('never lays a second array over the field the snapshot already draws', () => {
-    expect(booksOf(effectsOf(cast('tranPhu'), context()))).toEqual([BOOKS.judgement])
+    expect(booksOf(effectsOf(cast('tranPhu'), context()))).toEqual([BOOKS.ward])
     expect(booksOf(effectsOf(cast('thienLoiVong'), context()))).toEqual([])
     expect(cues(effectsOf(cast('thienLoiVong'), context()), 'area')).toHaveLength(1)
   })
 
   test('raises the cast aura from the hip and keeps it on the hero', () => {
     const effects = effectsOf(buff('danLoiQuyNguyen'), context())
-    const aura = clips(effects).find(({ book }) => book === BOOKS.cast)!
 
-    expect(booksOf(effects)).toEqual([BOOKS.orb, BOOKS.cast])
-    expect(aura).toMatchObject({ at: { x: 0, y: -HIP_ABOVE_FEET }, follow: true, width: 208 })
+    expect(clips(effects)).toMatchObject([{ at: { x: 0, y: -HIP_ABOVE_FEET }, follow: true, width: 118 }])
   })
 
   test('keeps one short, plain layer for reduced motion and low quality', () => {

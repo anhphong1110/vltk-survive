@@ -1,8 +1,8 @@
 import type { ElementId } from '../../contracts/elements.ts'
 import type { SimEvent } from '../../contracts/simEvents.ts'
-import type { SkillId, SkillVariantId } from '../../contracts/skills.ts'
-import type { HeroBuild } from '../../shell/battleRenderer.ts'
+import type { SkillId } from '../../contracts/skills.ts'
 import type { GroundPoint } from '../../shell/groundProjection.ts'
+import type { Clip } from './clips.ts'
 import {
   CALM_LIFE_MS,
   isCalm,
@@ -11,7 +11,8 @@ import {
   type EffectContext,
   type GroundArea,
 } from './effectTypes.ts'
-import { chainClips, huyenLoiClips } from './huyenLoiEffects.ts'
+import { huyenLoiClips, huyenLoiDamage, huyenLoiKill, huyenLoiWindup } from './huyenLoi/index.ts'
+import { recordCast, recordOf, variantOf } from './skillMemory.ts'
 import {
   M30_SWAP_CUE_MS,
   SHIELD_BREAK_PULSE_SU,
@@ -52,20 +53,9 @@ function cue(
   return { kind: 'cue', look, area, element, lifeMs: capped, ...(followUid !== undefined && { followUid }) }
 }
 
-function chainEffects(event: EventOf<'enemyDamaged'>, context: EffectContext): BattleEffect[] {
-  const { world, chain } = context
-  const from = chain.tick === world.tick ? chain : world.hero
-  const clips = chainClips(from, event, context)
-  chain.tick = world.tick
-  chain.x = event.x
-  chain.z = event.z
-  return clips.map((clip) => ({ kind: 'clip', clip }))
-}
-
 function damageEffects(event: EventOf<'enemyDamaged'>, context: EffectContext): BattleEffect[] {
-  const { critical, element, x, z, skillId } = event
-  const chained = skillId === 'lienLoi' && element === SKILL_VFX_SPECS.lienLoi.element
-  const effects = chained ? chainEffects(event, context) : []
+  const { critical, element, x, z } = event
+  const effects = asEffects(huyenLoiDamage(event, context))
   if (context.quality === 'low' && !critical) return effects
   const { radiusScale, durationScale } = burstScales(context)
   const radius = HIT_RADIUS_SU * (critical ? CRIT_RADIUS_SCALE : 1) * radiusScale
@@ -73,11 +63,13 @@ function damageEffects(event: EventOf<'enemyDamaged'>, context: EffectContext): 
   return [...effects, cue(context, critical ? 'crit' : 'hit', { x, z, radius }, element, lifeMs)]
 }
 
-function killEffects({ x, z }: EventOf<'enemyKilled'>, context: EffectContext): BattleEffect[] {
-  if (context.quality === 'low') return []
+function killEffects(event: EventOf<'enemyKilled'>, context: EffectContext): BattleEffect[] {
+  const effects = asEffects(huyenLoiKill(event, context))
+  if (context.quality === 'low') return effects
+  const { x, z } = event
   const { radiusScale, durationScale } = burstScales(context)
   const lifeMs = Math.min(DEFAULT_BURST_MS * durationScale, MAX_PLAYER_BURST_MS)
-  return [cue(context, 'kill', { x, z, radius: KILL_RADIUS_SU * radiusScale }, 'kim', lifeMs)]
+  return [...effects, cue(context, 'kill', { x, z, radius: KILL_RADIUS_SU * radiusScale }, 'kim', lifeMs)]
 }
 
 function shieldBreakEffects(context: EffectContext): BattleEffect[] {
@@ -101,9 +93,7 @@ function swapEffects({ bossId, enemyUid, element }: EventOf<'bossPhaseChanged'>,
   return [cue(context, 'swap', area, element, M30_SWAP_CUE_MS, enemyUid)]
 }
 
-function variantOf(build: HeroBuild, skillId: SkillId): SkillVariantId | null {
-  return build.activeSkills.find((learned) => learned.skillId === skillId)?.variantId ?? null
-}
+const asEffects = (clips: readonly Clip[]): BattleEffect[] => clips.map((clip) => ({ kind: 'clip', clip }))
 
 const areaCue = (skillId: SkillId, area: GroundArea, context: EffectContext) => {
   const { element, lifetimeMs } = SKILL_VFX_SPECS[skillId]
@@ -111,8 +101,8 @@ const areaCue = (skillId: SkillId, area: GroundArea, context: EffectContext) => 
 }
 
 function skillEffects(skillId: SkillId, area: GroundArea, context: EffectContext): BattleEffect[] {
-  const clips = huyenLoiClips(skillId, area, context).map((clip): BattleEffect => ({ kind: 'clip', clip }))
-  return area.radius > 0 ? [areaCue(skillId, area, context), ...clips] : clips
+  const effects = asEffects(huyenLoiClips(skillId, area, context))
+  return area.radius > 0 ? [areaCue(skillId, area, context), ...effects] : effects
 }
 
 function circleEffects(skillId: SkillId, { x, z }: GroundPoint, radiusScale: number, context: EffectContext): BattleEffect[] {
@@ -122,6 +112,7 @@ function circleEffects(skillId: SkillId, { x, z }: GroundPoint, radiusScale: num
 
 function castEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext): BattleEffect[] {
   const { skillId, radiusScale, x, z } = event
+  recordCast(context.memory, context.build, event, context.world.tick)
   if (event.coneHalfAngleRadians > 0) {
     const sector = { x, z, radius: event.range, facing: event.facingRadians, halfAngle: event.coneHalfAngleRadians }
     return skillEffects(skillId, sector, context)
@@ -132,6 +123,18 @@ function castEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext
   const nova = skillNovaRadiusSu(skillId, variantOf(context.build, skillId))
   if (nova === undefined) return effects
   return [...effects, areaCue(skillId, { ...center, radius: nova * radiusScale }, context)]
+}
+
+function phaseEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext): BattleEffect[] {
+  if (event.phase === 'windup') return asEffects(huyenLoiWindup(event.skillId, context))
+  return event.phase === 'active' ? castEffects(event, context) : []
+}
+
+function buffEffects({ skillId, radiusScale }: EventOf<'buffStarted'>, context: EffectContext): BattleEffect[] {
+  const { memory, build, world } = context
+  memory.buffScales.set(skillId, radiusScale)
+  recordOf(memory, build, skillId).beat = 0
+  return circleEffects(skillId, world.hero, radiusScale, context)
 }
 
 export function effectsOf(event: SimEvent, context: EffectContext): BattleEffect[] {
@@ -150,11 +153,12 @@ export function effectsOf(event: SimEvent, context: EffectContext): BattleEffect
     case 'bossPhaseChanged':
       return swapEffects(event, context)
     case 'skillPhaseStarted':
-      return event.phase === 'active' ? castEffects(event, context) : []
+      return phaseEffects(event, context)
     case 'skillStrikeLanded':
+      recordOf(context.memory, context.build, event.skillId).beat += 1
       return circleEffects(event.skillId, event, event.radiusScale, context)
     case 'buffStarted':
-      return circleEffects(event.skillId, { x, z }, event.radiusScale, context)
+      return buffEffects(event, context)
     default:
       return []
   }

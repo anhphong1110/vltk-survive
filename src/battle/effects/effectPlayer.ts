@@ -7,6 +7,7 @@ import type { BattleLayers } from '../layers.ts'
 import { paintBattleClip, type Clip } from './clips.ts'
 import { drawCue } from './cueLooks.ts'
 import { CALM_LIFE_MS, type BattleEffect } from './effectTypes.ts'
+import { isSheetClip } from './sheetClips.ts'
 
 const MAX_EFFECTS = 140
 
@@ -47,7 +48,9 @@ function calmed(effect: BattleEffect): BattleEffect | null {
   if (effect.kind === 'cue') return { ...effect, lifeMs: Math.min(effect.lifeMs, CALM_LIFE_MS) }
   if (effect.clip.delay) return null
   const life = Math.min(effect.clip.life, CALM_LIFE_MS / 1000)
-  return { kind: 'clip', clip: { ...effect.clip, life, glow: 0, still: true } }
+  const clip = { ...effect.clip, life, glow: 0 }
+  const settled = isSheetClip(clip) ? { ...clip, still: true } : clip
+  return { kind: 'clip', clip: settled }
 }
 
 const lifeMsOf = (effect: BattleEffect) =>
@@ -77,7 +80,7 @@ function feetOf(follow: true | number, frame: Frame): Point | undefined {
 function onStage(item: Playing, clip: Clip, frame: Frame): Clip | null {
   const { follow } = clip
   if (follow === undefined || follow === false) return clip
-  item.lastFeet = feetOf(follow, frame) ?? item.lastFeet
+  item.lastFeet = feetOf(follow, frame) ?? item.lastFeet ?? clip.fallback
   const feet = item.lastFeet
   return feet ? { ...clip, at: { x: feet.x + clip.at.x, y: feet.y + clip.at.y } } : null
 }

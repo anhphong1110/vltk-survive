@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import { BOOKS } from '../../src/art/effects/flipbook.ts'
-import type { Clip } from '../../src/battle/effects/clips.ts'
+import { sized, type Clip } from '../../src/battle/effects/clips.ts'
 import { effectsOf } from '../../src/battle/effects/combatEffects.ts'
 import { createEffectPlayer, type EffectPlayer } from '../../src/battle/effects/effectPlayer.ts'
 import type { BattleEffect, EffectContext } from '../../src/battle/effects/effectTypes.ts'
-import { pillarAt } from '../../src/battle/effects/huyenLoiEffects.ts'
+import { createSkillMemory } from '../../src/battle/effects/skillMemory.ts'
 import type { BattleLayers, LayerName } from '../../src/battle/layers.ts'
 import { createWorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { DEPTH_SCALE } from '../../src/shell/groundProjection.ts'
@@ -24,9 +24,11 @@ const frame = (overrides: Partial<Frame> = {}): Frame => ({
   ...overrides,
 })
 
+const pillar = (): Clip => ({ ...sized(BOOKS.pillar, 148), at: { x: 0, y: 0 }, life: 0.42, glow: 0.35 })
+
 const clip = (value: Partial<Clip>): BattleEffect => ({
   kind: 'clip',
-  clip: { ...pillarAt({ x: 0, y: 0 }, 1, 0), ...value },
+  clip: { ...pillar(), ...value },
 })
 
 const GLOWS: readonly LayerName[] = ['groundGlow', 'airGlow', 'airGlowUnderWarnings']
@@ -52,7 +54,7 @@ describe('effect player', () => {
   test('bright air effects slide under an active warning', () => {
     const { layers, drawn } = recordLayers()
     const player = createEffectPlayer()
-    player.add([{ kind: 'clip', clip: pillarAt({ x: 0, y: 0 }, 1, 0) }], 0)
+    player.add([{ kind: 'clip', clip: pillar() }], 0)
     player.draw(layers, frame({ nowMs: 50, warnings: [{ left: -50, right: 50, top: -30, bottom: 30 }] }))
     expect(drawn('airUnderWarnings')).not.toEqual([])
     expect([...drawn('air'), ...drawn('airGlow')]).toEqual([])
@@ -182,6 +184,15 @@ describe('effect player', () => {
     expect(sprite!.x).toBeCloseTo(200)
     expect(sprite!.y).toBeCloseTo(150 * DEPTH_SCALE - 48)
   })
+
+  test('draws a following clip at its fallback point when the followed body was never seen', () => {
+    const player = createEffectPlayer()
+    player.add([clip({ book: BOOKS.cast, follow: 999, fallback: { x: 300, y: 200 }, at: { x: 0, y: -48 } })], 0)
+
+    const [sprite] = drawOnce(player, { nowMs: 50 })('air') as Sprite[]
+
+    expect(sprite).toMatchObject({ x: 300, y: 152 })
+  })
 })
 
 describe('a long fight', () => {
@@ -213,7 +224,7 @@ describe('a long fight', () => {
       },
       quality: 'high',
       reducedMotion: false,
-      chain: { tick: -1, x: 0, z: 0 },
+      memory: createSkillMemory(),
     }
     const player = createEffectPlayer()
     let nowMs = 0

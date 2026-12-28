@@ -3,6 +3,7 @@ import {
   buffWardRadius,
   deliveryAoeRadius,
   type SkillEffect,
+  type SkillDelivery,
   type SkillSpec,
 } from "../../data/schema.ts";
 import { ALL_SKILL_SPECS } from "../../data/skills/catalog.ts";
@@ -103,6 +104,38 @@ export function skillNovaRadiusSu(
   variantId: SkillVariantId | null,
 ): number | undefined {
   return NOVA_RADII.get(variantId ?? skillId);
+}
+
+const SPECS_BY_ID = new Map<SkillId, SkillSpec>(
+  ALL_SKILL_SPECS.map((spec) => [spec.id, spec]),
+);
+
+export function skillWindupSeconds(skillId: SkillId): number | undefined {
+  const spec = SPECS_BY_ID.get(skillId);
+  return spec && spec.kind !== "buff" ? spec.phases.windup : undefined;
+}
+
+export function skillDelivery(
+  skillId: SkillId,
+  variantId: SkillVariantId | null,
+): SkillDelivery | undefined {
+  const spec = SPECS_BY_ID.get(skillId);
+  if (!spec || spec.kind === "buff") return undefined;
+  const variant = spec.variants.find((entry) => entry.id === variantId);
+  return variant?.delivery ?? spec.delivery;
+}
+
+export function skillExplosionRadiusSu(
+  skillId: SkillId,
+  variantId: SkillVariantId | null,
+): number | undefined {
+  const spec = SPECS_BY_ID.get(skillId);
+  if (!spec || spec.kind === "buff") return undefined;
+  const form = spec.variants.find((entry) => entry.id === variantId) ?? spec;
+  for (const effect of form.effects) {
+    if (effect.kind === "explosion") return effect.radius;
+  }
+  return undefined;
 }
 
 export const SKILL_VFX_SPECS = Object.fromEntries(
