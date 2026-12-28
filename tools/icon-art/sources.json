@@ -1,0 +1,133 @@
+{
+  "reference": "public/assets/art/icons.png",
+  "brief": "vltk-survive-v2/skilltree-waves: docs/asset-prompts.md §§4, 7; src/data/skills/*Extra.ts for the eight additional skills. Catalog from src/data and src/contracts via catalog.mjs.",
+  "rebuild": "uv run --with pillow --with numpy python tools/icon-art/export.py [GROUP]",
+  "validate": "uv run --with pillow --with numpy python tools/icon-art/validate.py PATH_TO_V2",
+  "affix": {
+    "method": "Original supersampled vector marks in tools/icon-art/affix.py, paper #F0E7D3; broken disc, studded shield, twin chevrons, splitting seed, three tongues on a wick base, six-branch frost, linked squares, wall rebound.",
+    "vectors": ["tanKhi", "hoGiap", "tocHanh", "phanTach", "hoaHoan", "hanSuong", "lienKet", "phanChan"]
+  },
+  "method": "Original Võ Nhân art. All PNG sheets in tools/icon-art/sheets are unmodified outputs from Copilot image generation using only the reference above. IDs in reading order, v1 cells zero-based in seven columns. New skills inherit the v1 drum frame.",
+  "gear": {
+    "edits": "Repeat a v1 embroidered rosette over the pouch character. Apply the generated talisman lightning inlay above the crown medallion.",
+    "v1": {"voBao": 14, "nonLa": 19, "khanVan": 20, "haiCo": 24, "giayDaTrau": 26, "tuiThom": 32},
+    "sheets": [
+      {
+        "file": "gear.png",
+        "sha256": "0a44571ff09d98e97cd7af340f0fabfdeea574241fe29b2cceada7cb173c2eb2",
+        "columns": 4,
+        "x": [0, 370, 680, 1016, 1355],
+        "y": [0, 400, 747, 1161],
+        "ids": ["thietKiem", "trucThuong", "giapMay", "ngocBoi", "thienLoiChuy", "thienLoiQuan", "thienLoiNgoa", "thienLoiPhu", "huyenVuGiap", "huyenVuKhoi", "huyenVuNgoa", "huyenVuAn"],
+        "prompt": "Original Vietnamese wuxia inventory icon sprite sheet, 4 equal columns × 3 equal rows, 4:3 landscape. Match the realistic painted aged material detail of the lower EQUIPMENT in the reference. Exactly 12 clearly separated floating objects, one centered in each equal cell, entire silhouettes in view with 13% empty padding per side. Use actual transparent alpha background, or if unavailable use absolutely flat solid chroma key magenta #ff00ff. No floor, shadows outside objects, halos, glow, frames, writing, labels or people. Strong highlights from upper left, readable shapes at tiny size. Row 1 left to right: plain iron double-edged Chinese straight sword diagonal from lower left to upper right; bamboo spear on same diagonal with wide pointed steel head and short red tassel; woven honey-brown rattan armor vest with leather trim; round carved green jade bi pendant on a short dark cord and red tassel. Row 2 is a unified set, all dark burnished storm bronze with conspicuous pale gold zigzag lightning inlays: short handled massive square war hammer diagonal; high martial scholar crown with horizontal pin; matched pair of tall armored war boots together; rectangular metal talisman pendant with a single gold lightning bolt and braided cord. Row 3 is a second unified set, all dark hexagonal tortoiseshell plates bordered in bronze with deep teal silk accents: broad armored cuirass with shoulder plates; rounded helmet with neck guard; matched pair of armored boots together; a small carved tortoise atop a square teal stone seal. Every icon a separate cutout. Use precisely four columns per row."
+      }
+    ]
+  },
+  "legendary": {
+    "v1": {"canLongVan": 13, "giapVayDong": 18, "huyetTamY": 17, "muLongHac": 23, "ungCuoiGio": 27, "ngocBoiSongNgu": 33},
+    "sheets": [
+      {
+        "file": "legendary.png",
+        "sha256": "ab5f1d04eeb82fab51bfa9248101494eae573abe1260db7c2a3c37b174f7db61",
+        "columns": 2,
+        "ids": ["doanHonDao", "voAnhQuan", "hanBangLy", "amDuongBoi"],
+        "prompt": "Original Vietnamese wuxia legendary equipment sheet, exactly four full isolated inventory objects in a strict 2x2 square grid. Match the lower realistic painted equipment in the reference, with sumptuous carved aged materials, theatrical light from upper left, crisp strong silhouette. Actual transparent alpha background, no cast shadows, no aura, no lettering, no frame, no human. Each item centered with 13% clear padding on every side of the cell. Top left: A dramatic broad Chinese curved single-edged black saber, diagonal from lower left hilt to upper right point, pale silver cutting edge, ornate bronze guard and a single scarlet drop at tip slicing through a fragment of broken steel armor. Top right: a tall upright midnight-black martial scholar crown in layered silk with a tiny secondary offset dark crest, antique silver trims and a violet gem. Bottom left: a matched pair of pale blue winter boots, three jagged ice crystal plates jutting back from each heel, clear turquoise crystalline soles and white fur cuffs. Bottom right: a large circular ancient Chinese yin yang pendant in two halves of very dark and very light polished jade with opposite colored pearl centers, antique bronze rim and a short braided silk knot at top. No extra objects."
+      }
+    ]
+  },
+  "manual": {
+    "sheets": [
+      {
+        "file": "manual.png",
+        "sha256": "2fe737e506d58dd73bc241c759de465bb3120790c95eab1bee8051f9909ae88c",
+        "columns": 4,
+        "x": [0, 320, 632, 945, 1254],
+        "y": [0, 324, 625, 923, 1254],
+        "ids": ["lienHoanQuyet", "chanCoPho", "tranDoLuc", "nhatKichPho", "kiemLuanKinh", "phienThienPho", "tienThuatLuc", "hoiPhongDao", "phaGiapLuc", "phiYenBo", "lienKichPho", "doanTamKinh", "thienDiaTran", "nguHanhChanGiai", "quyTucCong", "thietBoSam"],
+        "prompt": "Generate an original Vietnamese wuxia inventory sprite sheet of 16 martial arts books, transparent alpha background. Match the realism and painted patina of the reference's lower item icons, not the square skills. Strict 4 by 4 square grid of 16 equal cells, exactly one complete book centered per cell with clear margins on every side, no divisions. Every book is the SAME family: antique thread-bound vertical Chinese martial arts manual with old ivory page edges and thick beige thread binding on left. Almost front on, slightly open at right edge to show pages, tilted just a little clockwise. Very large bold gilded gold foil pictogram filling 65 percent of front cover, no text, no strokes that look like writing. Warm upper left light. No frame or glow, no floor or shadows. Row 1 deep indigo cloth covers, left to right gold emblems: two linked chain rings; a many-rayed explosive sunburst; four corners of a square facing inwards; a jagged downward slash striking a small burst. Row 2 dark burgundy covers: a pearl with a curved sword in orbit; open folding hand fan; arrow pointing up right; sharp curved returning boomerang. Row 3 dark bottle green covers: spear piercing a shield; boot heel with speed lines; three parallel diagonal claw slashes; single large round dot. Row 4 dark warm brown covers: three expanding semicircular ripples; five colored jade beads on a gold pentagon; tortoise; armored breastplate. Keep the emblems unusually large and distinct for legibility. All 16 books visible, no labels, blank transparent gaps."
+      }
+    ]
+  },
+  "potion": {
+    "sheets": [
+      {
+        "file": "potion.png",
+        "sha256": "4df25c6ed1de7e1af73a18841ec845b89c4a6b7bb87c05e4b66f83e1e363d7df",
+        "columns": 5,
+        "x": [0, 372, 720, 1066, 1412, 1774],
+        "y": [0, 887],
+        "ids": ["lucDan", "tocDan", "tamDan", "huyetDan", "thietDan"],
+        "prompt": "Original Vietnamese wuxia potion inventory art, an evenly spaced horizontal strip of EXACTLY FIVE small round ceramic flasks in a single row on actual transparent alpha. Match only the realistic antique painted equipment from the lower reference, no frames or glow. All five are the same family and same size, low squat potbellies with short necks, carved corks, tied thin silk cords, brass lips and foot, worn crackled colored glazes. Upper left light, bold silhouette, no cast shadows. Each flask bears ONE very large simple metallic pale gold emblem on its front clearly recognizable at small size, no text. From left to right: burnt orange glazed flask with a clenched fist; teal green flask with a single swept feather wing; deep cobalt blue flask with a circular crosshair target; red lacquer flask with a big gold heart; gunmetal grey flask with an armored chest plate. Five complete silhouettes on one line with ample transparent margins, one of each, no extra objects."
+      }
+    ]
+  },
+  "relic": {
+    "sheets": [
+      {
+        "file": "relic.png",
+        "sha256": "387df938171ac07767fd16b55f8c0ed038992bd6da0786b639761b438365ad20",
+        "columns": 5,
+        "ids": ["laBanLech", "hoLoGom", "chuongNgocNut", "tuiGioRach", "denDauCan"],
+        "prompt": "Original Vietnamese wuxia relic icon sprite sheet, a wide horizontal strip of EXACTLY FIVE separate fully isolated antique treasures in a single evenly spaced row, transparent alpha background. Match the realistically painted tactile objects in the bottom of the reference. Soft warm light from upper left; no glow, cast shadow, frame, labels, letters or scenery. Each treasure rises prominently out of a tiny open low wooden presentation box seen in three-quarter view with a small bronze balance scales ornament on the front corner. The treasure should be much larger than its box, bold at tiny scale. Left to right: (1) open round burnished bronze compass with lifted lid, dark dial and off-center red needle, no writing; (2) celadon porcelain double gourd flask tied around waist with bright red cord; (3) cracked pale green jade bell with a square hanging loop and a clearly visible dark diagonal split; (4) worn torn blue fabric wind sack with a ragged hole, frayed ribbons and spiral embroidery; (5) almost empty ancient brass oil lamp with long spout and dry black wick, no flame. All five items and their bases must be distinct with generous transparent empty space between them."
+      }
+    ]
+  },
+  "event": {
+    "sheets": [
+      {
+        "file": "event.png",
+        "sha256": "0dd0b137e85a99b0888819e1a35567cec25905910a0faa787aed84d0ba927305",
+        "columns": 3,
+        "x": [0, 418, 814, 1254],
+        "y": [0, 423, 838, 1254],
+        "ids": ["thuongNhanHacThi", "tanQuyenCamThuat", "hoTongTieuCuc", "tyThiCaoNhan", "batQuaiTran", "suoiLinhDuoc", "homDoBiNguyen", "anSiTruyenCong", "khoBauHoangPhe"],
+        "prompt": "A square 3 by 3 sheet of NINE distinct original Vietnamese wuxia event inventory icons, each isolated on transparent alpha, matching the realistic painted materials in the lower rows of the style reference. Three equal rows, three equal columns, keep 12 percent empty margin in each cell, each subject fully contained with no overlap. Strong simple silhouettes readable at small size. Upper left light. No frames, ground, glow, cast shadow, background, lettering, faces or labels. Top row left to right: (1) bulging dark red coin purse with gold coins, half hidden under a wide low straw conical hat; (2) scroll of old parchment torn diagonally, charred edges, closed with a plain vermilion wax seal; (3) wooden two-wheel handcart bearing a treasure chest and triangular red pennant. Middle row: (1) two crossed wooden practice swords with a paper bead at their junction; (2) eight separated wedge-shaped ancient carved stones arranged in a perfectly circular ring around a large empty round hole, top view; (3) a stream of clear spring water pouring along a bright green medicinal leaf into a shallow celadon bowl. Bottom row: (1) closed dark chest wrapped in thick iron chains held by a closed-eye-shaped lock; (2) two graceful opposing hands in blue silk cuffs passing one luminous gold pearl between them, one hand above and one below; (3) an open treasure chest of coins under a broken stone arch. Precisely 9 separate object groups."
+      }
+    ]
+  },
+  "gem": {
+    "edits": "UI/combat palette correction in gems.py, applied to the unmodified generated sheet before slicing to final size. Remap Kim citrine facets to ivory-platinum #f2efe0 with protected gold diamond, rank bars and fittings; remap Thổ violet facets to earthy amber #d99a2b while retaining warm metal inlays. Mộc, Thủy and Hỏa unchanged. Review includes 36 px samples.",
+    "sheets": [
+      {
+        "file": "gem.png",
+        "sha256": "4c3fb556f2a3873c09ace21f72647cdb73e8f6cb82affebcaa48bc0d474e1daa",
+        "columns": 5,
+        "x": [0, 316, 617, 918, 1218, 1536],
+        "y": [0, 350, 651, 1024],
+        "ids": ["kim-1", "moc-1", "thuy-1", "hoa-1", "tho-1", "kim-2", "moc-2", "thuy-2", "hoa-2", "tho-2", "kim-3", "moc-3", "thuy-3", "hoa-3", "tho-3"],
+        "prompt": "Original wuxia game gem inventory sheet, wide, exactly five equal columns by three equal rows, 15 isolated octagonal gemstones against real transparent alpha. Match realistically painted polished jade and bronze of reference lower equipment icons. No UI frames, no glow or shadows, no letters or numbers. Top left light. Large clean silhouettes on equal grid centers with comfortable 12 percent transparent gaps. Each gemstone a thick flat-faced faceted octagon, its large bold emblem inset in polished pale gold, its bottom edge with gold rank tick marks. Exactly the SAME five stones repeat on EACH ROW, left to right: (1) golden citrine with a hollow diamond mark; (2) green emerald with Y sprout of two leaves; (3) sky blue sapphire with a water drop over waves; (4) red-orange ruby with three tipped flame; (5) violet amethyst with a three peak mountain. TOP ROW first tier: simple plain stone with ONE short vertical golden bar at bottom edge. MIDDLE ROW second tier: stone with bronze corner claws and TWO short parallel gold bars at bottom edge. BOTTOM ROW third tier: luxurious multifaceted stone with carved golden fittings, THREE short parallel gold bars at bottom edge. Keep the central emblems very prominent and easily read. Flat straight-on view. Do not join the gemstones."
+      }
+    ]
+  },
+  "pickup": {
+    "edits": "Lift the dark cuirass midtones for the 24 px drop.",
+    "sheets": [
+      {
+        "file": "pickup.png",
+        "sha256": "40ccf488d1cc8360aaa11512545990f65ae257981ec58c3dc4a74d473d6432f8",
+        "columns": 3,
+        "ids": ["xp", "gold", "gear"],
+        "prompt": "Original Vietnamese wuxia game drop icons. A wide horizontal strip of exactly THREE fully separated realistic painted inventory cutouts on real alpha transparent background. Take the detailed aged hand painted style of the lower items in the reference but amplify contrast so they read very well at 24 pixels. Strong light from upper left, no shadows outside the objects, no frame or glow. Each subject centered with a large clear margin, NO LETTERS OR WRITING. Left: a single fat rolled turquoise jade green #4DE3C1 silk scroll, diagonal from bottom left to top right, rolled paper ends clearly visible, tied with a broad ivory paper band at the middle. Middle: a single large thick bright yellow gold ancient coin with a large open SQUARE hole through its center, almost front-on, chunky beveled rim, blank otherwise with NO inscription or letters. Right: a single simple broad-shouldered steel lamellar cuirass with red silk trim and a bright diagonal short silver blade across the front, one compact equipment symbol. Make just these three, evenly spaced."
+      }
+    ]
+  },
+  "skills": {
+    "v1": {"lienLoi": 0, "loiTrong": 4, "tranPhu": 6, "danLoiQuyNguyen": 1},
+    "sheets": [
+      {
+        "file": "thunder.png",
+        "sha256": "ea5136e782b10ab0bf123e31d4facb87ddd86cc19d8608c540dcfa2d779d29ff",
+        "columns": 4,
+        "ids": ["loiTruongTran", "thienLoiVong", "nguLoiOanhDinh", "banThachLoiGiap", "thienTeTanLoi", "loiKiemTran", "lietDiaChan", "hoTheLoiCuong"],
+        "prompt": "Create an original WIDE game art sheet: 4 columns x 2 rows, exactly eight equal square cells, edge-to-edge no gutters or borders; 2:1 landscape. Match ONLY the glowing skill symbols at top left of this project's reference, not the realistic items. Dark ember brown lightly speckled backgrounds running edge-to-edge. Omit the frames, added later. Large bold simple golden silhouettes, clear butter-yellow luminous cores, orange bevels and warm amber glows, very few sparks, broad clean brush curves, as legible as the drum in the reference, not realistic, no scenery, no text or glyphs. Center each design with 12 percent padding on all sides. Top row left to right: (1) a single tall golden monk's staff with ring finial slammed straight down into one tiny burst of lightning; (2) a tilted wide diamond fishing net of four crossed thick lightning threads linked by golden pearl nodes, no staff; (3) five separate jagged thunderbolts falling from one compact dark thundercloud edged in gold, center bolt longest; (4) a massive stone armor breastplate with two broad angular shoulder slabs and molten lightning seams. Bottom row left to right: (1) one long vertical thick jagged lightning bolt striking a narrow fissure throwing two stones sideways; (2) exactly three short Chinese swords chasing each other tip to hilt tangentially round an open circular orbit, hollow center; (3) fan-shaped wedge of earth shattered by three glowing cracks spreading upward from the bottom point, rocks lifting; (4) a solid square-topped stone shield tapering to a point at bottom, front view, bearing a single large vertical bright lightning bolt. All eight are different. Keep strictly to a single luminous icon per cell, evenly spaced, no lines or frames."
+      },
+      {
+        "file": "fire.png",
+        "sha256": "fec8fb2e63e5bb45f6f4e73d09aabaf5cc3ee9f0afac5eb1151ee8c7093d7fb9",
+        "columns": 4,
+        "ids": ["hoaLienTram", "chuTuocAn", "cuuDuongLienHoa", "duongViemHoTam", "hoaTienLienChau", "phiDaoHoiToan", "viemBocTram", "hoaVuManThien", "xichViemXung", "phuongHoangNietBan", "phanThanQuyet", "nhienHuyetCong"],
+        "prompt": "Create an original game skill sheet for a Vietnamese wuxia fire sect: 4 columns x 3 rows, exactly twelve equal square cells, edge-to-edge no gutters or borders; 4:3 landscape. Match ONLY the glowing skill symbols at top left of this project's reference, not the realistic items. Change palette to deep dark crimson lightly speckled backgrounds running edge-to-edge and red-orange fire with bright yellow cores. Omit frames, added later. Large bold simple silhouettes, orange bevels and scarlet glows, very few sparks, broad clean brush curves, as legible as the drum in the reference, not realistic, no scenery, no text. Center each icon, 12 percent clear margins all sides. TOP ROW left to right: (1) a single great crescent slash of flame sweeping a broad arc like a sickle; (2) a blazing red square stamp tilted like a diamond bearing a bright yellow crested vermilion bird HEAD in profile with a hooked beak, no letters; (3) a fiery golden lotus with four separate fireballs orbiting it in a circle; (4) a radiant golden heart wrapped in two protective curling red flames. MIDDLE ROW left to right: (1) three parallel flaming arrows with staggered arrowheads shooting diagonally up right; (2) a curved throwing knife with a notched back and a U shaped trail of fire looping around the handle; (3) one thin bright diagonal slash splitting a black ember in half with a starburst at the cut; (4) exactly three flaming meteors falling toward the lower left into a burning patch of ground. BOTTOM ROW left to right: (1) vivid side silhouette of a swift swallow lunging horizontally right with two long straight fire trails behind; (2) two great phoenix wings of fire rising in a V from a cracked black egg, no head; (3) a bright solid golden human silhouette standing between two close red flames curling round shoulders; (4) one large red blood droplet with flame tip crossed horizontally by a gold zigzag pulse line. All twelve are different. One icon per square cell evenly spaced, no dividing lines."
+      }
+    ]
+  }
+}
