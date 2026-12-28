@@ -1,3 +1,4 @@
+import type { GroundMatrix } from '../../battle/geometry/groundTransform.ts'
 import type { Point } from '../point.ts'
 import type { Glyph } from './glyphs/index.ts'
 
@@ -9,9 +10,11 @@ export interface SpriteOptions {
   scale?: number
   width?: number
   height?: number
+  originX?: number
   originY?: number
   tint?: number
   flip?: boolean
+  matrix?: GroundMatrix
 }
 
 export interface EffectPainter {

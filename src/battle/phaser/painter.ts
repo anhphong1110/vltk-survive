@@ -1,5 +1,6 @@
 import { BlendModes, type GameObjects, type Math as PhaserMath, type Scene } from 'phaser'
 import { GLYPH_ATLAS, isGlyph } from '../../art/effects/glyphs/index.ts'
+import type { GroundMatrix } from '../geometry/groundTransform.ts'
 import type { Painter } from '../layers.ts'
 
 export interface LayerPainter extends Painter {
@@ -8,20 +9,46 @@ export interface LayerPainter extends Painter {
   nudge(x: number, y: number): void
 }
 
+interface Slot {
+  upright: GameObjects.Image
+  turned?: { frame: GameObjects.Container; image: GameObjects.Image }
+}
+
 export function createPainter(scene: Scene, depth: number, { glow = false } = {}): LayerPainter {
-  const images: GameObjects.Image[] = []
+  const slots: Slot[] = []
+  const shown: (GameObjects.Image | GameObjects.Container)[] = []
   const graphics = scene.add.graphics().setDepth(depth - 0.5)
   if (glow) graphics.setBlendMode(BlendModes.ADD)
   let used = 0
 
+  const newImage = (texture: string) => {
+    const image = scene.add.image(0, 0, texture).setDepth(depth)
+    if (glow) image.setBlendMode(BlendModes.ADD)
+    return image
+  }
+
+  const nextSlot = (texture: string) => (slots[used] ??= { upright: newImage(texture) })
+
+  const turnedAbove = (upright: GameObjects.Image, texture: string) => {
+    const image = newImage(texture)
+    const frame = scene.add.container(0, 0, [image]).setDepth(depth)
+    scene.children.moveTo(frame, scene.children.getIndex(upright) + 1)
+    return { frame, image }
+  }
+
   const nextImage = (texture: string) => {
-    let image = images[used]
-    if (!image) {
-      image = scene.add.image(0, 0, texture).setDepth(depth)
-      if (glow) image.setBlendMode(BlendModes.ADD)
-      images.push(image)
-    }
-    used++
+    const slot = nextSlot(texture)
+    slot.turned?.frame.setVisible(false)
+    shown[used++] = slot.upright
+    return slot.upright
+  }
+
+  const nextTurnedImage = (texture: string, x: number, y: number, { spin, scaleX, scaleY }: GroundMatrix) => {
+    const slot = nextSlot(texture)
+    const { frame, image } = (slot.turned ??= turnedAbove(slot.upright, texture))
+    slot.upright.setVisible(false)
+    frame.setPosition(x, y).setScale(scaleX, scaleY).setRotation(spin).setVisible(true)
+    shown[used++] = frame
     return image
   }
 
@@ -44,15 +71,17 @@ export function createPainter(scene: Scene, depth: number, { glow = false } = {}
         .setRotation(angle)
         .setVisible(true)
     },
-    sprite(key, frame, x, y, { alpha = 1, angle = 0, scale = 1, width, height, originY = 0.5, tint = 0xffffff, flip = false } = {}) {
-      const image = nextImage(key)
+    sprite(key, frame, x, y, options = {}) {
+      const { alpha = 1, angle = 0, scale = 1, width, height, originX = 0.5, originY = 0.5 } = options
+      const { tint = 0xffffff, flip = false, matrix } = options
+      const image = matrix ? nextTurnedImage(key, x, y, matrix) : nextImage(key).setPosition(x, y)
+      image
         .setTexture(key, frame)
         .setFlipX(flip)
-        .setOrigin(0.5, originY)
-        .setPosition(x, y)
+        .setOrigin(originX, originY)
         .setScale(scale)
       if (width !== undefined && height !== undefined) image.setDisplaySize(width, height)
-      image.setTint(tint).setAlpha(alpha).setRotation(angle).setVisible(true)
+      image.setTint(tint).setAlpha(alpha).setRotation(angle + (matrix?.tilt ?? 0)).setVisible(true)
     },
     line(from, to, width, color, alpha) {
       const dx = to.x - from.x
@@ -66,14 +95,17 @@ export function createPainter(scene: Scene, depth: number, { glow = false } = {}
       graphics.lineStyle(width, color, alpha).strokePoints(points as PhaserMath.Vector2[], true, true)
     },
     end() {
-      for (let index = used; index < images.length; index++) images[index]!.setVisible(false)
+      for (let index = used; index < slots.length; index++) {
+        slots[index]!.upright.setVisible(false)
+        slots[index]!.turned?.frame.setVisible(false)
+      }
       return used
     },
     nudge(x, y) {
       graphics.setPosition(x, y)
       for (let index = 0; index < used; index++) {
-        const image = images[index]!
-        image.setPosition(image.x + x, image.y + y)
+        const object = shown[index]!
+        object.setPosition(object.x + x, object.y + y)
       }
     },
   }

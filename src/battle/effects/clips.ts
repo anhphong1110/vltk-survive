@@ -6,6 +6,7 @@ import { DEPTH_SCALE, toStage } from '../../shell/groundProjection.ts'
 import type { Bounds } from '../geometry/telegraphShape.ts'
 import type { BattleLayers } from '../layers.ts'
 import type { GroundArea } from './effectTypes.ts'
+import { isSheetClip, paintSheetClip, sheetBounds } from './sheetClips.ts'
 
 export interface Clip {
   book: Flipbook
@@ -20,7 +21,8 @@ export interface Clip {
   fps?: number
   reverse?: boolean
   travel?: Point
-  follow?: boolean
+  follow?: boolean | number
+  still?: boolean
   extra?: boolean
   glow?: number
   alpha?: number
@@ -126,7 +128,8 @@ export function paintBattleClip(
   reduceFlash: boolean,
 ): void {
   if (age < 0 || age >= clip.life) return
-  const bounds = clipBounds(clip, age)
+  const sheet = isSheetClip(clip) ? clip : null
+  const bounds = sheet ? sheetBounds(sheet) : clipBounds(clip, age)
   const covering = warnings.some((warning) => overlaps(bounds, warning))
   const painters = {
     ground: layers.groundEffects,
@@ -134,5 +137,6 @@ export function paintBattleClip(
     air: covering ? layers.airUnderWarnings : layers.air,
     airGlow: covering ? layers.airGlowUnderWarnings : layers.airGlow,
   }
-  paintClip(painters, clip, age, reduceFlash)
+  if (sheet) paintSheetClip(painters[sheet.layer ?? 'air'], sheet, age, reduceFlash)
+  else paintClip(painters, clip, age, reduceFlash)
 }

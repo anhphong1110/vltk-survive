@@ -1,5 +1,6 @@
 import type { Scene } from 'phaser'
 import { BOOKS } from './effects/flipbook.ts'
+import { sheetFile, VFX_SHEETS, type SheetName } from './effects/vfxSheets.ts'
 import { CELL, SHEETS } from './figures/foes.ts'
 import { useHeroFrames, type HeroCell } from './figures/hero.ts'
 import { artFiles } from './manifest.ts'
@@ -11,6 +12,8 @@ const FRAME_SIZES: ReadonlyMap<string, FrameSize> = new Map([
   ...Object.values(SHEETS).flatMap(({ art, mask }) =>
     [art, mask].map((key) => [key, { frameWidth: CELL, frameHeight: CELL }] as const)),
   ...Object.values(BOOKS).map(({ key, width, height }) => [key, { frameWidth: width, frameHeight: height }] as const),
+  ...Object.entries(VFX_SHEETS).map(([name, { width, height }]) =>
+    [sheetFile(name as SheetName), { frameWidth: width, frameHeight: height }] as const),
 ])
 
 export function loadArt(scene: Scene, files: readonly string[] = artFiles()): void {

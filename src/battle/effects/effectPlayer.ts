@@ -1,5 +1,6 @@
+import type { Point } from '../../art/point.ts'
 import type { WorldSnapshot } from '../../contracts/snapshot.ts'
-import { toStage } from '../../shell/groundProjection.ts'
+import { toStage, type GroundPoint } from '../../shell/groundProjection.ts'
 import { interpolate } from '../draw/interpolate.ts'
 import type { Bounds } from '../geometry/telegraphShape.ts'
 import type { BattleLayers } from '../layers.ts'
@@ -31,6 +32,7 @@ type Frame = Parameters<EffectPlayer['draw']>[1]
 interface Playing {
   effect: BattleEffect
   startMs: number
+  lastFeet?: Point
 }
 
 const isExtra = ({ effect }: Playing) => effect.kind === 'clip' && effect.clip.extra === true
@@ -45,30 +47,42 @@ function calmed(effect: BattleEffect): BattleEffect | null {
   if (effect.kind === 'cue') return { ...effect, lifeMs: Math.min(effect.lifeMs, CALM_LIFE_MS) }
   if (effect.clip.delay) return null
   const life = Math.min(effect.clip.life, CALM_LIFE_MS / 1000)
-  return { kind: 'clip', clip: { ...effect.clip, life, glow: 0 } }
+  return { kind: 'clip', clip: { ...effect.clip, life, glow: 0, still: true } }
 }
 
 const lifeMsOf = (effect: BattleEffect) =>
   effect.kind === 'cue' ? effect.lifeMs : ((effect.clip.delay ?? 0) + effect.clip.life) * 1000
 
-function followedCenter({ area, followUid }: Extract<BattleEffect, { kind: 'cue' }>, { world, alpha }: Frame) {
-  if (followUid === undefined) return area
-  const { enemies } = world
-  const index = enemies.uid.subarray(0, enemies.count).indexOf(followUid)
-  if (index < 0) return area
+function enemyOnGround(uid: number, { world: { enemies }, alpha }: Frame): GroundPoint | undefined {
+  const index = enemies.uid.subarray(0, enemies.count).indexOf(uid)
+  if (index < 0) return undefined
   return {
     x: interpolate(enemies.previousX[index]!, enemies.x[index]!, alpha),
     z: interpolate(enemies.previousZ[index]!, enemies.z[index]!, alpha),
   }
 }
 
-function onStage(clip: Clip, { world: { hero }, alpha }: Frame): Clip {
-  if (!clip.follow) return clip
-  const feet = toStage(interpolate(hero.previousX, hero.x, alpha), interpolate(hero.previousZ, hero.z, alpha))
-  return { ...clip, at: { x: feet.x + clip.at.x, y: feet.y + clip.at.y } }
+function followedCenter({ area, followUid }: Extract<BattleEffect, { kind: 'cue' }>, frame: Frame) {
+  return (followUid === undefined ? undefined : enemyOnGround(followUid, frame)) ?? area
 }
 
-function paint(layers: BattleLayers, effect: BattleEffect, elapsedMs: number, frame: Frame): void {
+function feetOf(follow: true | number, frame: Frame): Point | undefined {
+  const { world: { hero }, alpha } = frame
+  const ground = follow === true
+    ? { x: interpolate(hero.previousX, hero.x, alpha), z: interpolate(hero.previousZ, hero.z, alpha) }
+    : enemyOnGround(follow, frame)
+  return ground && toStage(ground.x, ground.z)
+}
+
+function onStage(item: Playing, clip: Clip, frame: Frame): Clip | null {
+  const { follow } = clip
+  if (follow === undefined || follow === false) return clip
+  item.lastFeet = feetOf(follow, frame) ?? item.lastFeet
+  const feet = item.lastFeet
+  return feet ? { ...clip, at: { x: feet.x + clip.at.x, y: feet.y + clip.at.y } } : null
+}
+
+function paint(layers: BattleLayers, item: Playing, effect: BattleEffect, elapsedMs: number, frame: Frame): void {
   const { warnings, lean, reducedMotion, reduceFlash } = frame
   if (effect.kind === 'cue') {
     const center = followedCenter(effect, frame)
@@ -76,7 +90,8 @@ function paint(layers: BattleLayers, effect: BattleEffect, elapsedMs: number, fr
     return
   }
   const age = elapsedMs / 1000 - (effect.clip.delay ?? 0)
-  paintBattleClip(layers, onStage(effect.clip, frame), age, warnings, reduceFlash)
+  const clip = onStage(item, effect.clip, frame)
+  if (clip) paintBattleClip(layers, clip, age, warnings, reduceFlash)
 }
 
 export function createEffectPlayer(): EffectPlayer {
@@ -94,7 +109,7 @@ export function createEffectPlayer(): EffectPlayer {
         if (!effect || (frame.lean && isExtra(item))) return []
         const elapsedMs = frame.nowMs - item.startMs
         if (elapsedMs >= lifeMsOf(effect)) return []
-        paint(layers, effect, elapsedMs, frame)
+        paint(layers, item, effect, elapsedMs, frame)
         return [item]
       })
     },

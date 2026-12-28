@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 ART = HERE.parents[1] / "public/assets/art"
-SPRITES = json.loads((ART / "vfx.json").read_text())["sheets"]
+SPRITES = json.loads((HERE.parents[1] / "src/art/effects/sheets.json").read_text())
 sys.path.insert(1, str(HERE.parent / "con-lon-art"))
 
 from canvas import RAMPS, SCALE, TURN, blurred, colored, periodic_noise, sample, smooth, spot, strokes

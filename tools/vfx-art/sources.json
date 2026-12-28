@@ -19,7 +19,7 @@
     "python tools/vfx-art/review_variants.py"
   ],
   "environment": "CPython 3.12, NumPy 2.5.5, SciPy 1.18.1, Pillow 13.0.0. Review labels use local Arial, with DejaVu Sans or Pillow fallback.",
-  "settings": "public/assets/art/vfx.json",
+  "settings": ["src/art/effects/sheets.json", "tools/vfx-art/recipes.json"],
   "sharedBrushes": ["studio.py", "../con-lon-art/canvas.py", "../con-lon-art/thunder.py"],
   "outputs": {
     "public/assets/art/fire/cast.webp": "shared.py:cast — five converging flame tongues",
