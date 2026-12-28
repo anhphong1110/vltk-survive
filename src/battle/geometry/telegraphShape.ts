@@ -52,18 +52,27 @@ export function shapeEdges(shape: GroundShape): GroundPoint[][] {
 export const shapeBounds = (shape: GroundShape): Bounds => edgeBounds(shapeEdges(shape))
 
 export function edgeBounds(edges: readonly GroundPoint[][]): Bounds {
-  const points = edges.flat().map(({ x, z }) => toStage(x, z))
-  const xs = points.map(({ x }) => x)
-  const ys = points.map(({ y }) => y)
-  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) }
+  const bounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }
+  for (const edge of edges) {
+    for (const { x, z } of edge) {
+      const { x: stageX, y: stageY } = toStage(x, z)
+      if (stageX < bounds.left) bounds.left = stageX
+      if (stageX > bounds.right) bounds.right = stageX
+      if (stageY < bounds.top) bounds.top = stageY
+      if (stageY > bounds.bottom) bounds.bottom = stageY
+    }
+  }
+  return bounds
 }
 
 function arc({ x, z }: GroundShape, radius: number, from: number, sweep: number): GroundPoint[] {
   const steps = Math.max(1, Math.ceil(sweep / ARC_STEP))
-  return Array.from({ length: steps + 1 }, (_, index) => {
+  const points: GroundPoint[] = []
+  for (let index = 0; index <= steps; index++) {
     const angle = from + (sweep * index) / steps
-    return { x: x + Math.cos(angle) * radius, z: z + Math.sin(angle) * radius }
-  })
+    points.push({ x: x + Math.cos(angle) * radius, z: z + Math.sin(angle) * radius })
+  }
+  return points
 }
 
 function circle(shape: GroundShape, radius: number): GroundPoint[] {

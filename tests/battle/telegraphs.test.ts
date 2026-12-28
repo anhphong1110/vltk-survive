@@ -195,6 +195,17 @@ describe('drawn telegraphs', () => {
     expect([...new Set(order)]).toEqual([1, 2, 0])
   })
 
+  test('follows a warning that moves within its slot', () => {
+    const world = worldOf({ kind: 'circle', extentA: 100, extentB: 0 })
+    draw(world)
+    world.telegraphs.x[0] = 500
+
+    const { bounds, marks } = draw(world)
+
+    expect(bounds[0]!.left).toBeCloseTo(400)
+    expect(Math.min(...outlines(marks).flatMap(({ points }) => points.map(({ x }) => x)))).toBeCloseTo(400)
+  })
+
   test('keeps to the telegraph layer and reports each warning’s stage bounds', () => {
     const world = worldOf(
       { kind: 'circle', extentA: 100, extentB: 0, x: 200, z: 100 },

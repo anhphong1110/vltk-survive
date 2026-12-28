@@ -216,10 +216,32 @@ describe('battle renderer frame budget', () => {
     const { frames, runsLean } = fight()
 
     for (let pair = 0; pair < 60; pair++) {
-      frames(1, 20, 'moving')
-      frames(1, 8, 'still')
+      frames(1, 30, 'moving')
+      frames(1, 10, 'still')
     }
 
     expect(runsLean()).toBe(true)
+  })
+
+  test('weighs uneven high refresh frames with and without a sim step alike', () => {
+    const { frames, runsLean } = fight()
+
+    for (let pair = 0; pair < 100; pair++) {
+      frames(1, 24, 'moving')
+      frames(1, 7, 'still')
+    }
+
+    expect(runsLean()).toBe(false)
+  })
+
+  test('does not let the first frames of a pause tip a nearly full window', () => {
+    const { frames, runsLean } = fight()
+    frames(54, 19, 'moving')
+
+    frames(3, 16, 'still')
+    frames(30, 100, 'still')
+    frames(10, 16, 'moving')
+
+    expect(runsLean()).toBe(false)
   })
 })

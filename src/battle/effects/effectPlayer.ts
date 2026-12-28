@@ -6,6 +6,7 @@ import type { BattleLayers } from '../layers.ts'
 import { paintBattleClip, type Clip } from './clips.ts'
 import { drawCue } from './cueLooks.ts'
 import { CALM_LIFE_MS, type BattleEffect } from './effectTypes.ts'
+
 const MAX_EFFECTS = 140
 
 export interface EffectPlayer {

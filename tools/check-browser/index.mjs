@@ -1,48 +1,35 @@
 import assert from 'node:assert/strict'
 import { readFile, readdir, stat } from 'node:fs/promises'
-import { createServer as createSocketServer } from 'node:net'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { build, createServer, preview } from 'vite'
+import { build, runnerImport } from 'vite'
 import { launchChrome, openPage } from './chrome.mjs'
+import { bootError, enterBattle, hud } from './game.mjs'
+import { ROOT, closeOnSignals, keepingNodeEnv, startDev, startPreview } from './server.mjs'
 
-const ROOT = resolve(import.meta.dirname, '../..')
-const HOST = '127.0.0.1'
 const ART_ERROR = 'Không tải được hình của game. Hãy kiểm tra mạng rồi tải lại trang.'
 const WEBGL_ERROR =
   'Trình duyệt này không bật WebGL nên game không vẽ được trận đánh. Hãy bật tăng tốc phần cứng hoặc dùng trình duyệt khác.'
 const V1_SAVE = JSON.stringify({ version: 1, silver: 4321, note: 'Võ Nhân v1' })
 const DESKTOP = { width: 1280, height: 720 }
 const PHONE = { width: 360, height: 800, density: 3, touch: true }
+const ART_WAIT_MS = 30_000
+const ART_DECODE_MS = 500
 
-const bootError = `document.querySelector('.boot-error')?.textContent`
-const hud = `document.querySelector('.hud') !== null`
-
-async function freePort() {
-  const server = createSocketServer()
-  await new Promise((done) => server.listen(0, HOST, done))
-  const { port } = server.address()
-  await new Promise((done) => server.close(done))
-  return port
+async function artFiles() {
+  const { module } = await runnerImport(join(ROOT, 'src/art/manifest.ts'))
+  return module.artFiles()
 }
 
-async function startPreview() {
-  const port = await freePort()
-  const server = await preview({ root: ROOT, logLevel: 'warn', preview: { host: HOST, port, strictPort: true } })
-  return { url: `http://${HOST}:${port}/`, close: () => server.close() }
-}
-
-async function startDev() {
-  const port = await freePort()
-  const server = await createServer({ root: ROOT, logLevel: 'warn', server: { host: HOST, port, strictPort: true } })
-  await server.listen()
-  return { url: `http://${HOST}:${port}/`, close: () => server.close() }
-}
-
-async function enterBattle(page) {
-  await page.click('Ván mới')
-  await page.click('Bắt đầu')
-  await page.waitFor(hud, 'the battle HUD')
+async function waitForArt(page, url) {
+  const expected = (await artFiles()).map((file) => new URL(`assets/art/${file}`, url).href)
+  const missing = () => expected.filter((address) => !page.responses.has(address))
+  const deadline = Date.now() + ART_WAIT_MS
+  while (missing().length > 0) {
+    assert.ok(Date.now() < deadline, `art never arrived: ${missing().join(', ')}`)
+    await sleep(100)
+  }
+  await sleep(ART_DECODE_MS)
 }
 
 const canvasSize = (page) =>
@@ -71,7 +58,7 @@ async function playBuild(browser, url, viewport, sizes) {
   })
   await page.goto(url)
   await enterBattle(page)
-  await sleep(3000)
+  await waitForArt(page, url)
 
   assert.equal(await page.evaluate(hud), true, 'the battle HUD disappeared')
   assert.equal(await page.evaluate(bootError), undefined)
@@ -209,16 +196,6 @@ async function inspectDist() {
   }
 }
 
-async function keepingNodeEnv(start) {
-  const nodeEnv = process.env.NODE_ENV
-  try {
-    return await start()
-  } finally {
-    if (nodeEnv === undefined) delete process.env.NODE_ENV
-    else process.env.NODE_ENV = nodeEnv
-  }
-}
-
 async function run() {
   await keepingNodeEnv(() => build({ root: ROOT, logLevel: 'error' }))
   const closers = []
@@ -263,5 +240,5 @@ async function run() {
   process.exitCode = failed ? 1 : 0
 }
 
-for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(1))
+closeOnSignals()
 await run()

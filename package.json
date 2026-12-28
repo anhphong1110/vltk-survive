@@ -15,7 +15,9 @@
     "test:balance": "tsx tests/balance/cli.ts",
     "test:audit": "tsx tests/balance/audit.ts",
     "test:archetypes": "tsx tests/balance/archetypes/audit.ts",
-    "check:browser": "node tools/check-browser/index.mjs"
+    "check:browser": "node tools/check-browser/index.mjs",
+    "check:waves": "node tools/check-browser/waves.mjs",
+    "check:fps": "node tools/check-browser/fps.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "5.3.1",
