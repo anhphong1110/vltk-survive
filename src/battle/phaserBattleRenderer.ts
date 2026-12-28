@@ -81,7 +81,7 @@ export function createPhaserBattleRenderer(
     const battleMs = world.elapsedSeconds * 1000
     const lean = lowQuality || budget.lean
     const calm = reducedMotion || lowQuality
-    drawGround(layers, world, world.elapsedSeconds, lean, camera.stageView)
+    drawGround(layers, world, world.elapsedSeconds, lean, camera.stageView, host.art)
     const warnings = drawTelegraphs(layers, world.telegraphs)
     const drawn = drawSkillEntities(layers, {
       world,

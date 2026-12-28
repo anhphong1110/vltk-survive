@@ -21,6 +21,7 @@ vi.mock('../../src/battle/phaser/host.ts', () => ({
     numbers: null,
     drawCalls: 0,
     visibleImages: 0,
+    art: { has: () => false },
     step() {},
     dispose() {},
   }),

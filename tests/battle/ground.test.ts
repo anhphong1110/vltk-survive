@@ -1,18 +1,25 @@
 import { describe, expect, test } from 'vitest'
-import { sceneOfWave } from '../../src/art/manifest.ts'
-import { BACKDROPS, type Area } from '../../src/art/scenery/stage.ts'
+import { filesOf, type ArtGroup, type ZoneSceneId } from '../../src/art/artGroups.ts'
+import type { Point } from '../../src/art/point.ts'
+import type { Area } from '../../src/art/scenery/stage.ts'
 import { drawGround } from '../../src/battle/draw/ground.ts'
 import { STRONGEST_SHAKE_SU } from '../../src/battle/geometry/shake.ts'
+import { zoneProps } from '../../src/battle/geometry/zoneLayout.ts'
 import { LAYER_ORDER, type LayerName } from '../../src/battle/layers.ts'
-import type { Point } from '../../src/art/point.ts'
 import { createWorldSnapshot } from '../../src/contracts/snapshot.ts'
+import { DEPTH_SCALE } from '../../src/shell/groundProjection.ts'
 import { recordLayers, type Drawn } from './recorder.ts'
 
 const VIEW: Point & Area = { x: -640, y: -360, w: 1280, h: 720 }
+const WHOLE_ARENA: Point & Area = { x: -1320, y: -910.8, w: 2640, h: 1821.6 }
+const HALF_DEPTH = 1200 * DEPTH_SCALE
 
-const paint = (wave: number, lean = false, view = VIEW, seconds = 3) => {
+const loaded = { has: (_: ArtGroup) => true }
+const notLoaded = { has: (_: ArtGroup) => false }
+
+const paint = (wave: number, lean = false, view = VIEW, seconds = 3, art = loaded) => {
   const recorded = recordLayers()
-  drawGround(recorded.layers, { ...createWorldSnapshot(), wave }, seconds, lean, view)
+  drawGround(recorded.layers, { ...createWorldSnapshot(), wave }, seconds, lean, view, art)
   return recorded
 }
 
@@ -32,29 +39,122 @@ const fallSpeeds = (wave: number) => {
 const only = <Kind extends Drawn['kind']>(drawn: readonly Drawn[], kind: Kind) =>
   drawn.filter((item): item is Extract<Drawn, { kind: Kind }> => item.kind === kind)
 
-test.each([1, 5, 8, 16, 24])('wave %i shows the backdrop of its scene', (wave) => {
-  const backdrops = only(paint(wave).drawn('backdrop'), 'sprite')
+const sprites = (drawn: readonly Drawn[]) => only(drawn, 'sprite')
 
-  expect(backdrops.map(({ key }) => key)).toEqual([BACKDROPS[sceneOfWave(wave).key]])
+const floorTiles = (view = WHOLE_ARENA) =>
+  sprites(paint(1, false, view).drawn('backdrop')).filter(({ key }) => key.endsWith('/floor.webp'))
+
+test.each<[number, ZoneSceneId]>([
+  [1, 'trucLam'],
+  [5, 'trucLamDem'],
+  [6, 'trucLam'],
+  [8, 'coTran'],
+  [16, 'tuyetSon'],
+  [24, 'maDien'],
+])('wave %i paints the floor, border and props of %s', (wave, zone) => {
+  const recorded = paint(wave, false, WHOLE_ARENA)
+  const backdrop = sprites(recorded.drawn('backdrop')).map(({ key }) => key)
+  const props = sprites(recorded.drawn('props')).map(({ key }) => key)
+
+  expect(new Set(backdrop)).toEqual(new Set([`zones/${zone}/floor.webp`, `zones/${zone}/border.webp`]))
+  expect(props.length).toBeGreaterThan(0)
+  for (const key of props) expect(filesOf(`zone:${zone}`)).toContain(key)
 })
 
-test('the backdrop covers the arena and its margin without stretching', () => {
-  const [backdrop] = only(paint(1).drawn('backdrop'), 'sprite')
-  const { width = 0, height = 0 } = backdrop!.options
+test('the floor tiles cover the arena at their painted size', () => {
+  const tiles = floorTiles()
 
-  expect(backdrop!.x - width / 2).toBeLessThanOrEqual(-1320)
-  expect(backdrop!.x + width / 2).toBeGreaterThanOrEqual(1320)
-  expect(backdrop!.y - height / 2).toBeLessThanOrEqual(-910.8)
-  expect(backdrop!.y + height / 2).toBeGreaterThanOrEqual(910.8)
-  expect(width / height).toBeCloseTo(16 / 9)
+  expect(tiles.length).toBe(16)
+  for (const { options } of tiles) {
+    expect([options.width, options.height, options.originX, options.originY]).toEqual([800, 552, 0, 0])
+  }
+  expect(Math.min(...tiles.map(({ x }) => x))).toBeLessThanOrEqual(-1320)
+  expect(Math.max(...tiles.map(({ y, options }) => y + options.height!))).toBeGreaterThanOrEqual(910.8)
 })
 
-test('the backdrop leaves no bare edge when the hardest shake hits at the margin', () => {
-  const [backdrop] = only(paint(1).drawn('backdrop'), 'sprite')
-  const { width = 0, height = 0 } = backdrop!.options
+test('neighbouring floor tiles overlap by exactly one painted pixel', () => {
+  const paintedPixel = 800 / 1600
+  const tiles = floorTiles()
+  const columns = [...new Set(tiles.map(({ x }) => x))].sort((a, b) => a - b)
+  const rows = [...new Set(tiles.map(({ y }) => y))].sort((a, b) => a - b)
 
-  expect(width / 2).toBeGreaterThanOrEqual(1320 + STRONGEST_SHAKE_SU)
-  expect(height / 2).toBeGreaterThanOrEqual(910.8 + STRONGEST_SHAKE_SU)
+  columns.slice(1).forEach((x, index) => expect(columns[index]! + 800 - x).toBeCloseTo(paintedPixel))
+  rows.slice(1).forEach((y, index) => expect(rows[index]! + 552 - y).toBeCloseTo(paintedPixel))
+})
+
+test('only the floor tiles in view are drawn', () => {
+  expect(floorTiles({ x: 100, y: 100, w: 300, h: 300 }).map(({ x, y }) => [x, y])).toEqual([[0, 0]])
+})
+
+test('a strip of border art runs along each edge, turned outwards', () => {
+  const strips = sprites(paint(1, false, WHOLE_ARENA).drawn('backdrop')).filter(({ key }) => key.endsWith('border.webp'))
+  const edge = (angle: number) => strips.filter(({ options }) => Math.abs(options.angle! - angle) < 1e-9)
+
+  for (const { options } of strips) expect([options.width, options.height]).toEqual([800, 200])
+  for (const { y } of edge(Math.PI)) expect(y).toBeCloseTo(-HALF_DEPTH - 100)
+  for (const { y } of edge(0)) expect(y).toBeCloseTo(HALF_DEPTH + 100)
+  for (const { x } of edge(Math.PI / 2)) expect(x).toBeCloseTo(-1300)
+  for (const { x } of edge(-Math.PI / 2)) expect(x).toBeCloseTo(1300)
+  for (const angle of [0, Math.PI, Math.PI / 2, -Math.PI / 2]) expect(edge(angle).length).toBeGreaterThanOrEqual(3)
+})
+
+test('props stand on their feet, mirrored as laid out', () => {
+  const drawn = sprites(paint(1, false, WHOLE_ARENA).drawn('props'))
+  const laidOut = zoneProps('trucLam')
+
+  expect(drawn.length).toBeGreaterThan(laidOut.length / 2)
+  for (const { key, x, y, options } of drawn) {
+    const prop = laidOut.find(({ file, at }) => file === key && at.x === x && at.y === y)!
+    expect(options).toMatchObject({
+      width: prop.width, height: prop.height, originX: 0.5, originY: 1, flip: prop.mirror,
+    })
+  }
+})
+
+test('nothing outside the view is drawn', () => {
+  const recorded = paint(1, false, { x: -200, y: -150, w: 400, h: 300 })
+
+  expect(recorded.drawn('props')).toEqual([])
+  expect(sprites(recorded.drawn('backdrop')).filter(({ key }) => key.endsWith('border.webp'))).toEqual([])
+})
+
+describe('before the art of the zone has arrived', () => {
+  const fallback = () => paint(24, false, WHOLE_ARENA, 3, notLoaded)
+
+  test('asks for no missing picture', () => {
+    expect(sprites(fallback().drawn('backdrop'))).toEqual([])
+    expect(fallback().drawn('props')).toEqual([])
+  })
+
+  test('fills the view and the shake around it with the color of the scene', () => {
+    const [fill] = only(fallback().drawn('backdrop'), 'shape')
+
+    expect(fill).toMatchObject({ shape: 'square', color: 0x211d2c, alpha: 1 })
+    expect(fill!.x - fill!.width / 2).toBeLessThanOrEqual(WHOLE_ARENA.x - STRONGEST_SHAKE_SU)
+    expect(fill!.y - fill!.height / 2).toBeLessThanOrEqual(WHOLE_ARENA.y - STRONGEST_SHAKE_SU)
+    expect(fill!.x + fill!.width / 2).toBeGreaterThanOrEqual(WHOLE_ARENA.x + WHOLE_ARENA.w + STRONGEST_SHAKE_SU)
+    expect(fill!.y + fill!.height / 2).toBeGreaterThanOrEqual(WHOLE_ARENA.y + WHOLE_ARENA.h + STRONGEST_SHAKE_SU)
+  })
+
+  test('lays a faint grid of 100 su squares so movement still shows', () => {
+    const lines = only(fallback().drawn('backdrop'), 'line')
+    const upright = lines.filter(({ from, to }) => from.x === to.x).map(({ from }) => from.x)
+    const level = lines.filter(({ from, to }) => from.y === to.y).map(({ from }) => from.y)
+
+    expect(upright).toContain(0)
+    expect(level).toContain(0)
+    upright.slice(1).forEach((x, index) => expect(x - upright[index]!).toBeCloseTo(100))
+    level.slice(1).forEach((y, index) => expect(y - level[index]!).toBeCloseTo(100 * DEPTH_SCALE))
+    expect(upright.length + level.length).toBe(lines.length)
+    for (const { alpha } of lines) expect(alpha).toBeLessThan(0.15)
+  })
+
+  test('switches to the art in the frame its group arrives', () => {
+    const art = { has: (group: ArtGroup) => group === 'zone:maDien' }
+
+    expect(sprites(paint(24, false, VIEW, 3, art).drawn('backdrop')).length).toBeGreaterThan(0)
+    expect(sprites(paint(1, false, VIEW, 3, art).drawn('backdrop'))).toEqual([])
+  })
 })
 
 describe('weather', () => {
@@ -91,7 +191,7 @@ describe('weather', () => {
     expect(Math.max(...speeds)).toBeCloseTo(fastest)
   })
 
-  test.each([1, 8, 24])('wave %i is dry', (wave) => {
+  test.each([1, 6, 8, 24])('wave %i is dry', (wave) => {
     expect(paint(wave).drawn('weather')).toEqual([])
   })
 
@@ -110,6 +210,10 @@ describe('weather', () => {
     }
     expect(Math.max(...starts.map(({ y }) => y))).toBeGreaterThan(view.y + view.h * 0.9)
   })
+})
+
+test('props stand above the backdrop and below everything that fights', () => {
+  expect(LAYER_ORDER.slice(0, 2)).toEqual(['backdrop', 'props'])
 })
 
 test('warnings stay above skill effects and below the figures', () => {

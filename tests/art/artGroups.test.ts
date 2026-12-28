@@ -84,10 +84,10 @@ describe('art groups', () => {
     expect(GROUPS.flatMap(filesOf)).toEqual(expect.arrayContaining(pictures))
   })
 
-  test('keep the affix icons and the old backdrops with the common art', () => {
+  test('keep the affix icons and the old foe sheets with the common art', () => {
     const icons = ICON_IDS.affix.map((id) => `icons/affix/${id}.webp`)
 
-    expect(filesOf('common')).toEqual(expect.arrayContaining([...icons, 'stage/day.webp', 'stage/foes.png']))
+    expect(filesOf('common')).toEqual(expect.arrayContaining([...icons, 'stage/foes.png']))
   })
 
   test('cut foe sheets at the cell size they were painted at', () => {

@@ -1,5 +1,5 @@
 {
-  "generator": "Copilot image_generation; original PNG plates in originals/. Reference paths relative to public/assets/art/stage/.",
+  "generator": "Copilot image_generation; original PNG plates in originals/. Reference paths relative to public/assets/art/stage/ (day, town and snow backdrops were removed after painting; see git history).",
   "rebuild": "From repo root: uv run --with pillow --with numpy python tools/zone-art/export.py [zone ...]; check independently with the same command replacing export.py with validate.py.",
   "layout": "Terrain bounds are [floor bottom exclusive, strip top]. Object cell order: gate, tall prop, small prop, bank A, bank B, ground cover. Each prop gives its basename, exported long edge in pixels and preview long edge at 190 px human height. Size and base are pixel [width,height] and [x,y] from top left, measured on image edges.",
   "zones": {

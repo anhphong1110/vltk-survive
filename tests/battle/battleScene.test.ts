@@ -54,13 +54,13 @@ describe('battle scene art', () => {
 
   test('asks once more for only the files that failed', () => {
     const scene = new BattleScene()
-    art.missing = ['stage/day.webp']
+    art.missing = ['stage/foes.png']
 
     scene.create()
 
     expect(scene.artState).toBe('loading')
     expect(scene.painters).toBeNull()
-    expect(art.queued).toEqual([['stage/day.webp']])
+    expect(art.queued).toEqual([['stage/foes.png']])
     expect(loader.starts).toBe(1)
 
     art.missing = []
@@ -72,7 +72,7 @@ describe('battle scene art', () => {
 
   test('gives up when the second try fails too', () => {
     const scene = new BattleScene()
-    art.missing = ['stage/day.webp']
+    art.missing = ['stage/foes.png']
     scene.create()
 
     finishLoading()

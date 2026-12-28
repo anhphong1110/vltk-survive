@@ -62,7 +62,7 @@
   },
   "reviewOnly": {
     "public/assets/art/con-lon/pillar.webp": "Existing in-repo thunder pillar shown with the Thiên Lôi set nova.",
-    "public/assets/art/stage/day.webp": "Trúc Lâm day floor, moss and grass verge; 960 × 540 arena. GIF backgrounds use a dusk grade and reduced palette to keep downloads small.",
+    "public/assets/art/zones/trucLam/floor.webp": "Trúc Lâm floor, scaled to 960 wide and centre-cropped to 960 × 540. GIF backgrounds use a dusk grade and reduced palette to keep downloads small.",
     "public/assets/art/stage/foes.png": "Thổ phỉ, first cell, visible rows 18–152 resized to 95 px tall.",
     "public/assets/art/stage/accents.png": "Thủy scarf mask, same cell, tint #3f9bff."
   }

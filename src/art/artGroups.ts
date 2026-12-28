@@ -5,7 +5,7 @@ import { WAVE_TABLES_01_30 } from '../data/waves/w11_30.ts'
 import { foeSheetFiles, type FoeName } from './foes/sheetFiles.ts'
 import { ICON_IDS, iconFile } from './iconIndex.ts'
 import { artFiles } from './manifest.ts'
-import zones from './zones/zones.json'
+import { ZONE_SCENERY } from './scenery/zones.ts'
 
 export type ZoneSceneId = 'trucLam' | 'trucLamDem' | 'coTran' | 'tuyetSon' | 'maDien'
 export type ArtGroup = 'common' | `zone:${ZoneSceneId}`
@@ -19,7 +19,7 @@ const ZONE_SCENES: Record<ReturnType<typeof zoneOfWave>, ZoneSceneId> = {
   4: 'maDien',
 }
 
-const sceneOf = (wave: number): ZoneSceneId =>
+export const sceneOfWave = (wave: number): ZoneSceneId =>
   wave === RAINY_NIGHT_WAVE ? 'trucLamDem' : ZONE_SCENES[zoneOfWave(wave)]
 
 const RENAMED_FOES: Partial<Record<HostileKindId, readonly FoeName[]>> = {
@@ -48,7 +48,7 @@ function foeScenes(): Map<string, Set<ZoneSceneId>> {
   for (const { wave, roster, bossId } of WAVE_TABLES_01_30) {
     const kinds: readonly HostileKindId[] = bossId ? [...roster, bossId] : roster
     for (const file of kinds.flatMap(withSummons).flatMap(foeFiles)) {
-      scenes.set(file, (scenes.get(file) ?? new Set()).add(sceneOf(wave)))
+      scenes.set(file, (scenes.get(file) ?? new Set()).add(sceneOfWave(wave)))
     }
   }
   return scenes
@@ -61,11 +61,10 @@ const foeFilesOnlyIn = (scene: ZoneSceneId) =>
 
 const sharedFoeFiles = () => [...FOE_SCENES].filter(([, scenes]) => scenes.size > 1).map(([file]) => file)
 
-const zoneFiles = (scene: ZoneSceneId) => [
-  `zones/${scene}/floor.webp`,
-  `zones/${scene}/border.webp`,
-  ...zones[scene].props.map(({ file }) => `zones/${scene}/${file}`),
-]
+const zoneFiles = (scene: ZoneSceneId) => {
+  const { floor, border, props } = ZONE_SCENERY[scene]
+  return [floor, border, ...props.map(({ file }) => file)]
+}
 
 const commonFiles = () => [
   ...artFiles(),
@@ -80,8 +79,8 @@ export function filesOf(group: ArtGroup): readonly string[] {
 }
 
 export function groupsForWave(wave: number): { readonly now: readonly ArtGroup[]; readonly next: readonly ArtGroup[] } {
-  const scene = sceneOf(wave)
-  const coming = [wave + 1, wave + 2].filter((ahead) => ahead <= WAVE_TABLES_01_30.length).map(sceneOf)
+  const scene = sceneOfWave(wave)
+  const coming = [wave + 1, wave + 2].filter((ahead) => ahead <= WAVE_TABLES_01_30.length).map(sceneOfWave)
   return {
     now: ['common', `zone:${scene}`],
     next: [...new Set(coming)].filter((ahead) => ahead !== scene).map((ahead): ArtGroup => `zone:${ahead}`),

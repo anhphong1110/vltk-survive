@@ -19,6 +19,7 @@ vi.mock('../../src/battle/phaser/host.ts', () => ({
     },
     drawCalls: 0,
     visibleImages: 0,
+    art: { has: () => false },
     step(_nowMs: number, shake: ShakeOffset) {
       host.shake = { ...shake }
     },

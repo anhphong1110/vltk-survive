@@ -5,6 +5,7 @@ export const WHOLE_IMAGE = '__BASE'
 
 export const LAYER_ORDER = [
   'backdrop',
+  'props',
   'playerFields',
   'groundEffects',
   'groundGlow',

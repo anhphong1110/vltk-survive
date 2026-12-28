@@ -2,15 +2,12 @@ import type { ElementId } from '../contracts/elements.ts'
 import type { HostileKindId } from '../contracts/enemies.ts'
 import { PICKUP_KINDS } from '../contracts/simEvents.ts'
 import type { SkillId } from '../contracts/skills.ts'
-import { zoneOfWave, type ZoneId } from '../contracts/waves.ts'
 import { BOOKS } from './effects/flipbook.ts'
 import { COMMON_SHEETS, sheetFile, type SheetName } from './effects/vfxSheets.ts'
 import { SHEETS, type FoeKey } from './figures/foes.ts'
 import { iconFile } from './iconIndex.ts'
-import { BACKDROPS, type SceneKey } from './scenery/stage.ts'
 import { HERO_FRAMES, HERO_SHEETS } from './sheets.ts'
 
-export type { SceneKey }
 export type BookName = keyof typeof BOOKS
 
 export interface FoeArt {
@@ -22,12 +19,6 @@ export interface FoeArt {
 export interface SkillArt {
   readonly books: readonly BookName[]
   readonly sheets: readonly SheetName[]
-  readonly temporary: boolean
-}
-
-export interface WaveScene {
-  readonly key: SceneKey
-  readonly weather: 'rain' | 'snow' | null
   readonly temporary: boolean
 }
 
@@ -94,25 +85,10 @@ export const SKILL_ART: Readonly<Record<SkillId, SkillArt>> = {
   duongViemHoTam: standInSkill(),
 }
 
-const ZONE_SCENES: Readonly<Record<ZoneId, WaveScene>> = {
-  1: { key: 'day', weather: null, temporary: false },
-  2: { key: 'town', weather: null, temporary: false },
-  3: { key: 'snow', weather: 'snow', temporary: false },
-  4: { key: 'night', weather: null, temporary: true },
-}
-
-const RAIN_WAVE = 5
-const RAIN_SCENE: WaveScene = { key: 'night', weather: 'rain', temporary: false }
-
-export function sceneOfWave(wave: number): WaveScene {
-  return wave === RAIN_WAVE ? RAIN_SCENE : ZONE_SCENES[zoneOfWave(wave)]
-}
-
 export function artFiles(): readonly string[] {
   return [...new Set([
     HERO_FRAMES,
     ...HERO_SHEETS,
-    ...Object.values(BACKDROPS),
     ...Object.values(SHEETS).flatMap(({ art, mask }) => [art, mask]),
     ...Object.values(BOOKS).map(({ key }) => key),
     ...COMMON_SHEETS.map(sheetFile),
@@ -122,14 +98,13 @@ export function artFiles(): readonly string[] {
 
 const HEROES_ON_BORROWED_ART = ['hero:lietHoa']
 
-const temporaryNames = (entries: Readonly<Record<string, { readonly temporary: boolean }>>, prefix = '') =>
-  Object.entries(entries).filter(([, art]) => art.temporary).map(([name]) => `${prefix}${name}`)
+const temporaryNames = (entries: Readonly<Record<string, { readonly temporary: boolean }>>) =>
+  Object.entries(entries).filter(([, art]) => art.temporary).map(([name]) => name)
 
 export function temporaryArt(): readonly string[] {
   return [
     ...HEROES_ON_BORROWED_ART,
     ...temporaryNames(FOES),
     ...temporaryNames(SKILL_ART),
-    ...temporaryNames(ZONE_SCENES, 'zone:'),
   ]
 }

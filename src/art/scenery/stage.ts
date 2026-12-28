@@ -1,16 +1,5 @@
 import type { Point } from '../point.ts'
 
-export type SceneKey = 'day' | 'night' | 'town' | 'snow'
-
-export const BACKDROPS: Readonly<Record<SceneKey, string>> = {
-  day: 'stage/day.webp',
-  night: 'stage/night.webp',
-  town: 'stage/town.webp',
-  snow: 'stage/snow.webp',
-}
-
-export const BACKDROP_SIZE = { w: 1920, h: 1080 } as const
-
 export const DROPS = { rain: { full: 260, lean: 90 }, snow: { full: 180, lean: 60 } }
 
 export const DROPS_SPREAD = { w: 1920, h: 1080 } as const

@@ -18,6 +18,7 @@ const PHONE = { width: 360, height: 800, density: 3, touch: true }
 const ART_WAIT_MS = 30_000
 const ART_SILENCE_MS = 60_000
 const SHORTENED_ART_SILENCE_MS = 3000
+const LATE_ART = 'con-lon/pillar.webp'
 
 async function artFiles(group = 'common') {
   const { module } = await runnerImport(join(ROOT, 'src/art/artGroups.ts'))
@@ -66,7 +67,7 @@ async function playBuild(browser, url, viewport, sizes) {
   assert.equal(await page.evaluate(hud), true, 'the battle HUD disappeared')
   assert.equal(await page.evaluate(bootError), undefined)
   const art = [...page.responses].filter(([address]) => address.includes('/assets/art/'))
-  assert.ok(art.some(([address]) => address.endsWith('.webp')), 'no backdrop was requested')
+  assert.ok(art.some(([address]) => address.endsWith('.webp')), 'no picture was requested')
   assert.deepEqual(art.filter(([, status]) => status !== 200), [], 'some art did not load')
   await expectCanvas(page, sizes.first)
   await page.resize(sizes.resizedTo)
@@ -178,10 +179,12 @@ async function playDev(browser, url) {
   assert.ok(await page.evaluate('globalThis.__voNhan.renderer.camera.centerX > 50'), 'the camera did not follow')
   const draws = await page.evaluate('globalThis.__voNhan.renderer.perf.sample().drawCalls')
   assert.ok(draws > 0, 'no draw call was counted')
+  await page.waitFor(`${zoneArt('trucLam')} === true`, 'the Trúc Lâm art', ART_WAIT_MS)
   const dry = await page.evaluate(activeImages)
-  assert.ok(dry >= 1, 'no backdrop is visible')
-  for (const [wave, weather] of [[5, 'rain'], [16, 'snow']]) {
+  assert.ok(dry >= 1, 'no ground is visible')
+  for (const [wave, scene, weather] of [[5, 'trucLamDem', 'rain'], [16, 'tuyetSon', 'snow']]) {
     await page.evaluate(`globalThis.__voNhan.sandbox.jumpToWave(${wave})`)
+    await page.waitFor(`${zoneArt(scene)} === true`, `the art of wave ${wave}`, ART_WAIT_MS)
     await page.waitFor(`${activeImages} > ${dry} + 20`, `${weather} on wave ${wave}`, 5000)
   }
   assert.deepEqual(page.problems, [])
@@ -259,11 +262,11 @@ async function playWithLateImage(browser, url) {
   const page = await openPage(browser, DESKTOP)
   const requests = []
   page.on('Fetch.requestPaused', ({ requestId }) => requests.push(requestId))
-  await page.send('Fetch.enable', { patterns: [{ urlPattern: '*stage/day.webp' }] })
+  await page.send('Fetch.enable', { patterns: [{ urlPattern: `*${LATE_ART}` }] })
   const request = async (attempt) => {
     const deadline = Date.now() + ART_WAIT_MS
     while (requests.length < attempt) {
-      assert.ok(Date.now() < deadline, `no attempt ${attempt} at the backdrop`)
+      assert.ok(Date.now() < deadline, `no attempt ${attempt} at the late picture`)
       await sleep(100)
     }
     return requests[attempt - 1]
@@ -296,7 +299,7 @@ async function playWithBrokenImage(browser, url) {
     attempts++
     void fulfillWithGarbage(page, requestId)
   })
-  await page.send('Fetch.enable', { patterns: [{ urlPattern: '*stage/day.webp' }] })
+  await page.send('Fetch.enable', { patterns: [{ urlPattern: `*${LATE_ART}` }] })
   await page.goto(url)
   await page.waitFor(`${bootError} === ${JSON.stringify(ART_ERROR)}`, 'the art error')
   await enterBattle(page)
@@ -334,7 +337,7 @@ const trickled = (file, chunks, gapMs, served) => ({
 
 async function playWithSlowImage(browser) {
   const served = []
-  const slow = await keepingNodeEnv(() => startPreview([trickled('stage/day.webp', 8, 1000, served)]))
+  const slow = await keepingNodeEnv(() => startPreview([trickled(LATE_ART, 8, 1000, served)]))
   try {
     const page = await openPage(browser, DESKTOP)
     await shortenArtSilence(page)
@@ -355,7 +358,7 @@ async function playWithSilentImage(browser, url) {
   await shortenArtSilence(page)
   let attempts = 0
   page.on('Fetch.requestPaused', () => attempts++)
-  await page.send('Fetch.enable', { patterns: [{ urlPattern: '*stage/day.webp' }] })
+  await page.send('Fetch.enable', { patterns: [{ urlPattern: `*${LATE_ART}` }] })
   await page.goto(url)
   await enterBattle(page)
   await page.waitFor(`${bootError} === ${JSON.stringify(ART_ERROR)}`, 'the art error', 4 * SHORTENED_ART_SILENCE_MS)
@@ -468,13 +471,13 @@ async function run() {
       }))
     await check('3 dev: hide and show the tab keeps one clock', () => playDev(browser, dev.url))
     await check('4a blocked *.png: battle held, reload offered, then runs', () => playWithoutImages(browser, dev.url))
-    await check('4b late backdrop: battle held, retried once, then runs', () => playWithLateImage(browser, dev.url))
-    await check('4c build, corrupt backdrop: reload offered', () => playWithBrokenImage(browser, built.url))
+    await check('4b late picture: battle held, retried once, then runs', () => playWithLateImage(browser, dev.url))
+    await check('4c build, corrupt picture: reload offered', () => playWithBrokenImage(browser, built.url))
     await check('4d dev: a jump to wave 24 fetches its zone while paused', () => fetchArtOfAWave(browser, dev.url))
     await check('4e dev, corrupt zone floor: note shown, battle goes on', () => playWithBrokenScene(browser, dev.url))
-    await check('4f build, backdrop never answered: timed out twice, reload offered', () =>
+    await check('4f build, picture never answered: timed out twice, reload offered', () =>
       playWithSilentImage(browser, built.url))
-    await check('4g build, backdrop trickling in: not timed out while data arrives', () => playWithSlowImage(browser))
+    await check('4g build, picture trickling in: not timed out while data arrives', () => playWithSlowImage(browser))
     await check('5 no WebGL: WebGL error shown', () => openWithoutWebgl(built.url))
     await check('6 dist has no debug code and all art', inspectDist)
     await check('9 v1 options carried over, docBoGiangHo untouched', () => carryOverV1Options(browser, built.url))
