@@ -145,6 +145,10 @@ export function mountApp(
         "reduced-motion",
         vm.settings.reducedMotion ?? false,
       );
+      container.classList.toggle(
+        "reduce-flash",
+        vm.settings.reduceFlash ?? false,
+      );
       const focused = document.activeElement;
       animateLeaving(() =>
         render(<AppRoot vm={vm} art={art} actions={actions} />, view),

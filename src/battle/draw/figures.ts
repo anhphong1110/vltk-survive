@@ -11,7 +11,7 @@ import { interpolate } from './interpolate.ts'
 const HERO_SLOT = MAX_ACTIVE_ENEMIES
 const SHADOW_COLOR = 0x000000
 const SHADOW_ALPHA = 0.35
-const HERO_RING = 0xf0e7d3
+const HERO_RING = 0xf3e6c4
 const ELITE_RING = 0xffd05b
 const BOSS_RING = 0xff4d3d
 const RING_ALPHA = 0.9

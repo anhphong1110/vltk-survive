@@ -72,6 +72,16 @@ describe('the result screen after a fall in battle', () => {
     expect(shown()).toBe(true)
   })
 
+  test('still mutes from a key while the hero falls', () => {
+    const { shell, fall, shown } = battle()
+    fall()
+
+    shell.dispatch({ type: 'toggleMute' })
+
+    expect(shell.model.settings.muted).toBe(true)
+    expect(shown()).toBe(false)
+  })
+
   test('takes actions again once the screen is up', () => {
     const { shell, vm, fall, wait } = battle()
     fall()
