@@ -102,7 +102,7 @@ export const CREDIT_SECTIONS: readonly CreditSection[] = [
       own(
         "Hình minh họa trong trận",
         "public/assets/art/",
-        "Do AI (Astra) vẽ riêng cho dự án; hiệu ứng chiêu Côn Lôn vẽ bằng mã, chữ bùa dùng phông Droid Sans Fallback (Apache 2.0)",
+        "Do AI (Astra) vẽ riêng cho dự án; hiệu ứng chiêu Côn Lôn vẽ bằng mã",
       ),
     ],
   },

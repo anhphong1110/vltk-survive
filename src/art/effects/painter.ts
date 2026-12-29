@@ -1,7 +1,7 @@
 import type { Point } from '../point.ts'
 import type { Glyph } from './glyphs/index.ts'
 
-export type EffectShape = 'disc' | 'ring' | 'square' | 'diamond' | 'glow' | 'soft' | 'halo' | Glyph
+export type EffectShape = 'disc' | 'ring' | 'square' | 'diamond' | 'glow' | Glyph
 
 export type GroundMatrix = { spin: number; scaleX: number; scaleY: number; tilt: number }
 

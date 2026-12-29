@@ -6,6 +6,7 @@ import type { EffectShape } from '../../art/effects/painter.ts'
 const SIZE = 64
 const RING_WIDTH = 3
 const WHITE = 0xffffff
+const GLOW_ALPHAS = [1, 0.55, 0.16, 0]
 
 const SHAPES: Partial<Record<EffectShape, (graphics: GameObjects.Graphics) => void>> = {
   disc: (graphics) => graphics.fillCircle(SIZE / 2, SIZE / 2, SIZE / 2),
@@ -26,25 +27,15 @@ export function bakeShapes(scene: Scene): void {
     graphics.generateTexture(key, SIZE, SIZE)
     graphics.destroy()
   }
-  bakeGradient(scene, 'glow', radialGradient, [1, 0.55, 0.16, 0])
-  bakeGradient(scene, 'soft', (context) => context.createLinearGradient(0, 0, 0, SIZE), [0, 0.3, 1, 0.3, 0])
-  bakeGradient(scene, 'halo', radialGradient, [0, 0, 0, 0, 0, 0.1, 0.45, 1, 0])
+  bakeGlow(scene)
 }
 
-function radialGradient(context: CanvasRenderingContext2D): CanvasGradient {
-  return context.createRadialGradient(SIZE / 2, SIZE / 2, 0, SIZE / 2, SIZE / 2, SIZE / 2)
-}
-
-function bakeGradient(
-  scene: Scene,
-  key: EffectShape,
-  create: (context: CanvasRenderingContext2D) => CanvasGradient,
-  alphas: number[],
-): void {
-  if (scene.textures.exists(key)) return
-  const texture = scene.textures.createCanvas(key, SIZE, SIZE)!
-  const gradient = create(texture.context)
-  alphas.forEach((alpha, index) => gradient.addColorStop(index / (alphas.length - 1), `rgba(255, 255, 255, ${alpha})`))
+function bakeGlow(scene: Scene): void {
+  if (scene.textures.exists('glow')) return
+  const texture = scene.textures.createCanvas('glow', SIZE, SIZE)!
+  const middle = SIZE / 2
+  const gradient = texture.context.createRadialGradient(middle, middle, 0, middle, middle, middle)
+  GLOW_ALPHAS.forEach((alpha, index) => gradient.addColorStop(index / (GLOW_ALPHAS.length - 1), `rgba(255, 255, 255, ${alpha})`))
   texture.context.fillStyle = gradient
   texture.context.fillRect(0, 0, SIZE, SIZE)
   texture.refresh()

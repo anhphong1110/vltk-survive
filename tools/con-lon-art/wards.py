@@ -1,13 +1,12 @@
 from functools import lru_cache
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 from scipy.ndimage import map_coordinates
 
-from canvas import SCALE, TURN, Frame, blurred, ellipse_ring, periodic_noise, puffs, sample, smooth, spot, star, strokes
+from canvas import TURN, Frame, blurred, ellipse_ring, periodic_noise, puffs, sample, smooth, spot, star, strokes
 from thunder import sparks
 
-FONT = "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"
 TRIGRAMS = [(1, 1, 1), (1, 1, 0), (1, 0, 1), (1, 0, 0), (0, 1, 1), (0, 1, 0), (0, 0, 1), (0, 0, 0)]
 FLATNESS = 0.72
 
@@ -71,22 +70,6 @@ def ward_array(count=12):
         frame.light(ink * (0.8 + 0.2 * np.cos(angle - t * TURN)), "gold")
         frames.append(frame)
     return frames
-
-
-def letters(frame, text, x, y, size):
-    plane = Image.new("L", (frame.shape[1], frame.shape[0]), 0)
-    font = ImageFont.truetype(FONT, round(size * SCALE))
-    ImageDraw.Draw(plane).text((x * SCALE, y * SCALE), text, font=font, fill=255, anchor="mm", stroke_width=round(size * SCALE * 0.022))
-    return np.asarray(plane, float) / 255
-
-
-def brushed(level, frame, seed=3, sway=3.0):
-    grain = periodic_noise(seed, roughness=1.5)
-    push = lambda shift: (sample(grain, frame.x / 90 + shift, frame.y / 90) - 0.5) * sway * SCALE
-    ys, xs = np.mgrid[0 : level.shape[0], 0 : level.shape[1]].astype(float)
-    bent = map_coordinates(level, [ys + push(0), xs + push(0.4)], order=1, mode="constant")
-    dry = sample(periodic_noise(seed + 1, roughness=0.7, stretch=4), frame.x / 60, frame.y / 60)
-    return np.clip(blurred(bent, 0.5) * (0.72 + 0.5 * dry), 0, 1)
 
 
 def paper(frame, x, y, w, h, turn=0.0, shine=None, blaze=0.0):
@@ -160,44 +143,3 @@ def standing_ward(count=14):
     return frames
 
 
-def glyph_seal(text, ramp, count=12):
-    frames = []
-    for index in range(count):
-        t = index / (count - 1)
-        rng = np.random.default_rng(220 + index)
-        frame = Frame(256, 256)
-        spin = 0.5 + t * 2.4
-        swell = 0.55 + 0.45 * smooth(0, 0.3, t)
-        frame.light(0.4 * spot(frame, 128, 128, 74 * swell), ramp, 0.8)
-        for size, width in ((92, 2.2), (72, 1.5)):
-            ring = ellipse_ring(frame, 128, 128, size * swell, size * swell, width)
-            sweep = 0.45 + 0.55 * np.cos(np.arctan2(frame.y - 128, frame.x - 128) - spin * 3)
-            frame.light((ring + 0.8 * blurred(ring, 4)) * sweep, ramp)
-        for slip in range(6):
-            angle = slip / 6 * TURN + spin
-            far = 98 * swell + 7 * np.sin(t * 9 + slip)
-            paper(frame, 128 + np.cos(angle) * far, 128 + np.sin(angle) * far, 17, 36, angle + np.pi / 2, blaze=0.15)
-        sign = brushed(letters(frame, text, 128, 126, 104 * (1.5 - 0.5 * smooth(0, 0.25, t))), frame)
-        frame.over(np.array([0.05, 0.12, 0.05]) if ramp == "jade" else np.array([0.2, 0.1, 0.02]), np.clip(blurred(sign, 5) * 1.6, 0, 0.72))
-        frame.light(blurred(sign, 4) * 1.1, ramp, 0.75)
-        frame.light(np.clip(sign * 1.25, 0, 1), "ivory" if ramp != "jade" else "jade")
-        frame.light(1.3 * (1 - smooth(0, 0.3, t)) * star(frame, 128, 128, 118, 3), "ivory")
-        sparks(frame, rng, 128, 128, 14, 56 + 50 * t, ramp)
-        frame.fade(smooth(-0.1, 0.1, t) * (1 - smooth(0.68, 1, t)))
-        frames.append(frame)
-    return frames
-
-
-def lying_talisman(count=12):
-    frames = []
-    for index in range(count):
-        t = index / count
-        frame = Frame(128, 176)
-        pulse = 0.5 + 0.5 * np.cos(t * TURN)
-        frame.light((0.3 + 0.25 * pulse) * spot(frame, 64, 92, 52, 1.25), "ember", 0.9)
-        paper(frame, 64, 90, 54, 112, 0.0, shine=t * 1.4 - 0.2, blaze=0.12 * pulse)
-        sign = brushed(letters(frame, "束", 64, 90, 58), frame, 9, 2)
-        frame.light(blurred(sign, 5) * (0.5 + 0.9 * pulse), "ember", 0.95)
-        frame.light(sign * (0.35 + 0.65 * pulse), "ivory")
-        frames.append(frame)
-    return frames

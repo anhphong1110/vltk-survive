@@ -5,13 +5,13 @@
 Toàn bộ hình trong game là bản gốc của dự án, không dùng bộ hình nào của bên thứ ba.
 
 - Hình minh họa do AI (Astra) vẽ riêng cho dự án, ở `public/assets/art`: Trương Cổ và Tô Yến theo tám hướng, quái và trùm, cảnh đêm mưa, tia sét, hiệu ứng và biểu tượng chiêu, trang bị, bảo vật.
-- Phần còn lại được tạo bằng mã ở `src/art`: giao diện, mưa và tuyết, sét nhỏ, sóng trống, bùa, vòng buff và các mảnh hiệu ứng điểm ảnh trong `src/art/effects/glyphs`.
+- Phần còn lại được tạo bằng mã ở `src/art`: giao diện, mưa và tuyết, sét nhỏ, sóng trống, bùa, vòng buff và các dấu trạng thái điểm ảnh trong `src/art/effects/glyphs`.
 
 Đã xem xét hai bộ cảnh CC0 nhưng không dùng vì không hợp góc nhìn và phong cách:
 
 - [Bamboo Forest Basic Tiles](https://momongaa.itch.io/bamboo-forest-basic-tiles) của MOMONGA, CC0 1.0: hình nhìn ngang.
 - [[LPC] bamboo, cave rocks, misc. objects](https://opengameart.org/content/lpc-bamboo-cave-rocks-misc-objects) của tapatilorenzo, CC0: chủ yếu là vật trong hang, tre quá ít.
-- Hiệu ứng chiêu Huyền Lôi trong `public/assets/art/con-lon` vẽ lại bằng mã ở `tools/con-lon-art`, mô phỏng dáng chiêu phái Côn Lôn của Võ Lâm Truyền Kỳ. Game không kèm hình gốc nào. Chữ và nét bùa dùng phông Droid Sans Fallback (Apache 2.0).
+- Hiệu ứng chiêu Huyền Lôi trong `public/assets/art/con-lon` vẽ lại bằng mã ở `tools/con-lon-art`, mô phỏng dáng chiêu phái Côn Lôn của Võ Lâm Truyền Kỳ. Game không kèm hình gốc nào.
 
 ## Nhạc
 

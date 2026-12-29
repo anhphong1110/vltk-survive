@@ -1,67 +1,7 @@
 import numpy as np
 
-from canvas import TURN, Frame, blurred, ellipse_ring, periodic_noise, puffs, sample, smooth, spot, star, strokes
-from thunder import forked, glowing, jagged, sparks
-
-
-def spun(frame, axis, top, bottom, profile, tilt, shear, turn, noise, folds):
-    height = np.clip((frame.y - top) / (bottom - top), 0, 1)
-    walls = []
-    for facing in (-1, 1):
-        level = height
-        for _ in range(4):
-            wide = profile(level)
-            across = np.clip((frame.x - axis) / wide, -1, 1)
-            depth = np.sqrt(1 - across**2)
-            level = np.clip((frame.y - facing * tilt * wide * depth - top) / (bottom - top), 0, 1)
-        wide = profile(level)
-        across = (frame.x - axis) / wide
-        inside = smooth(1.02, 0.95, np.abs(across))
-        bearing = np.arcsin(np.clip(across, -1, 1)) if facing > 0 else np.pi - np.arcsin(np.clip(across, -1, 1))
-        thread = sample(noise, (bearing / TURN + shear * level) * folds + turn, level * 1.3)
-        rim = 1 + 0.9 * smooth(0.6, 1, np.abs(across))
-        raw = (frame.y - facing * tilt * wide * np.sqrt(np.clip(1 - across**2, 0, 1)) - top) / (bottom - top)
-        walls.append((inside * smooth(-0.03, 0.03, raw) * smooth(1.03, 0.97, raw), thread, rim, level))
-    return walls
-
-
-def storm_funnel(count=12):
-    streaks = periodic_noise(66, roughness=1.15, stretch=0.16)
-    grain = periodic_noise(67, roughness=0.9)
-    profile = lambda level: 20 + 76 * np.clip(1 - level * 1.12, 0, 1) ** 1.7 + 6 * level
-    frames = []
-    for index in range(count):
-        t = index / count
-        rng = np.random.default_rng(660 + index)
-        frame = Frame(256, 320)
-        dx, dy = (frame.x - 128) / 118, (frame.y - 84) / 52
-        radius, angle = np.hypot(dx, dy), np.arctan2(dy, dx) / TURN
-        swirl = sample(streaks, (angle + radius * 0.45) * 2 - t, radius * 0.9)
-        crown = smooth(0.32, 0.86, swirl) * smooth(1.05, 0.62, radius) * smooth(0.12, 0.34, radius)
-        frame.light(0.42 * spot(frame, 128, 250, 74, 0.75), "mist", 0.5)
-        frame.light(0.92 * crown, "straw", 0.9)
-        frame.light(crown * smooth(0.82, 0.99, swirl) * 1.3, "ivory")
-        for mask, thread, rim, level in spun(frame, 128, 88, 262, profile, 0.34, 0.6, -t, streaks, 1):
-            body = mask * (0.35 + 0.65 * smooth(0.2, 0.8, thread)) * rim * smooth(1.05, 0.7, level * 0.9)
-            frame.light(0.62 * body, "straw", 0.62)
-            frame.light(mask * smooth(0.86, 0.99, thread) * 1.1, "ivory", 0.9)
-        for size, y in ((62, 96), (44, 132), (25, 204)):
-            ring = ellipse_ring(frame, 128, y, size, size * 0.4, 1.6) * (0.5 + 0.5 * np.cos(np.arctan2(frame.y - y, frame.x - 128) + t * TURN + size))
-            frame.light(ring + 0.6 * blurred(ring, 3), "ivory")
-        dome = spot(frame, 128, 262, 46, 0.72)
-        crumbs = smooth(0.5, 0.75, sample(grain, frame.x / 90, frame.y / 90 - t))
-        frame.light(0.85 * dome * (0.35 + crumbs), "straw", 0.9)
-        frame.light(0.9 * spot(frame, 128, 226, 18), "ivory")
-        paths = []
-        for side in (-1, 1):
-            if (index + side) % 4 == 0:
-                continue
-            start = (128 + side * 26, 196 + rng.uniform(-10, 10))
-            paths += forked(rng, start, (128 + side * rng.uniform(70, 108), 214 + rng.uniform(-28, 44)), 13, 1, 30, 1.9)
-        glowing(frame, paths, halo=5)
-        sparks(frame, rng, 128, 226, 16, 74, squash=0.8)
-        frames.append(frame)
-    return frames
+from canvas import TURN, Frame, blurred, periodic_noise, sample, smooth, spot, star, strokes
+from thunder import glowing, jagged, sparks
 
 
 def star_orb(count=12):
@@ -92,33 +32,6 @@ def star_orb(count=12):
         glowing(frame, lashes, halo=4)
         sparks(frame, rng, 96, 96, 14, size * 1.1, "gold")
         frame.fade(1 - 0.75 * smooth(0.8, 1, t))
-        frames.append(frame)
-    return frames
-
-
-def gale(count=10):
-    streaks = periodic_noise(71, roughness=1.35, stretch=0.16)
-    torn = periodic_noise(72, roughness=1.6)
-    profile = lambda level: 9 + 46 * np.clip(1 - level, 0, 1) ** 1.5 + 5 * np.sin(level * 9)
-    frames = []
-    for index in range(count):
-        t = index / count
-        rng = np.random.default_rng(320 + index)
-        frame = Frame(160, 192)
-        skirt = [(80 + np.cos(a + t * TURN) * 26, 162 + np.sin(a + t * TURN) * 9, 14) for a in np.arange(6) / 6 * TURN]
-        puffs(frame, sorted(skirt, key=lambda clump: clump[1]), "dust", 0, 0.62)
-        for wall, (mask, thread, rim, level) in enumerate(spun(frame, 80, 22, 164, profile, 0.3, 0.7, t, streaks, 1)):
-            weight = (0.5, 1.0)[wall]
-            ragged = smooth(0.0, 0.42, level + 0.5 * (sample(torn, frame.x / 110, frame.y / 110 - t) - 0.35))
-            frame.light(mask * ragged * (0.3 + 0.6 * thread) * weight, "dust", 0.85)
-            frame.light(mask * ragged * smooth(0.8, 0.98, thread) * weight, "mist", 0.9)
-        for y, wide in ((58, 40), (92, 25), (124, 15)):
-            sweep = 0.5 + 0.5 * np.cos(np.arctan2((frame.y - y) * 3, frame.x - 80) - t * TURN + y)
-            ring = ellipse_ring(frame, 80, y, wide, wide * 0.3, 1.5) * sweep
-            frame.light(ring + 0.7 * blurred(ring, 3), "ivory")
-        sway = 18 * np.sin(t * TURN)
-        glowing(frame, [(jagged(rng, (80 + sway, 40), (80, 162), 12, 5), 2.2, 1.0)], halo=6)
-        sparks(frame, rng, 80, 160, 10, 34, "gold", 0.5)
         frames.append(frame)
     return frames
 

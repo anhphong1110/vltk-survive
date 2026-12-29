@@ -5,7 +5,7 @@ import { useHeroFrames } from '../../src/art/figures/heroArt.ts'
 import { foeSheetFiles, type FoeName } from '../../src/art/foes/sheetFiles.ts'
 import { foeArt } from '../../src/art/manifest.ts'
 import { SCARF_COLORS, tintOf } from '../../src/art/palette.ts'
-import { windupPose } from '../../src/battle/draw/windupPose.ts'
+import { windupCell } from '../../src/battle/draw/windupPose.ts'
 import { ELEMENTS } from '../../src/contracts/elements.ts'
 import { ENTITY_FLAGS } from '../../src/contracts/snapshot.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../../src/data/roster.ts'
@@ -146,7 +146,7 @@ describe('foe sheets', () => {
 describe('windup poses of bosses', () => {
   const boss = 'traiChuHacLam'
   const poseFor = (warnings: readonly Warning[], foe: Partial<Foe> = {}) =>
-    windupPose(foeWorld([{ kind: boss, radius: 40, ...foe }], warnings), 0)
+    windupCell(foeWorld([{ kind: boss, radius: 40, ...foe }], warnings), 0, true) < 2 ? 'a' : 'b'
 
   test('raise the first pose for a cone and the second for a line', () => {
     expect(poseFor([{ kind: boss, shape: 'cone' }])).toBe('a')

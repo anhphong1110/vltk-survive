@@ -2,6 +2,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { filesOf, sceneOfWave, type ArtGroup } from '../../src/art/artGroups.ts'
+import { BOOKS } from '../../src/art/effects/flipbook.ts'
+import { GLYPHS } from '../../src/art/effects/glyphs/index.ts'
+import { VFX_SHEETS } from '../../src/art/effects/vfxSheets.ts'
 import { CELL, foeFrame, SHEETS } from '../../src/art/figures/foes.ts'
 import foeFrames from '../../src/art/foes/frames.json'
 import type { FoeName } from '../../src/art/foes/sheetFiles.ts'
@@ -20,6 +23,8 @@ const entriesUnder = (directory: string) =>
     .map((entry) => ({ path: join(entry.parentPath, entry.name), isLink: entry.isSymbolicLink() }))
 
 const filesUnder = (directory: string) => entriesUnder(directory).map(({ path }) => path)
+
+const battleCode = () => filesUnder('src/battle').map((file) => readFileSync(file, 'utf8')).join('\n')
 
 const artGroups: readonly ArtGroup[] = [
   'common',
@@ -58,6 +63,20 @@ describe('the public folder', () => {
 
   test('holds real files, not links', () => {
     expect(entriesUnder(ASSETS).filter(({ isLink }) => isLink)).toEqual([])
+  })
+
+  test('loads no book or effect sheet that the battle never draws', () => {
+    const code = battleCode()
+    const idleBooks = Object.keys(BOOKS).filter((name) => !new RegExp(`BOOKS\\.${name}\\b|groundClip\\('${name}'`).test(code))
+    const idleSheets = Object.keys(VFX_SHEETS).filter((name) => !code.includes(`'${name}'`))
+
+    expect([...idleBooks, ...idleSheets]).toEqual([])
+  })
+
+  test('bakes no glyph that the battle never draws', () => {
+    const code = battleCode()
+
+    expect(Object.keys(GLYPHS).filter((name) => !code.includes(`'${name}'`))).toEqual([])
   })
 
   test('keeps no stage sheet row that no foe stands on', () => {

@@ -3,8 +3,8 @@ from pathlib import Path
 
 from canvas import save_sheet
 from thunder import cast_aura, chain_bolt, electric_burst, heaven_pillar, slanted_bolt, thunder_clap
-from wards import glyph_seal, lying_talisman, standing_ward, ward_array
-from winds import clear_guard, gale, star_orb, storm_funnel, wind_ring
+from wards import standing_ward, ward_array
+from winds import clear_guard, star_orb, wind_ring
 
 OUT = Path(__file__).resolve().parents[2] / "public/assets/art/con-lon"
 
@@ -17,12 +17,7 @@ SHEETS = {
     "clap": (thunder_clap, 5),
     "array": (ward_array, 4),
     "ward": (standing_ward, 5),
-    "chaos": (lambda: glyph_seal("亂", "gold"), 4),
-    "bind": (lambda: glyph_seal("絆", "jade"), 4),
-    "talisman": (lying_talisman, 6),
-    "funnel": (storm_funnel, 4),
     "orb": (star_orb, 4),
-    "gale": (gale, 5),
     "gust": (wind_ring, 4),
     "guard": (clear_guard, 6),
 }

@@ -1,16 +1,12 @@
 import { TELEGRAPH_KINDS } from '../../contracts/combat.ts'
 import type { WorldSnapshot } from '../../contracts/snapshot.ts'
 
-export type WindupPose = 'a' | 'b'
+type WindupPose = 'a' | 'b'
 
 const NEAR_BODY_SU = 20
 const CONE = TELEGRAPH_KINDS.indexOf('cone')
 const CIRCLE = TELEGRAPH_KINDS.indexOf('circle')
 const lastPosesByFoe = new WeakMap<WorldSnapshot['enemies'], Map<number, WindupPose>>()
-
-export function windupPose(world: Readonly<WorldSnapshot>, enemyIndex: number): WindupPose {
-  return poseUnder(world, enemyIndex, warningOf(world, enemyIndex, true))
-}
 
 export function windupCell(world: Readonly<WorldSnapshot>, slot: number, hasTwoPoses: boolean): number {
   const warning = warningOf(world, slot, hasTwoPoses)
