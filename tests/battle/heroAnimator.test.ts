@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { heroArt } from '../../src/art/figures/heroArt.ts'
 import { frame } from '../../src/art/figures/motion.ts'
 import { createHeroAnimator as createStrideAnimator } from '../../src/battle/draw/heroAnimator.ts'
 import { createWorldSnapshot, type HeroSnapshot } from '../../src/contracts/snapshot.ts'
@@ -8,7 +9,7 @@ const degrees = (angle: number) => (angle * Math.PI) / 180
 const hero = (changes: Partial<HeroSnapshot> = {}): HeroSnapshot => ({ ...createWorldSnapshot().hero, ...changes })
 const moving = (changes: Partial<HeroSnapshot> = {}) => hero({ x: 3, previousX: 0, ...changes })
 const cooldowns = (first: number) => Float32Array.of(first, 0, 0, 0, 0)
-const STRIDE_SU = 137
+const STRIDE_SU = heroArt('huyenLoi').strideSuPerCycle
 const BASE_SPEED = 240
 
 const createHeroAnimator = () => {
@@ -39,11 +40,28 @@ describe('hero run phase', () => {
     expect(runFrame(20, 60)).toBeCloseTo(0.6 * 14)
   })
 
-  test.each([137, 211])('returns to the first frame after one stride of %i su at base speed', (strideSu) => {
+  test('gives each hero its own stride', () => {
+    expect(heroArt('huyenLoi').strideSuPerCycle).toBe(137)
+    expect(heroArt('lietHoa').strideSuPerCycle).toBe(211)
+  })
+
+  test.each(['huyenLoi', 'lietHoa'] as const)('returns to the first frame after one %s stride at base speed', (sect) => {
+    const strideSu = heroArt(sect).strideSuPerCycle
     const poses = runFor(BASE_SPEED, 8, (strideSu / 8 / BASE_SPEED) * 1000, strideSu)
     const frames = poses.map(({ seconds }) => frame('run', seconds))
 
     expect(frames).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 0])
+  })
+
+  test('starts the next run from the first phase after idling', () => {
+    const animator = createHeroAnimator()
+    const phaseAt = (x: number, previousX: number, nowMs: number) =>
+      animator.update(hero({ x, previousX }), nowMs).seconds * 14
+    phaseAt(4, 0, 0)
+    expect(phaseAt(44, 40, 200)).toBeGreaterThan(1)
+    phaseAt(44, 44, 400)
+
+    expect(phaseAt(48, 44, 400 + 1000 / 60)).toBeCloseTo((4 / STRIDE_SU) * 8)
   })
 
   test('stands the legs when the arena edge stops the hero', () => {

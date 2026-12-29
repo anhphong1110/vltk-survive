@@ -205,8 +205,7 @@ const hoaLien: SkillLook = {
 }
 
 const chuTuoc: SkillLook = {
-  landed: (area, { beat, radiusScale }, context) =>
-    (beat === 0 ? [] : [fireHit(foeAt(area, context), area.radius * radiusScale)]),
+  landed: (area, _record, context) => [fireHit(foeAt(area, context), area.radius)],
 }
 
 export const STRIKE_LOOKS: Partial<Record<SkillId, SkillLook>> = {

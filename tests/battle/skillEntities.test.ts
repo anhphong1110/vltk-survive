@@ -340,6 +340,29 @@ describe('fire on the ground', () => {
     return scene.draw({ warnings: [{ left: -200, right: 200, top: -200, bottom: 200 }] }).sprites
   }
 
+  const twins = (kind: string, ratios: readonly number[]) => {
+    const scene = stage(bareBuild(), [])
+    const world = scene.context.world as WorldSnapshot
+    Object.assign(world, { effectKinds: [kind] })
+    world.fields.count = ratios.length
+    ratios.forEach((ratio, slot) => {
+      world.fields.uid[slot] = slot + 1
+      world.fields.radius[slot] = 120
+      world.fields.remainingRatio[slot] = ratio
+    })
+    return scene.draw().sprites
+  }
+
+  test.each([
+    ['hoaVuManThien', [1, 1]],
+    ['cuuDuongLienHoa', [0.5, 1]],
+  ] as const)('paints one full ring for twin %s fields with %j of their life left', (kind, ratios) => {
+    const rings = drawnWith({ sprites: twins(kind, ratios) }, sheetKey('fire/ring'))
+
+    expect(rings).toHaveLength(1)
+    expect(rings[0]!.options.alpha!).toBeCloseTo(0.68)
+  })
+
   test('stays under the boss warning with all 32 fields up', () => {
     const sprites = flooded(MAX_ACTIVE_FIELDS)
     const warning = LAYER_ORDER.indexOf('telegraphs')

@@ -215,6 +215,23 @@ describe('art loader', () => {
     expect(arrived).toEqual([])
   })
 
+  test('keeps the played hero ready when the prefetched one breaks, and fetches that one again once picked', () => {
+    const { loader, answer, asked } = openLoader()
+    const [broken] = filesOf('sect:huyenLoi')
+    loader.want(['common', 'sect:lietHoa'])
+    loader.wantAlso(['sect:huyenLoi'])
+    answer()
+    answer([broken!])
+    answer([broken!])
+    expect(loader.sectState).toBe('ready')
+
+    loader.want(['common', 'sect:huyenLoi'])
+
+    expect(loader.sectState).toBe('loading')
+    expect(asked()).toHaveLength(4)
+    expect(asked().at(-1)).toEqual(filesOf('sect:huyenLoi'))
+  })
+
   test('reports broken scenery however the hero fares', () => {
     const { loader, answer } = openLoader()
     const [broken] = filesOf('zone:coTran')

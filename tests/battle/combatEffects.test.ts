@@ -61,10 +61,12 @@ const clips = (effects: readonly BattleEffect[]): Clip[] =>
 
 const booksOf = (effects: readonly BattleEffect[]) => clips(effects).map(({ book }) => book)
 
-const WITHOUT_RADIUS: readonly SkillId[] = ['lienLoi', 'danLoiQuyNguyen', 'nhienHuyetCong']
+const SILENT_AT_CAST: readonly SkillId[] = ['lienLoi', 'chuTuocAn']
+const WITHOUT_RADIUS: readonly SkillId[] = ['danLoiQuyNguyen', 'nhienHuyetCong']
 
 describe('skill effects', () => {
-  test.each(ALL_SKILL_SPECS.filter(({ id }) => !WITHOUT_RADIUS.includes(id)).map((spec) => [spec.id, spec.kind] as const))(
+  test.each(ALL_SKILL_SPECS.filter(({ id }) => ![...SILENT_AT_CAST, ...WITHOUT_RADIUS].includes(id))
+    .map((spec) => [spec.id, spec.kind] as const))(
     'shows %s when it goes off',
     (skillId, kind) => {
       expect(effectsOf(kind === 'buff' ? buff(skillId) : cast(skillId), context())).not.toEqual([])
@@ -73,6 +75,10 @@ describe('skill effects', () => {
 
   test('leaves Liên Lôi to the lightning of each hit', () => {
     expect(effectsOf(cast('lienLoi'), context())).toEqual([])
+  })
+
+  test('leaves Chu Tước to the burst of its seal, marking nothing at cast', () => {
+    expect(effectsOf(cast('chuTuocAn'), context())).toEqual([])
   })
 
   test('shows Dẫn Lôi Quy Nguyên on the hero only, having no area to mark', () => {

@@ -42,6 +42,7 @@ export interface Frame {
   tick: number
   events: SimEvent[]
   clips: Clip[]
+  areaCues: number[]
   sprites: (Sprite & { layer: LayerName })[]
   drawn: ReadonlySet<number>
   outlines: number
@@ -106,10 +107,12 @@ export function stage(build: HeroBuild, foes: readonly Foe[] = FOES) {
 
   const step = (input: Partial<SimInput> = {}): Frame => {
     const events = arena.run(1, input).map(({ event }) => event)
-    const clips = events.flatMap((event) => clipsOf(effectsOf(event, context)))
+    const effects = events.flatMap((event) => effectsOf(event, context))
+    const areaCues = effects.flatMap((effect) =>
+      (effect.kind === 'cue' && effect.look === 'area' ? [effect.area.radius] : []))
     const picture = draw()
     context.memory.foes.note(arena.sim.snapshot)
-    return { tick: arena.sim.snapshot.tick, events, ...picture, clips: [...clips, ...picture.clips] }
+    return { tick: arena.sim.snapshot.tick, events, areaCues, ...picture, clips: [...clipsOf(effects), ...picture.clips] }
   }
 
   const run = (ticks: number, input?: Partial<SimInput>): Frame[] => Array.from({ length: ticks }, () => step(input))

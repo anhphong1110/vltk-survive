@@ -6,7 +6,7 @@ import { toStage } from '../../src/shell/groundProjection.ts'
 import { seconds } from '../unit/legendary.harness.ts'
 import { bareBuild } from './bareBuild.ts'
 import { activeStage, castTickOf, learned, stage, type Foe, type Frame } from './huyenLoiStage.ts'
-import { clipRadii, clipsIn, phaseOf, radiusOf, type Scene } from './lietHoaStage.ts'
+import { clipRadii, clipsIn, phaseOf, radiusOf, spritesIn, type Scene } from './lietHoaStage.ts'
 
 const stepThrough = <T>(scene: Scene, ticks: number, read: (frame: Frame) => T, input?: Partial<SimInput>) =>
   Array.from({ length: ticks }, () => {
@@ -143,18 +143,46 @@ describe('the fire drawing follows the simulation', () => {
     expect(scene.context.memory.burnStacks.get(foe.uid)?.stacks).toBe(stacks)
   })
 
-  test('Chu Tước bursts as wide as the seal strikes with a radius bonus', () => {
+  test('Chu Tước marks a seal hit once, as wide as the sim strikes with a radius bonus', () => {
     const scene = activeStage('chuTuocAn', null, [{ dx: 70, dz: 0 }])
     ;(scene.arena.rt.loadout as { radiusPct: number }).radiusPct = 0.35
     const struck = vi.spyOn(scene.arena.rt, 'strikeCircle')
-    const frames = scene.runUntil(({ clips }) => clips.some(({ book }) => book.key === 'fire/burst.webp' ||
-      book.key === 'fire/blast.webp'))
+    const frames = scene.runUntil(({ events }) => events.some(({ type }) => type === 'skillStrikeLanded'))
+    const hit = frames.at(-1)!
     const bursts = (['fire/burst', 'fire/blast'] as const).flatMap((sheet) =>
-      clipsIn([frames.at(-1)!], sheet).map((clip) => radiusOf(sheet, clip)))
+      clipsIn([hit], sheet).map((clip) => radiusOf(sheet, clip)))
 
     expect(struck.mock.calls.at(-1)![2]).toBeCloseTo(64.8)
-    expect(bursts.map(Math.round)).toContain(65)
+    expect(frames.some((frame) => phaseOf(frame, 'chuTuocAn', 'active'))).toBe(true)
+    expect(frames.slice(0, -1).flatMap(({ areaCues }) => areaCues)).toEqual([])
+    expect(hit.areaCues.map(Math.round)).toEqual([65])
+    expect(Math.round(scene.context.memory.lastImpactRadius)).toBe(65)
+    expect(bursts.map(Math.round)).toEqual([65])
   })
+
+  test.each([1.2, 1.4, 2.4])(
+    'Hỏa Vũ a keeps the shared ring lit when recast on a resting foe at %s× attack speed',
+    (speed) => {
+      const scene = activeStage('hoaVuManThien', 'hoaVuManThien-a', [{ dx: 80, dz: 0, boss: true }])
+      const { rt } = scene.arena
+      rt.stats = { ...rt.stats, attackSpeedMultiplier: speed }
+      const steps = stepThrough(scene, seconds(8), () => {
+        const { fields } = scene.arena.sim.snapshot
+        const uids = Array.from(fields.uid.slice(0, fields.count))
+        return { fields: uids.length, patches: uids.filter((uid) => !scene.context.memory.rainZones.has(uid)).length }
+      })
+      const shared = steps.filter(({ seen }) => seen.fields > 1)
+      const alphas = (frame: Frame, sheet: 'fire/ring' | 'fire/scorch') =>
+        spritesIn(frame, sheet).map(({ options }) => options.alpha!)
+
+      expect(shared.length).toBeGreaterThan(20)
+      for (const { frame, seen } of shared) {
+        expect(alphas(frame, 'fire/ring'), `ring at tick ${frame.tick}`).toHaveLength(1)
+        expect(alphas(frame, 'fire/ring')[0], `ring at tick ${frame.tick}`).toBeGreaterThanOrEqual(0.68)
+        expect(alphas(frame, 'fire/scorch'), `scorch at tick ${frame.tick}`).toHaveLength(Math.min(1, seen.patches))
+      }
+    },
+  )
 
   test.each([null, 'hoaVuManThien-a', 'hoaVuManThien-b'] as const)(
     'Hỏa Vũ lands one meteor on every damage tick (%s)',

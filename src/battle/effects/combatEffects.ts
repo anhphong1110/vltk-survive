@@ -21,6 +21,7 @@ import {
   SHIELD_BREAK_PULSE_SU,
   SKILL_VFX_SPECS,
   skillActiveSeconds,
+  skillEffect,
   skillNovaRadiusSu,
   skillRadiusSu,
 } from './skillVfxCatalog.ts'
@@ -124,8 +125,12 @@ function castStillPlaying({ memory, world }: EffectContext, skillId: SkillId): C
   return elapsed <= (skillActiveSeconds(skillId) ?? 0) ? record : undefined
 }
 
+const marksOnDetonation = (skillId: SkillId, { build }: EffectContext) =>
+  skillEffect(skillId, variantOf(build, skillId), 'seal') !== undefined
+
 function castShape(event: EventOf<'skillPhaseStarted'>, context: EffectContext): BattleEffect[] {
   const { skillId, radiusScale, x, z } = event
+  if (marksOnDetonation(skillId, context)) return []
   if (event.coneHalfAngleRadians > 0) {
     const sector = { x, z, radius: event.range, facing: event.facingRadians, halfAngle: event.coneHalfAngleRadians }
     return skillEffects(skillId, sector, context)
@@ -158,6 +163,15 @@ function phaseEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContex
   return event.phase === 'active' ? castEffects(event, context) : []
 }
 
+function strikeEffects(event: EventOf<'skillStrikeLanded'>, context: EffectContext): BattleEffect[] {
+  const { skillId } = event
+  const record = recordOf(context.memory, context.build, skillId)
+  record.beat += 1
+  const radiusScale = marksOnDetonation(skillId, context) ? record.radiusScale : event.radiusScale
+  noteImpact(skillId, radiusScale, context)
+  return circleEffects(skillId, event, radiusScale, context)
+}
+
 function buffEffects({ skillId, radiusScale }: EventOf<'buffStarted'>, context: EffectContext): BattleEffect[] {
   const { memory, build, world } = context
   memory.buffScales.set(skillId, radiusScale)
@@ -183,9 +197,7 @@ export function effectsOf(event: SimEvent, context: EffectContext): BattleEffect
     case 'skillPhaseStarted':
       return phaseEffects(event, context)
     case 'skillStrikeLanded':
-      recordOf(context.memory, context.build, event.skillId).beat += 1
-      noteImpact(event.skillId, event.radiusScale, context)
-      return circleEffects(event.skillId, event, event.radiusScale, context)
+      return strikeEffects(event, context)
     case 'skillContact':
       return asEffects(contactClips(event, context))
     case 'buffStarted':

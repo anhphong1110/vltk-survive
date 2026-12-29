@@ -38,13 +38,23 @@ function fireSlots(world: Readonly<WorldSnapshot>): number[] {
   return Array.from({ length: world.fields.count }, (_, slot) => slot).filter((slot) => isFireField(world, slot))
 }
 
-// Two fields on one footprint share a ring, or their alpha would stack.
-function ownsFootprint({ world }: EntityFrame, { uid, x, z, radius }: FieldSighting): boolean {
+type SlotFilter = (slot: number) => boolean
+
+const sharesFootprint = ({ fields }: Readonly<WorldSnapshot>, slot: number, { x, z, radius }: FieldSighting): boolean =>
+  fields.x[slot] === x && fields.z[slot] === z && fields.radius[slot] === radius
+
+// Two fields on one footprint share each sheet, or its alpha would stack; the freshest one paints it.
+function ownsFootprint({ world }: EntityFrame, sighting: FieldSighting, painters: SlotFilter = () => true): boolean {
   const { fields } = world
-  const owner = fireSlots(world)
-    .find((slot) => fields.x[slot] === x && fields.z[slot] === z && fields.radius[slot] === radius)
-  return owner === undefined || fields.uid[owner] === uid
+  const [owner] = fireSlots(world)
+    .filter((slot) => painters(slot) && sharesFootprint(world, slot, sighting))
+    .sort((first, second) => fields.remainingRatio[second]! - fields.remainingRatio[first]!)
+  return owner === undefined || fields.uid[owner] === sighting.uid
 }
+
+// Rain zones and lotus patches have no scorch, so they must not take it from a burning twin.
+const paintsScorch = ({ world, memory }: EntityFrame): SlotFilter => (slot) =>
+  world.effectKinds[world.fields.kindIndex[slot]!] !== 'cuuDuongLienHoa' && !memory.rainZones.has(world.fields.uid[slot]!)
 
 function tailFade({ born, remainingRatio }: FieldSighting, { world }: EntityFrame): number {
   const elapsed = (world.tick - born) * FIXED_DT_SECONDS
@@ -67,9 +77,10 @@ function footprint(layers: BattleLayers, frame: EntityFrame, sighting: FieldSigh
 
 const burningGround = (ringAlpha: number, scorchAlpha: number): FieldLook => ({
   draw(layers, frame, sighting) {
-    if (!ownsFootprint(frame, sighting)) return
-    footprint(layers, frame, sighting, 'fire/scorch', scorchAlpha)
-    footprint(layers, frame, sighting, 'fire/ring', ringAlpha)
+    if (ownsFootprint(frame, sighting, paintsScorch(frame))) {
+      footprint(layers, frame, sighting, 'fire/scorch', scorchAlpha)
+    }
+    if (ownsFootprint(frame, sighting)) footprint(layers, frame, sighting, 'fire/ring', ringAlpha)
   },
 })
 
@@ -149,12 +160,13 @@ const rain: FieldLook = {
   },
 }
 
-function overlapsEarlierPatch({ world }: EntityFrame, { uid, x, z, radius }: FieldSighting): boolean {
+function overlapsEarlierPatch({ world }: EntityFrame, sighting: FieldSighting): boolean {
   const { fields, effectKinds } = world
   for (const slot of fireSlots(world)) {
-    if (fields.uid[slot] === uid) return false
+    if (sharesFootprint(world, slot, sighting)) return false
     if (effectKinds[fields.kindIndex[slot]!] !== 'cuuDuongLienHoa') continue
-    if (Math.hypot(fields.x[slot]! - x, fields.z[slot]! - z) < fields.radius[slot]! + radius) return true
+    const gap = Math.hypot(fields.x[slot]! - sighting.x, fields.z[slot]! - sighting.z)
+    if (gap < fields.radius[slot]! + sighting.radius) return true
   }
   return false
 }
