@@ -7,7 +7,7 @@ import { interpolate } from '../draw/interpolate.ts'
 import { shapePatches, type Bounds } from '../geometry/telegraphShape.ts'
 import type { BattleLayers } from '../layers.ts'
 import type { BattleEffect, GroundArea } from './effectTypes.ts'
-import { BLADE_LOOKS, FIELD_LOOKS, type BladeLook } from './skillLooks.ts'
+import { BLADE_LOOKS, FIELD_LOOKS, FRAME_LOOKS, SHOT_LOOKS, type BladeLook } from './skillLooks.ts'
 import { recordOf, type BladeSighting, type FieldSighting, type SkillMemory } from './skillMemory.ts'
 import { SKILL_VFX_SPECS } from './skillVfxCatalog.ts'
 
@@ -32,7 +32,20 @@ export function drawSkillEntities(layers: BattleLayers, frame: EntityFrame): Rea
   const drawn = new Set<number>()
   drawFieldArt(layers, frame, drawn)
   drawBladeArt(layers, frame, drawn)
+  drawShotArt(layers, frame, drawn)
+  for (const draw of Object.values(FRAME_LOOKS)) draw(layers, frame)
   return drawn
+}
+
+function drawShotArt(layers: BattleLayers, frame: EntityFrame, drawn: Set<number>): void {
+  const { projectiles, effectKinds } = frame.world
+  for (let slot = 0; slot < projectiles.count; slot++) {
+    if (projectiles.hostile[slot] || projectiles.passive[slot]) continue
+    const look = SHOT_LOOKS[effectKinds[projectiles.kindIndex[slot]!] as SkillId]
+    if (!look) continue
+    drawn.add(projectiles.uid[slot]!)
+    look.draw(layers, frame, slot)
+  }
 }
 
 function drawFieldArt(layers: BattleLayers, frame: EntityFrame, drawn: Set<number>): void {
@@ -45,9 +58,12 @@ function drawFieldArt(layers: BattleLayers, frame: EntityFrame, drawn: Set<numbe
     const look = FIELD_LOOKS[skillId]
     if (fields.hostile[slot] || !look) continue
     const uid = fields.uid[slot]!
+    const known = memory.fields.get(uid)
     const sighting: FieldSighting = {
+      uid,
+      born: known?.born ?? world.tick,
       skillId,
-      variant: memory.fields.get(uid)?.variant ?? recordOf(memory, build, skillId).variant,
+      variant: known?.variant ?? recordOf(memory, build, skillId).variant,
       x: fields.x[slot]!,
       z: fields.z[slot]!,
       radius: fields.radius[slot]!,

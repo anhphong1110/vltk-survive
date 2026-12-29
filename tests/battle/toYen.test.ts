@@ -86,7 +86,7 @@ describe('Tô Yến', () => {
   })
 
   test('unpacks into at most 90 MB', () => {
-    const sheets = filesOf('sect:lietHoa').filter((file) => file.endsWith('.webp'))
+    const sheets = filesOf('sect:lietHoa').filter((file) => file.startsWith('heroes/') && file.endsWith('.webp'))
     const sizes = sheets.map((file) => webpSize(`${ART}/${file}`))
 
     expect(sheets.length).toBeGreaterThan(0)

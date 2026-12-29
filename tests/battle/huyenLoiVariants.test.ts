@@ -407,7 +407,9 @@ describe('cues that must not repeat or run ahead', () => {
 
   const netOf = (variantId: SkillVariantId) => {
     const shared = context({ build: bareBuild({ activeSkills: [learned('thienLoiVong', variantId)] }) })
-    const sighting = { skillId: 'thienLoiVong', variant: variantId, x: 0, z: 0, radius: 120, remainingRatio: 1 } as const
+    const sighting = {
+      uid: 1, born: 0, skillId: 'thienLoiVong', variant: variantId, x: 0, z: 0, radius: 120, remainingRatio: 1,
+    } as const
     shared.memory.fields.set(1, sighting)
     return shared
   }

@@ -152,17 +152,29 @@ export function skillDelivery(
   return variant?.delivery ?? spec.delivery;
 }
 
+export function skillEffect<Kind extends SkillEffect['kind']>(
+  skillId: SkillId,
+  variantId: SkillVariantId | null,
+  kind: Kind,
+): Extract<SkillEffect, { kind: Kind }> | undefined {
+  const spec = SPECS_BY_ID.get(skillId);
+  if (!spec || spec.kind === "buff") return undefined;
+  const form = spec.variants.find((entry) => entry.id === variantId) ?? spec;
+  return form.effects.find(
+    (effect): effect is Extract<SkillEffect, { kind: Kind }> => effect.kind === kind,
+  );
+}
+
+export function skillWardKnockback(skillId: SkillId) {
+  const spec = SPECS_BY_ID.get(skillId);
+  return spec?.kind === "buff" ? (spec.ward?.knockback ?? undefined) : undefined;
+}
+
 export function skillExplosionRadiusSu(
   skillId: SkillId,
   variantId: SkillVariantId | null,
 ): number | undefined {
-  const spec = SPECS_BY_ID.get(skillId);
-  if (!spec || spec.kind === "buff") return undefined;
-  const form = spec.variants.find((entry) => entry.id === variantId) ?? spec;
-  for (const effect of form.effects) {
-    if (effect.kind === "explosion") return effect.radius;
-  }
-  return undefined;
+  return skillEffect(skillId, variantId, "explosion")?.radius;
 }
 
 export const SKILL_VFX_SPECS = Object.fromEntries(

@@ -2,6 +2,7 @@ import { BlendModes, type GameObjects, type Math as PhaserMath, type Scene } fro
 import { GLYPH_ATLAS, isGlyph } from '../../art/effects/glyphs/index.ts'
 import type { GroundMatrix } from '../../art/effects/painter.ts'
 import type { Painter } from '../layers.ts'
+import { wedgeTexture } from './wedgeTexture.ts'
 
 export interface LayerPainter extends Painter {
   begin(): void
@@ -73,10 +74,11 @@ export function createPainter(scene: Scene, depth: number, { glow = false } = {}
     },
     sprite(key, frame, x, y, options = {}) {
       const { alpha = 1, angle = 0, scale = 1, width, height, originX = 0.5, originY = 0.5 } = options
-      const { tint = 0xffffff, flip = false, matrix } = options
-      const image = matrix ? nextTurnedImage(key, x, y, matrix) : nextImage(key).setPosition(x, y)
+      const { tint = 0xffffff, flip = false, matrix, wedge } = options
+      const texture = wedge === undefined ? key : wedgeTexture(scene, key, originX, originY, wedge)
+      const image = matrix ? nextTurnedImage(texture, x, y, matrix) : nextImage(texture).setPosition(x, y)
       image
-        .setTexture(key, frame)
+        .setTexture(texture, frame)
         .setFlipX(flip)
         .setOrigin(originX, originY)
         .setScale(scale)

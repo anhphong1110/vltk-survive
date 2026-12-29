@@ -5,6 +5,7 @@ import { sized, type Clip } from './clips.ts'
 import { CALM_LIFE_MS, isCalmContext, type EffectContext } from './effectTypes.ts'
 import { HUYEN_LOI_BLADES, HUYEN_LOI_FIELDS } from './huyenLoi/entities.ts'
 import { HUYEN_LOI_LOOKS } from './huyenLoi/index.ts'
+import { LIET_HOA_BLADES, LIET_HOA_FIELDS, LIET_HOA_FRAMES, LIET_HOA_LOOKS, LIET_HOA_SHOTS } from './lietHoa/index.ts'
 import { onHip, type DamageEvent, type KillEvent, type SkillClips, type SkillLook } from './skillClips.ts'
 import type { EntityFrame } from './skillEntities.ts'
 import { recordOf, rememberAt, type BladeSighting, type FieldSighting } from './skillMemory.ts'
@@ -21,13 +22,26 @@ export interface BladeLook {
   ended?(frame: EntityFrame, sightings: readonly BladeSighting[]): void
 }
 
-export const FIELD_LOOKS: Partial<Record<SkillId, FieldLook>> = { ...HUYEN_LOI_FIELDS }
+export interface ShotLook {
+  draw(layers: BattleLayers, frame: EntityFrame, slot: number): void
+}
 
-export const BLADE_LOOKS: Partial<Record<SkillId, BladeLook>> = { ...HUYEN_LOI_BLADES }
+export type FrameLook = (layers: BattleLayers, frame: EntityFrame) => void
 
-const SKILL_LOOKS: Partial<Record<SkillId, SkillLook>> = { ...HUYEN_LOI_LOOKS }
+export const FIELD_LOOKS: Partial<Record<SkillId, FieldLook>> = { ...HUYEN_LOI_FIELDS, ...LIET_HOA_FIELDS }
+
+export const BLADE_LOOKS: Partial<Record<SkillId, BladeLook>> = { ...HUYEN_LOI_BLADES, ...LIET_HOA_BLADES }
+
+export const SHOT_LOOKS: Partial<Record<SkillId, ShotLook>> = { ...LIET_HOA_SHOTS }
+
+export const FRAME_LOOKS: Partial<Record<SkillId, FrameLook>> = { ...LIET_HOA_FRAMES }
+
+const SKILL_LOOKS: Partial<Record<SkillId, SkillLook>> = { ...HUYEN_LOI_LOOKS, ...LIET_HOA_LOOKS }
 
 const FLARE_WIDTH = 96
+
+const boltFlare = (windup: number): Clip =>
+  ({ ...sized(BOOKS.cast, FLARE_WIDTH), at: onHip, life: windup, follow: true, extra: true })
 
 function restrained(clips: Clip[], context: EffectContext): Clip[] {
   if (!isCalmContext(context)) return clips
@@ -38,10 +52,10 @@ function restrained(clips: Clip[], context: EffectContext): Clip[] {
 }
 
 export function windupClips(skillId: SkillId, context: EffectContext): Clip[] {
+  const look = SKILL_LOOKS[skillId]
   const windup = skillWindupSeconds(skillId)
-  if (!SKILL_LOOKS[skillId] || windup === undefined) return []
-  const flare = { ...sized(BOOKS.cast, FLARE_WIDTH), at: onHip, life: windup, follow: true, extra: true }
-  return restrained([flare], context)
+  if (!look || windup === undefined) return []
+  return restrained([(look.flare ?? boltFlare)(windup)], context)
 }
 
 export const landedClips: SkillClips = (skillId, area, context) => {

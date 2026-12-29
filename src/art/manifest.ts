@@ -54,7 +54,6 @@ export function foeArt(kind: HostileKindId, element: ElementId): FoeArt {
 
 const skill = (books: readonly BookName[], sheets: readonly SheetName[] = []): SkillArt =>
   ({ books, sheets, temporary: false })
-const standInSkill = (): SkillArt => ({ books: [], sheets: [], temporary: true })
 
 export const SKILL_ART: Readonly<Record<SkillId, SkillArt>> = {
   lienLoi: skill(['cast', 'bolt', 'burst', 'slant']),
@@ -69,18 +68,20 @@ export const SKILL_ART: Readonly<Record<SkillId, SkillArt>> = {
   loiTruongTran: skill(['cast'], ['thunder/loiTruongTran', 'thunder/nova']),
   thienLoiVong: skill(['cast', 'bolt', 'burst', 'gust'], ['thunder/thienLoiVong']),
   banThachLoiGiap: skill([], ['thunder/banThachLoiGiap', 'thunder/nova']),
-  hoaTienLienChau: standInSkill(),
-  phiDaoHoiToan: standInSkill(),
-  viemBocTram: standInSkill(),
-  hoaVuManThien: standInSkill(),
-  xichViemXung: standInSkill(),
-  phuongHoangNietBan: standInSkill(),
-  hoaLienTram: standInSkill(),
-  chuTuocAn: standInSkill(),
-  cuuDuongLienHoa: standInSkill(),
-  phanThanQuyet: standInSkill(),
-  nhienHuyetCong: standInSkill(),
-  duongViemHoTam: standInSkill(),
+  hoaTienLienChau: skill([], ['fire/hoaTienLienChau', 'fire/cast', 'fire/burst']),
+  phiDaoHoiToan: skill([], ['fire/phiDaoHoiToan', 'fire/cast', 'fire/burst']),
+  viemBocTram: skill([], ['fire/viemBocTram', 'fire/ring', 'fire/burst', 'fire/blast', 'fire/cast']),
+  hoaVuManThien: skill([], ['fire/hoaVuManThien', 'fire/ring', 'fire/scorch', 'fire/burst', 'fire/cast']),
+  xichViemXung: skill([], ['fire/xichViemXung', 'fire/ring', 'fire/scorch', 'fire/cast']),
+  phuongHoangNietBan: skill([], [
+    'fire/phuongHoangNietBan', 'fire/ring', 'fire/scorch', 'fire/blast', 'fire/burst', 'fire/cast',
+  ]),
+  hoaLienTram: skill([], ['fire/hoaLienTram', 'fire/burst', 'fire/burning', 'fire/cast']),
+  chuTuocAn: skill([], ['fire/chuTuocAn', 'fire/burst', 'fire/cast']),
+  cuuDuongLienHoa: skill([], ['fire/cuuDuongLienHoa', 'fire/ring', 'fire/burst', 'fire/cast']),
+  phanThanQuyet: skill([], ['fire/ring', 'fire/burning']),
+  nhienHuyetCong: skill([], ['fire/nhienHuyetCong', 'fire/cast']),
+  duongViemHoTam: skill([], ['fire/duongViemHoTam', 'fire/blast']),
 }
 
 export function artFiles(): readonly string[] {

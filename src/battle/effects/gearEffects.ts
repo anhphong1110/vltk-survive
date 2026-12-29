@@ -139,14 +139,14 @@ export function gearClips(event: GearEvent, context: EffectContext): Clip[] {
   return isCalmContext(context) ? clips.slice(0, 1).map(calmed) : clips
 }
 
-function flame({ enemies }: Readonly<WorldSnapshot>, slot: number, alpha: number): Clip {
+function flame({ enemies }: Readonly<WorldSnapshot>, slot: number, alpha: number, stacks: number): Clip {
   return sheetClip({
     sheet: 'fire/burning',
     at: toStage(
       interpolate(enemies.previousX[slot]!, enemies.x[slot]!, alpha),
       interpolate(enemies.previousZ[slot]!, enemies.z[slot]!, alpha),
     ),
-    radius: 15,
+    radius: 12 + 3 * stacks,
     lifeMs: Infinity,
     alpha: 0.85,
     phaseMs: (enemies.uid[slot]! * 1000) / VFX_SHEETS['fire/burning'].fps,
@@ -167,17 +167,27 @@ export function createFlameRoom(): (spare: number, nowMs: number) => number {
 
 export function burnClips(
   world: Readonly<WorldSnapshot>,
-  { gear }: HeroBuild,
-  { alpha, slots, calm }: { alpha: number; slots: number; calm: boolean },
+  { gear, activeSkills }: HeroBuild,
+  { alpha, slots, calm, stacks }: {
+    alpha: number
+    slots: number
+    calm: boolean
+    stacks?: ReadonlyMap<number, { stacks: number; until: number }>
+  },
 ): Clip[] {
-  if (calm || gear.weaponElement !== 'hoa' || !gear.legendaryEffectIds.includes('amDuongBoi')) return []
-  const { enemies, hero } = world
+  const kindled = gear.weaponElement === 'hoa' && gear.legendaryEffectIds.includes('amDuongBoi')
+  if (calm || !(kindled || activeSkills.some(({ skillId }) => skillId === 'hoaLienTram'))) return []
+  const { enemies, hero, tick } = world
   const gap = (slot: number) => Math.hypot(enemies.x[slot]! - hero.x, enemies.z[slot]! - hero.z)
+  const stacked = (slot: number) => {
+    const known = stacks?.get(enemies.uid[slot]!)
+    return known && tick <= known.until ? known.stacks : 1
+  }
   return Array.from({ length: enemies.count }, (_, slot) => slot)
     .filter((slot) => (enemies.flags[slot]! & ENTITY_FLAGS.burning) !== 0)
     .sort((a, b) => gap(a) - gap(b))
     .slice(0, slots)
-    .map((slot) => flame(world, slot, alpha))
+    .map((slot) => flame(world, slot, alpha, stacked(slot)))
 }
 
 function blood(world: Readonly<WorldSnapshot>, slot: number, radius: number): Clip {

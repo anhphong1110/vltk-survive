@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, test } from 'vitest'
 import { BOOKS } from '../../src/art/effects/flipbook.ts'
 import { drawFields } from '../../src/battle/draw/fields.ts'
+import { slotOfEnemy } from '../../src/battle/draw/enemySlots.ts'
 import { drawProjectiles } from '../../src/battle/draw/projectiles.ts'
 import { fieldKey } from '../../src/battle/effects/skillEntities.ts'
 import { BLADE_LOOKS, FIELD_LOOKS } from '../../src/battle/effects/skillLooks.ts'
-import { ARENA_BOUNDS, type WorldSnapshot } from '../../src/contracts/index.ts'
+import { LAYER_ORDER } from '../../src/battle/layers.ts'
+import { MAX_ACTIVE_FIELDS } from '../../src/contracts/constants.ts'
+import { ARENA_BOUNDS, ENTITY_FLAGS, type WorldSnapshot } from '../../src/contracts/index.ts'
 import { toStage } from '../../src/shell/groundProjection.ts'
 import { DUMMY, seconds } from '../unit/legendary.harness.ts'
 import {
@@ -18,12 +21,14 @@ import {
   type Frame,
 } from './huyenLoiStage.ts'
 import { bareBuild } from './bareBuild.ts'
+import { firstPerSpot, radiusOf as radiusAt, STAGES } from './lietHoaStage.ts'
 import { recordLayers } from './recorder.ts'
 
 const playedBy = (frames: readonly Frame[], key: string) =>
   frames.flatMap(({ clips }) => clips.filter(({ book }) => book.key === key))
 
-const drawnWith = (frame: Pick<Frame, 'sprites'>, key: string) => frame.sprites.filter((sprite) => sprite.key === key)
+const drawnWith = (frame: Pick<Frame, 'sprites'>, key: string) =>
+  firstPerSpot(frame.sprites.filter((sprite) => sprite.key === key))
 
 const fieldIsUp = (scene: ReturnType<typeof activeStage>) => () => scene.arena.sim.snapshot.fields.count > 0
 const fieldIsGone = (scene: ReturnType<typeof activeStage>) => () => scene.arena.sim.snapshot.fields.count === 0
@@ -248,10 +253,125 @@ function endWaveWithNextHit({ arena, enemies }: ReturnType<typeof activeStage>) 
   for (let slot = 0; slot < arena.sim.snapshot.enemies.count; slot++) hp[slot] = slot === enemies[0]!.slot ? 1 : 0
 }
 
+describe('the returning blade', () => {
+  test('follows its snapshot position while the hero dashes away', () => {
+    const scene = activeStage('phiDaoHoiToan', null, [{ dx: 200, dz: 0, boss: true }])
+    const { hero, projectiles } = scene.arena.sim.snapshot
+    const away = () => Math.hypot(projectiles.x[0]! - hero.x, projectiles.z[0]! - hero.z)
+    scene.runUntil(() => projectiles.count > 0)
+    let farthest = 0
+    scene.runUntil(() => {
+      const returning = away() < farthest
+      farthest = Math.max(farthest, away())
+      return returning
+    })
+
+    for (const dash of [-150, 90]) {
+      hero.x = hero.previousX = hero.x + dash
+      scene.run(2)
+      const [blade] = drawnWith(scene.draw({ alpha: 0.5 }), sheetKey('fire/phiDaoHoiToan'))
+      const spot = toStage(
+        (projectiles.previousX[0]! + projectiles.x[0]!) / 2,
+        (projectiles.previousZ[0]! + projectiles.z[0]!) / 2,
+      )
+
+      expect(projectiles.count).toBe(1)
+      expect(blade!.x).toBeCloseTo(spot.x)
+      expect(blade!.y).toBeCloseTo(spot.y - 42)
+    }
+  })
+})
+
+const sealedUids = ({ arena }: ReturnType<typeof activeStage>) => {
+  const { enemies } = arena.sim.snapshot
+  return Array.from({ length: enemies.count }, (_, slot) => slot)
+    .filter((slot) => (enemies.flags[slot]! & ENTITY_FLAGS.sealed) !== 0)
+    .map((slot) => enemies.uid[slot]!)
+    .sort((left, right) => left - right)
+}
+
+const burstOfSeal = (frame: Frame) => frame.events.some(({ type }) => type === 'skillStrikeLanded')
+
+describe('the seal flag', () => {
+  test('goes on with the seal, moves to the foes it spreads to and off after the burst', () => {
+    const scene = activeStage('chuTuocAn', 'chuTuocAn-a', STAGES.chuTuocAn)
+    const [first, second, third] = scene.enemies
+
+    scene.runUntil(() => sealedUids(scene).length > 0)
+    expect(sealedUids(scene)).toEqual([first!.uid])
+
+    scene.runUntil(burstOfSeal)
+    scene.run(1)
+    expect(sealedUids(scene)).toEqual([second!.uid, third!.uid].sort((left, right) => left - right))
+
+    scene.runUntil(burstOfSeal)
+    scene.run(1)
+    expect(sealedUids(scene)).toEqual([])
+  })
+
+  test('takes the seal away and bursts it once when its foe dies', () => {
+    const scene = activeStage('chuTuocAn', null, [{ dx: 70, dz: 0 }, { dx: -300, dz: 0 }])
+    scene.runUntil(() => sealedUids(scene).length > 0)
+    const slot = slotOfEnemy(scene.arena.sim.snapshot, scene.enemies[0]!.uid)
+
+    scene.arena.rt.enemies.hp[slot] = 0
+    const frames = scene.run(seconds(0.5))
+    const bursts = playedBy(frames, sheetKey('fire/burst'))
+      .filter((clip) => Math.round(radiusAt('fire/burst', clip)) === 48)
+
+    expect(frames.filter(burstOfSeal)).toHaveLength(1)
+    expect(bursts).toHaveLength(1)
+    expect(drawnWith(frames.at(-1)!, sheetKey('fire/chuTuocAn'))).toEqual([])
+  })
+})
+
+describe('fire on the ground', () => {
+  const flooded = (count: number) => {
+    const scene = stage(bareBuild(), [])
+    const world = scene.context.world as WorldSnapshot
+    Object.assign(world, { effectKinds: ['hoaVuManThien'] })
+    world.fields.count = count
+    for (let slot = 0; slot < count; slot++) {
+      world.fields.uid[slot] = slot + 1
+      world.fields.x[slot] = slot * 30
+      world.fields.radius[slot] = 120
+      world.fields.remainingRatio[slot] = 1
+    }
+    return scene.draw({ warnings: [{ left: -200, right: 200, top: -200, bottom: 200 }] }).sprites
+  }
+
+  test('stays under the boss warning with all 32 fields up', () => {
+    const sprites = flooded(MAX_ACTIVE_FIELDS)
+    const warning = LAYER_ORDER.indexOf('telegraphs')
+
+    expect(drawnWith({ sprites }, sheetKey('fire/ring'))).toHaveLength(MAX_ACTIVE_FIELDS)
+    expect(sprites.every(({ layer }) => LAYER_ORDER.indexOf(layer) < warning)).toBe(true)
+  })
+
+  test('fades every field once more than twelve burn together', () => {
+    const [few] = drawnWith({ sprites: flooded(12) }, sheetKey('fire/ring'))
+    const [many] = drawnWith({ sprites: flooded(13) }, sheetKey('fire/ring'))
+
+    expect(many!.options.alpha!).toBeCloseTo(few!.options.alpha! * 0.6)
+  })
+
+  test.each([
+    ['hoaVuManThien', null],
+    ['xichViemXung', 'xichViemXung-a'],
+    ['cuuDuongLienHoa', null],
+  ] as const)('keeps the boundary of %s under reduced motion', (skillId, variantId) => {
+    const scene = activeStage(skillId, variantId)
+    scene.runUntil(fieldIsUp(scene))
+
+    expect(scene.draw({ calm: true }).outlines).toBeGreaterThan(0)
+  })
+})
+
 describe('a look registered for another skill', () => {
+  const originals = { field: FIELD_LOOKS.hoaVuManThien, blade: BLADE_LOOKS.cuuDuongLienHoa }
   afterEach(() => {
-    delete FIELD_LOOKS.hoaVuManThien
-    delete BLADE_LOOKS.cuuDuongLienHoa
+    FIELD_LOOKS.hoaVuManThien = originals.field
+    BLADE_LOOKS.cuuDuongLienHoa = originals.blade
   })
 
   test('draws its field and hears it expire', () => {

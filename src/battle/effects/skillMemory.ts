@@ -31,6 +31,8 @@ export interface ChainTrail {
 }
 
 export interface FieldSighting {
+  uid: number
+  born: number
   skillId: SkillId
   variant: SkillVariantId | null
   x: number
@@ -71,6 +73,10 @@ export interface SkillMemory {
   blades: Map<number, BladeSighting>
   orbitHits: HitPoint[]
   foes: FoeSightings
+  rainAims: GroundPoint[]
+  // meteors already landed, per rain zone
+  rainZones: Map<number, number>
+  burnStacks: Map<number, { stacks: number; until: number }>
 }
 
 export const createSkillMemory = (foes: FoeSightings = createFoeSightings()): SkillMemory => ({
@@ -90,6 +96,9 @@ export const createSkillMemory = (foes: FoeSightings = createFoeSightings()): Sk
   fields: new Map(),
   blades: new Map(),
   orbitHits: [],
+  rainAims: [],
+  rainZones: new Map(),
+  burnStacks: new Map(),
 })
 
 export function variantOf(build: HeroBuild, skillId: SkillId): SkillVariantId | null {

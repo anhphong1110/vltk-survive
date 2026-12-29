@@ -16,6 +16,8 @@ export interface SpriteOptions {
   tint?: number
   flip?: boolean
   matrix?: GroundMatrix
+  // half angle of the ground cone, from the sprite's origin, that stays visible
+  wedge?: number
 }
 
 export interface EffectPainter {

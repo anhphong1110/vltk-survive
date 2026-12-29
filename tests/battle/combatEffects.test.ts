@@ -82,8 +82,8 @@ describe('skill effects', () => {
     expect(cues(effects)).toEqual([])
   })
 
-  test('shows nothing yet for Nhiên Huyết Công, which has no area and no art', () => {
-    expect(effectsOf(buff('nhienHuyetCong'), context())).toEqual([])
+  test('shows Nhiên Huyết Công on the hero only, having no area to mark', () => {
+    expect(cues(effectsOf(buff('nhienHuyetCong'), context()))).toEqual([])
   })
 
   test('flares through the windup and stays silent in recovery', () => {

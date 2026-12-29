@@ -21,11 +21,8 @@ test('an unknown hostile falls back instead of crashing', () => {
   expect(foeArt('enemy:chuaCo', 'tho')).toMatchObject({ figure: 'thoPhi' })
 })
 
-test('only the Liet Hoa skills still borrow art', () => {
-  const fire = ALL_SKILL_SPECS.map(({ id }) => id).filter((id) => SKILL_ART[id].temporary)
-
-  expect(fire).toHaveLength(12)
-  expect([...temporaryArt()].sort()).toEqual(fire.sort())
+test('no skill borrows art', () => {
+  expect(temporaryArt()).toEqual([])
 })
 
 test('listed files exist', () => {

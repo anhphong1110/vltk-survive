@@ -16,6 +16,7 @@ import {
   type LearnedActiveSkill,
   type SkillVariantId,
 } from '../../src/contracts/skills.ts'
+import { ALL_SKILL_SPECS } from '../../src/data/skills/catalog.ts'
 import type { HeroBuild } from '../../src/shell/battleRenderer.ts'
 import { BOSS, createGearArena, DUMMY } from '../unit/legendary.harness.ts'
 import { bareBuild } from './bareBuild.ts'
@@ -53,8 +54,12 @@ export const learned = (skillId: ActiveSkillId, variantId: SkillVariantId | null
 export const clipsOf = (effects: readonly BattleEffect[]): Clip[] =>
   effects.flatMap((effect) => (effect.kind === 'clip' ? [effect.clip] : []))
 
+const FIRE_SKILLS = new Set(ALL_SKILL_SPECS.filter(({ sect }) => sect === 'lietHoa').map(({ id }) => id))
+
 export function stage(build: HeroBuild, foes: readonly Foe[] = FOES) {
+  const fire = [...build.activeSkills, ...build.buffSkills].some(({ skillId }) => FIRE_SKILLS.has(skillId))
   const arena = createGearArena({
+    ...(fire && { school: 'lietHoa' as const }),
     actives: build.activeSkills,
     buffs: build.buffSkills.map(({ skillId }) => skillId),
     manuals: build.manualIds,

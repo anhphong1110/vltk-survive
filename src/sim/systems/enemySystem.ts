@@ -118,6 +118,7 @@ function composeFlags(rt: SimRuntime, slot: number): number {
   ) {
     flags |= ENTITY_FLAGS.burning;
   }
+  if (enemies.status.sealSeconds[slot]! > 0) flags |= ENTITY_FLAGS.sealed;
   return flags;
 }
 

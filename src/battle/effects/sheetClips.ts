@@ -25,6 +25,8 @@ export interface SheetCue {
   fallback?: Point
   phaseMs?: number
   extra?: boolean
+  fade?: boolean
+  wedge?: number
 }
 
 export interface SheetClip extends Clip {
@@ -33,6 +35,8 @@ export interface SheetClip extends Clip {
   originX: number
   matrix?: GroundMatrix
   phase?: number
+  fade?: boolean
+  wedge?: number
 }
 
 export const isSheetClip = (clip: Clip): clip is SheetClip => 'sheet' in clip
@@ -74,6 +78,8 @@ export function sheetClip(cue: SheetCue): SheetClip {
     fallback: cue.fallback,
     phase: cue.phaseMs ? cue.phaseMs / 1000 : undefined,
     extra: cue.extra,
+    fade: cue.fade,
+    wedge: cue.wedge,
   }
 }
 
@@ -96,16 +102,17 @@ export function sheetBounds(clip: SheetClip, age: number): Bounds {
 }
 
 export function paintSheetClip(painter: EffectPainter, clip: SheetClip, age: number, reduceFlash: boolean): void {
-  const { sheet, book, life, scale, originX, angle, alpha = 1, tint, flip, matrix, still, phase = 0 } = clip
+  const { sheet, book, life, scale, originX, angle, alpha = 1, tint, flip, matrix, still, phase = 0, fade, wedge } = clip
   const at = movedAt(clip, age)
   const { loop, soft, frames } = VFX_SHEETS[sheet]
   const position = still ? Math.floor(frames / 2) : sheetPosition(sheet, (age + phase) * 1000, life * 1000)
   const frame = Math.floor(position)
   const fadeSeconds = Math.min(LOOP_FADE_SECONDS, life * LOOP_FADE_LIFE_SHARE)
-  const strength = flashAlpha(loop ? alpha * Math.min(1, (life - age) / fadeSeconds) : alpha, reduceFlash)
+  const tail = fade ? 1 - age / life : loop ? Math.min(1, (life - age) / fadeSeconds) : 1
+  const strength = flashAlpha(alpha * tail, reduceFlash)
   const draw = (index: number, share: number) =>
     painter.sprite(book.key, index, at.x, at.y, {
-      scale, originX, originY: book.footY, angle, alpha: strength * share, tint, flip, matrix,
+      scale, originX, originY: book.footY, angle, alpha: strength * share, tint, flip, matrix, wedge,
     })
   draw(frame, 1)
   const next = loop ? (frame + 1) % frames : frame + 1

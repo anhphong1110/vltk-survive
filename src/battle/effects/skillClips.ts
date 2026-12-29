@@ -4,6 +4,7 @@ import type { Point } from '../../art/point.ts'
 import type { SimEvent } from '../../contracts/simEvents.ts'
 import type { SkillId, SkillVariantId } from '../../contracts/skills.ts'
 import { toStage, type GroundPoint } from '../../shell/groundProjection.ts'
+import type { SheetName } from '../../art/effects/vfxSheets.ts'
 import { sized, type Clip } from './clips.ts'
 import { asEffects, type EffectContext, type GroundArea } from './effectTypes.ts'
 import { sheetClip, type SheetCue } from './sheetClips.ts'
@@ -16,10 +17,13 @@ export type KillEvent = Extract<SimEvent, { type: 'enemyKilled' }>
 export type SkillClips = (skillId: SkillId, area: GroundArea, context: EffectContext) => Clip[]
 
 export interface SkillLook {
+  flare?(windupSeconds: number): Clip
   landed?(area: GroundArea, record: CastRecord, context: EffectContext): Clip[]
   damaged?(event: DamageEvent, context: EffectContext): Clip[]
   killed?(event: KillEvent, context: EffectContext): Clip[]
 }
+
+export type ClipArt = (at: Point, size: number) => Clip
 
 const HIT_WIDTH = 62
 const HIT_SECONDS = 0.2
@@ -42,9 +46,13 @@ export const struckFoe = ({ enemyUid, x, z }: DamageEvent, { world, memory }: Ef
 export const foeAt = ({ x, z }: GroundPoint, { world, memory }: EffectContext): HitPoint =>
   ({ x, z, heightSu: memory.foes.heightAt(world, { x, z }) })
 
-export const burstHit = (point: HitPoint, width = HIT_WIDTH, delay = 0): Clip => ({
-  ...sized(BOOKS.burst, width), at: chestAt(point), life: HIT_SECONDS, from: 0.5, delay,
-})
+const boltBurst: ClipArt = (at, width) => ({ ...sized(BOOKS.burst, width), at, life: HIT_SECONDS, from: 0.5 })
+
+const lightPillar: ClipArt = (at, width) =>
+  ({ ...sized(BOOKS.pillar, width), at, life: HIT_SECONDS, glow: 0.35 })
+
+export const burstHit = (point: HitPoint, size = HIT_WIDTH, delay = 0, art = boltBurst): Clip =>
+  ({ ...art(chestAt(point), size), delay })
 
 export const accentHit = (point: HitPoint, width?: number, delay?: number): Clip =>
   ({ ...burstHit(point, width, delay), extra: true })
@@ -52,12 +60,12 @@ export const accentHit = (point: HitPoint, width?: number, delay?: number): Clip
 export const novaRing = (
   { x, z }: GroundPoint,
   radius: number,
-  options: Partial<Pick<SheetCue, 'lifeMs' | 'alpha'>> = {},
-): Clip => sheetClip({ sheet: 'thunder/nova', at: toStage(x, z), radius, ground: true, ...options })
+  options: Partial<Pick<SheetCue, 'lifeMs' | 'alpha' | 'fade'>> = {},
+  sheet: SheetName = 'thunder/nova',
+): Clip => sheetClip({ sheet, at: toStage(x, z), radius, ground: true, ...options })
 
-export const pillar = (point: GroundPoint, width: number, seconds: number): Clip => ({
-  ...sized(BOOKS.pillar, width), at: toStage(point.x, point.z), life: seconds, glow: 0.35,
-})
+export const pillar = (point: GroundPoint, size: number, seconds: number, art = lightPillar): Clip =>
+  ({ ...art(toStage(point.x, point.z), size), life: seconds })
 
 export function burstClips(
   skillId: SkillId,

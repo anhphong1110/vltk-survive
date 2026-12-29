@@ -1,7 +1,7 @@
 import { BOOKS } from '../../art/effects/flipbook.ts'
 import { HIP_ABOVE_FEET } from '../../art/figures/hero.ts'
 import type { Point } from '../../art/point.ts'
-import type { BuffSkillId } from '../../contracts/skills.ts'
+import type { BuffSkillId, SkillId } from '../../contracts/skills.ts'
 import type { WorldSnapshot } from '../../contracts/snapshot.ts'
 import { LEGENDARY_SPECS_BY_ID } from '../../data/gear/legendaries.ts'
 import type { HeroBuild } from '../../shell/battleRenderer.ts'
@@ -10,6 +10,7 @@ import { interpolate } from '../draw/interpolate.ts'
 import type { Bounds } from '../geometry/telegraphShape.ts'
 import type { BattleLayers } from '../layers.ts'
 import { paintBattleClip, sized, type Clip } from './clips.ts'
+import { LIET_HOA_AURAS } from './lietHoa/buffs.ts'
 import { sheetClip } from './sheetClips.ts'
 import type { FrostPatch } from './skillMemory.ts'
 
@@ -29,21 +30,22 @@ const ARMOR_HEIGHT = 42
 const ARMOR_ALPHA = 0.8
 const FADE_OUT_SECONDS = 0.35
 
-interface AuraFrame {
+export interface AuraFrame {
   nowMs: number
   alpha: number
   warnings: readonly Bounds[]
   lean: boolean
   calm: boolean
   reduceFlash: boolean
+  buffScales?: ReadonlyMap<SkillId, number>
 }
 
-interface Worn {
+export interface Worn {
   clip: Clip
   ageOffset?: number
 }
 
-type Aura = (feet: Point, fade: number, frame: AuraFrame) => Worn[]
+export type Aura = (feet: Point, fade: number, frame: AuraFrame) => Worn[]
 
 const glowOf = (strength: number, { lean, calm }: AuraFrame) => (lean || calm ? 0 : strength)
 
@@ -96,6 +98,7 @@ const AURAS: Partial<Record<BuffSkillId, Aura>> = {
   hoTheLoiCuong: guard,
   danLoiQuyNguyen: orbs,
   banThachLoiGiap: armor,
+  ...LIET_HOA_AURAS,
 }
 
 const PATCH_SPACING_SU = 22

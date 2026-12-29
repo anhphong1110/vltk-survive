@@ -4,6 +4,7 @@ import type { SectId } from '../contracts/skills.ts'
 import { zoneOfWave } from '../contracts/waves.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../data/roster.ts'
 import { WAVE_TABLES_01_30 } from '../data/waves/w11_30.ts'
+import { FIRE_SKILL_SHEETS, sheetFile } from './effects/vfxSheets.ts'
 import { foeSheetFiles, STAND_IN_FOE } from './foes/sheetFiles.ts'
 import { ICON_IDS, iconFile } from './iconIndex.ts'
 import { artFiles, foeArt } from './manifest.ts'
@@ -78,7 +79,10 @@ export const sectOfGroup = (group: ArtGroup): SectId | null =>
 export function filesOf(group: ArtGroup): readonly string[] {
   if (group === 'common') return commonFiles()
   const sect = sectOfGroup(group)
-  if (sect) return [HERO_FILES[sect].frames, ...HERO_FILES[sect].sheets]
+  if (sect) {
+    const { frames, sheets } = HERO_FILES[sect]
+    return [frames, ...sheets, ...(sect === 'lietHoa' ? FIRE_SKILL_SHEETS.map(sheetFile) : [])]
+  }
   const scene = group.slice('zone:'.length) as ZoneSceneId
   return [...zoneFiles(scene), ...foeFilesIn(group)]
 }

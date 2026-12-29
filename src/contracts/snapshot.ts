@@ -20,6 +20,7 @@ export const ENTITY_FLAGS = {
   shielded: 1 << 6,
   stunned: 1 << 7,
   recentlyHit: 1 << 8,
+  sealed: 1 << 9,
 } as const;
 export type EntityFlag = keyof typeof ENTITY_FLAGS;
 

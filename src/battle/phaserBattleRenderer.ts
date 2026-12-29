@@ -115,14 +115,16 @@ export function createPhaserBattleRenderer(
     drawProjectiles(layers, world, alpha, battleMs, drawn)
     effects.add(asEffects(bleedClips(world, memory.bleeding, calm)), nowMs)
     if (fall === 0) {
-      const auraFrame = { alpha, warnings, lean, calm, reduceFlash, nowMs: battleMs }
+      const auraFrame = { alpha, warnings, lean, calm, reduceFlash, nowMs: battleMs, buffScales: memory.buffScales }
       drawFrostTrail(layers, world, build, memory.trail, auraFrame)
       drawHeroAuras(layers, world, build.buffSkills, auraFrame)
     }
     effects.draw(layers, {
       nowMs, alpha, world, warnings, lean, lowGraphics: lowQuality, reducedMotion, reduceFlash, heroFalling: fall > 0,
     })
-    const flames = burnClips(world, build, { alpha, slots: flameRoom(effects.spare, nowMs), calm: calm || budget.lean })
+    const flames = burnClips(world, build, {
+      alpha, slots: flameRoom(effects.spare, nowMs), calm: calm || budget.lean, stacks: memory.burnStacks,
+    })
     for (const flame of flames) paintBattleClip(layers, flame, nowMs / 1000, warnings, reduceFlash)
     perf.recordEffectLoad(lean, effects.size + flames.length, flames.length)
     drawStatusMarks(layers, world, alpha, lienKetPairs)
