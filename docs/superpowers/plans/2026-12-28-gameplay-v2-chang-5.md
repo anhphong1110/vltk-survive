@@ -119,6 +119,8 @@ Nhịp chân: pha chạy tăng theo quãng đường tướng thật sự đi tr
 - Consumes: `sheetClip`, `groundMatrix`, `drawSkillEntities`, `variantOf`, `FIRE_SKILL_SHEETS` của chặng 3.
 - Produces: `lietHoaClips: SkillClips`, và mục của các chiêu lửa trong `FIELD_LOOKS`, `BLADE_LOOKS` của việc 1.
 
+Phần dùng chung của việc 1 còn ba chỗ chỉ biết Huyền Lôi, việc này sửa luôn trong `src/battle/effects/{skillLooks,skillClips,skillEntities}.ts`: lóe tay lúc vận chiêu lấy theo từng hình (`fire/cast` R36 cho Liệt Hỏa), không cố định là hình sét; `burstHit`, `novaRing`, `pillar` nhận hình làm tham số; đạn không bị động (`hoaTienLienChau`, tia của `cuuDuongLienHoa`) cũng đăng ký được hình riêng. `loiKiemTran` xóa `memory.orbitHits` mỗi khung, nên đao lửa giữ danh sách trúng đòn riêng.
+
 `FIRE_SKILL_SHEETS` vào nhóm `sect:lietHoa`. Công thức nhìn đầy đủ ở `tools/vfx-art/recipes.json`; kích thước hiển thị trong đó là bắt buộc, số luật theo sự kiện và snapshot. Bảng dưới chốt chỗ phải chọn:
 
 | Chiêu | Gốc | Hướng a | Hướng b | Nguồn vị trí |
