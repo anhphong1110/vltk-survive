@@ -1,18 +1,9 @@
 import type { ElementId } from '../../src/contracts/elements.ts'
 import type { HostileKindId } from '../../src/contracts/enemies.ts'
-import type { LegendaryEffectId, SetBonusId } from '../../src/contracts/gear.ts'
 import { seedRngState } from '../../src/contracts/rng.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
-import {
-  SKILL_VARIANT_LEVEL,
-  type ActiveSkillId,
-  type BuffSkillId,
-  type LearnedActiveSkill,
-  type SectId,
-  type SkillVariantId,
-} from '../../src/contracts/skills.ts'
+import type { SectId } from '../../src/contracts/skills.ts'
 import { ALL_ENEMIES } from '../../src/data/roster.ts'
-import { ALL_SKILL_SPECS } from '../../src/data/skills/catalog.ts'
 import type { RuntimeContext } from '../../src/sim/context.ts'
 import {
   createBossRegistry,
@@ -31,33 +22,8 @@ import {
 } from '../../src/sim/index.ts'
 import type { HeroBuild } from '../../src/shell/battleRenderer.ts'
 import type { EffectPlay } from './catalog.ts'
+import { ATTACKER, BOSS, scriptOf, type Script, type Spot } from './effectScripts.ts'
 
-interface Spot {
-  readonly kind: HostileKindId
-  readonly x: number
-  readonly z: number
-  readonly dies?: boolean
-  readonly hp?: number
-  readonly woundedTo?: number
-}
-
-interface Script {
-  readonly sect: SectId
-  readonly actives: readonly LearnedActiveSkill[]
-  readonly buffs: readonly BuffSkillId[]
-  readonly legendaries: readonly LegendaryEffectId[]
-  readonly sets: readonly SetBonusId[]
-  readonly weapon: ElementId | null
-  readonly critChance: number
-  readonly lifeSteal: number
-  readonly attack: 'none' | 'blow' | 'warning'
-  readonly blowShare: number
-  readonly moves: 'stands' | 'dashes' | 'dodges' | 'circles'
-  readonly spots: readonly Spot[]
-}
-
-const ATTACKER = 'enemy:cuocPhi'
-const BOSS = 'traiChuHacLam'
 const UNKILLABLE_HP = 1e7
 const HERO_HP = 1000
 const LEASH_SU = 220
@@ -70,85 +36,7 @@ const DASH_EVERY_TICKS = 90
 const DASH_HELD_TICKS = 6
 const CIRCLE_TICKS = 240
 
-const CROWD: readonly Spot[] = [
-  { kind: ATTACKER, x: 70, z: 0 },
-  { kind: 'enemy:noTruc', x: 120, z: 50 },
-  { kind: 'enemy:hoaBinh', x: -80, z: 40 },
-  { kind: 'enemy:noTruc', x: 10, z: -130 },
-  { kind: 'enemy:hoaBinh', x: 190, z: -40 },
-  { kind: 'enemy:noTruc', x: -180, z: -40 },
-  { kind: 'enemy:hoaBinh', x: 40, z: 160 },
-  { kind: 'enemy:noTruc', x: 270, z: 90 },
-  { kind: 'enemy:hoaBinh', x: -270, z: 70 },
-]
-
 const FOE_ELEMENTS: Readonly<Record<string, ElementId>> = { 'enemy:noTruc': 'kim' }
-
-const nearest = (change: Partial<Spot>): readonly Spot[] => [{ ...CROWD[0]!, ...change }, ...CROWD.slice(1)]
-
-const SKILL_SPOTS: Partial<Record<ActiveSkillId, readonly Spot[]>> = {
-  viemBocTram: nearest({ dies: true, hp: 1 }),
-  chuTuocAn: nearest({ dies: true, hp: 150 }),
-  cuuDuongLienHoa: [...CROWD, { kind: BOSS, x: 100, z: -80 }],
-}
-
-const EXECUTE_SPOTS = nearest({ woundedTo: 0.3 })
-
-const STARTER: Readonly<Record<SectId, ActiveSkillId>> = { huyenLoi: 'lienLoi', lietHoa: 'hoaTienLienChau' }
-
-const plain = (skillId: ActiveSkillId): LearnedActiveSkill => ({ skillId, level: 1, variantId: null })
-
-const BASE: Script = {
-  sect: 'huyenLoi',
-  actives: [plain('lienLoi')],
-  buffs: [],
-  legendaries: [],
-  sets: [],
-  weapon: null,
-  critChance: 0,
-  lifeSteal: 0,
-  attack: 'none',
-  blowShare: 0,
-  moves: 'stands',
-  spots: CROWD,
-}
-
-const LEGENDARY_SCRIPTS: Readonly<Record<LegendaryEffectId, Partial<Script>>> = {
-  canLongVan: {},
-  doanHonDao: { actives: [plain('thienTeTanLoi')], critChance: 1 },
-  giapVayDong: { buffs: ['hoTheLoiCuong'], attack: 'blow', blowShare: 0.6 },
-  huyetTamY: { lifeSteal: 0.3, attack: 'blow', blowShare: 0.4 },
-  muLongHac: { moves: 'dashes', spots: [...CROWD, { kind: BOSS, x: 100, z: -80 }] },
-  ungCuoiGio: { attack: 'warning', blowShare: 0.02, moves: 'dodges' },
-  ngocBoiSongNgu: { actives: [plain('thienTeTanLoi')], buffs: ['danLoiQuyNguyen'] },
-  voAnhQuan: { actives: [plain('thienTeTanLoi')] },
-  hanBangLy: { moves: 'circles', spots: CROWD.map((spot) => ({ ...spot, dies: true, hp: 1 })) },
-  amDuongBoi: { actives: [plain('lienLoi'), plain('thienTeTanLoi')], weapon: 'hoa' },
-}
-
-const SET_SCRIPTS: Readonly<Record<'thienLoi' | 'huyenVu', Partial<Script>>> = {
-  thienLoi: { sets: ['thienLoi-2', 'thienLoi-4'] },
-  huyenVu: { sets: ['huyenVu-2', 'huyenVu-4'], buffs: ['hoTheLoiCuong'], attack: 'blow', blowShare: 0.4 },
-}
-
-function skillScript(skillId: ActiveSkillId | BuffSkillId, variantId: SkillVariantId | null): Partial<Script> {
-  const spec = ALL_SKILL_SPECS.find(({ id }) => id === skillId)!
-  const { sect } = spec
-  if (spec.kind === 'buff') {
-    return { sect, actives: [plain(STARTER[sect])], buffs: [spec.id], attack: 'blow', blowShare: 0.05 }
-  }
-  const learned = variantId === null
-    ? plain(spec.id)
-    : { skillId: spec.id, level: SKILL_VARIANT_LEVEL, variantId } as const
-  const spots = variantId === 'viemBocTram-b' ? EXECUTE_SPOTS : SKILL_SPOTS[spec.id] ?? CROWD
-  return { sect, actives: [learned], spots }
-}
-
-function scriptOf(play: EffectPlay): Script {
-  if (play.kind === 'skill') return { ...BASE, ...skillScript(play.skillId, play.variantId) }
-  if (play.kind === 'set') return { ...BASE, ...SET_SCRIPTS[play.setId] }
-  return { ...BASE, ...LEGENDARY_SCRIPTS[play.effectId], legendaries: [play.effectId] }
-}
 
 function isTriggerOf(play: EffectPlay, event: SimEvent): boolean {
   if (play.kind === 'legendary') return event.type === 'legendaryTriggered' && event.effectId === play.effectId
@@ -294,9 +182,11 @@ export function createEffectScene(play: EffectPlay): EffectScene {
     })
   }
 
-  const holdHero = () => {
+  let hurtSeconds = 0
+  const holdHero = (seconds: number) => {
     const { hero } = rt.snapshot
-    hero.hp = hero.maxHp
+    hurtSeconds = hero.hp < hero.maxHp ? hurtSeconds + seconds : 0
+    if (hurtSeconds >= script.healAfterSeconds) hero.hp = hero.maxHp
     if (Math.hypot(hero.x, hero.z) <= LEASH_SU) return
     hero.x = hero.previousX = 0
     hero.z = hero.previousZ = 0
@@ -343,7 +233,7 @@ export function createEffectScene(play: EffectPlay): EffectScene {
       return { kind: spot.kind, x: rt.enemies.buffer.x[slot]!, z: rt.enemies.buffer.z[slot]! }
     }),
     advance(seconds, onEvent) {
-      holdHero()
+      holdHero(seconds)
       holdFoes(seconds)
       steer()
       sim.step(input, seconds)

@@ -7,6 +7,8 @@ import { BOSSES } from '../../src/contracts/enemies.ts'
 import { LEGENDARY_EFFECTS } from '../../src/contracts/gear.ts'
 import { ALL_ENEMIES } from '../../src/data/roster.ts'
 import { ALL_SKILL_SPECS } from '../../src/data/skills/catalog.ts'
+import { DISTINCT_LOOKS, eventClips } from './reviewLooks.ts'
+import { watch, type Watched } from './reviewStage.ts'
 
 const items = reviewItems()
 const idsIn = (section: ReviewItem['section']) => items.filter((item) => item.section === section).map(({ id }) => id)
@@ -120,5 +122,22 @@ describe('the effect stage', () => {
     expect(scene.triggers).toBeGreaterThanOrEqual(2)
     expect(furthest).toBeLessThan(PULL_REACH_SU)
     expect(scene.foes().map(({ kind }) => kind)).toEqual(standing.map(({ kind }) => kind))
+  })
+})
+
+describe('what sets each effect apart', () => {
+  const watched = new Map<string, Watched[]>()
+  const watchOnce = (id: string) => watched.get(id) ?? watched.set(id, watch(id)).get(id)!
+
+  test.each(DISTINCT_LOOKS)('%s shows %s again and again', (id, _look, shows) => {
+    expect(shows(watchOnce(id))).toBeGreaterThanOrEqual(2)
+  })
+
+  const DRAWN_BY_GEAR = EFFECT_ITEMS.filter(({ play }) =>
+    play.kind !== 'skill' && !(play.kind === 'legendary' && play.effectId === 'doanHonDao'))
+
+  test.each(DRAWN_BY_GEAR)('$id draws something when it goes off', ({ id, play }) => {
+    const type = play.kind === 'set' ? 'setTriggered' : 'legendaryTriggered'
+    expect(eventClips(type, 1)(watchOnce(id))).toBeGreaterThanOrEqual(2)
   })
 })
