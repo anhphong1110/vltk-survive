@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import map_coordinates
 
 from canvas import SCALE, TURN, Frame, blurred, ellipse_ring, periodic_noise, puffs, sample, smooth, spot, star, strokes
-from thunder import forked, glowing, jagged, sparks
+from thunder import sparks
 
 FONT = "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"
 TRIGRAMS = [(1, 1, 1), (1, 1, 0), (1, 0, 1), (1, 0, 0), (0, 1, 1), (0, 1, 0), (0, 0, 1), (0, 0, 0)]
@@ -48,7 +48,7 @@ def trigrams(radius, angle, low, high):
     return level
 
 
-def ward_array(ramp="gold", count=12):
+def ward_array(count=12):
     grain = periodic_noise(5, roughness=1.4, stretch=0.35)
     frames = []
     for index in range(count):
@@ -59,7 +59,7 @@ def ward_array(ramp="gold", count=12):
         turned = np.mod(angle + t * TURN / 8, TURN)
         rays = 0.6 + 0.8 * sample(grain, angle / TURN * 2 + t, np.full_like(radius, 0.3))
         frame.over(np.array([0.1, 0.07, 0.02]), 0.42 * band(radius, 0.3, 0.97, 0.05))
-        frame.light(0.26 * band(radius, 0.4, 0.96, 0.1) * rays, ramp, 0.6)
+        frame.light(0.26 * band(radius, 0.4, 0.96, 0.1) * rays, "gold", 0.6)
         slot = turned / TURN * 8
         across = np.mod(slot, 1)
         block = tile_at(fret_tile(), np.clip((across - 0.05) / 0.9, 0, 1), np.clip((0.955 - radius) / 0.215, 0, 1))
@@ -67,8 +67,8 @@ def ward_array(ramp="gold", count=12):
         inner = trigrams(radius, angle, 0.53, 0.67) * (0.72 + 0.28 * np.cos(angle * 1 - t * TURN))
         lines = sum(np.exp(-(((radius - at) / 0.0065) ** 2)) for at in (0.975, 0.72, 0.5))
         ink = np.clip(fret + inner + lines, 0, 1)
-        frame.light(blurred(ink, 4) * 0.95, ramp, 0.8)
-        frame.light(ink * (0.8 + 0.2 * np.cos(angle - t * TURN)), ramp)
+        frame.light(blurred(ink, 4) * 0.95, "gold", 0.8)
+        frame.light(ink * (0.8 + 0.2 * np.cos(angle - t * TURN)), "gold")
         frames.append(frame)
     return frames
 
@@ -156,58 +156,6 @@ def standing_ward(count=14):
         frame.light(1.3 * burst * (star(frame, 128, 112, 104, 3) + spot(frame, 128, 112, 22)), "ivory")
         sparks(frame, rng, 128, 112, 24, 20 + 70 * t, "gold", value=1 - 0.7 * t)
         frame.fade(1 - smooth(0.86, 1, t))
-        frames.append(frame)
-    return frames
-
-
-def crater(frame, t, seed):
-    rough = periodic_noise(seed, roughness=1.5)
-    cx, cy = 160, 336
-    dx, dy = (frame.x - cx) / 118, (frame.y - cy) / 74
-    radius, angle = np.hypot(dx, dy), np.arctan2(dy, dx) / TURN
-    grow = 0.35 + 0.65 * smooth(0, 0.4, t)
-    wobble = 0.07 * (sample(rough, angle * 3, np.full_like(angle, 0.2 + t * 0.12)) - 0.5) * 2
-    edge = radius / grow + wobble
-    melt = 1 - smooth(0.45, 1, t)
-    lava = np.exp(-(((edge - 0.88) / 0.1) ** 2)) * (0.55 + 0.7 * sample(rough, angle * 6, radius * 0.7 + t * 0.3))
-    frame.over(np.array([0.12, 0.05, 0.02]), 0.6 * smooth(1.0, 0.75, edge) * (1 - 0.6 * smooth(0.7, 1, t)))
-    glass = smooth(0.84, 0.55, edge) * (0.55 + 0.6 * sample(rough, frame.x / 130 + t * 0.2, frame.y / 90))
-    frame.light(glass * melt, "ivory", 0.82)
-    frame.light(blurred(lava, 5) * (0.5 + 0.6 * melt), "ember", 0.8)
-    frame.light(lava * (0.45 + 0.65 * melt), "ember")
-
-
-def judgement(count=14):
-    frames = []
-    for index in range(count):
-        rng = np.random.default_rng(500 + index)
-        t = index / (count - 1)
-        frame = Frame(320, 416)
-        foot = (160, 332)
-        crater(frame, t, 19)
-        strike = 1 - smooth(0.42, 0.78, t)
-        if strike > 0:
-            column = np.exp(-(((frame.x - 160) / 21) ** 2)) * (1 - smooth(326, 342, frame.y)) * smooth(-20, 60, frame.y)
-            frame.light(0.62 * column * strike, "gold", 0.85)
-            glowing(frame, forked(rng, (160 + rng.uniform(-8, 8), 8), foot, 17, 3, 92, 4.8), "ivory", 10, strike)
-            glowing(frame, [(jagged(rng, (158, 10), foot, 34), 2, 0.9), (jagged(rng, (166, 10), foot, 26), 1.6, 0.85)], "gold", 6, strike)
-        if t < 0.55:
-            for side in (-1, 1):
-                at = (160 + side * 82, 330 + side * 14)
-                glowing(frame, forked(rng, (at[0] - side * 12, 150), at, 14, 2, 46, 2.6), "gold", 6, 0.95 * (1 - t))
-                frame.light(star(frame, *at, 34, 1.8), "ivory", 1 - t)
-                sparks(frame, rng, *at, 16, 30, "gold")
-        frame.light(1.4 * strike * (spot(frame, *foot, 34, 0.55) + star(frame, *foot, 118, 3)), "ivory")
-        shards = np.random.default_rng(6)
-        chips = []
-        for _ in range(26):
-            angle, pace = shards.uniform(0, TURN), shards.uniform(0.5, 1)
-            far = (40 + 105 * pace * smooth(0, 0.85, t)) * 1.05
-            x, y = 160 + np.cos(angle) * far, 326 + np.sin(angle) * far * 0.6 - 74 * pace * np.sin(min(1, t * 1.15) * np.pi)
-            size = shards.uniform(2, 5)
-            chips.append(([(x, y), (x + size, y + size * 0.6), (x + size * 0.3, y + size * 1.3), (x, y)], 1.8, 1.0))
-        frame.light(strokes(frame, chips) * (0.95 - 0.4 * t), "dust", 1 - smooth(0.7, 1, t))
-        frame.fade(1 - smooth(0.72, 1, t))
         frames.append(frame)
     return frames
 

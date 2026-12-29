@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { describe, expect, test } from 'vitest'
 import type { SimEvent } from '../../src/contracts/index.ts'
 import { createGearArena, seconds, type GearLoadout, type TickEvent } from './legendary.harness.ts'
@@ -31,9 +32,12 @@ function fight(loadout: GearLoadout) {
     shield: hero.shield,
     hits: hits.length,
     crits: hits.filter(({ critical }) => critical).length,
+    eventOrder: digest(events.flatMap(({ tick, event }) => (event.type === 'setTriggered' ? [] : [`${tick} ${event.type}`]))),
   }
   return { arena, events, outcome }
 }
+
+const digest = (lines: readonly string[]) => createHash('sha1').update(lines.join('\n')).digest('hex')
 
 const setTriggers = (events: readonly TickEvent[]) =>
   events.flatMap(({ tick, event }) => (event.type === 'setTriggered' ? [{ tick, ...(event as SetEvent) }] : []))
@@ -91,4 +95,5 @@ const BASE_OUTCOME = {
   shield: 0,
   hits: 93,
   crits: 48,
+  eventOrder: '1a827144a3ddaaedcba994110b88c0cd687d4a54',
 }

@@ -6,7 +6,7 @@ export type WindupPose = 'a' | 'b'
 const NEAR_BODY_SU = 20
 const CONE = TELEGRAPH_KINDS.indexOf('cone')
 const CIRCLE = TELEGRAPH_KINDS.indexOf('circle')
-const heldPoses = new WeakMap<WorldSnapshot['enemies'], Map<number, WindupPose>>()
+const lastPosesByFoe = new WeakMap<WorldSnapshot['enemies'], Map<number, WindupPose>>()
 
 export function windupPose(world: Readonly<WorldSnapshot>, enemyIndex: number): WindupPose {
   return poseUnder(world, enemyIndex, warningOf(world, enemyIndex, true))
@@ -18,7 +18,7 @@ export function windupCell(world: Readonly<WorldSnapshot>, slot: number, hasTwoP
   return hasTwoPoses && poseUnder(world, slot, warning) === 'b' ? half + 2 : half
 }
 
-function warningOf(world: Readonly<WorldSnapshot>, slot: number, isBoss: boolean): number {
+function warningOf(world: Readonly<WorldSnapshot>, slot: number, ownsAnyFacing: boolean): number {
   const { enemies, telegraphs, hostileKinds, effectKinds } = world
   const kind = hostileKinds[enemies.kindIndex[slot]!]
   let chosen = -1
@@ -26,7 +26,7 @@ function warningOf(world: Readonly<WorldSnapshot>, slot: number, isBoss: boolean
   for (let index = 0; index < telegraphs.count; index++) {
     if (effectKinds[telegraphs.kindIndex[index]!] !== kind) continue
     if (telegraphs.elementIndex[index] !== enemies.elementIndex[slot]) continue
-    const isOwn = isBoss || telegraphs.facingRadians[index] === enemies.facingRadians[slot]
+    const isOwn = ownsAnyFacing || telegraphs.facingRadians[index] === enemies.facingRadians[slot]
     if (!isOwn && distanceTo(world, slot, index) > enemies.radius[slot]!) continue
     const later = chosen < 0 || telegraphs.progress[index]! > telegraphs.progress[chosen]!
     if ((isOwn && !chosenIsOwn) || (isOwn === chosenIsOwn && later)) {
@@ -48,11 +48,11 @@ function isCloseStrike(world: Readonly<WorldSnapshot>, slot: number, warning: nu
 }
 
 function poseUnder(world: Readonly<WorldSnapshot>, slot: number, warning: number): WindupPose {
-  let held = heldPoses.get(world.enemies)
-  if (!held) heldPoses.set(world.enemies, (held = new Map()))
+  let poses = lastPosesByFoe.get(world.enemies)
+  if (!poses) lastPosesByFoe.set(world.enemies, (poses = new Map()))
   const uid = world.enemies.uid[slot]!
-  if (warning < 0) return held.get(uid) ?? 'b'
+  if (warning < 0) return poses.get(uid) ?? 'b'
   const pose = isCloseStrike(world, slot, warning) ? 'a' : 'b'
-  held.set(uid, pose)
+  poses.set(uid, pose)
   return pose
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { createTelegraphPainter } from '../../src/battle/draw/telegraphs.ts'
-import { shapeAt, shapeBounds, shapeEdges, shapePatches, type GroundShape } from '../../src/battle/geometry/telegraphShape.ts'
+import { boundsOf, shapeAt, shapeEdges, shapePatches, type GroundShape } from '../../src/battle/geometry/telegraphShape.ts'
 import { TELEGRAPH_KINDS } from '../../src/contracts/combat.ts'
 import { createRng, seedRngState } from '../../src/contracts/rng.ts'
 import { createWorldSnapshot, type WorldSnapshot } from '../../src/contracts/snapshot.ts'
@@ -16,6 +16,9 @@ const SAMPLES = 400
 const EDGE_SU = 1
 
 type Extents = Pick<GroundShape, 'kind' | 'extentA' | 'extentB'>
+
+const stageEdges = (shape: GroundShape) => shapeEdges(shape).map((edge) => edge.map(({ x, z }) => toStage(x, z)))
+const stageBounds = (shape: GroundShape) => boundsOf(stageEdges(shape))
 
 const SHAPES: readonly Extents[] = [
   { kind: 'circle', extentA: 110, extentB: 0 },
@@ -88,7 +91,7 @@ describe('telegraph shapes', () => {
   })
 
   test('squeezes a circle into a 0.69 ellipse', () => {
-    const { left, right, top, bottom } = shapeBounds({ kind: 'circle', x: 0, z: 0, facing: 0, extentA: 100, extentB: 0 })
+    const { left, right, top, bottom } = stageBounds({ kind: 'circle', x: 0, z: 0, facing: 0, extentA: 100, extentB: 0 })
     expect(right - left).toBeCloseTo(200, 0)
     expect(bottom - top).toBeCloseTo(138, 0)
   })
@@ -117,7 +120,7 @@ describe('telegraph shapes', () => {
     const coordinates = [...shapePatches(shape), ...shapeEdges(shape)].flat().flatMap(({ x, z }) => [x, z])
 
     expect(coordinates.every(Number.isFinite)).toBe(true)
-    expect(shapeBounds(shape).right).toBeCloseTo(110)
+    expect(stageBounds(shape).right).toBeCloseTo(110)
   })
 })
 
@@ -169,7 +172,7 @@ describe('drawn telegraphs', () => {
   test('shows the whole edge, projected, before anything has filled', () => {
     for (const extents of SHAPES) {
       const world = worldOf({ ...extents, x: 40, z: -30, facing: 2.1, progress: 0 })
-      const edges = shapeEdges(shapeAt(world.telegraphs, 0)).map((edge) => edge.map(({ x, z }) => toStage(x, z)))
+      const edges = stageEdges(shapeAt(world.telegraphs, 0))
 
       const drawn = outlines(draw(world).marks)
 
@@ -217,7 +220,7 @@ describe('drawn telegraphs', () => {
     const { drawn, bounds } = draw(world)
 
     expect(drawn('hostileFields')).toEqual([])
-    expect(bounds).toEqual([shapeBounds(shapeAt(world.telegraphs, 0)), shapeBounds(shapeAt(world.telegraphs, 1))])
+    expect(bounds).toEqual([stageBounds(shapeAt(world.telegraphs, 0)), stageBounds(shapeAt(world.telegraphs, 1))])
     expect(bounds[0]!.left).toBeCloseTo(100)
     expect(bounds[0]!.top).toBeCloseTo(0)
   })

@@ -2,7 +2,7 @@ import type { EffectPainter, SpriteOptions } from '../effects/painter.ts'
 import frames from '../foes/frames.json'
 import { STAND_IN_FOE, type FoeName } from '../foes/sheetFiles.ts'
 import type { Point } from '../point.ts'
-import { ownSheetFrames, windupFrames, type FoeFrame } from './newFoes.ts'
+import { ownSheetFrames, windupFrames, type FoeFrame } from './sheetFrames.ts'
 
 export type FoeMotion = 'idle' | 'windup' | 'hit' | 'run'
 
@@ -29,10 +29,10 @@ const STAGE_ROWS: Readonly<Partial<Record<FoeName, StageRow>>> = {
   soi: stage('foes', 1, 74),
   cungThu: stage('foes', 2, 135),
   traiChu: stage('foes', 3, 135),
-  hoaDangNuong: stage('more', 3, 130),
-  songSu0: stage('more', 4, 133),
-  songSu1: stage('more', 5, 131),
-  voDienTongSu: stage('more', 6, 137),
+  hoaDangNuong: stage('more', 0, 130),
+  songSu0: stage('more', 1, 133),
+  songSu1: stage('more', 2, 131),
+  voDienTongSu: stage('more', 3, 137),
 }
 
 const stageRunFrames = ({ sheet, row, artHeight }: StageRow): readonly FoeFrame[] =>

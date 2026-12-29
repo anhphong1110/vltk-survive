@@ -87,7 +87,7 @@ describe('effect player', () => {
   test('holds at most 140 effects, giving up extras first', () => {
     const player = createEffectPlayer()
     player.add(Array.from({ length: 100 }, () => clip({ book: BOOKS.burst })), 0)
-    player.add(Array.from({ length: 100 }, () => clip({ book: BOOKS.scorch, extra: true })), 0)
+    player.add(Array.from({ length: 100 }, () => clip({ book: BOOKS.orb, extra: true })), 0)
 
     expect(player.size).toBe(140)
     const sprites = drawOnce(player, { nowMs: 10 })('air') as Sprite[]

@@ -162,8 +162,8 @@ describe('figures', () => {
   })
 
   test('gives each twin its own art', () => {
-    expect(body({ kind: 'songDaoHuynhDe', element: 'hoa' }).frame).toBe(4 * 6)
-    expect(body({ kind: 'songDaoHuynhDe', element: 'thuy' }).frame).toBe(5 * 6)
+    expect(body({ kind: 'songDaoHuynhDe', element: 'hoa' }).frame).toBe(1 * 6)
+    expect(body({ kind: 'songDaoHuynhDe', element: 'thuy' }).frame).toBe(2 * 6)
     expect(body({ kind: 'songDaoHuynhDe', element: 'thuy' }).options.scale).toBeCloseTo(foeArt('songDaoHuynhDe', 'thuy').heightSu / 131)
   })
 

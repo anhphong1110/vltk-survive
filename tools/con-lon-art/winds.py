@@ -25,52 +25,6 @@ def spun(frame, axis, top, bottom, profile, tilt, shear, turn, noise, folds):
     return walls
 
 
-def dust_vortex(count=14):
-    streaks = periodic_noise(51, roughness=1.25, stretch=0.22)
-    torn = periodic_noise(52, roughness=1.5)
-    profile = lambda level: 80 - 34 * level**1.4
-    frames = []
-    for index in range(count):
-        t = index / (count - 1)
-        rng = np.random.default_rng(610 + index)
-        frame = Frame(256, 256)
-        life = smooth(-0.08, 0.14, t) * (1 - smooth(0.68, 1, t))
-        blaze = np.exp(-(((t - 0.45) / 0.17) ** 2))
-        layout = np.random.default_rng(53)
-        clumps = []
-        for number in range(16):
-            lift = np.mod(number / 16 + t * 0.5, 1)
-            angle = number * 2.4 + t * 9
-            clumps.append((128 + np.cos(angle) * (38 + 34 * lift), 208 - 118 * lift + np.sin(angle) * 17, layout.uniform(20, 32)))
-        clumps.sort(key=lambda clump: clump[1])
-        puffs(frame, clumps, "dust", t, 0.78 * life)
-        for wall, (mask, thread, rim, level) in enumerate(spun(frame, 128, 70, 214, profile, 0.32, 0.4, t * 2.0, streaks, 2)):
-            weight = (0.35, 1.0)[wall]
-            tufts = smooth(0.3, 0.75, sample(torn, frame.x / 130 - t * 0.5, frame.y / 130 + t * 0.2) + 0.9 * level)
-            body = mask * tufts * smooth(0.35, 0.85, thread)
-            frame.light(np.clip(body * (0.55 + 0.5 * thread), 0, 1) * weight, "dust", 0.62 * life)
-            frame.light(mask * smooth(0.86, 0.99, thread) * tufts * weight * (0.55 + 0.5 * blaze), "ivory", 0.8 * life)
-        frame.light(1.05 * blaze * spot(frame, 128, 172, 46, 0.95), "ivory", 0.9)
-        for ember in range(5):
-            x, y = 128 + 34 * np.sin(ember * 2.1 + t * 7), 190 - np.mod(ember * 23 + t * 80, 96)
-            frame.light(0.8 * spot(frame, x, y, 2.6, 2.4), "ember", 0.9 * life)
-        for offset in (0, 0.34, 0.67):
-            phase = np.mod(t * 1.25 + offset, 1)
-            wide = 24 + 62 * np.sin(phase * np.pi * 0.62)
-            ring = ellipse_ring(frame, 128, 210 - 120 * phase, wide, wide * 0.4, 2.0)
-            strength = np.sin(phase * np.pi) ** 0.6 * life
-            frame.light(blurred(ring, 5) * 1.7 * strength, "ivory", 0.8)
-            frame.light(ring * strength, "ivory")
-        if index % 3 != 2:
-            paths = []
-            for _ in range(2):
-                side = rng.choice([-1, 1])
-                paths += forked(rng, (128 + side * 30, 104 + rng.uniform(-14, 14)), (128 + side * rng.uniform(56, 92), 196), 9, 1, 26, 2.2)
-            glowing(frame, paths, halo=5, strength=life)
-        frames.append(frame)
-    return frames
-
-
 def storm_funnel(count=12):
     streaks = periodic_noise(66, roughness=1.15, stretch=0.16)
     grain = periodic_noise(67, roughness=0.9)

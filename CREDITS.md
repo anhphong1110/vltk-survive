@@ -4,7 +4,7 @@
 
 Toàn bộ hình trong game là bản gốc của dự án, không dùng bộ hình nào của bên thứ ba.
 
-- Hình minh họa do AI (Astra) vẽ riêng cho dự án, ở `public/assets/art`: Trương Cổ và Tô Yến theo tám hướng, quái và trùm, cảnh ngày, đêm mưa, phố cổ, tuyết sơn, tia sét, hiệu ứng và biểu tượng chiêu, trang bị, bảo vật. Nếu không nạp được biểu tượng, game dùng hình vẽ bằng mã trong `src/art/icons`.
+- Hình minh họa do AI (Astra) vẽ riêng cho dự án, ở `public/assets/art`: Trương Cổ và Tô Yến theo tám hướng, quái và trùm, cảnh đêm mưa, tia sét, hiệu ứng và biểu tượng chiêu, trang bị, bảo vật.
 - Phần còn lại được tạo bằng mã ở `src/art`: giao diện, mưa và tuyết, sét nhỏ, sóng trống, bùa, vòng buff và các mảnh hiệu ứng điểm ảnh trong `src/art/effects/glyphs`.
 
 Đã xem xét hai bộ cảnh CC0 nhưng không dùng vì không hợp góc nhìn và phong cách:

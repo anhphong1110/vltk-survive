@@ -1,6 +1,6 @@
 import numpy as np
 
-from canvas import TURN, Frame, blurred, ellipse_ring, periodic_noise, puffs, sample, smooth, spot, star, strokes
+from canvas import TURN, Frame, blurred, ellipse_ring, puffs, smooth, spot, star, strokes
 
 
 def jagged(rng, start, end, spread, splits=5):
@@ -204,28 +204,5 @@ def thunder_clap(count=14):
         flash = 1 - smooth(0.02, 0.36, t)
         frame.light(1.4 * flash * (spot(frame, 128, 178, 20 + 24 * t * 3, 0.8) + star(frame, 128, 178, 96, 3)), "ivory")
         sparks(frame, rng, 128, 172 - rise, round(30 * (1 - t)) + 1, 20 + 84 * t, value=1 - 0.6 * t)
-        frames.append(frame)
-    return frames
-
-
-def scorch():
-    grain = periodic_noise(31, roughness=1.3)
-    frames = []
-    for index in range(4):
-        rng = np.random.default_rng(300 + index)
-        frame = Frame(192, 128)
-        dx, dy = (frame.x - 96) / 78, (frame.y - 64) / 48
-        ragged = np.hypot(dx, dy) + 0.42 * (sample(grain, frame.x / 190 + index * 0.23, frame.y / 190) - 0.5)
-        frame.over(np.array([0.07, 0.055, 0.04]), 0.72 * smooth(0.95, 0.15, ragged))
-        cracks = []
-        for crack in range(8):
-            angle = crack / 8 * TURN + rng.uniform(-0.3, 0.3)
-            far = rng.uniform(0.6, 0.95)
-            cracks.append((jagged(rng, (96, 64), (96 + np.cos(angle) * 78 * far, 64 + np.sin(angle) * 48 * far), 7, 4), 1.7, 1.0))
-        level = strokes(frame, cracks)
-        frame.over(np.array([0.03, 0.02, 0.01]), blurred(level, 1.2))
-        glow = (1 - index / 3) ** 1.3
-        frame.light(blurred(level, 3) * 1.6 * glow, "gold", 0.9)
-        frame.light(level * glow, "ivory", 0.95 * glow)
         frames.append(frame)
     return frames

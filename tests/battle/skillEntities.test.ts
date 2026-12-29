@@ -340,13 +340,14 @@ describe('fire on the ground', () => {
     return scene.draw({ warnings: [{ left: -200, right: 200, top: -200, bottom: 200 }] }).sprites
   }
 
-  const twins = (kind: string, ratios: readonly number[]) => {
+  const twins = (kind: string, ratios: readonly number[], apart = 0) => {
     const scene = stage(bareBuild(), [])
     const world = scene.context.world as WorldSnapshot
     Object.assign(world, { effectKinds: [kind] })
     world.fields.count = ratios.length
     ratios.forEach((ratio, slot) => {
       world.fields.uid[slot] = slot + 1
+      world.fields.x[slot] = slot * apart
       world.fields.radius[slot] = 120
       world.fields.remainingRatio[slot] = ratio
     })
@@ -361,6 +362,14 @@ describe('fire on the ground', () => {
 
     expect(rings).toHaveLength(1)
     expect(rings[0]!.options.alpha!).toBeCloseTo(0.68)
+  })
+
+  test('counts lotus patches less than 1 su apart as one place', () => {
+    const rings = drawnWith({ sprites: twins('cuuDuongLienHoa', [0.5, 1], 0.9) }, sheetKey('fire/ring'))
+
+    expect(rings).toHaveLength(1)
+    expect(rings[0]!.options.alpha!).toBeCloseTo(0.68)
+    expect(drawnWith({ sprites: twins('cuuDuongLienHoa', [0.5, 1], 1) }, sheetKey('fire/ring'))).toHaveLength(2)
   })
 
   test('stays under the boss warning with all 32 fields up', () => {

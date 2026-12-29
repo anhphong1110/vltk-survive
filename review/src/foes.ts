@@ -1,6 +1,6 @@
 import { sceneOfWave } from '../../src/art/artGroups.ts'
 import { FOE_FPS, foeFrame, hasTwoWindups, paintFoe } from '../../src/art/figures/foes.ts'
-import type { FoeFrame } from '../../src/art/figures/newFoes.ts'
+import type { FoeFrame } from '../../src/art/figures/sheetFrames.ts'
 import { SCARF_COLORS, tintOf } from '../../src/art/palette.ts'
 import { createPhaserHost } from '../../src/battle/phaser/host.ts'
 import { ELEMENTS, type ElementId } from '../../src/contracts/elements.ts'

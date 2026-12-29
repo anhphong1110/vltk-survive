@@ -30,6 +30,7 @@ const METEOR_RADIUS: Partial<Record<string, number>> = { 'hoaVuManThien-a': 21, 
 const BASE_METEOR_RADIUS = 18
 const LANDING_RADIUS = 22
 const LANDING_MS = 180
+const SAME_PLACE_SU = 1
 
 const isFireField = ({ fields, effectKinds }: Readonly<WorldSnapshot>, slot: number): boolean =>
   !fields.hostile[slot] && FIRE_FIELD_SKILLS.has(effectKinds[fields.kindIndex[slot]!]!)
@@ -40,21 +41,36 @@ function fireSlots(world: Readonly<WorldSnapshot>): number[] {
 
 type SlotFilter = (slot: number) => boolean
 
-const sharesFootprint = ({ fields }: Readonly<WorldSnapshot>, slot: number, { x, z, radius }: FieldSighting): boolean =>
+type PlaceMatch = (world: Readonly<WorldSnapshot>, slot: number, sighting: FieldSighting) => boolean
+
+const sharesFootprint: PlaceMatch = ({ fields }, slot, { x, z, radius }) =>
   fields.x[slot] === x && fields.z[slot] === z && fields.radius[slot] === radius
 
+const isLotusPatch = ({ fields, effectKinds }: Readonly<WorldSnapshot>, slot: number): boolean =>
+  effectKinds[fields.kindIndex[slot]!] === 'cuuDuongLienHoa'
+
+const sharesLotusPlace: PlaceMatch = (world, slot, sighting) =>
+  sharesFootprint(world, slot, sighting) || (isLotusPatch(world, slot) &&
+    world.fields.radius[slot] === sighting.radius &&
+    Math.hypot(world.fields.x[slot]! - sighting.x, world.fields.z[slot]! - sighting.z) < SAME_PLACE_SU)
+
 // Two fields on one footprint share each sheet, or its alpha would stack; the freshest one paints it.
-function ownsFootprint({ world }: EntityFrame, sighting: FieldSighting, painters: SlotFilter = () => true): boolean {
+function ownsFootprint(
+  { world }: EntityFrame,
+  sighting: FieldSighting,
+  painters: SlotFilter = () => true,
+  isSamePlace: PlaceMatch = sharesFootprint,
+): boolean {
   const { fields } = world
   const [owner] = fireSlots(world)
-    .filter((slot) => painters(slot) && sharesFootprint(world, slot, sighting))
+    .filter((slot) => painters(slot) && isSamePlace(world, slot, sighting))
     .sort((first, second) => fields.remainingRatio[second]! - fields.remainingRatio[first]!)
   return owner === undefined || fields.uid[owner] === sighting.uid
 }
 
 // Rain zones and lotus patches have no scorch, so they must not take it from a burning twin.
 const paintsScorch = ({ world, memory }: EntityFrame): SlotFilter => (slot) =>
-  world.effectKinds[world.fields.kindIndex[slot]!] !== 'cuuDuongLienHoa' && !memory.rainZones.has(world.fields.uid[slot]!)
+  !isLotusPatch(world, slot) && !memory.rainZones.has(world.fields.uid[slot]!)
 
 function tailFade({ born, remainingRatio }: FieldSighting, { world }: EntityFrame): number {
   const elapsed = (world.tick - born) * FIXED_DT_SECONDS
@@ -90,7 +106,7 @@ function claimRain(aim: GroundPoint, { world, memory }: EffectContext): void {
   const [rainSlot] = fireSlots(world)
     .filter((slot) => effectKinds[fields.kindIndex[slot]!] === 'hoaVuManThien' &&
       !memory.rainZones.has(fields.uid[slot]!) &&
-      Math.hypot(fields.x[slot]! - aim.x, fields.z[slot]! - aim.z) < 1)
+      Math.hypot(fields.x[slot]! - aim.x, fields.z[slot]! - aim.z) < SAME_PLACE_SU)
     .sort((first, second) => fields.remainingRatio[second]! - fields.remainingRatio[first]!)
   if (rainSlot !== undefined) memory.rainZones.set(fields.uid[rainSlot]!, { born: world.tick, meteors: 0, landed: 0 })
 }
@@ -161,10 +177,10 @@ const rain: FieldLook = {
 }
 
 function overlapsEarlierPatch({ world }: EntityFrame, sighting: FieldSighting): boolean {
-  const { fields, effectKinds } = world
+  const { fields } = world
   for (const slot of fireSlots(world)) {
-    if (sharesFootprint(world, slot, sighting)) return false
-    if (effectKinds[fields.kindIndex[slot]!] !== 'cuuDuongLienHoa') continue
+    if (sharesLotusPlace(world, slot, sighting)) return false
+    if (!isLotusPatch(world, slot)) continue
     const gap = Math.hypot(fields.x[slot]! - sighting.x, fields.z[slot]! - sighting.z)
     if (gap < fields.radius[slot]! + sighting.radius) return true
   }
@@ -173,7 +189,7 @@ function overlapsEarlierPatch({ world }: EntityFrame, sighting: FieldSighting): 
 
 const lotusPatch: FieldLook = {
   draw(layers, frame, sighting) {
-    if (!ownsFootprint(frame, sighting)) return
+    if (!ownsFootprint(frame, sighting, undefined, sharesLotusPlace)) return
     footprint(layers, frame, sighting, 'fire/ring', overlapsEarlierPatch(frame, sighting) ? 0.35 : 0.68)
   },
 }

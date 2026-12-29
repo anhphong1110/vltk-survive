@@ -1,7 +1,7 @@
 import { TELEGRAPH_KINDS, type TelegraphKind } from '../../contracts/combat.ts'
 import type { Point } from '../../art/point.ts'
 import type { TelegraphBuffer } from '../../contracts/snapshot.ts'
-import { toStage, type GroundPoint } from '../../shell/groundProjection.ts'
+import type { GroundPoint } from '../../shell/groundProjection.ts'
 
 const ARC_STEP = Math.PI / 32
 const FULL_TURN = Math.PI * 2
@@ -49,9 +49,6 @@ export function shapeEdges(shape: GroundShape): GroundPoint[][] {
   if (shape.kind === 'ring') return [circle(shape, shape.extentA), circle(shape, shape.extentB)]
   return shapePatches(shape)
 }
-
-export const shapeBounds = (shape: GroundShape): Bounds =>
-  boundsOf(shapeEdges(shape).map((edge) => edge.map(({ x, z }) => toStage(x, z))))
 
 export function boundsOf(outlines: readonly Point[][]): Bounds {
   const bounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }

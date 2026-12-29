@@ -224,7 +224,7 @@
     "tool": "Copilot image_generation",
     "generations": 2,
     "references": [
-      "public/assets/art/stage/more.png row 3"
+      "public/assets/art/stage/more.png row 0"
     ],
     "prompt": "Replace background with uniform vivid flat GREEN SCREEN RGB(0,255,0). Remove all glow or effects outside the figures. Keep exact four separate poses, red embroidered gown and flowing turquoise silk scarf, same face and hands, one red lantern per person as shown. Plant both boots firmly on the ground instead of running. Broad green margins.",
     "source": "hoaDangNuong-source.webp",
@@ -238,7 +238,7 @@
     "tool": "Copilot image_generation",
     "generations": 3,
     "references": [
-      "public/assets/art/stage/more.png row 4"
+      "public/assets/art/stage/more.png row 1"
     ],
     "prompt": "Keep the exact bald warrior and these four poses and sword positions on this exact flat green screen backdrop. Shorten the cyan cape to HALF its length, reaching only a little past the elbow rather than beyond it. Keep all of his original fur and armor, blade and proportions. No shadows.",
     "source": "songSu0-source.webp",
@@ -252,7 +252,7 @@
     "tool": "Copilot image_generation",
     "generations": 5,
     "references": [
-      "public/assets/art/stage/more.png row 5"
+      "public/assets/art/stage/more.png row 2"
     ],
     "prompt": "Replace the entire background with strictly flat saturated chroma key green RGB(0,255,0) with no shadows, halos, gradients, or ground. Keep the four figures entirely unchanged, same arms, hands, same poses, same weapons, same cyan cloak.",
     "source": "songSu1-source.webp",
@@ -266,7 +266,7 @@
     "tool": "Copilot image_generation",
     "generations": 2,
     "references": [
-      "public/assets/art/stage/more.png row 6"
+      "public/assets/art/stage/more.png row 3"
     ],
     "prompt": "Replace entire backdrop with perfectly uniform bright GREEN SCREEN RGB(0,255,0), absolutely no light effects or gradients. Preserve exactly these four poses and crisp silhouettes. Slightly wider flowing cyan sash and ribbons.",
     "source": "voDienTongSu-source.webp",

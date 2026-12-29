@@ -7,7 +7,7 @@ import { createArena, ofType } from '../unit/zone12.harness.ts'
 import { foeBodies, foeWorld, type Sprite } from './foeStage.ts'
 
 const TWINS = 'songDaoHuynhDe'
-const STAGE_ROWS = new Map([[4, 'songSu0'], [5, 'songSu1']])
+const STAGE_ROWS = new Map([[1, 'songSu0'], [2, 'songSu1']])
 
 beforeAll(() => {
   useHeroFrames('huyenLoi', JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))

@@ -1,0 +1,23 @@
+{
+  "bản": "Võ Nhân · bàn duyệt 02 · Huyền Lôi 20 ải · hành Thổ",
+  "nguồn": "Astra dựng hình mới cho Võ Nhân bằng công cụ tạo ảnh và xử lý từng lớp tại máy. Dựa trên bảng ý tưởng nguyên bản 01 (truc-lam.png, vo-cong.png, chieu-thuc.png, trang-bi.png) và hai ô Hoài niệm đã chọn. Không lấy hình, khung chuyển động hay giao diện của trò chơi khác.",
+  "hình": {
+    "public/assets/art/hero/upper.png": "Hai bảng vẽ mới Trương Cổ tám hướng: giữ trượng và vươn tay. Tách nét áo, chỉnh tay chéo, chuyển trọng tâm, đà vai và tay áo để dựng 192 khung thân trên.",
+    "public/assets/art/hero/lower.png": "Tách vạt áo, đai và ủng từ tranh nhân vật mới; dựng lại từng bước theo hông, gối, gót, độ sâu và độ bay của vải. 576 khung, gồm 512 bước chạy dùng chung khi ra chiêu.",
+    "public/assets/art/hero/staff.png": "Trượng vẽ mới với thân gỗ, khoen đồng, vòng treo, ngọc và dây son. 768 khung bám điểm nắm, bốn cấp từ chưa trang bị đến phẩm cao.",
+    "public/assets/art/hero/frames.json": "Tọa độ ô, hông và tâm ngọc đầu trượng tính khi xuất ba bảng. Ảnh gấp đôi kích thước chơi.",
+    "public/assets/art/stage/night.webp": "Sân đá phủ rêu giữa rừng trúc lúc đêm, không có người hoặc chiêu vẽ sẵn. Sắc xanh, đá ướt bóng và hai đèn rìa sân phản chiếu. Mưa được vẽ riêng.",
+    "public/assets/art/stage/foes.png": "Bốn dáng chạy vẽ mới cho mỗi loại: thổ phỉ, sói xám, cung thủ, Trại Chủ Hắc Lâm. Cắt theo đường bao, bổ sung cung, chỉnh nhịp chân và thân thành sáu khung mỗi hàng.",
+    "public/assets/art/stage/accents.png": "Mặt nạ lấy từ vải đỏ trên từng dáng địch, lọc theo vùng khăn, vòng cổ và đai, giữ độ đậm nhạt. Chỉ mẫu Trúc Lâm ban đầu dùng lại dáng thổ phỉ cho đồng minh.",
+    "public/assets/art/stage/more.png": "Mỗi hàng có bốn dáng chạy gốc hướng phải và hai pha hạ người co bước dựng thêm. Bốn hàng: Hồng Đăng Nương Tử, anh áo giáp lông đen, em tóc bạc áo ngà và Vô Diện Tông Sư. Mốc chân (80, 152) trong ô 160 px.",
+    "public/assets/art/stage/more-accents.png": "Mặt nạ trắng có độ trong theo nếp khăn, dải lụa, đai và vòng cổ của 24 tư thế. Tách trước khi trung hòa màu vải trên bảng nhân vật.",
+    "tools/icon-art/reference.png": "Bảng 7 × 6 ô 256 px, làm mẫu khi vẽ biểu tượng trong tools/icon-art. Liên Lôi và Thiên Kiếp theo tông Hoài niệm ở ô 0 và 2, bảy dấu cùng tông. Ô 3 là lốc xoáy dựng bằng mã. Ô 9–33 tách theo ranh giới thật của trang-bi.png bản 01, theo thứ tự GEAR. Ô 34 lấy hổ đồng từ truc-lam.png bản 01. Ô 35–37 vẽ mới đèn lồng có châm, đôi đao sứt và mặt nạ sứ theo chất liệu trang-bi.png. Bốn ô cuối trong suốt."
+  },
+  "đốiChiếu": "Chưa đối chiếu chuyển động trực tiếp với trang tham khảo trong đợt dựng này.",
+  "lựaChọn": {
+    "truongCo": "Đã duyệt hình và chuyển động tại Trúc Lâm.",
+    "màu": "Vàng nâu hành Thổ cho cả biểu tượng và hiệu ứng thi triển.",
+    "lienLoi": "Đã chọn Hoài niệm vàng nâu, tia nối từng mục tiêu.",
+    "thienKiep": "Đã chọn Hoài niệm vàng nâu, từng cột sét giáng."
+  }
+}

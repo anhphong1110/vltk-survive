@@ -62,7 +62,7 @@ def validate(root, group):
     catalog = json.loads(subprocess.check_output([
         "node", "--experimental-strip-types", HERE / "catalog.mjs", root
     ]))
-    index = ICONS / "index.json"
+    index = HERE / "index.json"
     actual = json.loads(index.read_text()) if index.exists() else {}
     groups = [group] if group else list(catalog)
     errors = []
@@ -73,7 +73,7 @@ def validate(root, group):
         if sorted(actual.get(key, [])) != sorted(catalog[key]):
             errors.append(f"{key}: index does not match v2")
         expected.update(ICONS / key / f"{icon}.webp" for icon in catalog[key])
-    found = {p for p in (ICONS / (group or "")).rglob("*") if p.is_file() and p != index}
+    found = {p for p in (ICONS / (group or "")).rglob("*") if p.is_file()}
     for path in sorted(expected ^ found):
         errors.append(("missing " if path in expected else "extra ") + str(path.relative_to(ICONS)))
     for path in sorted(expected & found):

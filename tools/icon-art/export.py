@@ -113,7 +113,7 @@ def export(group, full):
             raise ValueError(f"Duplicate {group}/{name}")
         tile.save(directory / f"{name}.webp", lossless=True, method=6)
         names.append(name)
-    index = ICONS / "index.json"
+    index = HERE / "index.json"
     catalog = json.loads(index.read_text()) if index.exists() else {}
     catalog[group] = names
     index.write_text(json.dumps(catalog, indent=2, sort_keys=True) + "\n")

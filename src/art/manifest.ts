@@ -18,7 +18,6 @@ export interface FoeArt {
 export interface SkillArt {
   readonly books: readonly BookName[]
   readonly sheets: readonly SheetName[]
-  readonly temporary: boolean
 }
 
 const foe = (figure: FoeName, heightSu: number): FoeArt => ({ figure, heightSu })
@@ -52,8 +51,7 @@ export function foeArt(kind: HostileKindId, element: ElementId): FoeArt {
   return FOES[kind] ?? UNKNOWN_FOE
 }
 
-const skill = (books: readonly BookName[], sheets: readonly SheetName[] = []): SkillArt =>
-  ({ books, sheets, temporary: false })
+const skill = (books: readonly BookName[], sheets: readonly SheetName[] = []): SkillArt => ({ books, sheets })
 
 export const SKILL_ART: Readonly<Record<SkillId, SkillArt>> = {
   lienLoi: skill(['cast', 'bolt', 'burst', 'slant']),
@@ -91,11 +89,4 @@ export function artFiles(): readonly string[] {
     ...COMMON_SHEETS.map(sheetFile),
     ...PICKUP_KINDS.map((id) => iconFile({ group: 'pickup', id })),
   ])]
-}
-
-const temporaryNames = (entries: Readonly<Record<string, { readonly temporary: boolean }>>) =>
-  Object.entries(entries).filter(([, art]) => art.temporary).map(([name]) => name)
-
-export function temporaryArt(): readonly string[] {
-  return temporaryNames(SKILL_ART)
 }

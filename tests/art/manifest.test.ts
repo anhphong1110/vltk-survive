@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { artFiles, foeArt, SKILL_ART, temporaryArt } from '../../src/art/manifest.ts'
+import { artFiles, foeArt, SKILL_ART } from '../../src/art/manifest.ts'
 import { BOSS_SPECS } from '../../src/contracts/enemies.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../../src/data/roster.ts'
 import { ALL_SKILL_SPECS } from '../../src/data/skills/catalog.ts'
@@ -21,8 +21,10 @@ test('an unknown hostile falls back instead of crashing', () => {
   expect(foeArt('enemy:chuaCo', 'tho')).toMatchObject({ figure: 'thoPhi' })
 })
 
-test('no skill borrows art', () => {
-  expect(temporaryArt()).toEqual([])
+test('every skill has at least one book or one sheet', () => {
+  const bare = Object.entries(SKILL_ART).filter(([, { books, sheets }]) => books.length + sheets.length === 0)
+
+  expect(bare).toEqual([])
 })
 
 test('listed files exist', () => {

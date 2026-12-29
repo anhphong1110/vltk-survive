@@ -37,7 +37,7 @@ describe('ArtIcon in a real Preact tree', () => {
 describe('a foe portrait in the collection', () => {
   const art = (file: string) => `${import.meta.env.BASE_URL}assets/art/${file}`
   const portrait = () =>
-    h('div', null, h(FoeTints, null), h(FoePortrait, { kind: 'hongDangNuongTu', element: 'hoa' }))
+    h('div', null, h(FoeTints, null), h(FoePortrait, { kind: 'voDienTongSu', element: 'hoa' }))
 
   test('crops the standing frame lazily and tints only the scarf mask', () => {
     const { container, parent } = fakeContainer()

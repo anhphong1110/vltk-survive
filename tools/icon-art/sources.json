@@ -1,5 +1,5 @@
 {
-  "reference": "public/assets/art/icons.png",
+  "reference": "tools/icon-art/reference.png",
   "brief": "vltk-survive-v2/skilltree-waves: docs/asset-prompts.md §§4, 7; src/data/skills/*Extra.ts for the eight additional skills. Catalog from src/data and src/contracts via catalog.mjs.",
   "rebuild": "uv run --with pillow --with numpy python tools/icon-art/export.py [GROUP]",
   "validate": "uv run --with pillow --with numpy python tools/icon-art/validate.py PATH_TO_V2",
