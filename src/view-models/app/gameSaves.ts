@@ -11,7 +11,12 @@ import { INTERMISSION_PHASES } from "../../rules/actions.ts";
 import { newestRuns } from "../../save/codecs.ts";
 import type { SaveResult, SaveStore } from "../../save/store.ts";
 import type { Run } from "../../sim/run.ts";
-import { historyEntry, mergeCodex } from "./runRecord.ts";
+import {
+  historyEntry,
+  markSets,
+  mergeCodex,
+  NO_SET_MARKS,
+} from "./runRecord.ts";
 
 export const SAVE_ERROR_TEXT =
   "Không lưu được vào trình duyệt. Tiến độ chỉ giữ tới khi đóng trang.";
@@ -64,6 +69,16 @@ export class GameSaves {
 
   loadHistory(): HistorySave {
     return newestRuns(this.store.load("history").data, HISTORY_VIEW_LIMIT);
+  }
+
+  recordSets(run: Run): void {
+    const codex = this.loadCodex();
+    const known = codex.sets ?? NO_SET_MARKS;
+    const sets = markSets(known, run);
+    if (JSON.stringify(sets) === JSON.stringify(known)) return;
+    if (!this.store.save("codex", { ...codex, sets }).ok) {
+      this.error = SAVE_ERROR_TEXT;
+    }
   }
 
   recordRunComplete(run: Run, nowMs: number = Date.now()): void {

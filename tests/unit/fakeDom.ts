@@ -23,6 +23,7 @@ export class FakeElement extends FakeNode {
   readonly namespaceURI = 'http://www.w3.org/1999/xhtml'
   readonly childNodes: FakeNode[] = []
   readonly attributes = new Map<string, string>()
+  readonly style: Record<string, string> = {}
   private readonly listeners = new Map<string, Listener>()
   onload = null
   onerror = null

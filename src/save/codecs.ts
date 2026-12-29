@@ -1,5 +1,6 @@
 import {
   BOSS_WAVES,
+  GEAR_SETS,
   SECTS,
   SECT_SPECS,
   type CodexSave,
@@ -9,6 +10,7 @@ import {
   type RunState,
   type SaveDataBySlot,
   type SaveSlot,
+  type SetMarks,
   type SettingsSave,
 } from "../contracts/index.ts";
 import { emptyJourney } from "../rules/journey.ts";
@@ -27,6 +29,7 @@ import {
 } from "./schema/buildState.ts";
 import {
   arrayOf,
+  dictionaryOf,
   isBoolean,
   isCount,
   isFiniteNumber,
@@ -103,11 +106,22 @@ const settingsFields: Shape<SettingsSave> = {
   muted: optional(isBoolean),
 };
 
+const isWearers: Guard<SetMarks["firstWornBy"]> = dictionaryOf(
+  oneOf(GEAR_SETS),
+  isSectId,
+);
+
+const setMarksFields: Shape<SetMarks> = {
+  foundPieces: arrayOf(isGearDefId),
+  firstWornBy: isWearers,
+};
+
 const codexFields: Shape<CodexSave> = {
   hostiles: arrayOf(isHostileKindId),
   gear: arrayOf(isGearDefId),
   skills: arrayOf(isSkillId),
   events: arrayOf(isEventId),
+  sets: optional(shape(setMarksFields)),
 };
 
 const isHistorySkill = shape<NonNullable<RunHistoryEntry["skills"]>[number]>({
@@ -177,6 +191,30 @@ const metaCodec: SlotCodec<MetaSave, MetaSave> = {
     if (meta === null) return null;
     const unlocked = new Set([...STARTER_SECTS, ...meta.unlockedSects]);
     return { ...meta, unlockedSects: [...unlocked] };
+  },
+};
+
+function repairSetMarks(value: unknown): SetMarks | null {
+  const marks = repairFields(
+    setMarksFields,
+    { foundPieces: [], firstWornBy: {} },
+    value,
+  );
+  if (marks === null || !isRecord(value) || !isRecord(value.firstWornBy)) {
+    return marks;
+  }
+  const wearers = Object.entries(value.firstWornBy).filter((entry) =>
+    isWearers(Object.fromEntries([entry])),
+  );
+  return { ...marks, firstWornBy: Object.fromEntries(wearers) };
+}
+
+const codexCodec: SlotCodec<CodexSave, CodexSave> = {
+  ...recordCodec(codexFields, defaultCodex),
+  repair: (value) => {
+    const codex = repairFields(codexFields, defaultCodex(), value);
+    const sets = isRecord(value) ? repairSetMarks(value.sets) : null;
+    return codex && sets ? { ...codex, sets } : codex;
   },
 };
 
@@ -257,7 +295,7 @@ export type SlotCodecs = {
 export const SLOT_CODECS: SlotCodecs = {
   meta: metaCodec,
   settings: recordCodec(settingsFields, defaultSettings),
-  codex: recordCodec(codexFields, defaultCodex),
+  codex: codexCodec,
   history: historyCodec,
   runInProgress: {
     isValid: isRunState,

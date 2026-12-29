@@ -380,6 +380,7 @@ export class AppModel {
     } else {
       this.saves.saveRun(run);
     }
+    this.saves.recordSets(run);
   }
 
   private newRun(): void {

@@ -1,5 +1,16 @@
-import type { AffixId } from "../../contracts/enemies.ts";
-import type { CodexSave, HistorySave, MetaSave } from "../../contracts/storage.ts";
+import type { ElementId } from "../../contracts/elements.ts";
+import {
+  BOSS_SPECS,
+  type AffixId,
+  type HostileKindId,
+} from "../../contracts/enemies.ts";
+import type { GearSetId } from "../../contracts/gear.ts";
+import type {
+  CodexSave,
+  HistorySave,
+  MetaSave,
+  SetMarks,
+} from "../../contracts/storage.ts";
 import { SECT_SPECS, SECTS } from "../../contracts/skills.ts";
 import { EVENT_SPECS } from "../../data/events.ts";
 import { ELITE_AFFIX_SPECS } from "../../data/enemies/affixes.ts";
@@ -15,6 +26,7 @@ import { skillName, skillSpec, zoneName } from "../shared/labels.ts";
 import { recordsVm, type RecordsVm } from "../report/recordsVm.ts";
 import { relicCard } from "../shared/relicText.ts";
 import { sectName } from "../report/runSummaryVm.ts";
+import { sectLeader } from "../app/sectSelectVm.ts";
 import { skillDetails } from "../shared/skillText.ts";
 import {
   legendaryInfo,
@@ -27,6 +39,18 @@ export const UNKNOWN_NAME = "???";
 
 export type CodexTabId = "hostiles" | "gear" | "skills" | "events";
 
+export interface FoePortraitVm {
+  readonly kind: HostileKindId;
+  readonly element: ElementId;
+}
+
+export interface CodexSetVm {
+  readonly id: GearSetId;
+  readonly name: string;
+  readonly gathered: string;
+  readonly worn: string;
+}
+
 export interface CodexEntryVm {
   readonly id: string;
   readonly seen: boolean;
@@ -36,6 +60,7 @@ export interface CodexEntryVm {
   readonly elements: readonly ElementVm[];
   readonly template: TemplateDetailVm | null;
   readonly icon: IconVm | null;
+  readonly portraits: readonly FoePortraitVm[];
 }
 
 export interface CodexSectionVm {
@@ -61,6 +86,7 @@ export interface CodexVm {
     readonly behavior: string;
   }[];
   readonly records: RecordsVm;
+  readonly sets: readonly CodexSetVm[];
 }
 
 const ARCHETYPE_LABELS: Readonly<Record<EnemySpec["archetype"], string>> = {
@@ -85,6 +111,7 @@ function entry(id: string, seen: boolean, details: EntryDetails): CodexEntryVm {
     elements: [],
     template: null,
     icon: null,
+    portraits: [],
     ...shown,
   };
 }
@@ -95,7 +122,15 @@ function enemyEntry(spec: EnemySpec, seen: boolean): CodexEntryVm {
     subtitle: `${zoneName(spec.firstWave)} · ${ARCHETYPE_LABELS[spec.archetype]}`,
     elements: [elementVm(spec.element)],
     lines: [spec.behavior],
+    portraits: [{ kind: spec.id, element: spec.element }],
   });
+}
+
+function bossPortraits({ id, phases }: BossSpec): FoePortraitVm[] {
+  const { partnerElement } = BOSS_SPECS[id];
+  const elements = [phases[0]!.element];
+  if (partnerElement !== null) elements.push(partnerElement);
+  return elements.map((element) => ({ kind: id, element }));
 }
 
 function bossEntry(spec: BossSpec, seen: boolean): CodexEntryVm {
@@ -105,6 +140,7 @@ function bossEntry(spec: BossSpec, seen: boolean): CodexEntryVm {
     subtitle: `${zoneName(spec.wave)} · Trùm ải ${spec.wave}`,
     elements: elements.map(elementVm),
     lines: [`Giai đoạn: ${spec.phases.map((phase) => phase.name).join(" → ")}`],
+    portraits: bossPortraits(spec),
   });
 }
 
@@ -151,6 +187,28 @@ function setEntries(known: ReadonlySet<string>): CodexEntryVm[] {
       },
     ),
   );
+}
+
+function setMarkVms(
+  collected: ReadonlySet<string>,
+  marks: SetMarks | undefined,
+): CodexSetVm[] {
+  return GEAR_SET_SPECS.map(({ id, name, pieces }) => {
+    const count = pieces.filter((piece) => collected.has(piece)).length;
+    const tally = `${count}/${pieces.length} món`;
+    const wearer = marks?.firstWornBy[id];
+    return {
+      id,
+      name: count > 0 ? name : UNKNOWN_NAME,
+      gathered:
+        count === pieces.length
+          ? `Đã sưu tầm đủ ${tally}`
+          : `Sưu tầm ${tally}`,
+      worn: wearer
+        ? `Đã kích hoạt trọn bộ · đầu tiên: ${sectLeader(wearer)}`
+        : "Chưa kích hoạt trọn bộ",
+    };
+  });
 }
 
 function legendaryEntries(known: ReadonlySet<string>): CodexEntryVm[] {
@@ -277,6 +335,10 @@ export function codexVm(
   const gear = new Set<string>(codex.gear);
   const skills = new Set<string>(codex.skills);
   const events = new Set<string>(codex.events);
+  const collected = new Set<string>([
+    ...codex.gear,
+    ...(codex.sets?.foundPieces ?? []),
+  ]);
   const templates = {
     title: "Trang bị",
     entries: GEAR_TEMPLATE_SPECS.map((spec, index) =>
@@ -285,7 +347,7 @@ export function codexVm(
   };
   const gearSections = [
     templates,
-    { title: "Bộ trang bị", entries: setEntries(gear) },
+    { title: "Bộ trang bị", entries: setEntries(collected) },
     { title: "Truyền Thuyết", entries: legendaryEntries(gear) },
   ];
   const tabs = [
@@ -304,5 +366,6 @@ export function codexVm(
       behavior,
     })),
     records: recordsVm(history.runs),
+    sets: setMarkVms(collected, codex.sets),
   };
 }

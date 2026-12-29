@@ -7,6 +7,7 @@ import type {
 } from "../../view-models/codex/codexVm.ts";
 import type { RecordsVm } from "../../view-models/report/recordsVm.ts";
 import { ArtIcon } from "../components/ArtIcon.tsx";
+import { FoePortrait, FoeTints } from "../components/FoePortrait.tsx";
 import { GearButton } from "../components/GearButton.tsx";
 import { ElementDisc } from "../components/GearTile.tsx";
 import { Screen } from "../components/Screen.tsx";
@@ -48,6 +49,13 @@ function Entry({
           {entry.name}
         </h3>
         {entry.subtitle && <small>{entry.subtitle}</small>}
+        {entry.portraits.length > 0 && (
+          <div class="codex-portraits">
+            {entry.portraits.map((portrait) => (
+              <FoePortrait key={portrait.element} {...portrait} />
+            ))}
+          </div>
+        )}
         {entry.lines.map((line) => (
           <p key={line}>{line}</p>
         ))}
@@ -107,6 +115,25 @@ function Affixes({ affixes }: { affixes: CodexVm["affixes"] }) {
   );
 }
 
+function SetMarkList({ sets }: { sets: CodexVm["sets"] }) {
+  return (
+    <section>
+      <h2>Dấu bộ trang bị</h2>
+      <ul class="codex-list">
+        {sets.map((set) => (
+          <li key={set.id} class="codex-entry">
+            <div class="codex-text">
+              <h3>{set.name}</h3>
+              <p>{set.gathered}</p>
+              <p>{set.worn}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function TabContent({
   codex,
   tab,
@@ -119,6 +146,7 @@ function TabContent({
   return (
     <>
       {tab.id === "events" && <Records records={codex.records} />}
+      {tab.id === "gear" && <SetMarkList sets={codex.sets} />}
       {tab.sections.map((section) => (
         <section key={section.title}>
           <h2>{section.title}</h2>
@@ -144,14 +172,15 @@ export function CodexScreen({ vm, dispatch }: ScreenViewProps) {
     .flatMap((section) => section.entries)
     .find((entry) => entry.template?.instanceId === sheet.pinnedId)?.template;
   return (
-    <Screen label="Bách khoa" variant="codex" initialFocus="tab">
+    <Screen label="Bộ Sưu Tập" variant="codex" initialFocus="tab">
       <div ref={sheet.root} class="report">
-        <h1>Bách khoa</h1>
+        <FoeTints />
+        <h1>Bộ Sưu Tập</h1>
         <p class="report-numbers hint">
           Đã mở {codex.seen} / {codex.total}
         </p>
         <Tabs
-          label="Mục bách khoa"
+          label="Mục bộ sưu tập"
           tabs={codex.tabs.map((item) => ({
             id: item.id,
             label: `${item.label} ${item.seen}/${item.total}`,

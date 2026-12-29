@@ -15,7 +15,7 @@ export function MenuLinks({
           data-focus-key="codex"
           onClick={() => dispatch({ type: "openCodex" })}
         >
-          Bách khoa
+          Bộ Sưu Tập
         </button>
       )}
       {current !== "history" && (

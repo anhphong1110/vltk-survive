@@ -86,6 +86,69 @@ describe("codex view model", () => {
     );
   });
 
+  test("marks a set gathered from the codex and the found pieces together", () => {
+    const codex: CodexSave = {
+      ...EMPTY,
+      gear: ["gear:thienLoiChuy", "gear:thienLoiQuan"],
+      sets: {
+        foundPieces: [
+          "gear:thienLoiQuan",
+          "gear:thienLoiNgoa",
+          "gear:thienLoiPhu",
+          "gear:huyenVuGiap",
+        ],
+        firstWornBy: { thienLoi: "huyenLoi" },
+      },
+    };
+    expect(codexVm(codex, META, NO_HISTORY).sets).toEqual([
+      {
+        id: "thienLoi",
+        name: "Thiên Lôi",
+        gathered: "Đã sưu tầm đủ 4/4 món",
+        worn: "Đã kích hoạt trọn bộ · đầu tiên: Trương Cổ",
+      },
+      {
+        id: "huyenVu",
+        name: "Huyền Vũ",
+        gathered: "Sưu tầm 1/4 món",
+        worn: "Chưa kích hoạt trọn bộ",
+      },
+    ]);
+    const byId = new Map(entries(codex).map((entry) => [entry.id, entry]));
+    expect(byId.get("thienLoi")!.lines[0]).not.toContain(UNKNOWN_NAME);
+    expect(byId.get("huyenVu")!.lines[0]).toContain(UNKNOWN_NAME);
+    expect(byId.get("gear:thienLoiPhu")!.seen).toBe(false);
+  });
+
+  test("names the standing picture of each seen foe", () => {
+    const codex: CodexSave = {
+      ...EMPTY,
+      hostiles: ["enemy:cuocPhi", "songDaoHuynhDe"],
+    };
+    const byId = new Map(entries(codex).map((entry) => [entry.id, entry]));
+    expect(byId.get("enemy:cuocPhi")!.portraits).toEqual([
+      { kind: "enemy:cuocPhi", element: "tho" },
+    ]);
+    expect(byId.get("songDaoHuynhDe")!.portraits).toEqual([
+      { kind: "songDaoHuynhDe", element: "kim" },
+      { kind: "songDaoHuynhDe", element: "thuy" },
+    ]);
+  });
+
+  test("gives nothing away about unseen entries", () => {
+    const { sets } = codexVm(EMPTY, META, NO_HISTORY);
+    expect(entries(EMPTY).flatMap((entry) => entry.portraits)).toEqual([]);
+    expect(sets.map((set) => set.name)).toEqual([UNKNOWN_NAME, UNKNOWN_NAME]);
+    const shown = JSON.stringify(
+      entries(EMPTY)
+        .filter((entry) => !entry.seen)
+        .map(({ name, subtitle, lines, icon }) => [name, subtitle, lines, icon]),
+    );
+    for (const hidden of ["Thiên Lôi", "Huyền Vũ", "Song Đao", "songDao"]) {
+      expect(shown).not.toContain(hidden);
+    }
+  });
+
   test("computes records from history", () => {
     const win = (at: number, seconds: number) =>
       historyEntry(at, {

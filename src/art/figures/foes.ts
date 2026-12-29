@@ -62,6 +62,14 @@ export function foeFrame(figure: FoeName, motion: FoeMotion, strideIndex: number
   return run[motion === 'run' ? strideIndex % run.length : 0]!
 }
 
+export function standingPicture(figure: FoeName) {
+  const { sheet, mask } = foeFrame(figure, 'idle', 0, 0)
+  const staged = STAGE_ROWS[figure]
+  return staged
+    ? { sheet, mask, cell: CELL, top: staged.row * CELL }
+    : { sheet, mask, cell: frames[figure].cell, top: 0 }
+}
+
 export function unloadedFoeFrame(figure: FoeName, motion: FoeMotion, strideIndex: number, windup: number): FoeFrame {
   if (STAGE_ROWS[figure]) return foeFrame(figure, 'idle', 0, 0)
   return foeFrame(STAND_IN_FOE, motion, strideIndex, windup)

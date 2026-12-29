@@ -325,6 +325,54 @@ describe("corrupted data", () => {
   });
 });
 
+describe("collection set marks", () => {
+  const sets = {
+    foundPieces: ["gear:thienLoiChuy", "gear:thienLoiQuan"],
+    firstWornBy: { thienLoi: "lietHoa" },
+  } as const;
+  const loadCodex = (data: unknown) =>
+    createSaveStore(storageWith("codex", envelope(data))).load("codex");
+
+  test("a codex saved before set marks existed loads unchanged", () => {
+    const result = loadCodex(codex);
+    expect(result).toEqual({ status: "loaded", data: codex });
+    expect(result.data).not.toHaveProperty("sets");
+  });
+
+  test("set marks survive a reload", () => {
+    const storage = new MemoryStorageAdapter();
+    createSaveStore(storage).save("codex", { ...codex, sets });
+    expect(createSaveStore(storage).load("codex")).toEqual({
+      status: "loaded",
+      data: { ...codex, sets },
+    });
+  });
+
+  test("damaged set marks keep their valid pieces and wearers", () => {
+    const damaged = {
+      foundPieces: ["gear:thienLoiChuy", 7],
+      firstWornBy: { thienLoi: "lietHoa", huyenVu: "nobody", other: "lietHoa" },
+    };
+    expect(loadCodex({ ...codex, sets: damaged })).toEqual({
+      status: "repaired",
+      data: {
+        ...codex,
+        sets: {
+          foundPieces: ["gear:thienLoiChuy"],
+          firstWornBy: { thienLoi: "lietHoa" },
+        },
+      },
+    });
+  });
+
+  test("set marks that are not a record are dropped alone", () => {
+    expect(loadCodex({ ...codex, sets: "oops" })).toEqual({
+      status: "repaired",
+      data: codex,
+    });
+  });
+});
+
 describe("storage failures", () => {
   test.each(slots)("%s stays readable in-session on quota errors", (slot) => {
     const store = createSaveStore(new MemoryStorageAdapter(10));

@@ -73,7 +73,7 @@ export async function checkMenuLayout(browser, url, viewport) {
     [...page.responses].some(([address, status]) => address.endsWith('stage/night.webp') && status === 200),
     'the title has no night art',
   )
-  for (const [label, screen] of [['Cài đặt', 'settings'], ['Bách khoa', 'codex'], ['Lịch sử', 'history'], ['Ván mới', 'sects']]) {
+  for (const [label, screen] of [['Cài đặt', 'settings'], ['Bộ Sưu Tập', 'codex'], ['Lịch sử', 'history'], ['Ván mới', 'sects']]) {
     await page.click(label)
     await expectLayout(page, screen)
     await page.click('Quay lại')

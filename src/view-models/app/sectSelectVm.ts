@@ -48,6 +48,10 @@ const SECT_TEXT: Readonly<Record<SectId, SectText>> = {
   },
 };
 
+export function sectLeader(sectId: SectId): string {
+  return SECT_TEXT[sectId].leader;
+}
+
 export function unlockRequirement(sectId: SectId): string | null {
   const wave = SECT_SPECS[sectId].unlockedByBossWave;
   return wave === null ? null : `Hạ Trùm ải ${wave}`;

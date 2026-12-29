@@ -270,7 +270,7 @@ describe("v1 payloads missing newer optional fields", () => {
     expect(history.runs).toHaveLength(samples.history.runs.length + 1);
     expect(history.runs.slice(1)).toMatchObject(legacy.history.runs);
     const codex = store.load("codex").data;
-    for (const key of Object.keys(samples.codex) as (keyof CodexSave)[]) {
+    for (const key of Object.keys(samples.codex) as Exclude<keyof CodexSave, "sets">[]) {
       expect(codex[key]).toEqual(expect.arrayContaining([...samples.codex[key]]));
     }
     expect(store.load("meta").data).toEqual(samples.meta);

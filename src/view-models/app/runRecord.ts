@@ -1,4 +1,9 @@
-import type { CodexSave, RunHistoryEntry } from "../../contracts/storage.ts";
+import type {
+  CodexSave,
+  RunHistoryEntry,
+  SetMarks,
+} from "../../contracts/storage.ts";
+import { GEAR_SET_SPECS } from "../../data/gear/sets.ts";
 import { learnedSkills } from "../../rules/skillTree.ts";
 import type { Run } from "../../sim/run.ts";
 
@@ -6,11 +11,37 @@ function merged<T>(known: readonly T[], found: readonly T[]): T[] {
   return [...new Set([...known, ...found])];
 }
 
+export const NO_SET_MARKS: SetMarks = { foundPieces: [], firstWornBy: {} };
+
+export function markSets(marks: SetMarks = NO_SET_MARKS, run: Run): SetMarks {
+  const { gear, equipped } = run.inventory;
+  const worn = new Set<number | null>(Object.values(equipped));
+  const owned = new Set(gear.map((item) => item.defId));
+  const wearing = new Set(
+    gear.filter((item) => worn.has(item.instanceId)).map((item) => item.defId),
+  );
+  const firstWornBy = { ...marks.firstWornBy };
+  for (const { id, pieces } of GEAR_SET_SPECS) {
+    if (pieces.every((piece) => wearing.has(piece))) {
+      firstWornBy[id] ??= run.hero.sectId;
+    }
+  }
+  const setPieces = GEAR_SET_SPECS.flatMap((set) => set.pieces);
+  return {
+    foundPieces: merged(
+      marks.foundPieces,
+      setPieces.filter((piece) => owned.has(piece)),
+    ),
+    firstWornBy,
+  };
+}
+
 export function mergeCodex(codex: CodexSave, run: Run): CodexSave {
   const { encounteredHostiles = [] } = run.state();
   const killer = run.defeatedBy === null ? [] : [run.defeatedBy];
   const learned = learnedSkills(run.hero).map((skill) => skill.skillId);
   return {
+    ...codex,
     hostiles: merged(codex.hostiles, [...encounteredHostiles, ...killer]),
     gear: merged(
       codex.gear,

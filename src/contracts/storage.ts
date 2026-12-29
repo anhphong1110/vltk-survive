@@ -3,6 +3,7 @@ import type {
   EquippedGear,
   GearDefId,
   GearInstance,
+  GearSetId,
   RelicId,
   SlotEnhance,
 } from "./gear.ts";
@@ -48,11 +49,17 @@ export interface SettingsSave {
   readonly muted?: boolean;
 }
 
+export interface SetMarks {
+  readonly foundPieces: readonly GearDefId[];
+  readonly firstWornBy: Partial<Record<GearSetId, SectId>>;
+}
+
 export interface CodexSave {
   readonly hostiles: readonly HostileKindId[];
   readonly gear: readonly GearDefId[];
   readonly skills: readonly SkillId[];
   readonly events: readonly EventId[];
+  readonly sets?: SetMarks;
 }
 
 export interface RunHistoryEntry {

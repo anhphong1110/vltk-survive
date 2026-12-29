@@ -158,6 +158,12 @@
   font-size: 14px;
 }
 
+.codex-portraits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .screen-codex .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;

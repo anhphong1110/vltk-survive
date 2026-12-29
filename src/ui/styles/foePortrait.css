@@ -1,0 +1,22 @@
+.foe-tints {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.foe-portrait {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+}
+
+.foe-portrait img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  object-fit: none;
+  transform-origin: 0 0;
+}
