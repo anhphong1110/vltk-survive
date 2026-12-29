@@ -92,6 +92,26 @@ describe('the public folder', () => {
   })
 })
 
+const artTools = () => readdirSync('tools').filter((name) => name.endsWith('-art'))
+
+describe('the art tools', () => {
+  test('each record where their pictures come from', () => {
+    expect(artTools().filter((name) => !existsSync(join('tools', name, 'sources.json')))).toEqual([])
+  })
+
+  test('are each credited', () => {
+    const credits = readFileSync('CREDITS.md', 'utf8')
+
+    expect(artTools().filter((name) => !credits.includes(`tools/${name}`))).toEqual([])
+  })
+
+  test('record every Côn Lôn sheet they ship', () => {
+    const sources = readFileSync('tools/con-lon-art/sources.json', 'utf8')
+
+    expect(filesUnder(`${ASSETS}/art/con-lon`).filter((file) => !sources.includes(`"${file}"`))).toEqual([])
+  })
+})
+
 describe('the source tree', () => {
   test('borrows no art for the time being', () => {
     expect(filesUnder('src/art').filter((file) => /temporary/i.test(readFileSync(file, 'utf8')))).toEqual([])

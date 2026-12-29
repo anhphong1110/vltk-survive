@@ -46,13 +46,13 @@ export const CREDIT_SECTIONS: readonly CreditSection[] = [
         "80 CC0 RPG SFX",
         "rubberduck",
         "https://opengameart.org/content/80-cc0-rpg-sfx",
-        "Tiếng thu: đánh trúng, chí mạng, hạ quái, chiêu, khiên, hồi máu",
+        "Tiếng thu: đánh trúng, chí mạng, hạ quái, trúng đòn, chiêu nổ, khiên vỡ, hồi máu",
       ),
       cc0(
         "RPG Sound Pack",
         "artisticdude",
         "https://opengameart.org/content/rpg-sound-pack",
-        "Tiếng thu: nhặt vàng, ra chiêu, cảnh báo, bấm nút",
+        "Tiếng thu: nhặt vàng, mua đồ, ra chiêu, cảnh báo, bấm nút",
       ),
       own(
         "Nhạc màn hình chính",
@@ -90,9 +90,34 @@ export const CREDIT_SECTIONS: readonly CreditSection[] = [
     heading: "Hình ảnh",
     entries: [
       own(
+        "Nhân vật",
+        "tools/hero-art, tools/con-lon-art",
+        "Trương Cổ và Tô Yến, vẽ bằng công cụ tạo ảnh AI",
+      ),
+      own(
+        "Quái và trùm",
+        "tools/figure-art, tools/con-lon-art",
+        "Vẽ bằng công cụ tạo ảnh AI",
+      ),
+      own(
+        "Cảnh bốn vùng",
+        "tools/zone-art",
+        "Nền đất và đồ vật, vẽ bằng công cụ tạo ảnh AI",
+      ),
+      own(
         "Tranh đêm màn hình chính",
-        "public/assets/art/stage/night.webp",
-        "Do AI (Astra) vẽ riêng cho dự án",
+        "tools/con-lon-art",
+        "Vẽ bằng công cụ tạo ảnh AI",
+      ),
+      own(
+        "Hiệu ứng chiêu và trang bị",
+        "tools/con-lon-art, tools/vfx-art",
+        "Vẽ bằng mã; riêng phượng hoàng và đôi cá lấy từ tranh AI",
+      ),
+      own(
+        "Biểu tượng chiêu, trang bị và vật phẩm",
+        "tools/icon-art",
+        "Vẽ bằng công cụ tạo ảnh AI; dấu hiệu ứng Tinh anh vẽ bằng mã",
       ),
       own(
         "Biểu tượng giao diện",
@@ -100,9 +125,9 @@ export const CREDIT_SECTIONS: readonly CreditSection[] = [
         "SVG viết trực tiếp trong mã",
       ),
       own(
-        "Hình minh họa trong trận",
-        "public/assets/art/",
-        "Do AI (Astra) vẽ riêng cho dự án; hiệu ứng chiêu Côn Lôn vẽ bằng mã",
+        "Dấu trạng thái và nét vẽ trong trận",
+        "src/art/effects/glyphs, src/battle",
+        "Dấu điểm ảnh, mưa, tuyết và vùng báo đòn vẽ bằng mã",
       ),
     ],
   },

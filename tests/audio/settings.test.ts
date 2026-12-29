@@ -125,14 +125,17 @@ describe("credits navigation", () => {
     expect(nextFlow(run, { type: "openCredits" })).toBe(run);
   });
 
-  test("lists only what CREDITS.md records", () => {
-    const registry = readFileSync("CREDITS.md", "utf8");
-    const credits = CREDIT_SECTIONS.flatMap(({ entries }) => entries);
-    expect(credits.length).toBeGreaterThan(0);
-    for (const { title, source } of credits) {
-      expect(registry).toContain(title);
-      expect(registry).toContain(source);
-    }
+  test("agrees with the CREDITS.md table row by row", () => {
+    const table = readFileSync("CREDITS.md", "utf8")
+      .split("\n")
+      .filter((line) => line.startsWith("|"))
+      .slice(2);
+    const rows = CREDIT_SECTIONS.flatMap(({ entries }) => entries).map(
+      ({ title, author, license, source }) =>
+        `| ${title} | ${author} | ${license} | ${source} |`,
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    expect(table).toEqual(rows);
   });
 });
 
