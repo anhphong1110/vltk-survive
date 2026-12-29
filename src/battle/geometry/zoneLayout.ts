@@ -19,23 +19,30 @@ export interface PlacedProp {
 
 const HALF_WIDTH = ARENA_HALF_WIDTH_SU
 const HALF_DEPTH = ARENA_HALF_DEPTH_SU * DEPTH_SCALE
-const SEEN_HALF_WIDTH = ARENA_HALF_WIDTH_SU + ARENA_MARGIN_SU
 const SEEN_HALF_DEPTH = (ARENA_HALF_DEPTH_SU + ARENA_MARGIN_SU) * DEPTH_SCALE
 const CLEARANCE_SU = 30
 const MOST_INTRUSION_SU = 40
 const TALLEST_NEAR_SU = 320
 const CORNER_OVERRUN_SU = 150
 const JITTER_SU = 15
-const FILLER_SETBACK_SU = 20
+const NEAR_JITTER_SU = 4
+const IN_FRONT_SU = 1
 const LANDMARK_TUCK_SU = 40
 
 interface Edge {
   readonly side: Side
   readonly half: number
   readonly tallest: number
+  readonly fillersBesideBanks: boolean
+  readonly banksInLine: boolean
   readonly extent: (art: ZoneProp) => number
   readonly clearance: (art: ZoneProp) => number
   readonly footAt: (centre: number, past: number, art: ZoneProp) => Point
+}
+
+interface Step {
+  readonly art: ZoneProp
+  readonly centre: number
 }
 
 const behind = (intrusion: number) => Math.max(CLEARANCE_SU, intrusion - MOST_INTRUSION_SU)
@@ -44,6 +51,8 @@ const sideEdge = (side: Side, outward: -1 | 1): Edge => ({
   side,
   half: HALF_DEPTH,
   tallest: Infinity,
+  fillersBesideBanks: true,
+  banksInLine: false,
   extent: ({ height }) => height,
   clearance: ({ width }) => behind(width / 2),
   footAt: (centre, past, { height }) => ({ x: outward * (HALF_WIDTH + past), y: centre + height / 2 }),
@@ -53,6 +62,8 @@ const FAR_EDGE: Edge = {
   side: 'far',
   half: HALF_WIDTH,
   tallest: Infinity,
+  fillersBesideBanks: false,
+  banksInLine: false,
   extent: ({ width }) => width,
   clearance: () => CLEARANCE_SU,
   footAt: (centre, past) => ({ x: centre, y: -HALF_DEPTH - past }),
@@ -62,6 +73,8 @@ const NEAR_EDGE: Edge = {
   side: 'near',
   half: HALF_WIDTH,
   tallest: TALLEST_NEAR_SU,
+  fillersBesideBanks: false,
+  banksInLine: true,
   extent: ({ width }) => width,
   clearance: ({ height }) => behind(height),
   footAt: (centre, past) => ({ x: centre, y: HALF_DEPTH + past }),
@@ -74,8 +87,7 @@ function standing(edge: Edge, centre: number, past: number, art: ZoneProp, mirro
   return { file, width, height, mirror, side: edge.side, at: edge.footAt(centre, past, art) }
 }
 
-const isWithinSight = ({ at, width, height }: PlacedProp) =>
-  Math.abs(at.x) - width / 2 < SEEN_HALF_WIDTH && at.y - height < SEEN_HALF_DEPTH && at.y > -SEEN_HALF_DEPTH
+const isWithinSight = ({ at, height }: PlacedProp) => at.y - height < SEEN_HALF_DEPTH && at.y > -SEEN_HALF_DEPTH
 
 function inTurn(arts: readonly ZoneProp[]): () => ZoneProp {
   let used = 0
@@ -83,7 +95,7 @@ function inTurn(arts: readonly ZoneProp[]): () => ZoneProp {
 }
 
 function walk(from: number, to: number, edge: Edge, nextArt: () => ZoneProp, stride: () => number) {
-  const steps: { art: ZoneProp; centre: number }[] = []
+  const steps: Step[] = []
   let start = from
   let covered = from
   while (covered < to) {
@@ -96,27 +108,43 @@ function walk(from: number, to: number, edge: Edge, nextArt: () => ZoneProp, str
   return steps
 }
 
+function levelWithBanks(banks: readonly PlacedProp[], nextArt: () => ZoneProp): Step[] {
+  const steps: Step[] = []
+  let art = nextArt()
+  for (const { at } of banks) {
+    const centre = at.y + IN_FRONT_SU - art.height / 2
+    const last = steps.at(-1)
+    if (last && centre - last.centre < (last.art.height + art.height) / 2) continue
+    steps.push({ art, centre })
+    art = nextArt()
+  }
+  return steps
+}
+
 function lineEdge(edge: Edge, props: readonly ZoneProp[], rng: Rng, landmark?: ZoneProp): PlacedProp[] {
   const borders = props.filter(({ role }) => role === 'border')
   const fillers = props.filter(({ role, height }) => role === 'filler' && height <= edge.tallest)
   const reach = edge.half + CORNER_OVERRUN_SU
-  const bankLine = Math.max(...borders.map(edge.clearance)) + JITTER_SU
-  const nextBank = inTurn(borders)
-  const bankRun = (from: number) => walk(from, reach, edge, nextBank, () => 0.75 + rng.nextFloat() * 0.15)
-  const place = (centre: number, past: number, art: ZoneProp) =>
-    standing(edge, centre, past + rng.nextFloat() * JITTER_SU, art, rng.nextFloat() < 0.5)
-
-  const banks = landmark
-    ? [-1, 1].flatMap((way) => bankRun(landmark.width / 2 - LANDMARK_TUCK_SU)
+  const row = (arts: readonly ZoneProp[], landmarkTuck: number, stride: () => number) => {
+    const nextArt = inTurn(arts)
+    if (!landmark) return walk(-reach, reach, edge, nextArt, stride)
+    return [-1, 1].flatMap((way) => walk(landmark.width / 2 - landmarkTuck, reach, edge, nextArt, stride)
       .map(({ art, centre }) => ({ art, centre: way * centre })))
-    : bankRun(-reach)
-  const backRow = walk(-reach, reach, edge, inTurn(fillers), () => 1.2 + rng.nextFloat() * 0.6)
+  }
+  const place = ({ art, centre }: Step, past: number) =>
+    standing(edge, centre, past, art, rng.nextFloat() < 0.5)
+  const deepestBank = Math.max(...borders.map(edge.clearance))
+  const bankPast = (art: ZoneProp) => edge.banksInLine
+    ? deepestBank + rng.nextFloat() * NEAR_JITTER_SU
+    : edge.clearance(art) + rng.nextFloat() * JITTER_SU
 
-  return [
-    ...banks.map(({ art, centre }) => place(centre, edge.clearance(art), art)),
-    ...backRow.map(({ art, centre }) =>
-      place(centre, Math.max(edge.clearance(art), bankLine) + FILLER_SETBACK_SU, art)),
-  ]
+  const banks = row(borders, LANDMARK_TUCK_SU, () => 0.75 + rng.nextFloat() * 0.15)
+    .map((step) => place(step, bankPast(step.art)))
+  const fillerSteps = edge.fillersBesideBanks
+    ? levelWithBanks(banks, inTurn(fillers))
+    : row(fillers, 0, () => 1.2 + rng.nextFloat() * 0.6)
+
+  return [...banks, ...fillerSteps.map((step) => place(step, edge.clearance(step.art)))]
 }
 
 function seedOf(name: string): number {

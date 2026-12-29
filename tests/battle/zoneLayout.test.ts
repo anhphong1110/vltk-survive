@@ -66,10 +66,8 @@ function largestGap(line: readonly PlacedProp[]) {
 describe.each(ZONES)('props of %s', (zone) => {
   const props = zoneProps(zone)
 
-  test('stand only where the camera can look', () => {
-    const unseen = props.filter(({ at, width, height }) =>
-      overlap(at.x - width / 2, at.x + width / 2, SEEN_HALF_WIDTH) === 0
-      || overlap(at.y - height, at.y, SEEN_HALF_DEPTH) === 0)
+  test('stand only as far up and down as the camera can look', () => {
+    const unseen = props.filter(({ at, height }) => overlap(at.y - height, at.y, SEEN_HALF_DEPTH) === 0)
 
     expect(unseen.map(({ side, file, at }) => `${side} ${file} ${at.x} ${at.y}`)).toEqual([])
   })
@@ -126,13 +124,6 @@ describe.each(ZONES)('props of %s', (zone) => {
     expect(gaps).toEqual({ far: 0, near: 0, left: 0, right: 0 })
   })
 
-  test('stand the fillers farther out than the banks', () => {
-    for (const side of SIDES) {
-      const { banks, fillers } = rowsOf(zone, side)
-      expect(Math.min(...fillers.map(pastEdge)), side).toBeGreaterThan(Math.max(...banks.map(pastEdge)))
-    }
-  })
-
   test('keep the props of one row half their mean extent apart', () => {
     for (const side of SIDES) {
       for (const row of Object.values(rowsOf(zone, side))) {
@@ -157,6 +148,106 @@ describe.each(ZONES)('props of %s', (zone) => {
     const again = await import('../../src/battle/geometry/zoneLayout.ts')
 
     expect(again.zoneProps(zone)).toEqual(props)
+  })
+})
+
+const SCREENS = [['a phone', 360, 800], ['1920x1080', 1920, 1080], ['an ultra-wide window', 5120, 1440]] as const
+
+const HALF_SHARE = 0.5
+const TALL_ART_SU = 320
+const DEEPEST_SEEN_FOOT_SU = 52.8
+const CANNOT_REACH_HALF: Readonly<Record<string, number>> = {
+  'zones/coTran/market-stall.webp': 0.38,
+  'zones/coTran/fruit-stall.webp': 0.38,
+}
+
+interface Box {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
+const boxOf = ({ at, width, height }: PlacedProp): Box =>
+  ({ left: at.x - width / 2, right: at.x + width / 2, top: at.y - height, bottom: at.y })
+
+const common = (a: Box, b: Box): Box => ({
+  left: Math.max(a.left, b.left),
+  right: Math.min(a.right, b.right),
+  top: Math.max(a.top, b.top),
+  bottom: Math.min(a.bottom, b.bottom),
+})
+
+const areaOf = ({ left, right, top, bottom }: Box) => Math.max(0, right - left) * Math.max(0, bottom - top)
+
+const sortedEdges = (edges: number[]) => [...new Set(edges)].sort((a, b) => a - b)
+
+function uncoveredArea(box: Box, covers: readonly Box[]): number {
+  if (areaOf(box) === 0) return 0
+  const hits = covers.map((cover) => common(box, cover)).filter((hit) => areaOf(hit) > 0)
+  const xs = sortedEdges([box.left, box.right, ...hits.flatMap(({ left, right }) => [left, right])])
+  const ys = sortedEdges([box.top, box.bottom, ...hits.flatMap(({ top, bottom }) => [top, bottom])])
+  let total = 0
+  for (let i = 1; i < xs.length; i++) {
+    for (let j = 1; j < ys.length; j++) {
+      const x = (xs[i - 1]! + xs[i]!) / 2
+      const y = (ys[j - 1]! + ys[j]!) / 2
+      const covered = hits.some(({ left, right, top, bottom }) => x > left && x < right && y > top && y < bottom)
+      if (!covered) total += (xs[i]! - xs[i - 1]!) * (ys[j]! - ys[j - 1]!)
+    }
+  }
+  return total
+}
+
+function bestViewOf(width: number, height: number, box: Box): Box {
+  const camera = new StageCamera()
+  camera.resize(width, height)
+  camera.follow((box.left + box.right) / 2, (box.top + box.bottom) / 2 / DEPTH_SCALE)
+  const { x, y, w, h } = camera.stageView
+  return { left: x, right: x + w, top: y, bottom: y + h }
+}
+
+function bestShare(zone: ZoneSceneId, file: string, width: number, height: number): number {
+  const props = zoneProps(zone)
+  return Math.max(0, ...props.map((prop, order) => {
+    if (prop.file !== file) return 0
+    const whole = boxOf(prop)
+    const tall = prop.height > TALL_ART_SU
+    const measured = tall ? { ...whole, top: whole.bottom - DEEPEST_SEEN_FOOT_SU } : whole
+    const onScreen = common(measured, bestViewOf(width, height, measured))
+    if (tall && onScreen.bottom - onScreen.top < DEEPEST_SEEN_FOOT_SU - 1e-6) return 0
+    const banksInFront = props.slice(order + 1).filter((later) => artOf(zone, later).role !== 'filler').map(boxOf)
+    return uncoveredArea(onScreen, banksInFront) / areaOf(measured)
+  }))
+}
+
+describe.each(ZONES)('pictures of %s', (zone) => {
+  const files = zones[zone].props.filter(({ role }) => role !== 'landmark').map(({ file }) => `zones/${zone}/${file}`)
+
+  test.each(SCREENS)('can each be seen on %s: half of it, or half the foot of tall art', (_, width, height) => {
+    const hidden = files
+      .map((file) => ({ file, share: bestShare(zone, file, width, height) }))
+      .filter(({ file, share }) => share < (CANNOT_REACH_HALF[file] ?? HALF_SHARE))
+      .map(({ file, share }) => `${file} ${Math.round(share * 100)}%`)
+
+    expect(hidden).toEqual([])
+  })
+
+  test('leave the landmark uncovered by fillers', () => {
+    const props = zoneProps(zone)
+    const landmark = props.findIndex((prop) => artOf(zone, prop).role === 'landmark')
+    const inFront = props.slice(landmark + 1).filter((prop) =>
+      artOf(zone, prop).role === 'filler' && areaOf(common(boxOf(prop), boxOf(props[landmark]!))) > 1)
+
+    expect(inFront.map(({ file, at }) => `${file} ${at.x} ${at.y}`)).toEqual([])
+  })
+})
+
+describe('props for a window wider than 3.66:1', () => {
+  test('include the ones past the reach of narrower windows', () => {
+    const farthest = Math.max(...ZONES.flatMap(zoneProps).map(({ at, width }) => Math.abs(at.x) - width / 2))
+
+    expect(farthest).toBeGreaterThanOrEqual(SEEN_HALF_WIDTH)
   })
 })
 

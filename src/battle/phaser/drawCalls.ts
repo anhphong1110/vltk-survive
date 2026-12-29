@@ -1,6 +1,6 @@
 const DRAWS = ['drawElements', 'drawInstancedArrays'] as const
 
-export type DrawingRenderer = Record<(typeof DRAWS)[number], (...args: number[]) => void>
+export type DrawingRenderer = Record<(typeof DRAWS)[number], (...args: never[]) => void>
 
 export function countDrawCalls(renderer: DrawingRenderer): () => number {
   let count = 0
