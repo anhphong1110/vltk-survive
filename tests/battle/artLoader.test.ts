@@ -92,6 +92,22 @@ describe('art loader', () => {
     expect(loader.currentFailed).toBe(true)
   })
 
+  test('names the files that never arrived, until a later try brings them', () => {
+    const { loader, answer } = fakeLoad()
+    const [broken] = filesOf('zone:coTran')
+    loader.commonArrived(['vfx.png'])
+    loader.want(['common', 'zone:coTran'])
+    answer([broken!])
+    expect(loader.lostFiles).toEqual(['vfx.png'])
+    answer([broken!])
+    expect(loader.lostFiles).toEqual(['vfx.png', broken])
+
+    loader.want(['common', 'zone:coTran'])
+    answer()
+
+    expect(loader.lostFiles).toEqual(['vfx.png'])
+  })
+
   test('tries a broken scene again when the next wave asks for it', () => {
     const { loader, answer, asked } = openLoader()
     const [broken] = filesOf('zone:coTran')

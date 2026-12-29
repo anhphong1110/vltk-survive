@@ -27,7 +27,7 @@ const STRIP_REACH = BORDER_STRIP.h
 
 export function drawGround(
   layers: BattleLayers,
-  world: Readonly<WorldSnapshot>,
+  world: Pick<WorldSnapshot, 'wave'>,
   seconds: number,
   lean: boolean,
   view: StageView,

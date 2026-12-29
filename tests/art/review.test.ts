@@ -1,0 +1,124 @@
+import { describe, expect, test } from 'vitest'
+import { EFFECT_ITEMS, reviewItems, type ReviewItem } from '../../review/src/catalog.ts'
+import { createEffectScene } from '../../review/src/effectScene.ts'
+import { createFeedback, FEEDBACK_KEY } from '../../review/src/feedback.ts'
+import { ICON_IDS, type IconGroup } from '../../src/art/iconIndex.ts'
+import { BOSSES } from '../../src/contracts/enemies.ts'
+import { LEGENDARY_EFFECTS } from '../../src/contracts/gear.ts'
+import { ALL_ENEMIES } from '../../src/data/roster.ts'
+import { ALL_SKILL_SPECS } from '../../src/data/skills/catalog.ts'
+
+const items = reviewItems()
+const idsIn = (section: ReviewItem['section']) => items.filter((item) => item.section === section).map(({ id }) => id)
+
+describe('the things to review', () => {
+  test('has both heroes and every foe and boss', () => {
+    expect(idsIn('heroes')).toEqual(['hero:huyenLoi', 'hero:lietHoa'])
+    expect(idsIn('foes')).toEqual([...ALL_ENEMIES.map(({ id }) => id), ...BOSSES].map((kind) => `foe:${kind}`))
+  })
+
+  test('has the 24 skills with their 36 variants, the legendaries and the sets', () => {
+    const variants = ALL_SKILL_SPECS.flatMap((spec) => (spec.kind === 'buff' ? [] : spec.variants))
+    expect(ALL_SKILL_SPECS).toHaveLength(24)
+    expect(variants).toHaveLength(36)
+    expect(idsIn('effects').sort()).toEqual([
+      ...ALL_SKILL_SPECS.map(({ id }) => `skill:${id}`),
+      ...variants.map(({ id }) => `skill:${id}`),
+      ...LEGENDARY_EFFECTS.map((id) => `legendary:${id}`),
+      'set:thienLoi',
+      'set:huyenVu',
+    ].sort())
+  })
+
+  test('has the five scenes and every icon', () => {
+    expect(idsIn('zones').sort()).toEqual(
+      ['coTran', 'maDien', 'trucLam', 'trucLamDem', 'tuyetSon'].map((scene) => `zone:${scene}`))
+    const icons = (Object.keys(ICON_IDS) as IconGroup[])
+      .flatMap((group) => ICON_IDS[group].map((id) => `icon:${group}/${id}`))
+    expect(idsIn('icons').sort()).toEqual(icons.sort())
+  })
+
+  test('names each thing once, in Vietnamese', () => {
+    expect(new Set(items.map(({ id }) => id)).size).toBe(items.length)
+    for (const { section, id, name } of items) {
+      expect(name, id).toBeTruthy()
+      expect(id, section).not.toContain(name)
+    }
+    const twins = items.map(({ section, name }) => `${section} ${name}`)
+    expect(new Set(twins).size).toBe(items.length)
+  })
+})
+
+function memoryStorage() {
+  const saved = new Map<string, string>()
+  return {
+    saved,
+    getItem: (key: string) => saved.get(key) ?? null,
+    setItem: (key: string, value: string) => void saved.set(key, value),
+  }
+}
+
+const blockedStorage = {
+  getItem: (): never => { throw new Error('blocked') },
+  setItem: (): never => { throw new Error('blocked') },
+}
+
+describe('the feedback', () => {
+  test('copies one line for each marked thing, with or without a note', () => {
+    const feedback = createFeedback(memoryStorage(), items)
+    feedback.set('zone:trucLam', { marked: true, note: 'tre hơi tối' })
+    feedback.set('hero:huyenLoi', { marked: true, note: '' })
+    feedback.set('hero:lietHoa', { marked: false, note: 'đẹp rồi' })
+
+    expect(feedback.text()).toBe(
+      'Nhân vật · Trương Cổ: \nCảnh · Trúc Lâm Hắc Phong: tre hơi tối')
+  })
+
+  test('keeps a note that spans lines on its own line', () => {
+    const feedback = createFeedback(memoryStorage(), items)
+    feedback.set('hero:huyenLoi', { marked: true, note: 'tay ngắn\n  chân dài\n' })
+
+    expect(feedback.text()).toBe('Nhân vật · Trương Cổ: tay ngắn chân dài')
+  })
+
+  test('remembers the marks under its own key only', () => {
+    const storage = memoryStorage()
+    createFeedback(storage, items).set('hero:huyenLoi', { marked: true, note: 'sửa áo' })
+
+    expect([...storage.saved.keys()]).toEqual([FEEDBACK_KEY])
+    expect(FEEDBACK_KEY).toBe('voNhanReview')
+    expect(createFeedback(storage, items).of('hero:huyenLoi')).toEqual({ marked: true, note: 'sửa áo' })
+  })
+
+  test('still works when the browser blocks storage or holds something else', () => {
+    const garbled = memoryStorage()
+    garbled.saved.set(FEEDBACK_KEY, '{"hero:huyenLoi":5')
+    for (const storage of [blockedStorage, garbled, null]) {
+      const feedback = createFeedback(storage, items)
+      feedback.set('hero:huyenLoi', { marked: true, note: 'x' })
+      expect(feedback.text()).toBe('Nhân vật · Trương Cổ: x')
+    }
+  })
+})
+
+describe('the effect stage', () => {
+  const HALF_A_MINUTE = 30 * 60
+
+  const PULL_REACH_SU = 100
+
+  test.each(EFFECT_ITEMS)('$id goes off again and again on foes that hold their ground', ({ play }) => {
+    const scene = createEffectScene(play)
+    const standing = scene.foes()
+    let furthest = 0
+    for (let tick = 0; tick < HALF_A_MINUTE; tick += 1) {
+      scene.advance(1 / 60, () => {})
+      scene.foes().forEach(({ x, z }, index) => {
+        furthest = Math.max(furthest, Math.hypot(x - standing[index]!.x, z - standing[index]!.z))
+      })
+    }
+
+    expect(scene.triggers).toBeGreaterThanOrEqual(2)
+    expect(furthest).toBeLessThan(PULL_REACH_SU)
+    expect(scene.foes().map(({ kind }) => kind)).toEqual(standing.map(({ kind }) => kind))
+  })
+})

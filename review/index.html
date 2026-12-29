@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Xem hình game</title>
+  </head>
+  <body>
+    <header>
+      <h1>Xem hình game</h1>
+      <nav>
+        <a href="#heroes">Nhân vật</a>
+        <a href="#foes">Quái và trùm</a>
+        <a href="#effects">Hiệu ứng</a>
+        <a href="#zones">Cảnh</a>
+        <a href="#icons">Icon</a>
+      </nav>
+      <p>Đánh dấu "Cần sửa", ghi chú, rồi bấm Chép góp ý (ở cuối màn hình) và dán vào khung chat.</p>
+    </header>
+    <footer>
+      <button type="button" id="copy">Chép góp ý</button>
+      <span id="copied" role="status"></span>
+      <textarea id="by-hand" rows="6" readonly hidden aria-label="Góp ý để tự chép"></textarea>
+    </footer>
+    <main>
+      <noscript>Trang này cần bật JavaScript.</noscript>
+      <section id="heroes" data-state="loading">
+        <h2>Nhân vật</h2>
+        <p class="status" role="status">Đang tải hình…</p>
+        <div class="controls"></div>
+        <div class="frame"></div>
+        <div class="list"></div>
+      </section>
+      <section id="foes" data-state="loading">
+        <h2>Quái và trùm</h2>
+        <p class="status" role="status">Đang tải hình…</p>
+        <div class="controls"></div>
+        <div class="frame"></div>
+        <div class="list"></div>
+      </section>
+      <section id="effects" data-state="loading">
+        <h2>Hiệu ứng</h2>
+        <p class="status" role="status">Đang tải hình…</p>
+        <div class="frame"></div>
+        <div class="list"></div>
+      </section>
+      <section id="zones" data-state="loading">
+        <h2>Cảnh</h2>
+        <p class="status" role="status">Đang tải hình…</p>
+        <div class="frame"></div>
+        <div class="list"></div>
+      </section>
+      <section id="icons" data-state="loading">
+        <h2>Icon</h2>
+        <p class="status" role="status">Đang tải hình…</p>
+        <p>Mỗi icon hiện hai cỡ: cỡ trong game và cỡ lớn.</p>
+        <div class="list"></div>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

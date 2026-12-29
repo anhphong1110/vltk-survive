@@ -13,9 +13,9 @@ async function freePort() {
   return port
 }
 
-export async function startPreview(plugins = []) {
+export async function startPreview(plugins = [], project = { root: ROOT }) {
   const port = await freePort()
-  const server = await preview({ root: ROOT, logLevel: 'warn', plugins, preview: { host: HOST, port, strictPort: true } })
+  const server = await preview({ ...project, logLevel: 'warn', plugins, preview: { host: HOST, port, strictPort: true } })
   return { url: `http://${HOST}:${port}/`, close: () => server.close() }
 }
 

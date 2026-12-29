@@ -1,6 +1,7 @@
 .superpowers/
 node_modules/
 dist/
+review-dist/
 .DS_Store
 .env
 __pycache__/

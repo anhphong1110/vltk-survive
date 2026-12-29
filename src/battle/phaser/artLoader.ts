@@ -5,6 +5,7 @@ export interface ArtLoader {
   want(groups: readonly ArtGroup[]): void
   wantAlso(groups: readonly ArtGroup[]): void
   has(group: ArtGroup): boolean
+  readonly lostFiles: readonly string[]
 }
 
 export type RequestArt = (files: readonly string[], done: (missing: readonly string[]) => void) => void
@@ -12,6 +13,7 @@ export type RequestArt = (files: readonly string[], done: (missing: readonly str
 export function createArtLoader(request: RequestArt, onLoaded: (group: ArtGroup) => void = () => {}) {
   const loaded = new Set<ArtGroup>()
   const failed = new Set<ArtGroup>()
+  const lost = new Set<string>()
   let wanted: readonly ArtGroup[] = []
   let busy = false
 
@@ -30,8 +32,12 @@ export function createArtLoader(request: RequestArt, onLoaded: (group: ArtGroup)
     busy = false
     if (missing.length === 0) {
       loaded.add(group)
+      filesOf(group).forEach((file) => lost.delete(file))
       onLoaded(group)
-    } else if (wanted.includes(group)) failed.add(group)
+    } else if (wanted.includes(group)) {
+      failed.add(group)
+      missing.forEach((file) => lost.add(file))
+    }
     fetchNext()
   }
 
@@ -46,6 +52,9 @@ export function createArtLoader(request: RequestArt, onLoaded: (group: ArtGroup)
       fetchNext()
     },
     has: (group: ArtGroup) => loaded.has(group),
+    get lostFiles() {
+      return [...lost]
+    },
     get currentFailed() {
       const scenery = wanted.find((group) => group.startsWith('zone:'))
       return scenery !== undefined && failed.has(scenery)
@@ -55,9 +64,10 @@ export function createArtLoader(request: RequestArt, onLoaded: (group: ArtGroup)
       if (hero !== undefined && failed.has(hero)) return 'failed'
       return hero !== undefined && loaded.has(hero) ? 'ready' : 'loading'
     },
-    commonArrived() {
+    commonArrived(missing: readonly string[] = []) {
+      missing.forEach((file) => lost.add(file))
       loaded.add('common')
       fetchNext()
     },
-  } satisfies ArtLoader & { readonly currentFailed: boolean; readonly sectState: ArtState; commonArrived(): void }
+  } satisfies ArtLoader & { readonly currentFailed: boolean; readonly sectState: ArtState; commonArrived(missing?: readonly string[]): void }
 }

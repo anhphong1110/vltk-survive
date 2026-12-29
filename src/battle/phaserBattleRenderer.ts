@@ -30,7 +30,7 @@ import { createSkillMemory } from './effects/skillMemory.ts'
 import { createShake } from './geometry/shake.ts'
 import { StageCamera } from './geometry/stageCamera.ts'
 import type { BattleLayers } from './layers.ts'
-import { createPhaserHost, type PhaserHost } from './phaser/host.ts'
+import { createPhaserHost, type HostOptions, type PhaserHost } from './phaser/host.ts'
 
 const NO_BUILD: HeroBuild = {
   activeSkills: [],
@@ -41,9 +41,10 @@ const NO_BUILD: HeroBuild = {
 
 export function createPhaserBattleRenderer(
   canvas: HTMLCanvasElement,
+  options?: HostOptions,
 ): BattleRenderer & { readonly camera: StageCamera; readonly host: PhaserHost } {
   const camera = new StageCamera()
-  const host = createPhaserHost(canvas, camera)
+  const host = createPhaserHost(canvas, camera, options)
   const perf = new PerfMonitor()
   let preparedSect: SectId = 'huyenLoi'
   let hero = heroArt(preparedSect)

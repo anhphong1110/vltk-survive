@@ -10,6 +10,8 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.core.json",
     "build": "npm run typecheck && vite build",
+    "review": "vite --config review/vite.config.ts",
+    "build:review": "vite build --config review/vite.config.ts",
     "test": "vitest run --exclude 'tests/perf/**'",
     "test:perf": "vitest run tests/perf",
     "test:balance": "tsx tests/balance/cli.ts",

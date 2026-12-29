@@ -35,8 +35,18 @@ interface Size {
   height: number
 }
 
-export function createPhaserHost(canvas: HTMLCanvasElement, camera: StageCamera): PhaserHost {
-  const scene = new BattleScene()
+export type HostCamera = Pick<StageCamera, 'zoom' | 'centerX' | 'centerZ' | 'resize'>
+
+export interface HostOptions {
+  readonly drawsWithoutLostArt?: boolean
+}
+
+export function createPhaserHost(
+  canvas: HTMLCanvasElement,
+  camera: HostCamera,
+  { drawsWithoutLostArt }: HostOptions = {},
+): PhaserHost {
+  const scene = new BattleScene(drawsWithoutLostArt)
   const game = new Game({
     type: WEBGL,
     canvas,
@@ -145,7 +155,7 @@ function watchSize(surface: Element, onSize: (width: number, height: number) => 
 
 function aim(
   view: Cameras.Scene2D.Camera,
-  camera: StageCamera,
+  camera: HostCamera,
   canvas: HTMLCanvasElement,
   css: Size,
   shake: Readonly<ShakeOffset>,

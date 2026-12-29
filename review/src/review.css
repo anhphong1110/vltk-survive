@@ -1,0 +1,176 @@
+:root {
+  color-scheme: dark;
+  font: 16px/1.4 system-ui, sans-serif;
+  background: #16181a;
+  color: #e8e4da;
+}
+
+body {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 12px 40vh;
+}
+
+footer {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: 8px 12px;
+  border-top: 1px solid #444;
+  background: #1d2023;
+  text-align: center;
+}
+
+a {
+  color: #e6c473;
+  margin-right: 12px;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  padding: 4px 10px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #262a2e;
+  color: inherit;
+  cursor: pointer;
+}
+
+button[aria-pressed='true'] {
+  border-color: #e6c473;
+  background: #5a4a1e;
+}
+
+#by-hand {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.status {
+  color: #f0a070;
+}
+
+.status:empty {
+  display: none;
+}
+
+.frame {
+  --ratio: 2;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: min(100%, 55vh * var(--ratio));
+  margin-inline: auto;
+  overflow: hidden;
+  background: #22262a;
+}
+
+.frame.tall {
+  width: 100%;
+  height: min(55vh, 560px);
+}
+
+.frame.draggable canvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+.frame canvas {
+  display: block;
+}
+
+.caption,
+.now {
+  position: absolute;
+  font-size: 13px;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+  pointer-events: none;
+}
+
+.caption {
+  font-size: clamp(9px, 2.6vw, 13px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.now {
+  top: 4px;
+  left: 8px;
+  right: 8px;
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.row > strong {
+  min-width: 14em;
+}
+
+.family {
+  padding: 6px 0;
+  border-top: 1px solid #333;
+}
+
+.mark {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 220px;
+}
+
+.mark label {
+  white-space: nowrap;
+}
+
+.mark input[type='text'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+figure {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #333;
+  border-radius: 6px;
+}
+
+figure div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+figure img {
+  object-fit: contain;
+}
+
+figure.lost figcaption::after {
+  content: ' (không tải được ảnh)';
+  color: #f0a070;
+}

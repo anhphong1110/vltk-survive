@@ -22,7 +22,7 @@ export class BattleScene extends Scene {
   )
   private retried = false
 
-  constructor() {
+  constructor(private readonly drawsWithoutLostArt = false) {
     super('battle')
   }
 
@@ -41,7 +41,7 @@ export class BattleScene extends Scene {
 
   create(): void {
     const missing = missingArt(this)
-    if (missing.length === 0) this.setStage()
+    if (missing.length === 0 || (this.retried && this.drawsWithoutLostArt)) this.setStage(missing)
     else if (this.retried) this.stage = 'failed'
     else this.retry(missing)
   }
@@ -57,13 +57,13 @@ export class BattleScene extends Scene {
     this.load.start()
   }
 
-  private setStage(): void {
+  private setStage(lost: readonly string[]): void {
     bakeShapes(this)
     this.painters = Object.fromEntries(
       LAYER_ORDER.map((name, depth) => [name, createPainter(this, depth, { glow: GLOW_LAYERS.has(name) })]),
     ) as Record<LayerName, LayerPainter>
     this.numbers = createNumberLabels(this, LAYER_ORDER.length)
     this.stage = 'ready'
-    this.art.commonArrived()
+    this.art.commonArrived(lost)
   }
 }

@@ -12,6 +12,7 @@ import { fetchArtOfAWave, playDev, playFireSect } from './devPlay.mjs'
 import { DESKTOP, PHONE } from './game.mjs'
 import { checkMenuLayout, checkSkillTreeLayout } from './layout.mjs'
 import { checkRunLayout } from './runLayout.mjs'
+import { checkReviewPage } from './review.mjs'
 import { ROOT, closeOnSignals, keepingNodeEnv, startDev, startPreview } from './server.mjs'
 import { carryOverV1Options, inspectDist, openWithoutWebgl, playBuild } from './shippedBuild.mjs'
 
@@ -61,6 +62,7 @@ async function run() {
     await check('5 no WebGL: WebGL error shown', () => openWithoutWebgl(built.url))
     await check('6 dist has no debug code and all art', inspectDist)
     await check('9 v1 options carried over, docBoGiangHo untouched', () => carryOverV1Options(browser, built.url))
+    await check('11 review page: its five sections load, effects play', () => checkReviewPage(browser))
     for (const viewport of [PHONE, DESKTOP]) {
       const size = `${viewport.width}x${viewport.height}`
       await check(`7 menus at ${size}: fit, 44px buttons, v1 font`, () => checkMenuLayout(browser, built.url, viewport))
