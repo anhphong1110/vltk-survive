@@ -140,6 +140,29 @@ describe('set marks during a run', () => {
     expect(vm.screen).toBe('run')
   })
 
+  test('stay reported after a later run save and are written on retry', () => {
+    const storage = new MemoryStorageAdapter()
+    const app = appBuying(storage)
+    const write = storage.setItem.bind(storage)
+    let codexBlocked = true
+    storage.setItem = (key, value) => {
+      if (codexBlocked && key === SAVE_KEYS.codex) throw new Error('SecurityError')
+      write(key, value)
+    }
+    app.send({ type: 'buyOffer', index: 0 })
+    const later = app.send({ type: 'openInventory' }, { type: 'equipGear', instanceId: 9 }, { type: 'back' })
+    const savedRun = createSaveStore(storage).load('runInProgress').data
+
+    expect(Object.values(savedRun!.equipped)).toContain(9)
+    expect(later.error).toBe(SAVE_ERROR_TEXT)
+
+    codexBlocked = false
+    const retried = app.send({ type: 'retrySave' })
+
+    expect(app.marks()?.foundPieces).toHaveLength(4)
+    expect(retried.error).toBeNull()
+  })
+
   test('leave a failed run save reported', () => {
     const storage = new MemoryStorageAdapter()
     const app = appBuying(storage)

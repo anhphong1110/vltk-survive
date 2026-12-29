@@ -39,15 +39,20 @@ export function stageToPlay(state: RunState): number {
 }
 
 export class GameSaves {
-  error: string | null = null;
   notice: string | null = null;
   savedStage: number | null;
+  private writeFailed = false;
+  private setsUnsaved = false;
   private writtenRun: string | null = null;
   private readonly recorded = new WeakSet<Run>();
 
   constructor(private readonly store: SaveStore) {
     const state = this.loadRun();
     this.savedStage = state === null ? null : stageToPlay(state);
+  }
+
+  get error(): string | null {
+    return this.writeFailed || this.setsUnsaved ? SAVE_ERROR_TEXT : null;
   }
 
   loadSettings(touch: boolean): SettingsSave {
@@ -75,10 +80,9 @@ export class GameSaves {
     const codex = this.loadCodex();
     const known = codex.sets ?? NO_SET_MARKS;
     const sets = markSets(known, run);
-    if (JSON.stringify(sets) === JSON.stringify(known)) return;
-    if (!this.store.save("codex", { ...codex, sets }).ok) {
-      this.error = SAVE_ERROR_TEXT;
-    }
+    const unchanged = JSON.stringify(sets) === JSON.stringify(known);
+    if (unchanged && !this.setsUnsaved) return;
+    this.setsUnsaved = !this.store.save("codex", { ...codex, sets }).ok;
   }
 
   recordRunComplete(run: Run, nowMs: number = Date.now()): void {
@@ -93,7 +97,7 @@ export class GameSaves {
       ),
     );
     if (codex.ok && history.ok) this.recorded.add(run);
-    else this.error = SAVE_ERROR_TEXT;
+    else this.writeFailed = true;
   }
 
   loadRun(): RunState | null {
@@ -154,6 +158,6 @@ export class GameSaves {
   }
 
   private track(result: SaveResult): void {
-    this.error = result.ok ? null : SAVE_ERROR_TEXT;
+    this.writeFailed = !result.ok;
   }
 }
