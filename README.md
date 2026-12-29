@@ -7,9 +7,9 @@ Game võ hiệp chơi trên trình duyệt. Một mình bạn chống lại bầ
   | Ải | Vùng | Hành của quái |
   | --- | --- | --- |
   | 1–7 | Trúc Lâm Hắc Phong | Thổ, Kim |
-  | 8–15 | Cổ Trấn Đèn Đỏ | Hỏa, Mộc |
+  | 8–15 | Cổ Trấn Đèn Đỏ | Hỏa, Mộc; trùm ải 15 hành Kim và Thủy |
   | 16–23 | Tuyết Sơn Hàn Cốc | Thủy, Kim |
-  | 24–30 | Ma Điện Vô Diện | Đủ năm hành |
+  | 24–30 | Ma Điện Vô Diện | Hỏa, Kim, Thổ; trùm cuối đổi hành |
 
 - **6 trùm:** Trại Chủ Hắc Lâm (ải 5), Hồng Đăng Nương Tử (10), Song Đao Huynh Đệ (15), Hàn Băng Trưởng Lão (20), Huyết Ma Tướng Quân (25), Vô Diện Tông Sư (30). Hạ được trùm cuối là thắng.
 - **Tinh anh** là quái mạnh hơn thường, mang thêm một hiệu ứng: Tản Khí, Hộ Giáp, Tốc Hành, Phân Tách, Hỏa Hoạn, Hàn Sương, Liên Kết hoặc Phản Chấn.
@@ -205,7 +205,7 @@ Tiệm còn bán 5 loại đan, uống vào giữ đến hết ván, mỗi lần
 - **Khảm ngọc:** gắn ngọc vào lỗ. Ngọc theo năm hành: Kim Tinh Thạch (chí mạng), Thanh Mộc Ngọc (hút máu), Lam Thủy Ngọc (máu), Xích Hỏa Ngọc (sát thương), Hoàng Thổ Ngọc (giáp). Ngọc bậc 2 có từ ải 8, bậc 3 từ ải 16. Tháo ngọc tốn 60 vàng.
 - **Tái luyện & Đổi hành:** đồ từ bậc Quý có một dòng phụ (chỉ số thưởng thêm), tái luyện để quay lại dòng đó, tối đa 5 lần, được chọn giữ dòng cũ hay lấy dòng mới. Đổi hành của món tối đa 3 lần, giúp ghép vòng trang bị.
 
-**Biến cố** là chuyện gặp dọc đường, đổi máu hoặc vàng lấy phần thưởng. Lúc nào cũng được từ chối, và mỗi chuyện chỉ gặp một lần trong ván. Có 9 chuyện: Thương Nhân Hắc Thị, Tàn Quyển Cấm Thuật, Hộ Tống Tiêu Cục, Tỷ Thí Cao Nhân, Bát Quái Trận, Suối Linh Dược, Hòm Đồ Bị Nguyền, Ẩn Sĩ Truyền Công, Kho Báu Hoang Phế. Riêng Ẩn Sĩ Truyền Công có thể cho một bí kíp (sách dạy thêm một phép, giữ đến hết ván).
+**Biến cố** là chuyện gặp dọc đường, đổi máu hoặc vàng lấy phần thưởng. Lúc nào cũng được từ chối, và mỗi chuyện chỉ gặp một lần trong ván. Có 9 chuyện: Thương Nhân Hắc Thị, Tàn Quyển Cấm Thuật, Hộ Tống Tiêu Cục, Tỷ Thí Cao Nhân, Bát Quái Trận, Suối Linh Dược, Hòm Đồ Bị Nguyền, Ẩn Sĩ Truyền Công, Kho Báu Hoang Phế. Riêng Ẩn Sĩ Truyền Công có thể cho một bí kíp (sách tăng sức cho một loại chiêu hoặc chỉ số, giữ đến hết ván).
 
 ## Bộ Sưu Tập
 
