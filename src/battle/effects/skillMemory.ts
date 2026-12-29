@@ -1,8 +1,10 @@
+import { FIXED_DT_SECONDS } from '../../contracts/constants.ts'
 import type { SimEvent } from '../../contracts/simEvents.ts'
 import type { SkillId, SkillVariantId } from '../../contracts/skills.ts'
 import type { HeroBuild } from '../../shell/battleRenderer.ts'
 import type { GroundPoint } from '../../shell/groundProjection.ts'
 import { createFoeSightings, type FoeSightings } from '../draw/foeSightings.ts'
+import { skillWindupSeconds } from './skillVfxCatalog.ts'
 
 export interface CastRecord {
   variant: SkillVariantId | null
@@ -12,6 +14,7 @@ export interface CastRecord {
   range: number
   tick: number
   beat: number
+  speed: number
 }
 
 export interface TickPoints {
@@ -56,6 +59,18 @@ export interface FrostPatch {
   born: number
 }
 
+export interface RainZone {
+  born: number
+  meteors: number
+  landed: number
+}
+
+export interface KillBlasts {
+  tick: number
+  struckByCut: Set<number>
+  blasts: (GroundPoint & { radius: number; splashed: Set<number> })[]
+}
+
 export interface SkillMemory {
   casts: Map<SkillId, CastRecord>
   buffScales: Map<SkillId, number>
@@ -73,10 +88,13 @@ export interface SkillMemory {
   blades: Map<number, BladeSighting>
   orbitHits: HitPoint[]
   foes: FoeSightings
-  rainAims: GroundPoint[]
-  // meteors already landed, per rain zone
-  rainZones: Map<number, number>
+  rainAims: (GroundPoint & { tick: number })[]
+  rainZones: Map<number, RainZone>
   burnStacks: Map<number, { stacks: number; until: number }>
+  windupTicks: Map<SkillId, number>
+  castSpeed: number
+  lotusCasts: number[]
+  killBlasts: KillBlasts
 }
 
 export const createSkillMemory = (foes: FoeSightings = createFoeSightings()): SkillMemory => ({
@@ -99,6 +117,10 @@ export const createSkillMemory = (foes: FoeSightings = createFoeSightings()): Sk
   rainAims: [],
   rainZones: new Map(),
   burnStacks: new Map(),
+  windupTicks: new Map(),
+  castSpeed: 1,
+  lotusCasts: [],
+  killBlasts: { tick: -1, struckByCut: new Set(), blasts: [] },
 })
 
 export function variantOf(build: HeroBuild, skillId: SkillId): SkillVariantId | null {
@@ -108,7 +130,7 @@ export function variantOf(build: HeroBuild, skillId: SkillId): SkillVariantId | 
 export function recordOf(memory: SkillMemory, build: HeroBuild, skillId: SkillId): CastRecord {
   let record = memory.casts.get(skillId)
   if (!record) {
-    record = { variant: variantOf(build, skillId), radiusScale: 1, facing: 0, halfAngle: 0, range: 0, tick: -1, beat: 0 }
+    record = { variant: variantOf(build, skillId), radiusScale: 1, facing: 0, halfAngle: 0, range: 0, tick: -1, beat: 0, speed: 1 }
     memory.casts.set(skillId, record)
   }
   return record
@@ -122,7 +144,15 @@ export function recordCast(
 ): void {
   const { skillId, radiusScale, facingRadians: facing, coneHalfAngleRadians: halfAngle, range } = event
   const variant = variantOf(build, skillId)
-  memory.casts.set(skillId, { variant, radiusScale, facing, halfAngle, range, tick, beat: 0 })
+  memory.casts.set(skillId, { variant, radiusScale, facing, halfAngle, range, tick, beat: 0, speed: memory.castSpeed })
+}
+
+export function measureCastSpeed(memory: SkillMemory, skillId: SkillId, tick: number): void {
+  const started = memory.windupTicks.get(skillId)
+  const windup = skillWindupSeconds(skillId)
+  if (started === undefined || windup === undefined || tick <= started) return
+  memory.windupTicks.delete(skillId)
+  memory.castSpeed = windup / ((tick - started) * FIXED_DT_SECONDS)
 }
 
 export const markedThisTick = (memory: SkillMemory, key: string, tick: number): boolean =>

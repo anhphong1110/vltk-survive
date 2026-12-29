@@ -29,6 +29,21 @@ import {
 } from './lietHoaStage.ts'
 import { recordLayers } from './recorder.ts'
 
+function slashingThrough({ world, memory }: EffectContext, uid: number, x: number): void {
+  const { enemies, projectiles } = world
+  enemies.count = 1
+  enemies.uid[0] = uid
+  enemies.x[0] = x
+  enemies.radius[0] = 16
+  projectiles.count = 1
+  projectiles.passive[0] = 1
+  projectiles.x[0] = x
+  projectiles.radius[0] = 40
+  projectiles.kindIndex[0] = 0
+  Object.assign(world, { effectKinds: ['cuuDuongLienHoa'] })
+  memory.lotusCasts.push(world.tick)
+}
+
 function unprojected({ matrix }: SheetClip, x: number, y: number) {
   const { spin, scaleX, scaleY, tilt } = matrix!
   const tilted = {
@@ -153,8 +168,9 @@ describe('looks read from the rule', () => {
       memory: createSkillMemory(),
     }
     recordOf(context.memory, context.build, 'cuuDuongLienHoa').radiusScale = radiusScale
+    slashingThrough(context, 1, 50)
     const hit: SimEvent = {
-      type: 'enemyDamaged', skillId: 'cuuDuongLienHoa', enemyUid: 1, x: 0, z: 0, amount: 1, critical: false,
+      type: 'enemyDamaged', skillId: 'cuuDuongLienHoa', enemyUid: 1, x: 50, z: 0, amount: 1, critical: false,
       element: 'hoa',
     }
     const [burst, ...others] = clipsOf(effectsOf(hit, context)).filter(({ book }) => book.key === sheetKey(sheet))

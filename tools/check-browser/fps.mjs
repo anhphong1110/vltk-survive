@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { launchChrome, openPage } from './chrome.mjs'
 import { fpsFailures } from './fpsVerdict.mjs'
-import { enterSandbox } from './game.mjs'
+import { enterFireSect, enterSandbox } from './game.mjs'
 import { closeOnSignals, startDev } from './server.mjs'
 
 const WINDOW = { width: 1920, height: 1080 }
@@ -111,7 +111,32 @@ const measureWaveFrames = (wave) => `(async () => {
 
 const measureWorstCaseFrames = `(${measureFrames})((onFrame) => (${timeFrames})(${WARM_UP_MS}, onFrame))`
 
-const drawWorstCase = `(async () => {
+const thunderScene = `{
+  effectKinds: ['tranPhu', 'thienLoiVong', 'loiKiemTran'],
+  fieldKind: (slot) => slot % 2,
+  shotKind: undefined,
+  bladeKind: () => 2,
+  variants: ['lienLoi-a', 'tranPhu-a', 'thienLoiVong-b', 'loiKiemTran-b'],
+  buffs: ['hoTheLoiCuong'],
+  strikeSkill: 'thienTeTanLoi',
+  rainSkill: undefined,
+  foeFlags: (slot, flags) => flags.bleeding,
+}`
+
+const fireScene = `{
+  effectKinds: ['hoaVuManThien', 'xichViemXung', 'phuongHoangNietBan', 'cuuDuongLienHoa', 'hoaTienLienChau', 'phiDaoHoiToan'],
+  fieldKind: (slot) => (slot % 2 ? 1 + ((slot >> 1) % 3) : 0),
+  shotKind: 4,
+  bladeKind: (slot) => [3, 5, 1][(slot >> 1) % 3],
+  variants: ['hoaTienLienChau-a', 'hoaVuManThien-a', 'chuTuocAn-b', 'cuuDuongLienHoa-a'],
+  buffs: ['phanThanQuyet', 'duongViemHoTam'],
+  strikeSkill: 'phuongHoangNietBan',
+  rainSkill: 'hoaVuManThien',
+  foeFlags: (slot, flags) => flags.burning | (slot % 4 ? 0 : flags.sealed),
+}`
+
+const drawWorstCase = (scene) => `(async () => {
+  const scene = ${scene}
   const { renderer } = globalThis.__voNhan
   const load = (path) => import(new URL(path, location.href).href)
   const { createWorstCaseWorld } = await load('/tests/unit/render.fixtures.ts')
@@ -122,7 +147,7 @@ const drawWorstCase = `(async () => {
   const showEvent = renderer.showEvent.bind(renderer)
   renderer.applyMotionSettings({ graphicsQuality: 'high', reducedMotion: false })
   renderer.applyMotionSettings = renderer.showEvent = renderer.render = () => {}
-  world.effectKinds = ['tranPhu', 'thienLoiVong', 'loiKiemTran']
+  world.effectKinds = scene.effectKinds
   world.wave = 5
   world.hero.hp = world.hero.maxHp = 100
   render({ world, interpolation: 0.5 }, performance.now())
@@ -142,27 +167,38 @@ const drawWorstCase = `(async () => {
   }
   const { enemies, projectiles, telegraphs, fields, pickups } = world
   for (const buffer of [enemies, projectiles, telegraphs, fields, pickups]) spread(buffer)
-  for (let slot = 0; slot < enemies.count; slot++) enemies.flags[slot] |= ENTITY_FLAGS.bleeding
+  for (let slot = 0; slot < enemies.count; slot++) enemies.flags[slot] |= scene.foeFlags(slot, ENTITY_FLAGS)
   for (let slot = 0; slot < fields.count; slot++) {
     fields.uid[slot] = slot + 1
-    fields.kindIndex[slot] = slot % 2
+    fields.kindIndex[slot] = scene.fieldKind(slot)
   }
   for (let slot = 0; slot < projectiles.count; slot++) {
     projectiles.uid[slot] = slot + 1
-    if (projectiles.hostile[slot] || slot >= ${BLADES * 2}) continue
+    if (projectiles.hostile[slot]) continue
+    if (slot >= ${BLADES * 2}) {
+      projectiles.kindIndex[slot] = scene.shotKind ?? projectiles.kindIndex[slot]
+      continue
+    }
     projectiles.passive[slot] = 1
-    projectiles.kindIndex[slot] = 2
+    projectiles.kindIndex[slot] = scene.bladeKind(slot)
   }
 
-  const learned = ['lienLoi-a', 'tranPhu-a', 'thienLoiVong-b', 'loiKiemTran-b']
+  const learned = scene.variants
     .map((variantId) => ({ skillId: variantId.slice(0, -2), level: 4, variantId }))
   const build = {
     activeSkills: learned,
-    buffSkills: [{ skillId: 'hoTheLoiCuong', level: 1 }],
+    buffSkills: scene.buffs.map((skillId) => ({ skillId, level: 1 })),
     gear: { legendaryEffectIds: LEGENDARY_EFFECTS, weaponElement: 'hoa' },
     manualIds: [],
   }
-  const thunder = { type: 'skillStrikeLanded', skillId: 'thienTeTanLoi', x: 0, z: 0, radiusScale: 1 }
+  const landed = (skillId, x, z) => ({ type: 'skillStrikeLanded', skillId, x, z, radiusScale: 1 })
+  const strike = landed(scene.strikeSkill, 0, 0)
+  if (scene.rainSkill) {
+    for (let slot = 0; slot < fields.count; slot++) {
+      if (scene.effectKinds[fields.kindIndex[slot]] !== scene.rainSkill) continue
+      showEvent(landed(scene.rainSkill, fields.x[slot], fields.z[slot]), world, build, performance.now(), 'high')
+    }
+  }
   const struck = (slot, critical) => ({
     type: 'enemyDamaged', enemyUid: enemies.uid[slot], x: enemies.x[slot], z: enemies.z[slot],
     amount: 10 + (world.tick % 90), element: 'tho', critical,
@@ -178,14 +214,14 @@ const drawWorstCase = `(async () => {
   const frame = (nowMs) => {
     world.tick++
     world.elapsedSeconds = Math.max(0, nowMs - startMs) / 1000
-    world.hero.buffRemainingSeconds[0] = 60
+    world.hero.buffRemainingSeconds.fill(60, 0, scene.buffs.length)
     world.hero.shield = 40
     world.hero.previousX = world.hero.x
     world.hero.x = 120 * Math.sin(world.elapsedSeconds * 2)
     const hits = [1, 2, 3, 4, 5, 6].map((step) => struck((world.tick * 7 + step * 11) % enemies.count, step === 1))
     const flooding = Math.floor(world.elapsedSeconds / ${PHASE_SECONDS}) % 2 === 0
     const { effects, flames } = renderer.perf.effectLoad
-    const events = flooding || effects - flames < ${BUSY_EFFECTS} ? [thunder, thunder, proc(), ...hits, wounded, healed] : []
+    const events = flooding || effects - flames < ${BUSY_EFFECTS} ? [strike, strike, proc(), ...hits, wounded, healed] : []
     for (const event of events) showEvent(event, world, build, nowMs, 'high')
     render({ world, interpolation: 0.5 }, nowMs)
     requestAnimationFrame(frame)
@@ -223,8 +259,8 @@ async function measureWave(page, wave) {
   return { ...measured, detail: `peak ${peakEnemies} foes, ${ticks} ticks` }
 }
 
-async function measureWorstCase(page) {
-  const counts = await page.evaluate(drawWorstCase)
+async function measureWorstCase(page, scene) {
+  const counts = await page.evaluate(drawWorstCase(scene))
   assert.deepEqual(counts, { enemies: 80, projectiles: 100, fields: 32 })
   const measured = await page.evaluate(measureWorstCaseFrames)
   const { drawCalls, images } = await page.evaluate(readout)
@@ -246,6 +282,20 @@ function report(name, { frameTimes, leanFrames, effects, flames, detail }, { nee
   return failures.length === 0
 }
 
+async function measureFireWorstCase(browser, url) {
+  const page = await openPage(browser, { ...WINDOW, density: REAL_DENSITY })
+  const warnings = []
+  page.on('Runtime.consoleAPICalled', ({ type, args }) => {
+    if (type === 'warning') warnings.push(args.map((arg) => arg.value).join(' '))
+  })
+  await enterFireSect(page, url)
+  await page.evaluate('globalThis.__voNhan.sandbox.setGodMode(true)')
+  const measured = await measureWorstCase(page, fireScene)
+  assert.deepEqual(warnings.filter((warning) => warning.includes('frame')), [])
+  assert.deepEqual(page.problems, [])
+  return measured
+}
+
 async function run() {
   const closers = [keepDisplayAwake()]
   let failed = 0
@@ -265,8 +315,11 @@ async function run() {
     for (const wave of WAVES) {
       if (!report(`wave ${wave}`, await measureWave(page, wave))) failed++
     }
-    if (!report('worst case', await measureWorstCase(page), { needsFlames: true })) failed++
+    if (!report('worst case', await measureWorstCase(page, thunderScene), { needsFlames: true })) failed++
     assert.deepEqual(page.problems, [])
+    await page.close()
+    const fire = await measureFireWorstCase(browser, dev.url)
+    if (!report('Liệt Hỏa worst case', fire, { needsFlames: true })) failed++
   } finally {
     for (const close of closers.reverse()) await close()
   }

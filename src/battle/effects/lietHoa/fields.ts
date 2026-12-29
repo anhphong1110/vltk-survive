@@ -10,7 +10,7 @@ import { paintSheetClip, sheetClip } from '../sheetClips.ts'
 import type { SkillLook } from '../skillClips.ts'
 import type { EntityFrame } from '../skillEntities.ts'
 import type { FieldLook } from '../skillLooks.ts'
-import type { FieldSighting, SkillMemory } from '../skillMemory.ts'
+import type { FieldSighting, RainZone, SkillMemory } from '../skillMemory.ts'
 import { skillDelivery } from '../skillVfxCatalog.ts'
 
 const FIRE_FIELD_SKILLS: ReadonlySet<string> = new Set<SkillId>(
@@ -73,12 +73,14 @@ const burningGround = (ringAlpha: number, scorchAlpha: number): FieldLook => ({
   },
 })
 
-function claimRainZone({ rainAims, rainZones }: SkillMemory, { uid, x, z }: FieldSighting): void {
-  if (rainZones.has(uid)) return
+function claimRainZone({ rainAims, rainZones }: SkillMemory, { uid, x, z }: FieldSighting): RainZone | undefined {
+  const claimed = rainZones.get(uid)
+  if (claimed) return claimed
   const aim = rainAims.findIndex((point) => Math.hypot(point.x - x, point.z - z) < 1)
-  if (aim < 0) return
-  rainAims.splice(aim, 1)
-  rainZones.set(uid, 0)
+  if (aim < 0) return undefined
+  const zone = { born: rainAims.splice(aim, 1)[0]!.tick, meteors: 0, landed: 0 }
+  rainZones.set(uid, zone)
+  return zone
 }
 
 function meteorTarget({ x, z, radius, variant }: FieldSighting, index: number): GroundPoint {
@@ -87,29 +89,35 @@ function meteorTarget({ x, z, radius, variant }: FieldSighting, index: number): 
   return { x: x + Math.cos(angle) * radius * spread, z: z + Math.sin(angle) * radius * spread }
 }
 
-function meteorTicks({ variant }: FieldSighting): number {
+function meteorPeriod({ variant }: FieldSighting): number {
   const delivery = skillDelivery('hoaVuManThien', variant)
   return delivery?.kind === 'zone' ? Math.round(delivery.tickSeconds / FIXED_DT_SECONDS) : Infinity
 }
 
-function landMeteors(frame: EntityFrame, sighting: FieldSighting, age: number): void {
-  const { rainZones } = frame.memory
-  const landed = rainZones.get(sighting.uid)!
-  const due = Math.floor(age / meteorTicks(sighting))
-  if (frame.calm || due <= landed) return
-  rainZones.set(sighting.uid, due)
-  frame.play(asEffects(Array.from({ length: due - landed }, (_, offset) => {
-    const { x, z } = meteorTarget(sighting, landed + offset)
+function meteorsOverLife({ remainingRatio }: FieldSighting, age: number, period: number): number {
+  const lifeTicks = (age + 1) / (1 - remainingRatio)
+  return Math.floor((lifeTicks - 1) / period + 1e-3) + 1
+}
+
+function landMeteors(frame: EntityFrame, sighting: FieldSighting, zone: RainZone): void {
+  const age = frame.world.tick - zone.born
+  const due = Math.min(zone.meteors, Math.floor(age / meteorPeriod(sighting)) + 1)
+  if (frame.calm || due <= zone.landed) return
+  const first = zone.landed
+  zone.landed = due
+  frame.play(asEffects(Array.from({ length: due - first }, (_, offset) => {
+    const { x, z } = meteorTarget(sighting, first + offset)
     return sheetClip({ sheet: 'fire/burst', at: toStage(x, z), radius: LANDING_RADIUS, lifeMs: LANDING_MS })
   })))
 }
 
-function drawMeteor(layers: BattleLayers, frame: EntityFrame, sighting: FieldSighting, age: number): void {
-  const period = meteorTicks(sighting)
+function drawMeteor(layers: BattleLayers, frame: EntityFrame, sighting: FieldSighting, zone: RainZone): void {
+  const age = frame.world.tick - zone.born
+  const period = meteorPeriod(sighting)
   const flight = Math.round(METEOR_FLIGHT_SECONDS / FIXED_DT_SECONDS)
-  const index = Math.ceil(age / period) - 1
-  const early = (index + 1) * period - age
-  if (frame.calm || index < 0 || early >= flight) return
+  const index = Math.ceil(age / period)
+  const early = index * period - age
+  if (frame.calm || index >= zone.meteors || early >= flight) return
   const { x, z } = meteorTarget(sighting, index)
   const target = toStage(x, z)
   const clip = sheetClip({
@@ -125,17 +133,17 @@ const scorched = burningGround(0.68, 0.72)
 
 const rain: FieldLook = {
   draw(layers, frame, sighting) {
-    claimRainZone(frame.memory, sighting)
-    if (!frame.memory.rainZones.has(sighting.uid)) return scorched.draw(layers, frame, sighting)
+    const zone = claimRainZone(frame.memory, sighting)
+    if (!zone) return scorched.draw(layers, frame, sighting)
     if (ownsFootprint(frame, sighting)) footprint(layers, frame, sighting, 'fire/ring', RAIN_RING_ALPHA)
-    const age = frame.world.tick - sighting.born
-    landMeteors(frame, sighting, age)
-    drawMeteor(layers, frame, sighting, age)
+    zone.meteors = meteorsOverLife(sighting, frame.world.tick - zone.born, meteorPeriod(sighting))
+    landMeteors(frame, sighting, zone)
+    drawMeteor(layers, frame, sighting, zone)
   },
   expired(frame, sighting) {
-    if (!frame.memory.rainZones.has(sighting.uid)) return
-    // the zone leaves one tick before its last meteor is due
-    landMeteors(frame, sighting, frame.world.tick - sighting.born + 1)
+    const zone = frame.memory.rainZones.get(sighting.uid)
+    if (!zone) return
+    landMeteors(frame, sighting, zone)
     frame.memory.rainZones.delete(sighting.uid)
   },
 }
@@ -166,8 +174,8 @@ export const LIET_HOA_FIELDS: Partial<Record<SkillId, FieldLook>> = {
 
 export const FIELD_SKILL_LOOKS: Partial<Record<SkillId, SkillLook>> = {
   hoaVuManThien: {
-    landed({ x, z }, _record, { memory }) {
-      memory.rainAims.push({ x, z })
+    landed({ x, z }, _record, { memory, world }) {
+      memory.rainAims.push({ x, z, tick: world.tick })
       return []
     },
   },

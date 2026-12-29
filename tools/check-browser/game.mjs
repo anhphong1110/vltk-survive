@@ -33,6 +33,25 @@ export async function enterBattle(page) {
   await page.waitFor(hud, 'the battle HUD')
 }
 
+export async function enterFireSect(page, url) {
+  const meta = { unlockedSects: ['huyenLoi', 'lietHoa'], unlockedRelics: [], highestBossWaveDefeated: 5 }
+  await page.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `localStorage.setItem('vltk2.meta', ${JSON.stringify(JSON.stringify({ schemaVersion: 1, data: meta }))})`,
+  })
+  await page.goto(url)
+  await page.waitFor('globalThis.__voNhan !== undefined', 'the dev handle')
+  await page.click('Ván mới')
+  await page.waitFor(
+    `[...document.querySelectorAll('.sect-portrait img')].filter((img) => img.naturalWidth > 0).length === 2`,
+    'both hero portraits',
+    ART_WAIT_MS,
+  )
+  await page.evaluate(`[...document.querySelectorAll('.sect-card')]
+    .find((card) => card.textContent.includes('Tô Yến')).click()`)
+  await page.waitFor(hud, 'the battle HUD')
+  await page.waitFor(`${artState} === 'ready'`, 'the art', ART_WAIT_MS)
+}
+
 export async function enterSandbox(page, url) {
   await page.goto(url)
   await page.waitFor('globalThis.__voNhan !== undefined', 'the dev handle')

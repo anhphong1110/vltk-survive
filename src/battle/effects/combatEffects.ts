@@ -15,7 +15,7 @@ import {
 } from './effectTypes.ts'
 import { gearClips } from './gearEffects.ts'
 import { damagedClips, killedClips, landedClips, windupClips } from './skillLooks.ts'
-import { recordCast, recordOf, variantOf, type CastRecord } from './skillMemory.ts'
+import { measureCastSpeed, recordCast, recordOf, variantOf, type CastRecord } from './skillMemory.ts'
 import {
   M30_SWAP_CUE_MS,
   SHIELD_BREAK_PULSE_SU,
@@ -141,6 +141,7 @@ function castShape(event: EventOf<'skillPhaseStarted'>, context: EffectContext):
 function castEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext): BattleEffect[] {
   const { memory, build, world } = context
   const castBeforeEcho = memory.echoing ? castStillPlaying(context, event.skillId) : undefined
+  if (!memory.echoing) measureCastSpeed(memory, event.skillId, world.tick)
   memory.echoing = false
   noteImpact(event.skillId, event.radiusScale, context)
   recordCast(memory, build, event, world.tick)
@@ -150,7 +151,10 @@ function castEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext
 }
 
 function phaseEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext): BattleEffect[] {
-  if (event.phase === 'windup') return asEffects(windupClips(event.skillId, context))
+  if (event.phase === 'windup') {
+    context.memory.windupTicks.set(event.skillId, context.world.tick)
+    return asEffects(windupClips(event.skillId, context))
+  }
   return event.phase === 'active' ? castEffects(event, context) : []
 }
 

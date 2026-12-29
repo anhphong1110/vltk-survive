@@ -1,6 +1,6 @@
 import { MAX_ACTIVE_ENEMIES } from '../../contracts/constants.ts'
 import { affixBit } from '../../contracts/enemies.ts'
-import type { WorldSnapshot } from '../../contracts/snapshot.ts'
+import { ENTITY_FLAGS, type WorldSnapshot } from '../../contracts/snapshot.ts'
 import { ELITE_AFFIX_CATALOG } from '../../data/enemies/affixes.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../../data/roster.ts'
 import type { GroundPoint } from '../../shell/groundProjection.ts'
@@ -9,7 +9,10 @@ import { foeHeightSu } from './foes.ts'
 
 export type SightedFoe = GroundPoint & { heightSu: number; hpRatio: number }
 
+export type FoeBody = GroundPoint & { uid: number; radius: number; elite: boolean }
+
 export interface FoeSightings {
+  bodies(world: Readonly<WorldSnapshot>): FoeBody[]
   note(world: Readonly<WorldSnapshot>): void
   heightOf(world: Readonly<WorldSnapshot>, uid: number): number | undefined
   heightAt(world: Readonly<WorldSnapshot>, point: GroundPoint): number | undefined
@@ -21,6 +24,9 @@ export interface FoeSightings {
 const BASE_ARMOR: ReadonlyMap<string, number> = new Map(
   [...ALL_ENEMIES, ...ALL_BOSSES].map(({ id, armor }) => [id, armor]),
 )
+
+const isEliteOrBoss = ({ enemies }: Readonly<WorldSnapshot>, slot: number): boolean =>
+  (enemies.flags[slot]! & (ENTITY_FLAGS.elite | ENTITY_FLAGS.boss)) !== 0
 
 function foeArmor({ enemies, hostileKinds }: Readonly<WorldSnapshot>, slot: number): number {
   const guarded = (enemies.affixMask[slot]! & affixBit('hoGiap')) !== 0
@@ -36,6 +42,7 @@ export function createFoeSightings(): FoeSightings {
   const heights = new Float64Array(MAX_ACTIVE_ENEMIES)
   const hpRatios = new Float64Array(MAX_ACTIVE_ENEMIES)
   const armors = new Float64Array(MAX_ACTIVE_ENEMIES)
+  const elites = new Uint8Array(MAX_ACTIVE_ENEMIES)
   let count = 0
 
   const noted = (uid: number, values: Float64Array) => {
@@ -57,7 +64,24 @@ export function createFoeSightings(): FoeSightings {
         heights[slot] = foeHeightSu(world, slot)
         hpRatios[slot] = enemies.hpRatio[slot]!
         armors[slot] = foeArmor(world, slot)
+        elites[slot] = Number(isEliteOrBoss(world, slot))
       }
+    },
+    bodies(world) {
+      const { enemies } = world
+      const living = Array.from({ length: enemies.count }, (_, slot): FoeBody => ({
+        uid: enemies.uid[slot]!,
+        x: enemies.x[slot]!,
+        z: enemies.z[slot]!,
+        radius: enemies.radius[slot]!,
+        elite: isEliteOrBoss(world, slot),
+      }))
+      const alive = new Set(living.map(({ uid }) => uid))
+      for (let index = 0; index < count; index++) {
+        if (alive.has(uids[index]!)) continue
+        living.push({ uid: uids[index]!, x: xs[index]!, z: zs[index]!, radius: radii[index]!, elite: elites[index] === 1 })
+      }
+      return living
     },
     heightOf(world, uid) {
       const slot = slotOfEnemy(world, uid)
