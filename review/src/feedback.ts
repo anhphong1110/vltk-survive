@@ -11,7 +11,7 @@ type Store = Pick<Storage, 'getItem' | 'setItem'>
 
 export interface Feedback {
   of(id: string): Mark
-  set(id: string, mark: Mark): void
+  set(id: string, mark: Mark): boolean
   text(): string
 }
 
@@ -39,10 +39,12 @@ export function createFeedback(storage: Store | null, items: readonly ReviewItem
     of,
     set(id, mark) {
       marks.set(id, mark)
+      if (!storage) return false
       try {
-        storage?.setItem(FEEDBACK_KEY, JSON.stringify(Object.fromEntries(marks)))
+        storage.setItem(FEEDBACK_KEY, JSON.stringify(Object.fromEntries(marks)))
+        return true
       } catch {
-        return
+        return false
       }
     },
     text: () => items

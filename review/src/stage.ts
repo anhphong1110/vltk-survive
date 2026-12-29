@@ -22,9 +22,12 @@ export function report(section: HTMLElement, { ready, notice }: Progress): void 
   if (status.textContent !== message) status.textContent = message
 }
 
-function fail(section: HTMLElement): void {
+const CANNOT_DRAW = 'Máy này không vẽ được mục này (trình duyệt tắt WebGL).'
+const STOPPED_DRAWING = 'Mục này bị lỗi khi vẽ nên đã dừng. Hãy tải lại trang.'
+
+function fail(section: HTMLElement, message: string): void {
   section.dataset['state'] = 'failed'
-  section.querySelector('.status')!.textContent = 'Máy này không vẽ được mục này (trình duyệt tắt WebGL).'
+  section.querySelector('.status')!.textContent = message
 }
 
 export function whenFirstSeen(target: Element, run: () => void): void {
@@ -53,7 +56,13 @@ export function drawWhileSeen(
     if (!seen || !tick) return
     const elapsed = (nowMs - previousMs) / 1000
     previousMs = nowMs
-    report(section, tick(nowMs, Math.min(elapsed || 0, LONGEST_TICK_SECONDS)))
+    try {
+      report(section, tick(nowMs, Math.min(elapsed || 0, LONGEST_TICK_SECONDS)))
+    } catch (error) {
+      console.error(error)
+      fail(section, STOPPED_DRAWING)
+      return
+    }
     request = requestAnimationFrame(loop)
   }
 
@@ -64,7 +73,7 @@ export function drawWhileSeen(
       tick ??= start(canvas)
     } catch (error) {
       console.error(error)
-      fail(section)
+      fail(section, CANNOT_DRAW)
       return
     }
     previousMs = Number.NaN

@@ -1,7 +1,8 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { EFFECT_ITEMS, reviewItems, type ReviewItem } from '../../review/src/catalog.ts'
 import { createEffectScene } from '../../review/src/effectScene.ts'
 import { createFeedback, FEEDBACK_KEY } from '../../review/src/feedback.ts'
+import { markControl } from '../../review/src/marks.ts'
 import { ICON_IDS, type IconGroup } from '../../src/art/iconIndex.ts'
 import { BOSSES } from '../../src/contracts/enemies.ts'
 import { LEGENDARY_EFFECTS } from '../../src/contracts/gear.ts'
@@ -100,6 +101,29 @@ describe('the feedback', () => {
       feedback.set('hero:huyenLoi', { marked: true, note: 'x' })
       expect(feedback.text()).toBe('Nhân vật · Trương Cổ: x')
     }
+  })
+
+  test('warns when a note cannot be saved', () => {
+    const shown = (storage: Parameters<typeof createFeedback>[0]) => {
+      const copied = { textContent: '' }
+      const inputs: (() => void)[] = []
+      vi.stubGlobal('document', {
+        createElement: () => ({
+          append: () => {},
+          addEventListener: (_type: string, run: () => void) => void inputs.push(run),
+        }),
+        querySelector: () => copied,
+      })
+      markControl(createFeedback(storage, items), items[0]!)
+      inputs[0]!()
+      vi.unstubAllGlobals()
+      return copied.textContent
+    }
+    const warning = 'Trình duyệt không lưu được ghi chú. Hãy chép góp ý trước khi đóng trang.'
+
+    expect(shown(memoryStorage())).toBe('')
+    expect(shown(blockedStorage)).toBe(warning)
+    expect(shown(null)).toBe(warning)
   })
 })
 
