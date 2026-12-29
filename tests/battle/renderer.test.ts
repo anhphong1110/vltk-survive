@@ -13,7 +13,7 @@ const host = vi.hoisted(() => ({
   layers: null as unknown,
   drawCalls: 0,
   numbers: null as { show(numbers: readonly { text: string; y: number }[]): void } | null,
-  asked: [] as { call: string; groups: readonly string[] }[],
+  asked: [] as { call: string; groups: readonly string[]; keep?: readonly string[] }[],
 }))
 
 vi.mock('../../src/battle/phaser/host.ts', () => ({
@@ -30,7 +30,7 @@ vi.mock('../../src/battle/phaser/host.ts', () => ({
     visibleImages: 0,
     art: {
       has: () => false,
-      want: (groups: readonly string[]) => host.asked.push({ call: 'want', groups }),
+      want: (groups: readonly string[], keep: readonly string[]) => host.asked.push({ call: 'want', groups, keep }),
       wantAlso: (groups: readonly string[]) => host.asked.push({ call: 'wantAlso', groups }),
     },
     step() {},
@@ -75,12 +75,14 @@ const tetherEnds = (drawn: (layer: 'status') => Drawn[]) =>
     .map(({ from, to }) => [from.x, to.x])
 
 describe('battle renderer', () => {
-  test('asks for the hero and zone of the wave alone, and for the coming ones only when told', () => {
+  test('asks for the hero and zone of the wave alone, keeps the coming zones and fetches them only when told', () => {
     const renderer = createRenderer()
     host.asked.length = 0
 
     renderer.prepareWave(7, 'lietHoa')
-    expect(host.asked).toEqual([{ call: 'want', groups: ['common', 'sect:lietHoa', 'zone:trucLam'] }])
+    expect(host.asked).toEqual([
+      { call: 'want', groups: ['common', 'sect:lietHoa', 'zone:trucLam'], keep: ['zone:coTran'] },
+    ])
 
     renderer.prepareAhead(7)
     renderer.prepareSect('huyenLoi')

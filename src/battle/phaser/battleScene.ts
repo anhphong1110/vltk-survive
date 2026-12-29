@@ -1,5 +1,5 @@
 import { Scene } from 'phaser'
-import { loadArt, missingArt, prepareGroup } from '../../art/load.ts'
+import { loadArt, missingArt, prepareGroup, releaseArt } from '../../art/load.ts'
 import type { ArtState } from '../../shell/battleRenderer.ts'
 import { LAYER_ORDER, type LayerName } from '../layers.ts'
 import { createArtLoader } from './artLoader.ts'
@@ -19,6 +19,7 @@ export class BattleScene extends Scene {
   readonly art = createArtLoader(
     (files, done) => this.fetchArt(files, done),
     (group) => prepareGroup(this, group),
+    (files) => releaseArt(this, files, Object.values(this.painters ?? {})),
   )
   private retried = false
 

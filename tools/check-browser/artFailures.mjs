@@ -11,6 +11,7 @@ import {
   artState,
   bootError,
   enterBattle,
+  hud,
   pressKey,
   worldTick,
 } from './game.mjs'
@@ -20,6 +21,8 @@ const ART_ERROR = 'Không tải được hình của game. Hãy kiểm tra mạn
 const ART_SILENCE_MS = 60_000
 const SHORTENED_ART_SILENCE_MS = 3000
 const LATE_ART = 'con-lon/pillar.webp'
+const HELD_FRAMES = 60
+const WATCHED_TICKS = 60
 
 const expectedArtFailure = (problem) =>
   problem.startsWith('network: Failed to load resource') || problem.includes('Failed to process file')
@@ -53,13 +56,37 @@ async function expectPauseReachable(page) {
   await page.click('Tiếp tục')
 }
 
+const framesDrawn = (count) => `new Promise((done) => {
+  let left = ${count}
+  const frame = () => (--left > 0 ? requestAnimationFrame(frame) : done())
+  requestAnimationFrame(frame)
+})`
+
+async function expectBattleHeld(page) {
+  await page.evaluate(framesDrawn(HELD_FRAMES))
+  assert.equal(await page.evaluate(worldTick), 0, 'battle time passed without art')
+}
+
+const watchBattleStart = `void (globalThis.battleStart = new Promise((done) => {
+  const giveUp = setTimeout(done, ${ART_WAIT_MS})
+  let first
+  const frame = () => {
+    const tick = ${worldTick}
+    if (${artState} === 'ready' && ${hud}) first ??= { tick, atMs: performance.now() }
+    if (first && tick - first.tick >= ${WATCHED_TICKS}) {
+      clearTimeout(giveUp)
+      done({ firstTick: first.tick, ticks: tick - first.tick, seconds: (performance.now() - first.atMs) / 1000 })
+    } else requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+}))`
+
 async function expectBattleToStart(page) {
-  await page.waitFor(`${artState} === 'ready'`, 'the art', ART_WAIT_MS)
-  const before = await page.evaluate(worldTick)
-  await sleep(1000)
-  const ticks = (await page.evaluate(worldTick)) - before
-  assert.ok(before <= 10, `the battle caught up ${before} ticks when the art arrived`)
-  assert.ok(ticks > 0 && ticks <= 66, `world advanced ${ticks} ticks in one second`)
+  const start = await page.evaluate('globalThis.battleStart')
+  assert.ok(start, `the battle never ran ${WATCHED_TICKS} ticks with its art`)
+  const { firstTick, ticks, seconds } = start
+  assert.ok(firstTick <= 10, `the battle caught up ${firstTick} ticks when the art arrived`)
+  assert.ok(ticks <= 66 * seconds + 4, `world advanced ${ticks} ticks in ${seconds.toFixed(2)} seconds`)
   assert.equal(await page.evaluate(artLoading), undefined)
   assert.equal(await page.evaluate(bootError), undefined)
 }
@@ -75,13 +102,13 @@ export async function playWithoutImages(browser, url) {
   await expectOnlyReload(page)
   await expectPauseReachable(page)
   await expectOnlyReload(page)
-  await sleep(1000)
-  assert.equal(await page.evaluate(worldTick), 0, 'battle time passed without art')
+  await expectBattleHeld(page)
 
   await page.send('Network.setBlockedURLs', { urls: [] })
   await page.evaluate('localStorage.clear()')
   await page.click('Tải lại trang')
   await page.waitFor(`${artState} === 'ready'`, 'the art after reloading', ART_WAIT_MS)
+  await page.evaluate(watchBattleStart)
   await enterBattle(page)
   await expectBattleToStart(page)
   assertOnlyArtFailures(page)
@@ -103,8 +130,7 @@ export async function playWithLateImage(browser, url) {
   }
   const expectHeld = async () => {
     await page.waitFor(`${artLoading} === 'Đang tải hình…'`, 'the loading notice')
-    await sleep(1000)
-    assert.equal(await page.evaluate(worldTick), 0, 'battle time passed without art')
+    await expectBattleHeld(page)
   }
 
   await page.goto(url)
@@ -115,6 +141,7 @@ export async function playWithLateImage(browser, url) {
   await fulfillWithGarbage(page, await request(1))
   const retry = await request(2)
   await expectHeld()
+  await page.evaluate(watchBattleStart)
   await page.send('Fetch.continueRequest', { requestId: retry })
   await expectBattleToStart(page)
   assert.equal(requests.length, 2)
@@ -206,16 +233,22 @@ export async function playWithBrokenScene(browser, url) {
     void fulfillWithGarbage(page, requestId)
   })
   await page.send('Fetch.enable', { patterns: [{ urlPattern: '*zones/trucLam/floor.webp' }] })
+  const expectGivenUp = async (timesAsked) => {
+    await page.waitFor('globalThis.__voNhan?.renderer.zoneArtFailed', 'the scene to be given up', ART_WAIT_MS)
+    assert.equal(attempts, 2 * timesAsked, 'the failed file was not retried exactly once')
+  }
   await page.goto(url)
-  await page.waitFor('globalThis.__voNhan !== undefined', 'the dev handle')
-  await enterBattle(page)
+  await expectGivenUp(1)
+  await page.click('Ván mới')
+  await expectGivenUp(2)
+  await page.click('Bắt đầu')
+  await expectGivenUp(3)
   await page.waitFor(`${artMissing} !== undefined`, 'the note about the missing scene', ART_WAIT_MS)
   const before = await page.evaluate(worldTick)
-  await sleep(1000)
-  assert.ok((await page.evaluate(worldTick)) > before, 'the missing scene held the battle')
+  await page.waitFor(`${worldTick} > ${before}`, 'the battle to go on without the scene')
   assert.equal(await page.evaluate(bootError), undefined)
   await expectPauseReachable(page)
-  assert.equal(attempts, 2, 'the failed file was not retried exactly once')
+  assert.equal(attempts, 6, 'the given up scene was asked for again')
   assertOnlyArtFailures(page)
   await page.close()
 }

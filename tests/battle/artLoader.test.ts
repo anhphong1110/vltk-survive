@@ -1,14 +1,29 @@
 import { describe, expect, test } from 'vitest'
-import { filesOf, type ArtGroup } from '../../src/art/artGroups.ts'
+import { filesOf, groupsForWave, type ArtGroup, type ZoneSceneId } from '../../src/art/artGroups.ts'
 import { createArtLoader } from '../../src/battle/phaser/artLoader.ts'
+
+const ZONES: readonly ZoneSceneId[] = ['trucLam', 'trucLamDem', 'coTran', 'tuyetSon', 'maDien']
 
 function fakeLoad() {
   const requests: { files: readonly string[]; done: (missing: readonly string[]) => void }[] = []
   const arrived: ArtGroup[] = []
-  const loader = createArtLoader((files, done) => requests.push({ files, done }), (group) => arrived.push(group))
+  const released: (readonly string[])[] = []
+  const loader = createArtLoader(
+    (files, done) => requests.push({ files, done }),
+    (group) => arrived.push(group),
+    (files) => released.push(files),
+  )
   const answer = (missing: readonly string[] = []) => requests.at(-1)!.done(missing)
+  let answered = 0
+  const drain = () => {
+    while (requests.length > answered) {
+      answered = requests.length
+      answer()
+    }
+  }
   const asked = () => requests.map(({ files }) => files)
-  return { loader, answer, asked, arrived }
+  const timesAsked = (group: ArtGroup) => asked().filter((files) => files.join() === filesOf(group).join()).length
+  return { loader, answer, drain, asked, timesAsked, arrived, released }
 }
 
 const openLoader = () => {
@@ -259,5 +274,135 @@ describe('art loader', () => {
 
     expect(loader.sectState).toBe('ready')
     expect(loader.currentFailed).toBe(true)
+  })
+})
+
+function playing() {
+  const fake = openLoader()
+  const play = (wave: number) => {
+    const { now, next } = groupsForWave(wave, 'lietHoa')
+    fake.loader.want(now, next)
+    fake.drain()
+    fake.loader.wantAlso(next)
+    fake.drain()
+  }
+  return { ...fake, play }
+}
+
+describe('art loader memory', () => {
+  test('lets a zone go once it is neither wanted nor kept', () => {
+    const { loader, drain, released } = openLoader()
+    loader.want(['common', 'zone:trucLam', 'zone:coTran'])
+    drain()
+
+    loader.want(['common', 'zone:maDien'], ['zone:coTran'])
+
+    expect(loader.has('zone:trucLam')).toBe(false)
+    expect(loader.has('zone:coTran')).toBe(true)
+    expect(released).toEqual([filesOf('zone:trucLam')])
+  })
+
+  test('does not download a zone only because it is kept', () => {
+    const { loader, asked } = openLoader()
+
+    loader.want(['common', 'zone:trucLam'], ['zone:coTran'])
+
+    expect(asked()).toEqual([filesOf('zone:trucLam')])
+  })
+
+  test('holds the zones of the next two waves, so waves 4, 5 and 6 fetch the bamboo forest once', () => {
+    const { loader, play, timesAsked, released } = playing()
+
+    for (const wave of [4, 5, 6]) {
+      play(wave)
+      expect(loader.has('zone:trucLam')).toBe(true)
+    }
+
+    expect(timesAsked('zone:trucLam')).toBe(1)
+    expect(released).not.toContainEqual(filesOf('zone:trucLam'))
+  })
+
+  test('holds no more than the zones of three waves over a whole run, and fetches the first again after it', () => {
+    const { loader, play, timesAsked } = playing()
+
+    for (let wave = 1; wave <= 30; wave++) {
+      play(wave)
+      expect(ZONES.filter((zone) => loader.has(`zone:${zone}`)).length, `wave ${wave}`).toBeLessThanOrEqual(3)
+    }
+    expect(loader.has('zone:trucLam')).toBe(false)
+
+    play(1)
+
+    expect(loader.has('zone:trucLam')).toBe(true)
+    expect(timesAsked('zone:trucLam')).toBe(2)
+  })
+
+  test('drops a zone that arrives after it stopped being needed', () => {
+    const { loader, answer, asked, released, arrived } = openLoader()
+    loader.want(['common', 'zone:trucLam'])
+    loader.want(['common', 'zone:maDien'])
+    expect(released).toEqual([])
+
+    answer()
+
+    expect(loader.has('zone:trucLam')).toBe(false)
+    expect(released).toEqual([filesOf('zone:trucLam')])
+    expect(arrived).toEqual([])
+    expect(asked()).toEqual([filesOf('zone:trucLam'), filesOf('zone:maDien')])
+  })
+
+  test('does not fetch a zone twice when it is wanted again before it arrives', () => {
+    const { loader, answer, asked, released } = openLoader()
+    loader.want(['common', 'zone:trucLam'])
+    loader.want(['common', 'zone:maDien'])
+    loader.want(['common', 'zone:trucLam'])
+
+    answer()
+
+    expect(loader.has('zone:trucLam')).toBe(true)
+    expect(asked()).toEqual([filesOf('zone:trucLam')])
+    expect(released).toEqual([])
+  })
+
+  test('never lets the common art or a hero go', () => {
+    const { loader, drain, released } = openLoader()
+    loader.want(['common', 'sect:lietHoa', 'zone:trucLam'])
+    loader.wantAlso(['sect:huyenLoi'])
+    drain()
+
+    loader.want(['zone:maDien'])
+    drain()
+
+    expect(loader.has('common')).toBe(true)
+    expect(loader.has('sect:lietHoa')).toBe(true)
+    expect(loader.has('sect:huyenLoi')).toBe(true)
+    expect(released).toEqual([filesOf('zone:trucLam')])
+  })
+
+  test('removes what came in of a half broken zone, forgets its lost file and tries it again later', () => {
+    const { loader, answer, drain, asked, released } = openLoader()
+    const [broken] = filesOf('zone:coTran')
+    loader.want(['common', 'zone:coTran'])
+    answer([broken!])
+    answer([broken!])
+    expect(loader.lostFiles).toEqual([broken])
+
+    loader.want(['common', 'zone:maDien'])
+
+    expect(released).toEqual([filesOf('zone:coTran')])
+    expect(loader.lostFiles).toEqual([])
+    drain()
+    loader.want(['common', 'zone:coTran'])
+    expect(asked().at(-1)).toEqual(filesOf('zone:coTran'))
+  })
+
+  test.each(ZONES)('releasing %s removes no file that another group lists', (zone) => {
+    const others: ArtGroup[] = [
+      'common', 'sect:huyenLoi', 'sect:lietHoa',
+      ...ZONES.filter((other) => other !== zone).map((other): ArtGroup => `zone:${other}`),
+    ]
+    const listed = new Set(others.flatMap(filesOf))
+
+    expect(filesOf(`zone:${zone}`).filter((file) => listed.has(file))).toEqual([])
   })
 })

@@ -4,7 +4,7 @@ import { FLOOR_TILE, PAINTED_PIXEL_SU, ZONE_SCENERY, type ZoneProp } from '../..
 import { ARENA_HALF_DEPTH_SU, ARENA_HALF_WIDTH_SU } from '../../contracts/constants.ts'
 import { createRng, seedRngState, type Rng } from '../../contracts/rng.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
-import type { StageView } from './stageCamera.ts'
+import { ARENA_MARGIN_SU, type StageView } from './stageCamera.ts'
 
 export type Side = 'far' | 'near' | 'left' | 'right'
 
@@ -19,6 +19,8 @@ export interface PlacedProp {
 
 const HALF_WIDTH = ARENA_HALF_WIDTH_SU
 const HALF_DEPTH = ARENA_HALF_DEPTH_SU * DEPTH_SCALE
+const SEEN_HALF_WIDTH = ARENA_HALF_WIDTH_SU + ARENA_MARGIN_SU
+const SEEN_HALF_DEPTH = (ARENA_HALF_DEPTH_SU + ARENA_MARGIN_SU) * DEPTH_SCALE
 const CLEARANCE_SU = 30
 const MOST_INTRUSION_SU = 40
 const TALLEST_NEAR_SU = 320
@@ -71,6 +73,9 @@ function standing(edge: Edge, centre: number, past: number, art: ZoneProp, mirro
   const { file, width, height } = art
   return { file, width, height, mirror, side: edge.side, at: edge.footAt(centre, past, art) }
 }
+
+const isWithinSight = ({ at, width, height }: PlacedProp) =>
+  Math.abs(at.x) - width / 2 < SEEN_HALF_WIDTH && at.y - height < SEEN_HALF_DEPTH && at.y > -SEEN_HALF_DEPTH
 
 function inTurn(arts: readonly ZoneProp[]): () => ZoneProp {
   let used = 0
@@ -125,7 +130,7 @@ function layOut(zone: ZoneSceneId): readonly PlacedProp[] {
   return [
     standing(FAR_EDGE, 0, CLEARANCE_SU, landmark, false),
     ...EDGES.flatMap((edge) => lineEdge(edge, props, rng, edge === FAR_EDGE ? landmark : undefined)),
-  ].sort((a, b) => a.at.y - b.at.y)
+  ].filter(isWithinSight).sort((a, b) => a.at.y - b.at.y)
 }
 
 const layouts = new Map<ZoneSceneId, readonly PlacedProp[]>()

@@ -1,14 +1,14 @@
-const DRAWS = ['drawElements', 'drawArraysInstanced'] as const
+const DRAWS = ['drawElements', 'drawInstancedArrays'] as const
 
-export type DrawingContext = Record<(typeof DRAWS)[number], (...args: number[]) => void>
+export type DrawingRenderer = Record<(typeof DRAWS)[number], (...args: number[]) => void>
 
-export function countDrawCalls(gl: DrawingContext): () => number {
+export function countDrawCalls(renderer: DrawingRenderer): () => number {
   let count = 0
   for (const name of DRAWS) {
-    const draw = gl[name]
-    gl[name] = (...args) => {
+    const draw = renderer[name]
+    renderer[name] = (...args) => {
       count++
-      draw.apply(gl, args)
+      draw.apply(renderer, args)
     }
   }
   return () => {

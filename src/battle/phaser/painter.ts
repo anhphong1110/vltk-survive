@@ -8,6 +8,7 @@ export interface LayerPainter extends Painter {
   begin(): void
   end(): number
   nudge(x: number, y: number): void
+  forget(textures: ReadonlySet<string>): void
 }
 
 interface Slot {
@@ -108,6 +109,11 @@ export function createPainter(scene: Scene, depth: number, { glow = false } = {}
       for (let index = 0; index < used; index++) {
         const object = shown[index]!
         object.setPosition(object.x + x, object.y + y)
+      }
+    },
+    forget(textures) {
+      for (const image of slots.flatMap(({ upright, turned }) => (turned ? [upright, turned.image] : [upright]))) {
+        if (textures.has(image.texture.key)) image.setTexture('__DEFAULT').setVisible(false)
       }
     },
   }

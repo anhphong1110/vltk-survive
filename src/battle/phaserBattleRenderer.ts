@@ -144,7 +144,8 @@ export function createPhaserBattleRenderer(
     },
     prepareWave(wave, sect) {
       preparedSect = sect
-      host.art.want(groupsForWave(wave, sect).now)
+      const { now, next } = groupsForWave(wave, sect)
+      host.art.want(now, next)
     },
     prepareSect(sect) {
       host.art.wantAlso([`sect:${sect}`])

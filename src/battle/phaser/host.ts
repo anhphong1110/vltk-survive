@@ -1,4 +1,4 @@
-import { Game, Scale, WEBGL, type Cameras, type Renderer } from 'phaser'
+import { Game, Scale, WEBGL, type Cameras } from 'phaser'
 import type { ArtState } from '../../shell/battleRenderer.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
 import type { ShakeOffset } from '../geometry/shake.ts'
@@ -6,7 +6,7 @@ import type { StageCamera } from '../geometry/stageCamera.ts'
 import type { BattleLayers } from '../layers.ts'
 import { BattleScene } from './battleScene.ts'
 import type { ArtLoader } from './artLoader.ts'
-import { countDrawCalls, type DrawingContext } from './drawCalls.ts'
+import { countDrawCalls, type DrawingRenderer } from './drawCalls.ts'
 import { ART_SILENCE_MS } from './idleTimeout.ts'
 import type { NumberLabels } from './numberLabels.ts'
 
@@ -100,7 +100,7 @@ export function createPhaserHost(
       const layers = scene.painters
       const painters = layers && Object.values(layers)
       if (layers && painters) {
-        takeDrawCalls ??= countDrawCalls((game.renderer as Renderer.WebGL.WebGLRenderer).gl as unknown as DrawingContext)
+        takeDrawCalls ??= countDrawCalls(game.renderer as unknown as DrawingRenderer)
         visibleImages = painters.reduce((total, painter) => total + painter.end(), 0)
         aim(scene.cameras.main, camera, canvas, css, shake)
         layers.weather.nudge(shake.x, shake.y)

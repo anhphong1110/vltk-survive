@@ -13,7 +13,7 @@ vi.mock('phaser', () => ({
   Game: class {
     isRunning = true
     loop = { running: false, stop() {} }
-    renderer = { gl: { drawElements() {}, drawArraysInstanced() {} } }
+    renderer = { drawElements() {}, drawInstancedArrays() {} }
     scale = { resize() {} }
     step() {}
     destroy() {}

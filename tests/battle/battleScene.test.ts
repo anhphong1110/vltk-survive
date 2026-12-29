@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { filesOf } from '../../src/art/artGroups.ts'
 import { BattleScene } from '../../src/battle/phaser/battleScene.ts'
 
-const art = vi.hoisted(() => ({ missing: [] as string[], queued: [] as string[][], prepared: [] as string[] }))
+const art = vi.hoisted(() => ({
+  missing: [] as string[], queued: [] as string[][], prepared: [] as string[], released: [] as string[][],
+}))
 const loader = vi.hoisted(() => ({ done: null as (() => void) | null, starts: 0 }))
 
 vi.mock('phaser', () => ({
@@ -21,6 +24,7 @@ vi.mock('../../src/art/load.ts', () => ({
   loadArt: (_: unknown, files?: string[]) => files && art.queued.push([...files]),
   missingArt: () => art.missing,
   prepareGroup: (_: unknown, group: string) => art.prepared.push(group),
+  releaseArt: (_: unknown, files: string[]) => art.released.push([...files]),
 }))
 
 vi.mock('../../src/battle/phaser/numberLabels.ts', () => ({ createNumberLabels: () => ({}) }))
@@ -37,6 +41,7 @@ beforeEach(() => {
   art.missing = []
   art.queued = []
   art.prepared = []
+  art.released = []
   loader.done = null
   loader.starts = 0
 })
@@ -62,6 +67,18 @@ describe('battle scene art', () => {
 
     expect(scene.artState).toBe('ready')
     expect(art.prepared).toEqual(['sect:lietHoa'])
+  })
+
+  test('unloads the textures of a zone it lets go', () => {
+    const scene = sceneOfRun()
+    scene.create()
+    finishLoading()
+    scene.art.wantAlso(['zone:trucLam'])
+    finishLoading()
+
+    scene.art.want(['common', 'sect:lietHoa'])
+
+    expect(art.released).toEqual([[...filesOf('zone:trucLam')]])
   })
 
   test('fails when the played hero cannot load', () => {

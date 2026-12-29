@@ -45,3 +45,15 @@ export function prepareGroup(scene: Scene, group: ArtGroup): void {
   const frames = useHeroFrames(sect, scene.cache.json.get(HERO_FILES[sect].frames) as HeroFrames)
   for (const [key, { sheet, x, y, w, h }] of Object.entries(frames)) scene.textures.get(sheet).add(key, 0, x, y, w, h)
 }
+
+export function releaseArt(
+  scene: Scene,
+  files: readonly string[],
+  painters: readonly { forget(textures: ReadonlySet<string>): void }[],
+): void {
+  const released = new Set(files)
+  const fileOfTexture = (key: string) => key.split('#')[0]!
+  const textures = new Set(scene.textures.getTextureKeys().filter((key) => released.has(fileOfTexture(key))))
+  painters.forEach((painter) => painter.forget(textures))
+  textures.forEach((key) => scene.textures.remove(key))
+}

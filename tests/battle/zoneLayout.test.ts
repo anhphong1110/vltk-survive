@@ -20,6 +20,19 @@ const overlap = (from: number, to: number, half: number) => Math.max(0, Math.min
 const intrusion = ({ at, width, height }: PlacedProp) =>
   Math.min(overlap(at.x - width / 2, at.x + width / 2, HALF_WIDTH), overlap(at.y - height, at.y, HALF_DEPTH))
 
+const viewAt = (heroX: number, heroZ: number): StageView => {
+  const camera = new StageCamera()
+  camera.resize(1920, 1080)
+  camera.follow(heroX, heroZ)
+  return camera.stageView
+}
+
+const CORNERS = [-1, 1].flatMap((across) => [-1, 1].map((down) => [across, down] as const))
+
+const FARTHEST_VIEWS = CORNERS.map(([across, down]) => viewAt(across * HALF_WIDTH, down * ARENA_HALF_DEPTH_SU))
+const SEEN_HALF_WIDTH = Math.max(...FARTHEST_VIEWS.map(({ x, w }) => x + w))
+const SEEN_HALF_DEPTH = Math.max(...FARTHEST_VIEWS.map(({ y, h }) => y + h))
+
 const SIDES = ['far', 'near', 'left', 'right'] as const
 
 const pastEdge = ({ side, at }: PlacedProp) =>
@@ -27,8 +40,8 @@ const pastEdge = ({ side, at }: PlacedProp) =>
 
 const alongEdge = ({ side, at, width, height }: PlacedProp) =>
   side === 'far' || side === 'near'
-    ? { centre: at.x, extent: width, half: HALF_WIDTH }
-    : { centre: at.y - height / 2, extent: height, half: HALF_DEPTH }
+    ? { centre: at.x, extent: width, seenHalf: SEEN_HALF_WIDTH }
+    : { centre: at.y - height / 2, extent: height, seenHalf: SEEN_HALF_DEPTH }
 
 const rowsOf = (zone: ZoneSceneId, side: PlacedProp['side']) => {
   const onSide = zoneProps(zone).filter((prop) => prop.side === side)
@@ -40,7 +53,7 @@ const rowsOf = (zone: ZoneSceneId, side: PlacedProp['side']) => {
 
 function largestGap(line: readonly PlacedProp[]) {
   const spans = line.map(alongEdge).sort((a, b) => a.centre - a.extent / 2 - (b.centre - b.extent / 2))
-  const half = spans[0]!.half
+  const half = spans[0]!.seenHalf
   let covered = -half
   let largest = 0
   for (const { centre, extent } of spans) {
@@ -52,6 +65,20 @@ function largestGap(line: readonly PlacedProp[]) {
 
 describe.each(ZONES)('props of %s', (zone) => {
   const props = zoneProps(zone)
+
+  test('stand only where the camera can look', () => {
+    const unseen = props.filter(({ at, width, height }) =>
+      overlap(at.x - width / 2, at.x + width / 2, SEEN_HALF_WIDTH) === 0
+      || overlap(at.y - height, at.y, SEEN_HALF_DEPTH) === 0)
+
+    expect(unseen.map(({ side, file, at }) => `${side} ${file} ${at.x} ${at.y}`)).toEqual([])
+  })
+
+  test('include every picture of the zone', () => {
+    const placed = new Set(props.map((prop) => artOf(zone, prop).file))
+
+    expect(placed).toEqual(new Set(zones[zone].props.map(({ file }) => file)))
+  })
 
   test('stand with their feet at least 30 su past the edge they are named for', () => {
     for (const prop of props) {
@@ -93,7 +120,7 @@ describe.each(ZONES)('props of %s', (zone) => {
     }
   })
 
-  test('join the banks of every edge with no gap over the arena', () => {
+  test('join the banks of every edge with no gap over what the camera sees', () => {
     const gaps = Object.fromEntries(SIDES.map((side) => [side, largestGap(rowsOf(zone, side).banks)]))
 
     expect(gaps).toEqual({ far: 0, near: 0, left: 0, right: 0 })
@@ -134,15 +161,8 @@ describe.each(ZONES)('props of %s', (zone) => {
 })
 
 describe('visible floor tiles', () => {
-  const cameraView = (heroX: number, heroZ: number) => {
-    const camera = new StageCamera()
-    camera.resize(1920, 1080)
-    camera.follow(heroX, heroZ)
-    return camera.stageView
-  }
-  const corners = [-1, 1].flatMap((across) => [-1, 1].map((down) => [across, down] as const))
-  const views: StageView[] = corners.flatMap(([across, down]) => [
-    cameraView(across * HALF_WIDTH, down * ARENA_HALF_DEPTH_SU),
+  const views: StageView[] = CORNERS.flatMap(([across, down]) => [
+    viewAt(across * HALF_WIDTH, down * ARENA_HALF_DEPTH_SU),
     { x: across * 1320 - 960, y: down * 910 - 540, w: 1920, h: 1080 },
   ])
 
