@@ -87,6 +87,14 @@ const BLANK_EVENTS: {
     z: 0,
     radiusScale: 1,
   }),
+  skillContact: () => ({
+    type: "skillContact",
+    skillId: "lienLoi",
+    x: 0,
+    z: 0,
+    radius: 0,
+    guarded: false,
+  }),
   buffStarted: () => ({
     type: "buffStarted",
     skillId: "hoTheLoiCuong",
@@ -141,6 +149,7 @@ const POOL_SIZES: Partial<Record<SimEventType, number>> = {
   enemyKilled: 128,
   enemySpawned: 128,
   skillPhaseStarted: 128,
+  skillContact: 128,
   pickupCollected: 256,
 };
 

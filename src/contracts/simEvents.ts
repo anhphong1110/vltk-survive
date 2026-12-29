@@ -83,6 +83,14 @@ export type SimEvent =
       readonly radiusScale: number;
     }
   | {
+      readonly type: "skillContact";
+      readonly skillId: SkillId;
+      readonly x: number;
+      readonly z: number;
+      readonly radius: number;
+      readonly guarded: boolean;
+    }
+  | {
       readonly type: "buffStarted";
       readonly skillId: BuffSkillId;
       readonly radiusScale: number;

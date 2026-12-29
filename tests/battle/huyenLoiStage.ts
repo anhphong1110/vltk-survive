@@ -9,6 +9,7 @@ import { drawSkillEntities, type EntityFrame } from '../../src/battle/effects/sk
 import { createSkillMemory } from '../../src/battle/effects/skillMemory.ts'
 import type { LayerName } from '../../src/battle/layers.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
+import type { SimInput } from '../../src/contracts/index.ts'
 import {
   SKILL_VARIANT_LEVEL,
   type ActiveSkillId,
@@ -62,6 +63,7 @@ export function stage(build: HeroBuild, foes: readonly Foe[] = FOES) {
     ...(fire && { school: 'lietHoa' as const }),
     actives: build.activeSkills,
     buffs: build.buffSkills.map(({ skillId }) => skillId),
+    legendaries: build.gear.legendaryEffectIds,
     manuals: build.manualIds,
   })
   const hero = arena.sim.snapshot.hero
@@ -102,15 +104,15 @@ export function stage(build: HeroBuild, foes: readonly Foe[] = FOES) {
     return { drawn, sprites, outlines, clips: clipsOf(played) }
   }
 
-  const step = (): Frame => {
-    const events = arena.run(1).map(({ event }) => event)
+  const step = (input: Partial<SimInput> = {}): Frame => {
+    const events = arena.run(1, input).map(({ event }) => event)
     const clips = events.flatMap((event) => clipsOf(effectsOf(event, context)))
     const picture = draw()
     context.memory.foes.note(arena.sim.snapshot)
     return { tick: arena.sim.snapshot.tick, events, ...picture, clips: [...clips, ...picture.clips] }
   }
 
-  const run = (ticks: number): Frame[] => Array.from({ length: ticks }, step)
+  const run = (ticks: number, input?: Partial<SimInput>): Frame[] => Array.from({ length: ticks }, () => step(input))
 
   const runUntil = (done: (frame: Frame) => boolean, limit = 900): Frame[] => {
     const frames: Frame[] = []

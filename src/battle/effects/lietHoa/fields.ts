@@ -5,12 +5,12 @@ import type { WorldSnapshot } from '../../../contracts/snapshot.ts'
 import { toStage, type GroundPoint } from '../../../shell/groundProjection.ts'
 import type { BattleLayers } from '../../layers.ts'
 import { paintBattleClip } from '../clips.ts'
-import { asEffects } from '../effectTypes.ts'
+import { asEffects, type EffectContext } from '../effectTypes.ts'
 import { paintSheetClip, sheetClip } from '../sheetClips.ts'
 import type { SkillLook } from '../skillClips.ts'
 import type { EntityFrame } from '../skillEntities.ts'
 import type { FieldLook } from '../skillLooks.ts'
-import type { FieldSighting, RainZone, SkillMemory } from '../skillMemory.ts'
+import type { FieldSighting, RainZone } from '../skillMemory.ts'
 import { skillDelivery } from '../skillVfxCatalog.ts'
 
 const FIRE_FIELD_SKILLS: ReadonlySet<string> = new Set<SkillId>(
@@ -73,14 +73,15 @@ const burningGround = (ringAlpha: number, scorchAlpha: number): FieldLook => ({
   },
 })
 
-function claimRainZone({ rainAims, rainZones }: SkillMemory, { uid, x, z }: FieldSighting): RainZone | undefined {
-  const claimed = rainZones.get(uid)
-  if (claimed) return claimed
-  const aim = rainAims.findIndex((point) => Math.hypot(point.x - x, point.z - z) < 1)
-  if (aim < 0) return undefined
-  const zone = { born: rainAims.splice(aim, 1)[0]!.tick, meteors: 0, landed: 0 }
-  rainZones.set(uid, zone)
-  return zone
+// A leftover ground-fire patch can share the aim, but the rain just cast has the most life left.
+function claimRain(aim: GroundPoint, { world, memory }: EffectContext): void {
+  const { fields, effectKinds } = world
+  const [rainSlot] = fireSlots(world)
+    .filter((slot) => effectKinds[fields.kindIndex[slot]!] === 'hoaVuManThien' &&
+      !memory.rainZones.has(fields.uid[slot]!) &&
+      Math.hypot(fields.x[slot]! - aim.x, fields.z[slot]! - aim.z) < 1)
+    .sort((first, second) => fields.remainingRatio[second]! - fields.remainingRatio[first]!)
+  if (rainSlot !== undefined) memory.rainZones.set(fields.uid[rainSlot]!, { born: world.tick, meteors: 0, landed: 0 })
 }
 
 function meteorTarget({ x, z, radius, variant }: FieldSighting, index: number): GroundPoint {
@@ -133,7 +134,7 @@ const scorched = burningGround(0.68, 0.72)
 
 const rain: FieldLook = {
   draw(layers, frame, sighting) {
-    const zone = claimRainZone(frame.memory, sighting)
+    const zone = frame.memory.rainZones.get(sighting.uid)
     if (!zone) return scorched.draw(layers, frame, sighting)
     if (ownsFootprint(frame, sighting)) footprint(layers, frame, sighting, 'fire/ring', RAIN_RING_ALPHA)
     zone.meteors = meteorsOverLife(sighting, frame.world.tick - zone.born, meteorPeriod(sighting))
@@ -174,8 +175,8 @@ export const LIET_HOA_FIELDS: Partial<Record<SkillId, FieldLook>> = {
 
 export const FIELD_SKILL_LOOKS: Partial<Record<SkillId, SkillLook>> = {
   hoaVuManThien: {
-    landed({ x, z }, _record, { memory, world }) {
-      memory.rainAims.push({ x, z, tick: world.tick })
+    landed(area, _record, context) {
+      claimRain(area, context)
       return []
     },
   },

@@ -14,6 +14,7 @@ import { skillDelivery, skillExplosionRadiusSu } from './skillVfxCatalog.ts'
 
 export type DamageEvent = Extract<SimEvent, { type: 'enemyDamaged' }>
 export type KillEvent = Extract<SimEvent, { type: 'enemyKilled' }>
+export type ContactEvent = Extract<SimEvent, { type: 'skillContact' }>
 export type SkillClips = (skillId: SkillId, area: GroundArea, context: EffectContext) => Clip[]
 
 export interface SkillLook {
@@ -21,6 +22,7 @@ export interface SkillLook {
   landed?(area: GroundArea, record: CastRecord, context: EffectContext): Clip[]
   damaged?(event: DamageEvent, context: EffectContext): Clip[]
   killed?(event: KillEvent, context: EffectContext): Clip[]
+  contact?(event: ContactEvent, context: EffectContext): Clip[]
 }
 
 export type ClipArt = (at: Point, size: number) => Clip

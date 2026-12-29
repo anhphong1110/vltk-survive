@@ -4,7 +4,7 @@ import { effectsOf } from '../../src/battle/effects/combatEffects.ts'
 import type { EffectContext } from '../../src/battle/effects/effectTypes.ts'
 import { drawHeroAuras } from '../../src/battle/effects/heroAuras.ts'
 import type { SheetClip } from '../../src/battle/effects/sheetClips.ts'
-import { createSkillMemory, recordOf } from '../../src/battle/effects/skillMemory.ts'
+import { createSkillMemory } from '../../src/battle/effects/skillMemory.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
 import type { BuffSkillId } from '../../src/contracts/skills.ts'
 import { createWorldSnapshot } from '../../src/contracts/snapshot.ts'
@@ -28,21 +28,6 @@ import {
   STAGES,
 } from './lietHoaStage.ts'
 import { recordLayers } from './recorder.ts'
-
-function slashingThrough({ world, memory }: EffectContext, uid: number, x: number): void {
-  const { enemies, projectiles } = world
-  enemies.count = 1
-  enemies.uid[0] = uid
-  enemies.x[0] = x
-  enemies.radius[0] = 16
-  projectiles.count = 1
-  projectiles.passive[0] = 1
-  projectiles.x[0] = x
-  projectiles.radius[0] = 40
-  projectiles.kindIndex[0] = 0
-  Object.assign(world, { effectKinds: ['cuuDuongLienHoa'] })
-  memory.lotusCasts.push(world.tick)
-}
 
 function unprojected({ matrix }: SheetClip, x: number, y: number) {
   const { spin, scaleX, scaleY, tilt } = matrix!
@@ -157,9 +142,9 @@ describe('looks read from the rule', () => {
   })
 
   test.each([
-    [1.2, 'fire/burst', 54],
-    [1.5, 'fire/blast', 67.5],
-  ] as const)('bursts a lotus contact scaled %s as %s of radius %s', (radiusScale, sheet, radius) => {
+    ['fire/burst', 54],
+    ['fire/blast', 67.5],
+  ] as const)('bursts a lotus contact of this size as %s of radius %s', (sheet, radius) => {
     const context: EffectContext = {
       world: createWorldSnapshot(),
       build: bareBuild({ activeSkills: [learned('cuuDuongLienHoa', null)] }),
@@ -167,13 +152,10 @@ describe('looks read from the rule', () => {
       reducedMotion: false,
       memory: createSkillMemory(),
     }
-    recordOf(context.memory, context.build, 'cuuDuongLienHoa').radiusScale = radiusScale
-    slashingThrough(context, 1, 50)
-    const hit: SimEvent = {
-      type: 'enemyDamaged', skillId: 'cuuDuongLienHoa', enemyUid: 1, x: 50, z: 0, amount: 1, critical: false,
-      element: 'hoa',
+    const contact: SimEvent = {
+      type: 'skillContact', skillId: 'cuuDuongLienHoa', x: 50, z: 0, radius, guarded: false,
     }
-    const [burst, ...others] = clipsOf(effectsOf(hit, context)).filter(({ book }) => book.key === sheetKey(sheet))
+    const [burst, ...others] = clipsOf(effectsOf(contact, context)).filter(({ book }) => book.key === sheetKey(sheet))
 
     expect(others).toEqual([])
     expect(radiusOf(sheet, burst!)).toBeCloseTo(radius)

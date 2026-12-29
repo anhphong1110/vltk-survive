@@ -88,12 +88,10 @@ export interface SkillMemory {
   blades: Map<number, BladeSighting>
   orbitHits: HitPoint[]
   foes: FoeSightings
-  rainAims: (GroundPoint & { tick: number })[]
   rainZones: Map<number, RainZone>
   burnStacks: Map<number, { stacks: number; until: number }>
   windupTicks: Map<SkillId, number>
   castSpeed: number
-  lotusCasts: number[]
   killBlasts: KillBlasts
 }
 
@@ -114,12 +112,10 @@ export const createSkillMemory = (foes: FoeSightings = createFoeSightings()): Sk
   fields: new Map(),
   blades: new Map(),
   orbitHits: [],
-  rainAims: [],
   rainZones: new Map(),
   burnStacks: new Map(),
   windupTicks: new Map(),
   castSpeed: 1,
-  lotusCasts: [],
   killBlasts: { tick: -1, struckByCut: new Set(), blasts: [] },
 })
 

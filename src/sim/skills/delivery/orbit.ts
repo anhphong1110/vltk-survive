@@ -117,6 +117,21 @@ function isInSweptArc(
   return behind <= sweptRadians + 2 * halfWidth;
 }
 
+function announceContact(
+  ctx: SimContext,
+  enemy: number,
+  form: OrbitForm,
+  radius: number,
+  guarded: boolean,
+): void {
+  const event = ctx.events.emit("skillContact");
+  event.skillId = form.skillId;
+  event.x = ctx.enemies.buffer.x[enemy]!;
+  event.z = ctx.enemies.buffer.z[enemy]!;
+  event.radius = radius;
+  event.guarded = guarded;
+}
+
 function slash(
   ctx: SimContext,
   slot: number,
@@ -136,12 +151,14 @@ function slash(
   for (let index = 0; index < count; index += 1) {
     const enemy = areaTargets[index]!;
     if (!isInSweptArc(ctx, slot, enemy, form, lead)) continue;
-    guarded ||= guardAgainstElite(ctx, enemy, form);
+    const guards: boolean = !guarded && guardAgainstElite(ctx, enemy, form);
+    guarded ||= guards;
     if (form.contactBlast === null) {
       strikeTarget(ctx, enemy, form, damage, bladeRadius);
     } else {
       const scale = ctx.projectiles.radiusScale[slot]!;
       const radius = form.contactBlast.radius * scale;
+      announceContact(ctx, enemy, form, radius, guards);
       contactBlast(ctx, enemy, form, damage, radius);
     }
   }

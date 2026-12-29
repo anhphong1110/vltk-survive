@@ -122,9 +122,8 @@ function killBlastsAt(memory: SkillMemory, tick: number): KillBlasts {
 // An explosion hits each foe it covers at once, so its first hit there is the splash.
 function noteHitSource({ enemyUid, x, z }: DamageEvent, { memory, world }: EffectContext): void {
   const kills = killBlastsAt(memory, world.tick)
-  const reach = (): number => memory.foes.bodies(world).find(({ uid }) => uid === enemyUid)?.radius ?? 0
-  const splash = kills.blasts.find((blast) =>
-    !blast.splashed.has(enemyUid) && Math.hypot(blast.x - x, blast.z - z) <= blast.radius + reach())
+  const splash = kills.blasts.find((blast) => !blast.splashed.has(enemyUid) &&
+    Math.hypot(blast.x - x, blast.z - z) <= blast.radius + (memory.foes.radiusOf(world, enemyUid) ?? 0))
   splash?.splashed.add(enemyUid)
   if (splash) kills.struckByCut.delete(enemyUid)
   else kills.struckByCut.add(enemyUid)

@@ -14,7 +14,7 @@ import {
   type GroundArea,
 } from './effectTypes.ts'
 import { gearClips } from './gearEffects.ts'
-import { damagedClips, killedClips, landedClips, windupClips } from './skillLooks.ts'
+import { contactClips, damagedClips, killedClips, landedClips, windupClips } from './skillLooks.ts'
 import { measureCastSpeed, recordCast, recordOf, variantOf, type CastRecord } from './skillMemory.ts'
 import {
   M30_SWAP_CUE_MS,
@@ -186,6 +186,8 @@ export function effectsOf(event: SimEvent, context: EffectContext): BattleEffect
       recordOf(context.memory, context.build, event.skillId).beat += 1
       noteImpact(event.skillId, event.radiusScale, context)
       return circleEffects(event.skillId, event, event.radiusScale, context)
+    case 'skillContact':
+      return asEffects(contactClips(event, context))
     case 'buffStarted':
       return buffEffects(event, context)
     case 'legendaryTriggered':

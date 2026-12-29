@@ -1,15 +1,56 @@
 import { describe, expect, test, vi } from 'vitest'
-import { FIXED_DT_SECONDS } from '../../src/contracts/constants.ts'
+import { ARENA_BOUNDS, FIXED_DT_SECONDS } from '../../src/contracts/constants.ts'
+import type { SimInput } from '../../src/contracts/index.ts'
 import type { ActiveSkillId, SkillVariantId } from '../../src/contracts/skills.ts'
+import { toStage } from '../../src/shell/groundProjection.ts'
 import { seconds } from '../unit/legendary.harness.ts'
-import { activeStage, castTickOf, type Frame } from './huyenLoiStage.ts'
-import { clipsIn, phaseOf, radiusOf, type Scene } from './lietHoaStage.ts'
+import { bareBuild } from './bareBuild.ts'
+import { activeStage, castTickOf, learned, stage, type Foe, type Frame } from './huyenLoiStage.ts'
+import { clipRadii, clipsIn, phaseOf, radiusOf, type Scene } from './lietHoaStage.ts'
 
-const stepThrough = <T>(scene: Scene, ticks: number, read: (frame: Frame) => T) =>
+const stepThrough = <T>(scene: Scene, ticks: number, read: (frame: Frame) => T, input?: Partial<SimInput>) =>
   Array.from({ length: ticks }, () => {
-    const [frame] = scene.run(1)
+    const [frame] = scene.run(1, input)
     return { frame: frame!, seen: read(frame!) }
   })
+
+const LOTUS_FOES: readonly Foe[] = [{ dx: 80, dz: 0, boss: true }, { dx: -40, dz: 70 }, { dx: 0, dz: -105 }]
+const EDGE_FOES: readonly Foe[] = [{ dx: 0, dz: 90, boss: true }, { dx: 60, dz: -50 }, { dx: 0, dz: -105 }]
+const ECHO_RING_FOE: Foe = { dx: 0, dz: 155 }
+
+const LOTUS_CASES = ([null, 'cuuDuongLienHoa-a', 'cuuDuongLienHoa-b'] as const).flatMap((path) =>
+  ([
+    ['1× speed', {}],
+    ['2× speed', { speed: 2 }],
+    ['with echo', { echo: true }],
+    ['at the arena edge', { edge: true }],
+  ] as readonly (readonly [string, { speed?: number; echo?: boolean; edge?: boolean }])[])
+    .map(([label, setup]) => [path, label, setup] as const))
+
+function lotusStage(path: SkillVariantId | null, { echo, edge }: { echo: boolean; edge: boolean }): Scene {
+  const scene = stage(bareBuild({
+    activeSkills: [learned('cuuDuongLienHoa', path)],
+    buffSkills: echo ? [{ skillId: 'duongViemHoTam', level: 1 }] : [],
+    gear: { legendaryEffectIds: echo ? ['ngocBoiSongNgu'] : [], weaponElement: null },
+  }), edge ? EDGE_FOES : echo ? [...LOTUS_FOES, ECHO_RING_FOE] : LOTUS_FOES)
+  if (!edge) return scene
+  const { rt } = scene.arena
+  const shift = ARENA_BOUNDS.minX - rt.snapshot.hero.x
+  rt.snapshot.hero.x += shift
+  for (const { slot } of scene.enemies) rt.enemies.buffer.x[slot]! += shift
+  return scene
+}
+
+function contactBlasts(scene: Scene) {
+  const { rt } = scene.arena
+  const blasts: { x: number; z: number; radius: number }[] = []
+  const strike = rt.strikeCircle.bind(rt)
+  vi.spyOn(rt, 'strikeCircle').mockImplementation((x, z, radius, source) => {
+    if (source.once) blasts.push({ x, z, radius })
+    return strike(x, z, radius, source)
+  })
+  return blasts
+}
 
 const hitsBy = (frame: Frame, skillId: ActiveSkillId) =>
   frame.events.flatMap((event) => (event.type === 'enemyDamaged' && event.skillId === skillId ? [event] : []))
@@ -36,23 +77,33 @@ describe('the fire drawing follows the simulation', () => {
     expect(pulsed.map(({ frame }) => frame.tick)).toEqual(gained.map(({ frame }) => frame.tick))
   })
 
-  test.each([null, 'cuuDuongLienHoa-a', 'cuuDuongLienHoa-b'] as const)(
-    'Cửu Dương bursts once on every foe a slash reaches and never for trail or spark hits (%s)',
-    (path) => {
-      const scene = activeStage('cuuDuongLienHoa', path,
-        [{ dx: 80, dz: 0, boss: true }, { dx: -40, dz: 70 }, { dx: 0, dz: -105 }])
-      const steps = stepThrough(scene, seconds(5.5), () => {
-        const { projectiles } = scene.arena.sim.snapshot
-        return projectiles.passive.slice(0, projectiles.count).includes(1)
-      })
-      const frames = steps.map(({ frame }) => frame)
-      const hits = frames.map((frame) => hitsBy(frame, 'cuuDuongLienHoa'))
-      const slashSized = Math.max(...hits.flat().map(({ amount }) => amount)) / 2
-      const slashed = hits.map((tickHits, index) => !steps[index]!.seen ? 0 :
-        new Set(tickHits.filter(({ amount }) => amount > slashSized).map(({ enemyUid }) => enemyUid)).size)
+  test.each(LOTUS_CASES)(
+    'Cửu Dương draws a burst per contact and a pulse per guarded slash, cast after cast (%s, %s)',
+    (path, _, { speed = 1, echo = false, edge = false }) => {
+      const scene = lotusStage(path, { echo, edge })
+      const { rt } = scene.arena
+      rt.stats = { ...rt.stats, attackSpeedMultiplier: speed }
+      const bosses = scene.enemies.slice(0, 1).map(({ slot }) =>
+        ({ x: rt.enemies.buffer.x[slot]!, z: rt.enemies.buffer.z[slot]! }))
+      const blasts = contactBlasts(scene)
+      const steps = stepThrough(scene, seconds(14), () => blasts.splice(0), { buffSlot0: echo })
+      const contacts = steps.map(({ seen }) => seen)
+      const guards = contacts.map((tick) => Number(path === 'cuuDuongLienHoa-b' &&
+        tick.some((blast) => bosses.some(({ x, z }) => blast.x === x && blast.z === z))))
+      const radii = new Set(contacts.flat().map(({ radius }) => Math.round(radius)))
+      const drawn = steps.map(({ frame }) => (['fire/burst', 'fire/blast'] as const).flatMap((sheet) =>
+        clipsIn([frame], sheet).map((clip) => [clip.at.x, radiusOf(sheet, clip)].map(Math.round))))
+      const pulses = steps.map(({ frame }) =>
+        clipRadii([frame], 'fire/ring').filter((radius) => radius === 42).length)
+      const casts = steps.filter(({ frame }) => phaseOf(frame, 'cuuDuongLienHoa', 'active'))
 
-      expect(slashed.filter((count) => count > 0).length).toBeGreaterThan(5)
-      expect(frames.map((frame) => clipsIn([frame], 'fire/burst').length)).toEqual(slashed)
+      expect(casts.length).toBeGreaterThanOrEqual(2)
+      expect(contacts.flat().length).toBeGreaterThan(20)
+      expect(guards.some(Boolean)).toBe(path === 'cuuDuongLienHoa-b')
+      expect([...radii].sort()).toEqual(echo ? [45, 68] : [45])
+      expect(drawn.map((tick) => tick.sort())).toEqual(contacts.map((tick) =>
+        tick.map(({ x, z, radius }) => [toStage(x, z).x, radius].map(Math.round)).sort()))
+      expect(pulses).toEqual(guards)
     },
   )
 
@@ -122,6 +173,23 @@ describe('the fire drawing follows the simulation', () => {
         .some((clip) => Math.round(radiusOf('fire/burst', clip)) === 22))
 
       expect(damaged.length).toBeGreaterThanOrEqual(10)
+      expect(landed).toEqual(damaged)
+    },
+  )
+
+  test.each([1.2, 1.4, 2.4])(
+    'Hỏa Vũ a rains its meteors on every recast over its own ground fire at %s× attack speed',
+    (speed) => {
+      const scene = activeStage('hoaVuManThien', 'hoaVuManThien-a', [{ dx: 80, dz: 0, boss: true }])
+      const { rt } = scene.arena
+      rt.stats = { ...rt.stats, attackSpeedMultiplier: speed }
+      const frames = stepThrough(scene, seconds(12), () => undefined).map(({ frame }) => frame)
+      const hits = frames.map((frame) => hitsBy(frame, 'hoaVuManThien'))
+      const patchSized = Math.max(...hits.flat().map(({ amount }) => amount)) * 0.8
+      const damaged = hits.map((tick) => tick.filter(({ amount }) => amount > patchSized).length)
+      const landed = frames.map((frame) => clipRadii([frame], 'fire/burst').filter((radius) => radius === 22).length)
+
+      expect(frames.filter((frame) => phaseOf(frame, 'hoaVuManThien', 'active')).length).toBeGreaterThanOrEqual(3)
       expect(landed).toEqual(damaged)
     },
   )

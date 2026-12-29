@@ -6,7 +6,7 @@ import { CALM_LIFE_MS, isCalmContext, type EffectContext } from './effectTypes.t
 import { HUYEN_LOI_BLADES, HUYEN_LOI_FIELDS } from './huyenLoi/entities.ts'
 import { HUYEN_LOI_LOOKS } from './huyenLoi/index.ts'
 import { LIET_HOA_BLADES, LIET_HOA_FIELDS, LIET_HOA_FRAMES, LIET_HOA_LOOKS, LIET_HOA_SHOTS } from './lietHoa/index.ts'
-import { onHip, type DamageEvent, type KillEvent, type SkillClips, type SkillLook } from './skillClips.ts'
+import { onHip, type ContactEvent, type DamageEvent, type KillEvent, type SkillClips, type SkillLook } from './skillClips.ts'
 import type { EntityFrame } from './skillEntities.ts'
 import { recordOf, rememberAt, type BladeSighting, type FieldSighting } from './skillMemory.ts'
 import { skillWindupSeconds } from './skillVfxCatalog.ts'
@@ -67,6 +67,10 @@ export const landedClips: SkillClips = (skillId, area, context) => {
 export function damagedClips(event: DamageEvent, context: EffectContext): Clip[] {
   const skillId = event.skillId
   return restrained((skillId && SKILL_LOOKS[skillId]?.damaged?.(event, context)) || [], context)
+}
+
+export function contactClips(event: ContactEvent, context: EffectContext): Clip[] {
+  return restrained(SKILL_LOOKS[event.skillId]?.contact?.(event, context) ?? [], context)
 }
 
 export function killedClips(event: KillEvent, context: EffectContext): Clip[] {
