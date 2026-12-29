@@ -2,6 +2,7 @@ import type { ElementId } from '../../contracts/elements.ts'
 import type { WorldSnapshot } from '../../contracts/snapshot.ts'
 import type { SettingsSave } from '../../contracts/storage.ts'
 import type { HeroBuild } from '../../shell/battleRenderer.ts'
+import { isCalm } from './calm.ts'
 import type { Clip } from './clips.ts'
 import type { SkillMemory } from './skillMemory.ts'
 
@@ -29,7 +30,7 @@ export interface EffectContext {
   memory: SkillMemory
 }
 
-export const isCalm = ({ quality, reducedMotion }: Pick<EffectContext, 'quality' | 'reducedMotion'>) =>
-  reducedMotion || quality === 'low'
+export const isCalmContext = ({ quality, reducedMotion }: EffectContext): boolean =>
+  isCalm({ reducedMotion, graphicsQuality: quality })
 
 export const asEffects = (clips: readonly Clip[]): BattleEffect[] => clips.map((clip) => ({ kind: 'clip', clip }))

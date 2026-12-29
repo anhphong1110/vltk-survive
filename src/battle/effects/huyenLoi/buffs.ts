@@ -1,8 +1,8 @@
 import { BOOKS } from '../../../art/effects/flipbook.ts'
 import { sized } from '../clips.ts'
+import { novaRing, onHip, type SkillLook } from '../skillClips.ts'
 import { firstThisTick } from '../skillMemory.ts'
-import { skillRadiusSu } from '../skillVfxCatalog.ts'
-import { novaRing, onHip, type SkillLook } from './shared.ts'
+import { skillLifeSeconds, skillRadiusSu } from '../skillVfxCatalog.ts'
 
 const AURA_PULSE_ALPHA = 0.54
 
@@ -17,7 +17,9 @@ const hoTheLoiCuong: SkillLook = {
 
 const danLoiQuyNguyen: SkillLook = {
   landed: (_area, record) =>
-    record.beat === 0 ? [{ ...sized(BOOKS.cast, 118), at: onHip, life: 0.3, follow: true }] : [],
+    record.beat === 0
+      ? [{ ...sized(BOOKS.cast, 118), at: onHip, life: skillLifeSeconds('danLoiQuyNguyen'), follow: true }]
+      : [],
 }
 
 const banThachLoiGiap: SkillLook = {

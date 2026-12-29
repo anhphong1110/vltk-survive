@@ -1,6 +1,7 @@
 import { MAX_ACTIVE_ENEMIES } from '../../contracts/constants.ts'
 import type { WorldSnapshot } from '../../contracts/snapshot.ts'
 import type { GroundPoint } from '../../shell/groundProjection.ts'
+import { slotOfEnemy } from './enemySlots.ts'
 import { foeHeightSu } from './foes.ts'
 
 export interface FoeSightings {
@@ -31,10 +32,8 @@ export function createFoeSightings(): FoeSightings {
       }
     },
     heightOf(world, uid) {
-      const { enemies } = world
-      for (let slot = 0; slot < enemies.count; slot++) {
-        if (enemies.uid[slot] === uid) return foeHeightSu(world, slot)
-      }
+      const slot = slotOfEnemy(world, uid)
+      if (slot >= 0) return foeHeightSu(world, slot)
       for (let index = 0; index < count; index++) {
         if (uids[index] === uid) return heights[index]
       }

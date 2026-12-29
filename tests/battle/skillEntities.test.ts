@@ -1,9 +1,10 @@
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test } from 'vitest'
 import { BOOKS } from '../../src/art/effects/flipbook.ts'
 import { drawFields } from '../../src/battle/draw/fields.ts'
 import { drawProjectiles } from '../../src/battle/draw/projectiles.ts'
 import { fieldKey } from '../../src/battle/effects/skillEntities.ts'
-import { ARENA_BOUNDS } from '../../src/contracts/index.ts'
+import { BLADE_LOOKS, FIELD_LOOKS } from '../../src/battle/effects/skillLooks.ts'
+import { ARENA_BOUNDS, type WorldSnapshot } from '../../src/contracts/index.ts'
 import { toStage } from '../../src/shell/groundProjection.ts'
 import { DUMMY, seconds } from '../unit/legendary.harness.ts'
 import {
@@ -246,6 +247,55 @@ function endWaveWithNextHit({ arena, enemies }: ReturnType<typeof activeStage>) 
   const { hp } = arena.rt.enemies
   for (let slot = 0; slot < arena.sim.snapshot.enemies.count; slot++) hp[slot] = slot === enemies[0]!.slot ? 1 : 0
 }
+
+describe('a look registered for another skill', () => {
+  afterEach(() => {
+    delete FIELD_LOOKS.hoaVuManThien
+    delete BLADE_LOOKS.cuuDuongLienHoa
+  })
+
+  test('draws its field and hears it expire', () => {
+    const seen: unknown[] = []
+    FIELD_LOOKS.hoaVuManThien = {
+      draw: (_layers, _frame, { radius }) => seen.push(['draw', radius]),
+      expired: (_frame, { skillId }) => seen.push(['expired', skillId]),
+    }
+    const scene = stage(bareBuild(), [])
+    const world = scene.context.world as WorldSnapshot
+    Object.assign(world, { effectKinds: ['hoaVuManThien'] })
+    world.fields.count = 1
+    world.fields.uid[0] = 5
+    world.fields.radius[0] = 90
+
+    expect(scene.draw().drawn.has(fieldKey(5))).toBe(true)
+    world.fields.count = 0
+    scene.draw()
+
+    expect(seen).toEqual([['draw', 90], ['expired', 'hoaVuManThien']])
+  })
+
+  test('draws its own blades and hears them end', () => {
+    const seen: unknown[] = []
+    BLADE_LOOKS.cuuDuongLienHoa = {
+      draw: (_layers, _frame, slots) => seen.push(['draw', [...slots]]),
+      ended: (_frame, sightings) => seen.push(['ended', sightings.length]),
+    }
+    const scene = stage(bareBuild(), [])
+    const world = scene.context.world as WorldSnapshot
+    Object.assign(world, { effectKinds: ['cuuDuongLienHoa'] })
+    const { projectiles } = world
+    projectiles.count = 2
+    projectiles.uid.set([9, 3])
+    projectiles.passive.fill(1, 0, 2)
+    projectiles.radius.fill(12, 0, 2)
+
+    expect([...scene.draw().drawn]).toEqual([3, 9])
+    projectiles.count = 0
+    scene.draw()
+
+    expect(seen).toEqual([['draw', [1, 0]], ['ended', 0], ['draw', []], ['ended', 2]])
+  })
+})
 
 describe('the chain', () => {
   test('still reaches the spot of a foe it kills on the way', () => {

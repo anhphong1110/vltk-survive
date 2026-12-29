@@ -3,8 +3,9 @@ import {
   ENTITY_FLAGS,
   MAX_ACTIVE_ENEMIES,
 } from "../../contracts/index.ts";
-import type { EnemyBuffer } from "../../contracts/index.ts";
+import type { EnemyBuffer, WorldSnapshot } from "../../contracts/index.ts";
 import { ELITE_AFFIX_CATALOG } from "../../data/enemies/affixes.ts";
+import { slotOfEnemy } from "./enemySlots.ts";
 
 const RANGE_SU = ELITE_AFFIX_CATALOG.lienKet.params.linkRange;
 const RANGE_SQ = RANGE_SU * RANGE_SU;
@@ -19,9 +20,10 @@ export class LienKetPairs {
   private readonly partnerUid = new Uint32Array(MAX_ACTIVE_ENEMIES);
   private readonly linked = new Uint8Array(MAX_ACTIVE_ENEMIES);
 
-  update(enemies: EnemyBuffer): void {
+  update(world: Readonly<WorldSnapshot>): void {
+    const { enemies } = world;
     this.linked.fill(0);
-    this.keepExisting(enemies);
+    this.keepExisting(world);
     for (let slot = 0; slot < enemies.count; slot += 1) {
       if ((enemies.affixMask[slot]! & LINK_BIT) === 0) continue;
       if (this.linked[slot] !== 0) continue;
@@ -30,12 +32,13 @@ export class LienKetPairs {
     }
   }
 
-  private keepExisting(enemies: EnemyBuffer): void {
+  private keepExisting(world: Readonly<WorldSnapshot>): void {
+    const { enemies } = world;
     const previous = this.count;
     this.count = 0;
     for (let index = 0; index < previous; index += 1) {
-      const owner = slotOfUid(enemies, this.ownerUid[index]!);
-      const partner = slotOfUid(enemies, this.partnerUid[index]!);
+      const owner = slotOfEnemy(world, this.ownerUid[index]!);
+      const partner = slotOfEnemy(world, this.partnerUid[index]!);
       if (owner < 0 || partner < 0) continue;
       if ((enemies.affixMask[owner]! & LINK_BIT) === 0) continue;
       if ((enemies.flags[partner]! & ENTITY_FLAGS.elite) === 0) continue;
@@ -68,13 +71,6 @@ export class LienKetPairs {
     }
     return best;
   }
-}
-
-function slotOfUid(enemies: EnemyBuffer, uid: number): number {
-  for (let slot = 0; slot < enemies.count; slot += 1) {
-    if (enemies.uid[slot] === uid) return slot;
-  }
-  return -1;
 }
 
 function distanceSq(enemies: EnemyBuffer, from: number, to: number): number {

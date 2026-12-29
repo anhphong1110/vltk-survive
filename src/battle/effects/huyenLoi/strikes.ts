@@ -3,22 +3,22 @@ import { VFX_SHEETS } from '../../../art/effects/vfxSheets.ts'
 import { FIXED_DT_SECONDS } from '../../../contracts/constants.ts'
 import type { WorldSnapshot } from '../../../contracts/snapshot.ts'
 import { DEPTH_SCALE, toStage, type GroundPoint } from '../../../shell/groundProjection.ts'
+import { slotOfEnemy } from '../../draw/enemySlots.ts'
 import { groundMatrix } from '../../geometry/groundTransform.ts'
 import { sized, type Clip } from '../clips.ts'
-import { isCalm, type EffectContext } from '../effectTypes.ts'
+import { isCalmContext, type EffectContext } from '../effectTypes.ts'
 import { sheetClip } from '../sheetClips.ts'
-import { firstThisTick, markedThisTick, markThisTick, recordOf, type CastRecord } from '../skillMemory.ts'
-import { skillDelivery, skillNovaRadiusSu, SKILL_VFX_SPECS } from '../skillVfxCatalog.ts'
 import {
-  accentHit, boltBetween, foeAt, novaRing, pillar, slant, struckFoe,
+  accentHit, foeAt, novaRing, pillar, struckFoe,
   type DamageEvent, type KillEvent, type SkillLook,
-} from './shared.ts'
+} from '../skillClips.ts'
+import { firstThisTick, markedThisTick, markThisTick, recordOf, type CastRecord } from '../skillMemory.ts'
+import { skillDelivery, skillLifeSeconds, skillNovaRadiusSu, SKILL_VFX_SPECS } from '../skillVfxCatalog.ts'
+import { boltBetween, slant } from './shared.ts'
 
 const HOP_SECONDS = 0.03
 const RETURN_SLANT_WIDTH = 52
 const FISSURE_ART_HALF_ANGLE = 0.26
-const FISSURE_MS = 300
-const PILLAR_SECONDS = 0.24
 const ROUNDING = 1e-6
 
 type NovaDelivery = Extract<NonNullable<ReturnType<typeof skillDelivery>>, { kind: 'nova' }>
@@ -32,7 +32,7 @@ function chainHit(event: DamageEvent, context: EffectContext): Clip[] {
       tick: world.tick, x: world.hero.x, z: world.hero.z, heightSu: undefined, hops: 0, struck: new Set(),
     })
   }
-  const delay = isCalm(context) ? 0 : chain.hops * HOP_SECONDS
+  const delay = isCalmContext(context) ? 0 : chain.hops * HOP_SECONDS
   const returning = chain.struck.has(event.enemyUid)
   const foe = struckFoe(event, context)
   const clips = [...boltBetween(chain, foe, delay), accentHit(foe, undefined, delay)]
@@ -54,15 +54,16 @@ function pulseByTiming(intervalSeconds: number, elapsedTicks: number): number {
   return Math.floor(((elapsedTicks - 1) * FIXED_DT_SECONDS) / intervalSeconds + ROUNDING) + 1
 }
 
-function pulseByReach(delivery: NovaDelivery, scale: number, hit: DamageEvent, { hero, enemies }: WorldSnapshot): number {
-  const slot = enemies.uid.subarray(0, enemies.count).indexOf(hit.enemyUid)
+function pulseByReach(delivery: NovaDelivery, scale: number, hit: DamageEvent, world: Readonly<WorldSnapshot>): number {
+  const slot = slotOfEnemy(world, hit.enemyUid)
   if (slot < 0) return 0
+  const { hero, enemies } = world
   const short = Math.hypot(hit.x - hero.x, hit.z - hero.z) - enemies.radius[slot]! - delivery.radius * scale
   return Math.ceil(short / (delivery.radiusStep * scale) - ROUNDING)
 }
 
 function drumClap(center: GroundPoint): Clip {
-  return { ...sized(BOOKS.clap, 142), at: toStage(center.x, center.z), life: 0.32, from: 0.6 }
+  return { ...sized(BOOKS.clap, 142), at: toStage(center.x, center.z), life: skillLifeSeconds('loiTrong'), from: 0.6 }
 }
 
 const loiTrong: SkillLook = {
@@ -99,7 +100,7 @@ function fissures(center: GroundPoint, record: CastRecord): Clip[] {
       at: toStage(center.x, center.z),
       radius: art.radius,
       matrix: groundMatrix(facing - halfAngle + (lane * 2 + 1) * laneHalf, along, across),
-      lifeMs: FISSURE_MS,
+      lifeMs: SKILL_VFX_SPECS.lietDiaChan.lifetimeMs,
       ground: true,
     }),
   )
@@ -119,8 +120,9 @@ const lietDiaChan: SkillLook = {
 
 const thienTeTanLoi: SkillLook = {
   landed: (area, record, context) => {
-    const ring = record.beat === 0 ? [novaRing(area, area.radius, { lifeMs: 240 })] : []
-    return [pillar(area, 82, PILLAR_SECONDS), ...ring, accentHit(foeAt(area, context))]
+    const { lifetimeMs } = SKILL_VFX_SPECS.thienTeTanLoi
+    const ring = record.beat === 0 ? [novaRing(area, area.radius, { lifeMs: lifetimeMs })] : []
+    return [pillar(area, 82, skillLifeSeconds('thienTeTanLoi')), ...ring, accentHit(foeAt(area, context))]
   },
   damaged: ({ enemyUid }, { world, memory }) => {
     markThisTick(memory, `thienTeTanLoi:${enemyUid}`, world.tick)
@@ -137,7 +139,7 @@ const thienTeTanLoi: SkillLook = {
 const nguLoiOanhDinh: SkillLook = {
   landed: (area, record, context) => {
     const strike = record.variant === 'nguLoiOanhDinh-b'
-      ? pillar(area, 92, PILLAR_SECONDS)
+      ? pillar(area, 92, skillLifeSeconds('nguLoiOanhDinh'))
       : slant(area, 68, record.beat % 2 === 1, 0.2)
     const nova = skillNovaRadiusSu('nguLoiOanhDinh', record.variant)
     const ring = record.beat === 0 && nova !== undefined

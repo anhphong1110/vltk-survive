@@ -12,9 +12,9 @@ import { BOSS_CROWD_CONTROL_MULTIPLIER } from '../../sim/skills/hits.ts'
 import { foeHeightSu } from '../draw/foes.ts'
 import { interpolate } from '../draw/interpolate.ts'
 import { sized, type Clip } from './clips.ts'
-import { CALM_LIFE_MS, isCalm, type EffectContext } from './effectTypes.ts'
-import { chestAt, foeAt, hipRise, novaRing, onHip, pillar } from './huyenLoi/shared.ts'
+import { CALM_LIFE_MS, isCalmContext, type EffectContext } from './effectTypes.ts'
 import { sheetClip, type SheetCue } from './sheetClips.ts'
+import { chestAt, foeAt, hipRise, novaRing, onHip, pillar } from './skillClips.ts'
 import type { HitPoint } from './skillMemory.ts'
 
 type GearEvent = Extract<SimEvent, { type: 'legendaryTriggered' | 'setTriggered' }>
@@ -136,7 +136,7 @@ const calmed = (clip: Clip): Clip =>
 
 export function gearClips(event: GearEvent, context: EffectContext): Clip[] {
   const clips = event.type === 'setTriggered' ? setClips(event) : LEGENDARY_LOOKS[event.effectId](event, context)
-  return isCalm(context) ? clips.slice(0, 1).map(calmed) : clips
+  return isCalmContext(context) ? clips.slice(0, 1).map(calmed) : clips
 }
 
 function flame({ enemies }: Readonly<WorldSnapshot>, slot: number, alpha: number): Clip {
@@ -151,6 +151,18 @@ function flame({ enemies }: Readonly<WorldSnapshot>, slot: number, alpha: number
     alpha: 0.85,
     phaseMs: (enemies.uid[slot]! * 1000) / VFX_SHEETS['fire/burning'].fps,
   })
+}
+
+const FLAME_RETURN_MS = 500
+
+// The fewest spare slots of the last half second, so flames do not blink between volleys.
+export function createFlameRoom(): (spare: number, nowMs: number) => number {
+  let lows: { spare: number; nowMs: number }[] = []
+  return (spare, nowMs) => {
+    lows = lows.filter((low) => low.spare < spare && nowMs - low.nowMs < FLAME_RETURN_MS)
+    lows.push({ spare, nowMs })
+    return lows[0]!.spare
+  }
 }
 
 export function burnClips(

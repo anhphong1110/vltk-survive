@@ -169,6 +169,10 @@ export const SKILL_VFX_SPECS = Object.fromEntries(
   ALL_SKILL_SPECS.map((spec) => [spec.id, createSpec(spec)]),
 ) as Readonly<Record<SkillId, SkillVfxSpec>>;
 
+export function skillLifeSeconds(skillId: SkillId): number {
+  return SKILL_VFX_SPECS[skillId].lifetimeMs / 1000;
+}
+
 const VARIANT_RADII = new Map<SkillVariantId, number | undefined>(
   ALL_SKILL_SPECS.flatMap((spec) =>
     spec.kind === "buff"

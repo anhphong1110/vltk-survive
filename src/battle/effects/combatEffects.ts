@@ -3,17 +3,18 @@ import { FIXED_DT_SECONDS } from '../../contracts/constants.ts'
 import type { SimEvent } from '../../contracts/simEvents.ts'
 import type { SkillId } from '../../contracts/skills.ts'
 import type { GroundPoint } from '../../shell/groundProjection.ts'
+import { slotOfEnemy } from '../draw/enemySlots.ts'
 import {
   asEffects,
   CALM_LIFE_MS,
-  isCalm,
+  isCalmContext,
   type BattleEffect,
   type CueLook,
   type EffectContext,
   type GroundArea,
 } from './effectTypes.ts'
 import { gearClips } from './gearEffects.ts'
-import { huyenLoiClips, huyenLoiDamage, huyenLoiKill, huyenLoiWindup } from './huyenLoi/index.ts'
+import { damagedClips, killedClips, landedClips, windupClips } from './skillLooks.ts'
 import { recordCast, recordOf, variantOf, type CastRecord } from './skillMemory.ts'
 import {
   M30_SWAP_CUE_MS,
@@ -52,13 +53,13 @@ function cue(
   lifeMs: number,
   followUid?: number,
 ): BattleEffect {
-  const capped = isCalm(context) ? Math.min(lifeMs, CALM_LIFE_MS) : lifeMs
+  const capped = isCalmContext(context) ? Math.min(lifeMs, CALM_LIFE_MS) : lifeMs
   return { kind: 'cue', look, area, element, lifeMs: capped, ...(followUid !== undefined && { followUid }) }
 }
 
 function damageEffects(event: EventOf<'enemyDamaged'>, context: EffectContext): BattleEffect[] {
   const { critical, element, x, z } = event
-  const effects = asEffects(huyenLoiDamage(event, context))
+  const effects = asEffects(damagedClips(event, context))
   if (context.quality === 'low' && !critical) return effects
   const { radiusScale, durationScale } = burstScales(context)
   const radius = HIT_RADIUS_SU * (critical ? CRIT_RADIUS_SCALE : 1) * radiusScale
@@ -67,7 +68,7 @@ function damageEffects(event: EventOf<'enemyDamaged'>, context: EffectContext): 
 }
 
 function killEffects(event: EventOf<'enemyKilled'>, context: EffectContext): BattleEffect[] {
-  const effects = asEffects(huyenLoiKill(event, context))
+  const effects = asEffects(killedClips(event, context))
   if (context.quality === 'low') return effects
   const { x, z } = event
   const { radiusScale, durationScale } = burstScales(context)
@@ -86,7 +87,7 @@ function shieldBreakEffects(context: EffectContext): BattleEffect[] {
 function swapEffects({ bossId, enemyUid, element }: EventOf<'bossPhaseChanged'>, context: EffectContext): BattleEffect[] {
   if (bossId !== SWAP_BOSS_ID) return []
   const { enemies } = context.world
-  const index = enemies.uid.subarray(0, enemies.count).indexOf(enemyUid)
+  const index = slotOfEnemy(context.world, enemyUid)
   if (index < 0) return []
   const area = {
     x: enemies.x[index]!,
@@ -102,7 +103,7 @@ const areaCue = (skillId: SkillId, area: GroundArea, context: EffectContext) => 
 }
 
 function skillEffects(skillId: SkillId, area: GroundArea, context: EffectContext): BattleEffect[] {
-  const effects = asEffects(huyenLoiClips(skillId, area, context))
+  const effects = asEffects(landedClips(skillId, area, context))
   return area.radius > 0 ? [areaCue(skillId, area, context), ...effects] : effects
 }
 
@@ -149,7 +150,7 @@ function castEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext
 }
 
 function phaseEffects(event: EventOf<'skillPhaseStarted'>, context: EffectContext): BattleEffect[] {
-  if (event.phase === 'windup') return asEffects(huyenLoiWindup(event.skillId, context))
+  if (event.phase === 'windup') return asEffects(windupClips(event.skillId, context))
   return event.phase === 'active' ? castEffects(event, context) : []
 }
 

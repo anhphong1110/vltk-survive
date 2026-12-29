@@ -40,6 +40,7 @@ export interface FieldSighting {
 }
 
 export interface BladeSighting {
+  skillId: SkillId
   variant: SkillVariantId | null
   x: number
   z: number

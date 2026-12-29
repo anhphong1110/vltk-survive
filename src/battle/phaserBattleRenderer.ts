@@ -1,6 +1,6 @@
 import { groupsForWave } from '../art/artGroups.ts'
 import type { WorldSnapshot } from '../contracts/snapshot.ts'
-import type { BattleRenderer, HeroBuild } from '../shell/battleRenderer.ts'
+import type { BattleRenderer, HeroBuild, MotionSettings } from '../shell/battleRenderer.ts'
 import { PerfMonitor } from '../shell/perfMonitor.ts'
 import { createBattleFrameBudget } from './battleFrameBudget.ts'
 import { createDamageNumbers, type NumberSettings } from './draw/damageNumbers.ts'
@@ -16,11 +16,12 @@ import { drawPickups } from './draw/pickups.ts'
 import { drawProjectiles } from './draw/projectiles.ts'
 import { drawStatusMarks } from './draw/statusMarks.ts'
 import { createTelegraphPainter } from './draw/telegraphs.ts'
+import { isCalm } from './effects/calm.ts'
 import { paintBattleClip } from './effects/clips.ts'
 import { effectsOf } from './effects/combatEffects.ts'
 import { createEffectPlayer } from './effects/effectPlayer.ts'
 import { asEffects } from './effects/effectTypes.ts'
-import { bleedClips, burnClips } from './effects/gearEffects.ts'
+import { bleedClips, burnClips, createFlameRoom } from './effects/gearEffects.ts'
 import { drawFrostTrail, drawHeroAuras } from './effects/heroAuras.ts'
 import { drawSkillEntities } from './effects/skillEntities.ts'
 import { createSkillMemory } from './effects/skillMemory.ts'
@@ -56,10 +57,11 @@ export function createPhaserBattleRenderer(
   const shakeOffset = { x: 0, y: 0 }
   let memory = createSkillMemory(sightings)
   let build = NO_BUILD
-  let lowQuality = false
+  let graphicsQuality: MotionSettings['graphicsQuality'] = 'medium'
   let reducedMotion = false
   let reduceFlash = false
   let screenShake = true
+  let flameRoom = createFlameRoom()
 
   const enterBattle = (world: Readonly<WorldSnapshot>) => {
     if (world === battle) return
@@ -70,6 +72,7 @@ export function createPhaserBattleRenderer(
     sightings.clear()
     memory = createSkillMemory(sightings)
     build = NO_BUILD
+    flameRoom = createFlameRoom()
     budget.restart()
     numbers.clear()
   }
@@ -82,8 +85,9 @@ export function createPhaserBattleRenderer(
 
   const drawBattle = (layers: BattleLayers, world: Readonly<WorldSnapshot>, alpha: number, nowMs: number) => {
     const battleMs = world.elapsedSeconds * 1000
+    const lowQuality = graphicsQuality === 'low'
     const lean = lowQuality || budget.lean
-    const calm = reducedMotion || lowQuality
+    const calm = isCalm({ reducedMotion, graphicsQuality })
     drawGround(layers, world, world.elapsedSeconds, lean, camera.stageView, host.art)
     const warnings = [...drawTelegraphs(layers, world.telegraphs), ...hostileFieldBounds(world)]
     const drawn = drawSkillEntities(layers, {
@@ -111,7 +115,7 @@ export function createPhaserBattleRenderer(
     effects.draw(layers, {
       nowMs, alpha, world, warnings, lean, lowGraphics: lowQuality, reducedMotion, reduceFlash, heroFalling: fall > 0,
     })
-    const flames = burnClips(world, build, { alpha, slots: effects.spare, calm: reducedMotion || lean })
+    const flames = burnClips(world, build, { alpha, slots: flameRoom(effects.spare, nowMs), calm: calm || budget.lean })
     for (const flame of flames) paintBattleClip(layers, flame, nowMs / 1000, warnings, reduceFlash)
     perf.recordEffectLoad(lean, effects.size + flames.length, flames.length)
     drawStatusMarks(layers, world, alpha, lienKetPairs)
@@ -136,7 +140,7 @@ export function createPhaserBattleRenderer(
     },
     applyMotionSettings(settings) {
       numberSettings = settings
-      lowQuality = settings.graphicsQuality === 'low'
+      graphicsQuality = settings.graphicsQuality
       reducedMotion = settings.reducedMotion ?? false
       reduceFlash = settings.reduceFlash ?? false
       screenShake = settings.screenShake

@@ -1,6 +1,7 @@
 import type { Point } from '../../art/point.ts'
 import type { WorldSnapshot } from '../../contracts/snapshot.ts'
 import { toStage, type GroundPoint } from '../../shell/groundProjection.ts'
+import { slotOfEnemy } from '../draw/enemySlots.ts'
 import { interpolate } from '../draw/interpolate.ts'
 import type { Bounds } from '../geometry/telegraphShape.ts'
 import type { BattleLayers } from '../layers.ts'
@@ -88,9 +89,10 @@ const settles = (effect: BattleEffect, { reducedMotion, lowGraphics }: Frame) =>
 const released = (effect: BattleEffect, { world }: Frame) =>
   effect.kind === 'clip' && effect.clip.holds?.(world) === false
 
-function enemyOnGround(uid: number, { world: { enemies }, alpha }: Frame): GroundPoint | undefined {
-  const index = enemies.uid.subarray(0, enemies.count).indexOf(uid)
+function enemyOnGround(uid: number, { world, alpha }: Frame): GroundPoint | undefined {
+  const index = slotOfEnemy(world, uid)
   if (index < 0) return undefined
+  const { enemies } = world
   return {
     x: interpolate(enemies.previousX[index]!, enemies.x[index]!, alpha),
     z: interpolate(enemies.previousZ[index]!, enemies.z[index]!, alpha),

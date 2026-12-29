@@ -128,8 +128,9 @@ function drawBadge(painter: Painter, mark: StatusMark, x: number, y: number): vo
   painter.draw(badge.shape, x, y, GLYPH_SU, GLYPH_SU, badge.color)
 }
 
-function drawTethers(painter: Painter, { enemies }: Readonly<WorldSnapshot>, alpha: number, pairs: LienKetPairs): void {
-  pairs.update(enemies)
+function drawTethers(painter: Painter, world: Readonly<WorldSnapshot>, alpha: number, pairs: LienKetPairs): void {
+  const { enemies } = world
+  pairs.update(world)
   const chest = (slot: number) => ({
     x: interpolate(enemies.previousX[slot]!, enemies.x[slot]!, alpha),
     y: interpolate(enemies.previousZ[slot]!, enemies.z[slot]!, alpha) * DEPTH_SCALE - TETHER_HEIGHT_SU,
