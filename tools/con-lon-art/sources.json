@@ -1,6 +1,6 @@
 {
   "bản": "Võ Nhân · Trương Cổ, cảnh đêm, quái đời đầu và hiệu ứng chiêu Huyền Lôi",
-  "nguồn": "Astra dựng hình mới cho Võ Nhân bằng công cụ tạo ảnh và xử lý từng lớp tại máy. Dựa trên bảng ý tưởng nguyên bản 01 (truc-lam.png, vo-cong.png, chieu-thuc.png, trang-bi.png) và hai ô Hoài niệm đã chọn. Không lấy hình, khung chuyển động hay giao diện của trò chơi khác.",
+  "nguồn": "Dự án Võ Nhân dựng hình mới cho Võ Nhân bằng công cụ tạo ảnh và xử lý từng lớp tại máy. Dựa trên bảng ý tưởng nguyên bản 01 (truc-lam.png, vo-cong.png, chieu-thuc.png, trang-bi.png) và hai ô Hoài niệm đã chọn. Không lấy hình, khung chuyển động hay giao diện của trò chơi khác.",
   "hiệuỨng": "Các tấm trong public/assets/art/con-lon được vẽ hoàn toàn bằng mã (build.py, canvas.py, thunder.py, wards.py, winds.py), không dùng công cụ tạo ảnh. Dáng chiêu mô phỏng phái Côn Lôn của Võ Lâm Truyền Kỳ, chỉ xem để lấy cảm giác; không chép và không kèm hình gốc nào.",
   "hình": {
     "public/assets/art/con-lon/cast.webp": "thunder.py cast_aura: các tia tụ khí khi ra chiêu.",

@@ -37,7 +37,7 @@ function mountCopyButton(feedback: Feedback): void {
     const copied = navigator.clipboard?.writeText(text) ?? Promise.reject()
     copied.then(
       () => {
-        result.textContent = `Đã chép ${text.split('\n').length} mục. Dán vào khung chat.`
+        result.textContent = `Đã chép ${text.split('\n').length} mục. Gửi cho người sửa hình.`
       },
       () => showByHand(text),
     )

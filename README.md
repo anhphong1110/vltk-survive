@@ -28,7 +28,7 @@ Muốn dừng, bấm `Ctrl + C` trong cửa sổ dòng lệnh.
 
 ## Điều khiển
 
-**Tự ngắm** là game tự chọn mục tiêu cho chiêu đánh. Trên máy tính nó tắt sẵn, trên màn hình cảm ứng nó bật sẵn.
+**Tự ngắm** là game tự chọn mục tiêu cho chiêu đánh. Trên máy tính nó tắt sẵn; trên màn hình cảm ứng và khi dùng tay cầm nó bật sẵn. Tay cầm có mục bật tắt riêng trong Cài đặt.
 
 ### Bàn phím và chuột
 
@@ -42,7 +42,7 @@ Muốn dừng, bấm `Ctrl + C` trong cửa sổ dòng lệnh.
 | `I` | Mở Túi đồ |
 | `P` | Tạm dừng |
 | `Esc` | Quay lại, tạm dừng |
-| `R` | Chơi lại từ ải 1 (có hỏi lại) |
+| `R` | Chơi lại từ ải 1 (giữa ván có hỏi lại; ở màn kết quả thì chơi lại ngay) |
 | `M` | Tắt hoặc mở tiếng |
 
 ### Tay cầm
@@ -209,7 +209,7 @@ Tiệm còn bán 5 loại đan, uống vào giữ đến hết ván, mỗi lần
 
 ## Bộ Sưu Tập
 
-Mở từ màn hình chính. Đây là sổ ghi những gì bạn đã gặp, qua mọi ván. Nó chỉ để xem, không cho thêm sức mạnh. Có bốn thẻ:
+Mở từ màn hình chính. Đây là sổ ghi những gì bạn đã gặp, qua mọi ván. Nó chỉ để xem, không cho thêm sức mạnh. Quái, đồ, chiêu và biến cố được ghi khi ván kết thúc, dù thắng hay thua. Dấu bộ đồ được ghi ngay. Có bốn thẻ:
 
 - **Quái:** quái thường, trùm, hiệu ứng Tinh anh.
 - **Trang bị:** đồ, bộ đồ và đồ Truyền Thuyết. Mỗi bộ ghi hai dấu: **Đã sưu tầm đủ** (từng có đủ món, gộp nhiều ván) và **Đã kích hoạt trọn bộ** (mặc đủ cùng lúc, kèm tên người làm được đầu tiên).
@@ -247,7 +247,7 @@ Bấm đúp vào `dist/index.html` sẽ không chạy được, game cần đư�
 
 Gõ `npm run review` rồi mở địa chỉ hiện ra. Trang **Xem hình game** bày nhân vật, quái và trùm, hiệu ứng, cảnh và biểu tượng, vẽ bằng đúng cách game vẽ.
 
-Thấy chỗ chưa ưng: đánh dấu **Cần sửa**, ghi chú, bấm **Chép góp ý** ở cuối trang rồi dán vào khung chat. Dấu và ghi chú được giữ trong trình duyệt. Muốn đóng gói trang này, gõ `npm run build:review` (ra thư mục `review-dist`).
+Thấy chỗ chưa ưng: đánh dấu **Cần sửa**, ghi chú, bấm **Chép góp ý** ở cuối trang rồi gửi cho người sửa hình. Dấu và ghi chú được giữ trong trình duyệt. Muốn đóng gói trang này, gõ `npm run build:review` (ra thư mục `review-dist`).
 
 ## Kiểm tra (dành cho người sửa game)
 

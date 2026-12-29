@@ -83,7 +83,7 @@ function Stats({ item }: { item: ItemDetailVm }) {
           <span>{row.value}</span>
         </li>
       ))}
-      {item.reforge && <li>Tẩy luyện: {item.reforge}</li>}
+      {item.reforge && <li>Tái luyện: {item.reforge}</li>}
       {item.passive && <li>Nội tại: {item.passive}</li>}
       <li class="tip-wrap">
         Ẩn: {item.hidden.text} — {item.hidden.status}

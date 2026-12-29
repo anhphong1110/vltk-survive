@@ -1,9 +1,10 @@
 import { useState } from "preact/hooks";
-import type {
-  CodexEntryVm,
-  CodexTabId,
-  CodexTabVm,
-  CodexVm,
+import {
+  UNKNOWN_NAME,
+  type CodexEntryVm,
+  type CodexTabId,
+  type CodexTabVm,
+  type CodexVm,
 } from "../../view-models/codex/codexVm.ts";
 import type { RecordsVm } from "../../view-models/report/recordsVm.ts";
 import { ArtIcon } from "../components/ArtIcon.tsx";
@@ -121,7 +122,10 @@ function SetMarkList({ sets }: { sets: CodexVm["sets"] }) {
       <h2>Dấu bộ trang bị</h2>
       <ul class="codex-list">
         {sets.map((set) => (
-          <li key={set.id} class="codex-entry">
+          <li
+            key={set.id}
+            class={`codex-entry${set.name === UNKNOWN_NAME ? " unseen" : ""}`}
+          >
             <div class="codex-text">
               <h3>{set.name}</h3>
               <p>{set.gathered}</p>

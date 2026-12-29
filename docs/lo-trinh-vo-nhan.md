@@ -1,5 +1,7 @@
 # Võ Nhân — Lộ trình chơi lại
 
+Đây là lộ trình cũ; [README](../README.md) mới mô tả bản game hiện tại.
+
 Cập nhật 25/12/2026. Đây là thứ tự phát triển đề xuất, không phải danh sách tính năng đã có. Số phiên bản bên dưới chỉ để sắp việc, không phải số chặng hay số ải.
 
 **Nguyên tắc xuyên suốt:** mỗi ván là một hành trình mới. Người chơi giữ ký ức khám phá, nhân vật đã mở và thành tích, không tích lũy sức mạnh giữa các ván. Mỗi bổ sung phải tạo một quyết định khác khi chơi lại, không chỉ đổi màu hoặc tăng máu quái.
