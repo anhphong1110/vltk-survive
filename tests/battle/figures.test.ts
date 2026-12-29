@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { foeArt } from '../../src/art/manifest.ts'
-import { HIP_ABOVE_FEET, useHeroFrames, type Pose } from '../../src/art/figures/hero.ts'
+import { HIP_ABOVE_FEET, type Pose } from '../../src/art/figures/hero.ts'
+import { heroArt, useHeroFrames } from '../../src/art/figures/heroArt.ts'
 import { SCARF_COLORS, tintOf } from '../../src/art/palette.ts'
 import { drawFigures } from '../../src/battle/draw/figures.ts'
 import { foeMotion } from '../../src/battle/draw/foes.ts'
@@ -16,7 +17,7 @@ const IDLE: Pose = { aim: 2, step: null, motion: 'idle', seconds: 0, tier: 0 }
 const KINDS: readonly HostileKindId[] = ['enemy:cuocPhi', 'songDaoHuynhDe', 'voDienTongSu']
 
 beforeAll(() => {
-  useHeroFrames(JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
+  useHeroFrames('huyenLoi', JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
 })
 
 interface Foe {
@@ -55,7 +56,7 @@ const worldOf = (...foes: Foe[]): WorldSnapshot => {
 
 const draw = (world: WorldSnapshot, alpha = 1, nowMs = 0) => {
   const recorded = recordLayers()
-  drawFigures(recorded.layers, world, IDLE, alpha, nowMs, { has: () => true })
+  drawFigures(recorded.layers, world, { art: heroArt('huyenLoi'), pose: IDLE }, alpha, nowMs, { has: () => true })
   return recorded
 }
 

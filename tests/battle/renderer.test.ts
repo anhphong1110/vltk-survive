@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { BOOKS } from '../../src/art/effects/flipbook.ts'
-import { useHeroFrames } from '../../src/art/figures/hero.ts'
+import { useHeroFrames } from '../../src/art/figures/heroArt.ts'
 import { createPhaserBattleRenderer } from '../../src/battle/phaserBattleRenderer.ts'
 import { affixBit } from '../../src/contracts/enemies.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
@@ -39,7 +39,8 @@ vi.mock('../../src/battle/phaser/host.ts', () => ({
 }))
 
 beforeAll(() => {
-  useHeroFrames(JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
+  useHeroFrames('huyenLoi', JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
+  useHeroFrames('lietHoa', JSON.parse(readFileSync('public/assets/art/heroes/toYen/frames.json', 'utf8')))
 })
 
 const createRenderer = () => createPhaserBattleRenderer({} as HTMLCanvasElement)
@@ -74,15 +75,34 @@ const tetherEnds = (drawn: (layer: 'status') => Drawn[]) =>
     .map(({ from, to }) => [from.x, to.x])
 
 describe('battle renderer', () => {
-  test('asks for the zone of the wave alone, and for the coming ones only when told', () => {
+  test('asks for the hero and zone of the wave alone, and for the coming ones only when told', () => {
     const renderer = createRenderer()
     host.asked.length = 0
 
-    renderer.prepareWave(7)
-    expect(host.asked).toEqual([{ call: 'want', groups: ['common', 'zone:trucLam'] }])
+    renderer.prepareWave(7, 'lietHoa')
+    expect(host.asked).toEqual([{ call: 'want', groups: ['common', 'sect:lietHoa', 'zone:trucLam'] }])
 
     renderer.prepareAhead(7)
-    expect(host.asked.slice(1)).toEqual([{ call: 'wantAlso', groups: ['zone:coTran'] }])
+    renderer.prepareSect('huyenLoi')
+    expect(host.asked.slice(1)).toEqual([
+      { call: 'wantAlso', groups: ['zone:coTran'] },
+      { call: 'wantAlso', groups: ['sect:huyenLoi'] },
+    ])
+  })
+
+  const heroSheets = (drawn: ReturnType<typeof render>) =>
+    drawn('figures').flatMap((item) => (item.kind === 'sprite' ? [item.key.replace(/[^/]+$/, '')] : []))
+
+  test('draws each new battle with the hero it was prepared for', () => {
+    const renderer = createRenderer()
+    renderer.prepareWave(1, 'huyenLoi')
+    const first = createWorldSnapshot()
+    expect(heroSheets(render(renderer, first))).toEqual(['hero/', 'hero/', 'hero/'])
+
+    renderer.prepareWave(1, 'lietHoa')
+
+    expect(heroSheets(render(renderer, first))).toEqual(['hero/', 'hero/', 'hero/'])
+    expect(heroSheets(render(renderer, createWorldSnapshot()))).toEqual(Array(3).fill('heroes/toYen/'))
   })
 
   test('reports the draws the screen took', () => {

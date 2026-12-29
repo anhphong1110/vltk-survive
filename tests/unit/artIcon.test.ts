@@ -87,15 +87,16 @@ describe('ArtIcon', () => {
 })
 
 describe('icons on buttons', () => {
-  test('draws the sect icons from the skill IDs, whatever the card calls them', () => {
+  test('shows the hero and draws the sect icons from the skill IDs, whatever the card calls them', () => {
     const card = {
       sectId: 'huyenLoi', name: 'Huyền Lôi', leader: 'Trương Cổ', element: 'Thổ', elementId: 'tho',
       style: '', skills: ['?'], playable: true, lockText: null,
     } as const
     const screen = render(h(SectSelectScreen, { vm: { sects: [card] } as unknown as AppVm, dispatch: vi.fn() }))
     const painted = SECT_SPECS.huyenLoi.activeSkills.filter((id) => !TREE_ONLY_SKILLS.includes(id))
+    const portrait = `${import.meta.env.BASE_URL}assets/art/heroes/truongCo/portrait.webp`
 
-    expect(sources(screen)).toEqual(painted.map((id) => url(`skills/${id}`)))
+    expect(sources(screen)).toEqual([portrait, ...painted.map((id) => url(`skills/${id}`))])
   })
 
   test('keeps the action bar names, marks the B variant and leaves empty slots as text', () => {

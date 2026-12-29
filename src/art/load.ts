@@ -1,12 +1,13 @@
 import type { Scene } from 'phaser'
-import { filesOf } from './artGroups.ts'
+import { filesOf, sectOfGroup, type ArtGroup } from './artGroups.ts'
 import { BOOKS } from './effects/flipbook.ts'
 import { sheetFile, VFX_SHEETS, type SheetName } from './effects/vfxSheets.ts'
 import { CELL, SHEETS } from './figures/foes.ts'
 import foeFrames from './foes/frames.json'
 import { foeSheetFiles, type FoeName } from './foes/sheetFiles.ts'
-import { useHeroFrames, type HeroCell } from './figures/hero.ts'
-import { HERO_FRAMES } from './sheets.ts'
+import type { HeroFrames } from './figures/hero.ts'
+import { useHeroFrames } from './figures/heroArt.ts'
+import { HERO_FILES } from './sheets.ts'
 
 type FrameSize = { frameWidth: number; frameHeight: number }
 
@@ -21,11 +22,13 @@ const FRAME_SIZES: ReadonlyMap<string, FrameSize> = new Map([
     [sheetFile(name as SheetName), { frameWidth: width, frameHeight: height }] as const),
 ])
 
+const isData = (file: string) => file.endsWith('.json')
+
 export function loadArt(scene: Scene, files: readonly string[] = filesOf('common')): void {
   for (const file of files) {
     const url = `${import.meta.env.BASE_URL}assets/art/${file}`
     const frameSize = FRAME_SIZES.get(file)
-    if (file === HERO_FRAMES) scene.load.json(file, url)
+    if (isData(file)) scene.load.json(file, url)
     else if (frameSize) scene.load.spritesheet(file, url, frameSize)
     else scene.load.image(file, url)
   }
@@ -33,11 +36,12 @@ export function loadArt(scene: Scene, files: readonly string[] = filesOf('common
 
 export function missingArt(scene: Scene, files: readonly string[] = filesOf('common')): readonly string[] {
   return files.filter((file) =>
-    file === HERO_FRAMES ? !scene.cache.json.exists(file) : !scene.textures.exists(file))
+    isData(file) ? !scene.cache.json.exists(file) : !scene.textures.exists(file))
 }
 
-export function prepareArt(scene: Scene): void {
-  const frames = scene.cache.json.get(HERO_FRAMES) as Record<string, HeroCell>
-  useHeroFrames(frames)
+export function prepareGroup(scene: Scene, group: ArtGroup): void {
+  const sect = sectOfGroup(group)
+  if (!sect) return
+  const frames = useHeroFrames(sect, scene.cache.json.get(HERO_FILES[sect].frames) as HeroFrames)
   for (const [key, { sheet, x, y, w, h }] of Object.entries(frames)) scene.textures.get(sheet).add(key, 0, x, y, w, h)
 }

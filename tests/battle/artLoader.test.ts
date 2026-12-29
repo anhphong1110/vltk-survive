@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'vitest'
-import { filesOf } from '../../src/art/artGroups.ts'
+import { filesOf, type ArtGroup } from '../../src/art/artGroups.ts'
 import { createArtLoader } from '../../src/battle/phaser/artLoader.ts'
 
 function fakeLoad() {
   const requests: { files: readonly string[]; done: (missing: readonly string[]) => void }[] = []
-  const loader = createArtLoader((files, done) => requests.push({ files, done }))
+  const arrived: ArtGroup[] = []
+  const loader = createArtLoader((files, done) => requests.push({ files, done }), (group) => arrived.push(group))
   const answer = (missing: readonly string[] = []) => requests.at(-1)!.done(missing)
   const asked = () => requests.map(({ files }) => files)
-  return { loader, answer, asked }
+  return { loader, answer, asked, arrived }
 }
 
 const openLoader = () => {
@@ -177,5 +178,53 @@ describe('art loader', () => {
 
     expect(asked().at(-1)).toEqual(filesOf('zone:coTran'))
     expect(loader.currentFailed).toBe(false)
+  })
+
+  test('is loading until the played hero is in, then ready', () => {
+    const { loader, answer, arrived } = openLoader()
+
+    loader.want(['common', 'sect:lietHoa', 'zone:trucLam'])
+    loader.wantAlso(['sect:huyenLoi'])
+    expect(loader.sectState).toBe('loading')
+    answer()
+
+    expect(loader.sectState).toBe('ready')
+    expect(arrived).toEqual(['sect:lietHoa'])
+  })
+
+  test('waits again when the next run plays the other sect', () => {
+    const { loader, answer } = openLoader()
+    loader.want(['common', 'sect:huyenLoi'])
+    answer()
+
+    loader.want(['common', 'sect:lietHoa'])
+
+    expect(loader.sectState).toBe('loading')
+  })
+
+  test('fails on a hero that stays broken, without calling it missing scenery', () => {
+    const { loader, answer, arrived } = openLoader()
+    const [broken] = filesOf('sect:lietHoa')
+
+    loader.want(['common', 'sect:lietHoa', 'zone:trucLam'])
+    answer([broken!])
+    answer([broken!])
+
+    expect(loader.sectState).toBe('failed')
+    expect(loader.currentFailed).toBe(false)
+    expect(arrived).toEqual([])
+  })
+
+  test('reports broken scenery however the hero fares', () => {
+    const { loader, answer } = openLoader()
+    const [broken] = filesOf('zone:coTran')
+
+    loader.want(['common', 'sect:huyenLoi', 'zone:coTran'])
+    answer()
+    answer([broken!])
+    answer([broken!])
+
+    expect(loader.sectState).toBe('ready')
+    expect(loader.currentFailed).toBe(true)
   })
 })

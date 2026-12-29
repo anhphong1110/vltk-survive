@@ -188,15 +188,17 @@
 }
 
 .sect-portrait {
-  display: grid;
-  place-items: center;
   width: 72px;
   height: 90px;
   border: 1px solid var(--element);
   border-radius: 8px;
   background: var(--panel);
-  color: var(--element);
-  font-size: 40px;
+}
+
+.sect-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .sect-meta {

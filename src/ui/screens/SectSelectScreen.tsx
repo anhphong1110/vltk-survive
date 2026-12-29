@@ -2,6 +2,7 @@ import { moveArrowFocus } from "../components/arrowNav.ts";
 import { ArtIcon } from "../components/ArtIcon.tsx";
 import { ElementMark } from "../components/icons.tsx";
 import { Screen } from "../components/Screen.tsx";
+import { portraitUrl } from "../../art/sheets.ts";
 import {
   SECT_SPECS,
   TREE_ONLY_SKILLS,
@@ -52,7 +53,7 @@ function SectCard({
       }}
     >
       <div class="sect-portrait" aria-hidden="true">
-        <ElementMark element={card.elementId} />
+        <img src={portraitUrl(card.sectId)} alt="" />
       </div>
       <h2>{card.name}</h2>
       <p class="sect-meta">

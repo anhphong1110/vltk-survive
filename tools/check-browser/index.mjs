@@ -8,7 +8,7 @@ import {
   playWithoutImages,
 } from './artFailures.mjs'
 import { launchChrome } from './chrome.mjs'
-import { fetchArtOfAWave, playDev } from './devPlay.mjs'
+import { fetchArtOfAWave, playDev, playFireSect } from './devPlay.mjs'
 import { DESKTOP, PHONE } from './game.mjs'
 import { checkMenuLayout, checkSkillTreeLayout } from './layout.mjs'
 import { checkRunLayout } from './runLayout.mjs'
@@ -49,6 +49,7 @@ async function run() {
         resized: [1200, 540, '800px', '360px'],
       }))
     await check('3 dev: hide and show the tab keeps one clock', () => playDev(browser, dev.url))
+    await check('3b dev: a Liệt Hỏa run shows the portraits and draws Tô Yến', () => playFireSect(browser, dev.url))
     await check('4a blocked *.png: battle held, reload offered, then runs', () => playWithoutImages(browser, dev.url))
     await check('4b late picture: battle held, retried once, then runs', () => playWithLateImage(browser, dev.url))
     await check('4c build, corrupt picture: reload offered', () => playWithBrokenImage(browser, built.url))

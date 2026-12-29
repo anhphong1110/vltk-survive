@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, test } from 'vitest'
-import { useHeroFrames } from '../../src/art/figures/hero.ts'
+import { useHeroFrames } from '../../src/art/figures/heroArt.ts'
 import type { WorldSnapshot } from '../../src/contracts/snapshot.ts'
 import { registerZone34Content } from '../../src/sim/index.ts'
 import { createArena, ofType } from '../unit/zone12.harness.ts'
@@ -10,7 +10,7 @@ const TWINS = 'songDaoHuynhDe'
 const STAGE_ROWS = new Map([[4, 'songSu0'], [5, 'songSu1']])
 
 beforeAll(() => {
-  useHeroFrames(JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
+  useHeroFrames('huyenLoi', JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
 })
 
 const figureOf = ({ key, frame }: Sprite) =>

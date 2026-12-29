@@ -3,6 +3,7 @@ import type { AudioPort } from "../audio/types.ts";
 import { FIXED_DT_SECONDS } from "../contracts/constants.ts";
 import type { SimInput } from "../contracts/sim.ts";
 import type { SimEvent } from "../contracts/simEvents.ts";
+import { SECTS, type SectId } from "../contracts/skills.ts";
 import type { WorldSnapshot } from "../contracts/snapshot.ts";
 import type { SaveStore } from "../save/store.ts";
 import { createIdleInput } from "../sim/fixture.ts";
@@ -13,6 +14,8 @@ import {
   type AppVm,
   type FrameStats,
 } from "../view-models/app/appModel.ts";
+import { stageToPlay } from "../view-models/app/gameSaves.ts";
+import { canPlaySect } from "../view-models/app/sectSelectVm.ts";
 import { HUD_INTERVAL_MS } from "../view-models/hud/hudVm.ts";
 import type { ArtState, BattleRenderer } from "./battleRenderer.ts";
 import { FixedStepClock } from "./fixedStep.ts";
@@ -68,6 +71,8 @@ export interface GameShellOptions {
   readonly audio?: AudioPort;
 }
 
+type MenuArtScreen = "title" | "sectSelect";
+
 const BROWSER_SCHEDULER: FrameScheduler = {
   request: (frame) => requestAnimationFrame(frame),
   cancel: (handle) => cancelAnimationFrame(handle),
@@ -93,7 +98,7 @@ export class GameShell {
   private lastHudMs = Number.NEGATIVE_INFINITY;
   private shownArtState: ArtState | null = null;
   private shownZoneArtFailed = false;
-  private menuArtAsked = false;
+  private menuArtAsked: MenuArtScreen | null = null;
   private preparedSerial = 0;
   private preparedWave = 0;
   private preparedAhead = false;
@@ -319,26 +324,43 @@ export class GameShell {
 
   private prepareWaveArt(): void {
     const { screen } = this.model.flow;
-    if (screen === "title") this.prepareMenuArt();
+    if (screen === "title" || screen === "sectSelect") this.prepareMenuArt(screen);
     else if (screen === "run") this.prepareRunArt();
   }
 
-  private prepareMenuArt(): void {
-    if (this.menuArtAsked) return;
-    this.menuArtAsked = true;
+  private prepareMenuArt(screen: MenuArtScreen): void {
+    if (this.menuArtAsked === screen) return;
+    this.menuArtAsked = screen;
     const saved = this.options.store.load("runInProgress").data;
-    this.options.engine.prepareWave(saved?.wave ?? 1);
+    if (screen === "sectSelect") {
+      this.prepareSectChoice(saved?.hero.sectId ?? this.session.run.hero.sectId);
+    } else {
+      this.options.engine.prepareWave(
+        saved ? stageToPlay(saved) : 1,
+        saved?.hero.sectId ?? "huyenLoi",
+      );
+    }
+  }
+
+  private prepareSectChoice(lastPlayed: SectId): void {
+    const meta = this.options.store.load("meta").data;
+    this.options.engine.prepareWave(1, lastPlayed);
+    for (const sect of SECTS) {
+      if (sect !== lastPlayed && canPlaySect(sect, meta)) {
+        this.options.engine.prepareSect(sect);
+      }
+    }
   }
 
   private prepareRunArt(): void {
-    this.menuArtAsked = false;
+    this.menuArtAsked = null;
     const { runSerial } = this.model;
     const { wave, phase } = this.session;
     if (runSerial !== this.preparedSerial || wave !== this.preparedWave) {
       this.preparedSerial = runSerial;
       this.preparedWave = wave;
       this.preparedAhead = false;
-      this.options.engine.prepareWave(wave);
+      this.options.engine.prepareWave(wave, this.session.run.hero.sectId);
     }
     if (this.preparedAhead || phase === "fighting") return;
     this.preparedAhead = true;

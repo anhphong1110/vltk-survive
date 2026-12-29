@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
-import { useHeroFrames } from '../../src/art/figures/hero.ts'
+import { useHeroFrames } from '../../src/art/figures/heroArt.ts'
 import { createShake, type ShakeOffset } from '../../src/battle/geometry/shake.ts'
 import { createPhaserBattleRenderer } from '../../src/battle/phaserBattleRenderer.ts'
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
@@ -28,7 +28,7 @@ vi.mock('../../src/battle/phaser/host.ts', () => ({
 }))
 
 beforeAll(() => {
-  useHeroFrames(JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
+  useHeroFrames('huyenLoi', JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
 })
 
 const hit = (amount = 20): SimEvent => ({ type: 'heroDamaged', amount, absorbedByShield: 0, sourceUid: 1, source: 'normal' })

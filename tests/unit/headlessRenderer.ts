@@ -1,4 +1,5 @@
 import type { SimEvent } from '../../src/contracts/simEvents.ts'
+import type { SectId } from '../../src/contracts/skills.ts'
 import type { ArtState, BattleRenderer } from '../../src/shell/battleRenderer.ts'
 import { PerfMonitor } from '../../src/shell/perfMonitor.ts'
 
@@ -8,7 +9,8 @@ export interface HeadlessRenderer extends BattleRenderer {
   zoneArtFailed: boolean
   drawCalls: number
   frames: number
-  readonly prepared: { readonly wave: number; readonly framesBefore: number }[]
+  readonly prepared: { readonly wave: number; readonly sect: SectId; readonly framesBefore: number }[]
+  readonly preparedSects: SectId[]
   readonly ahead: number[]
 }
 
@@ -23,8 +25,12 @@ export function createHeadlessRenderer(): HeadlessRenderer {
     drawCalls: 0,
     frames: 0,
     prepared: [],
-    prepareWave(wave) {
-      this.prepared.push({ wave, framesBefore: this.frames })
+    prepareWave(wave, sect) {
+      this.prepared.push({ wave, sect, framesBefore: this.frames })
+    },
+    preparedSects: [],
+    prepareSect(sect) {
+      this.preparedSects.push(sect)
     },
     ahead: [],
     prepareAhead(wave) {

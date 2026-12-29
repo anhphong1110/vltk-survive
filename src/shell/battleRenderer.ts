@@ -2,6 +2,7 @@ import type { ElementId } from '../contracts/elements.ts'
 import type { LegendaryEffectId, ManualId } from '../contracts/gear.ts'
 import type { HeroState } from '../contracts/hero.ts'
 import type { SimEvent } from '../contracts/simEvents.ts'
+import type { SectId } from '../contracts/skills.ts'
 import type { RenderSnapshot, WorldSnapshot } from '../contracts/snapshot.ts'
 import type { SettingsSave } from '../contracts/storage.ts'
 import type { PerfMonitor } from './perfMonitor.ts'
@@ -22,7 +23,8 @@ export interface BattleRenderer {
   readonly perf: PerfMonitor
   readonly artState: ArtState
   readonly zoneArtFailed: boolean
-  prepareWave(wave: number): void
+  prepareWave(wave: number, sect: SectId): void
+  prepareSect(sect: SectId): void
   prepareAhead(wave: number): void
   applyMotionSettings(settings: MotionSettings): void
   showEvent(

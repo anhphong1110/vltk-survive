@@ -1,4 +1,5 @@
-import { paintHero, type Pose } from '../../art/figures/hero.ts'
+import { paintHero } from '../../art/figures/hero.ts'
+import type { PosedHero } from '../../art/figures/heroArt.ts'
 import type { Point } from '../../art/point.ts'
 import type { HeroSnapshot } from '../../contracts/snapshot.ts'
 import { HERO_FALL_MS } from '../../shell/resultHold.ts'
@@ -20,11 +21,18 @@ export function createHeroFall() {
   }
 }
 
-export function paintFallingHero(painter: Painter, pose: Pose, feet: Point, fall: number, facingRadians: number): void {
+export function paintFallingHero(
+  painter: Painter,
+  { art, pose }: PosedHero,
+  feet: Point,
+  fall: number,
+  facingRadians: number,
+): void {
   const eased = fall * fall
   const backwards = Math.cos(facingRadians) >= 0 ? -1 : 1
   paintHero(
     painter,
+    art,
     { ...pose, motion: 'idle', step: null, seconds: 0 },
     { x: feet.x, y: feet.y + SINK_SU * eased },
     { angle: backwards * FALLEN_ANGLE * eased, alpha: 1 - (1 - FADED_ALPHA) * eased },

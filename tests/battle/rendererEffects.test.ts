@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { BOOKS } from '../../src/art/effects/flipbook.ts'
 import { sheetFile, type SheetName } from '../../src/art/effects/vfxSheets.ts'
-import { useHeroFrames } from '../../src/art/figures/hero.ts'
+import { useHeroFrames } from '../../src/art/figures/heroArt.ts'
 import { createPhaserBattleRenderer } from '../../src/battle/phaserBattleRenderer.ts'
 import type { LegendaryEffectId } from '../../src/contracts/gear.ts'
 import type { BuffSkillId } from '../../src/contracts/skills.ts'
@@ -28,7 +28,7 @@ vi.mock('../../src/battle/phaser/host.ts', () => ({
 }))
 
 beforeAll(() => {
-  useHeroFrames(JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
+  useHeroFrames('huyenLoi', JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
 })
 
 type Sprite = Extract<Drawn, { kind: 'sprite' }>

@@ -7,7 +7,6 @@ import { COMMON_SHEETS, sheetFile, type SheetName } from './effects/vfxSheets.ts
 import { SHEETS } from './figures/foes.ts'
 import type { FoeName } from './foes/sheetFiles.ts'
 import { iconFile } from './iconIndex.ts'
-import { HERO_FRAMES, HERO_SHEETS } from './sheets.ts'
 
 export type BookName = keyof typeof BOOKS
 
@@ -86,8 +85,6 @@ export const SKILL_ART: Readonly<Record<SkillId, SkillArt>> = {
 
 export function artFiles(): readonly string[] {
   return [...new Set([
-    HERO_FRAMES,
-    ...HERO_SHEETS,
     ...Object.values(SHEETS).flatMap(({ art, mask }) => [art, mask]),
     ...Object.values(BOOKS).map(({ key }) => key),
     ...COMMON_SHEETS.map(sheetFile),
@@ -95,11 +92,9 @@ export function artFiles(): readonly string[] {
   ])]
 }
 
-const HEROES_ON_BORROWED_ART = ['hero:lietHoa']
-
 const temporaryNames = (entries: Readonly<Record<string, { readonly temporary: boolean }>>) =>
   Object.entries(entries).filter(([, art]) => art.temporary).map(([name]) => name)
 
 export function temporaryArt(): readonly string[] {
-  return [...HEROES_ON_BORROWED_ART, ...temporaryNames(SKILL_ART)]
+  return temporaryNames(SKILL_ART)
 }

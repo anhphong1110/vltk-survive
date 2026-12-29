@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { beforeAll, expect, test, vi } from 'vitest'
-import { useHeroFrames } from '../../src/art/figures/hero.ts'
+import { useHeroFrames } from '../../src/art/figures/heroArt.ts'
 import type { EffectPlayer } from '../../src/battle/effects/effectPlayer.ts'
 import { LAYER_ORDER, type BattleLayers, type Painter } from '../../src/battle/layers.ts'
 import { createPhaserBattleRenderer } from '../../src/battle/phaserBattleRenderer.ts'
@@ -37,7 +37,7 @@ vi.mock('../../src/battle/effects/effectPlayer.ts', async (importOriginal) => {
 })
 
 beforeAll(() => {
-  useHeroFrames(JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
+  useHeroFrames('huyenLoi', JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
 })
 
 function createCountingLayers() {

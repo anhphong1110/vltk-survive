@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { filesOf, type ArtGroup } from '../../src/art/artGroups.ts'
-import { useHeroFrames } from '../../src/art/figures/hero.ts'
+import { useHeroFrames } from '../../src/art/figures/heroArt.ts'
 import { foeSheetFiles, type FoeName } from '../../src/art/foes/sheetFiles.ts'
 import { foeArt } from '../../src/art/manifest.ts'
 import { SCARF_COLORS, tintOf } from '../../src/art/palette.ts'
@@ -11,6 +11,7 @@ import { ENTITY_FLAGS } from '../../src/contracts/snapshot.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../../src/data/roster.ts'
 import { DEPTH_SCALE } from '../../src/shell/groundProjection.ts'
 import { foeBodies, foeSprites, foeWorld, ONLY_COMMON, type Foe, type Warning } from './foeStage.ts'
+import { webpSize } from './webpSize.ts'
 
 const FRAMES = JSON.parse(readFileSync('src/art/foes/frames.json', 'utf8')) as Record<
   FoeName,
@@ -20,17 +21,8 @@ const GROUPS: readonly ArtGroup[] = ['common', 'zone:trucLam', 'zone:trucLamDem'
 const { windup, stunned, recentlyHit } = ENTITY_FLAGS
 
 beforeAll(() => {
-  useHeroFrames(JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
+  useHeroFrames('huyenLoi', JSON.parse(readFileSync('public/assets/art/hero/frames.json', 'utf8')))
 })
-
-function webpSize(path: string) {
-  const bytes = readFileSync(path)
-  const chunk = bytes.toString('ascii', 12, 16)
-  if (chunk === 'VP8X') return { width: bytes.readUIntLE(24, 3) + 1, height: bytes.readUIntLE(27, 3) + 1 }
-  if (chunk === 'VP8 ') return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff }
-  const packed = bytes.readUInt32LE(21)
-  return { width: (packed & 0x3fff) + 1, height: ((packed >> 14) & 0x3fff) + 1 }
-}
 
 const body = (foe: Foe, warnings: readonly Warning[] = [], nowMs = 0) => foeBodies(foeWorld([foe], warnings), undefined, nowMs)[0]!
 

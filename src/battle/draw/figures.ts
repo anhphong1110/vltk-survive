@@ -1,4 +1,5 @@
-import { paintHero, type Pose } from '../../art/figures/hero.ts'
+import { paintHero } from '../../art/figures/hero.ts'
+import type { PosedHero } from '../../art/figures/heroArt.ts'
 import { MAX_ACTIVE_ENEMIES } from '../../contracts/constants.ts'
 import { ENTITY_FLAGS, type WorldSnapshot } from '../../contracts/snapshot.ts'
 import { DEPTH_SCALE } from '../../shell/groundProjection.ts'
@@ -25,7 +26,7 @@ const feet = { x: 0, y: 0 }
 export function drawFigures(
   layers: BattleLayers,
   world: Readonly<WorldSnapshot>,
-  heroPose: Pose,
+  hero: PosedHero,
   alpha: number,
   nowMs: number,
   art: Pick<ArtLoader, 'has'>,
@@ -38,8 +39,8 @@ export function drawFigures(
     feet.y = stageY[slot]!
     if (slot === HERO_SLOT) {
       drawShadow(layers.shadows, HERO_RADIUS_SU, HERO_RING)
-      if (heroFall > 0) paintFallingHero(layers.figures, heroPose, feet, heroFall, world.hero.facingRadians)
-      else paintHero(layers.figures, heroPose, feet)
+      if (heroFall > 0) paintFallingHero(layers.figures, hero, feet, heroFall, world.hero.facingRadians)
+      else paintHero(layers.figures, hero.art, hero.pose, feet)
     } else {
       drawShadow(layers.shadows, world.enemies.radius[slot]!, ringOf(world.enemies.flags[slot]!))
       drawFoe(layers.figures, world, slot, feet, nowMs, art)

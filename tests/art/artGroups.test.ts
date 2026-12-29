@@ -4,11 +4,14 @@ import { filesOf, groupsForWave, type ArtGroup } from '../../src/art/artGroups.t
 import { loadArt } from '../../src/art/load.ts'
 import { ICON_IDS } from '../../src/art/iconIndex.ts'
 import { BOSS_SPECS, type HostileKindId } from '../../src/contracts/enemies.ts'
+import type { SectId } from '../../src/contracts/skills.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../../src/data/roster.ts'
 import { WAVE_TABLES_01_30 } from '../../src/data/waves/w11_30.ts'
 
 const ART = 'public/assets/art'
-const GROUPS: readonly ArtGroup[] = ['common', 'zone:trucLam', 'zone:trucLamDem', 'zone:coTran', 'zone:tuyetSon', 'zone:maDien']
+const GROUPS: readonly ArtGroup[] = [
+  'common', 'sect:huyenLoi', 'sect:lietHoa', 'zone:trucLam', 'zone:trucLamDem', 'zone:coTran', 'zone:tuyetSon', 'zone:maDien',
+]
 const FRAMES = JSON.parse(readFileSync('src/art/foes/frames.json', 'utf8')) as Record<string, { cell: number; run: number }>
 
 const RENAMED: Partial<Record<HostileKindId, readonly string[]>> = {
@@ -31,7 +34,13 @@ const summonedBy = (kind: HostileKindId) =>
     .filter(({ id }) => id === kind)
     .flatMap(({ attacks }) => attacks.flatMap(({ delivery }) => (delivery.kind === 'summon' ? [delivery.enemyId] : [])))
 
-const filesNow = (wave: number) => groupsForWave(wave).now.flatMap(filesOf)
+const filesNow = (wave: number) => groupsForWave(wave, 'huyenLoi').now.flatMap(filesOf)
+
+const filesOfRun = (sect: SectId) =>
+  WAVE_TABLES_01_30.flatMap(({ wave }) => {
+    const { now, next } = groupsForWave(wave, sect)
+    return [...now, ...next].flatMap(filesOf)
+  })
 
 describe('art groups', () => {
   test('have every foe of each of the thirty waves at hand, summons included', () => {
@@ -43,16 +52,23 @@ describe('art groups', () => {
     expect(Object.keys(BOSS_SPECS).flatMap((boss) => summonedBy(boss as HostileKindId))).toContain('enemy:dangDong')
   })
 
-  test('name the scene of each wave', () => {
-    const scenes = [1, 4, 5, 6, 7, 8, 15, 16, 23, 24, 30].map((wave) => groupsForWave(wave).now)
+  test('name the hero and the scene of each wave', () => {
+    const scenes = [1, 4, 5, 6, 7, 8, 15, 16, 23, 24, 30].map((wave) => groupsForWave(wave, 'lietHoa').now)
 
-    expect(scenes.map(([first, scene]) => `${first} ${scene}`)).toEqual([
+    expect(scenes.map(([first, sect, scene]) => `${first} ${sect} ${scene}`)).toEqual([
       'trucLam', 'trucLam', 'trucLamDem', 'trucLam', 'trucLam', 'coTran', 'coTran', 'tuyetSon', 'tuyetSon', 'maDien', 'maDien',
-    ].map((scene) => `common zone:${scene}`))
+    ].map((scene) => `common sect:lietHoa zone:${scene}`))
+  })
+
+  test('give a Huyền Lôi run no Tô Yến file and a Liệt Hỏa run no Trương Cổ file', () => {
+    expect(filesOfRun('huyenLoi').filter((file) => file.startsWith('heroes/toYen'))).toEqual([])
+    expect(filesOfRun('lietHoa').filter((file) => file.startsWith('hero/'))).toEqual([])
+    expect(filesOfRun('huyenLoi')).toEqual(expect.arrayContaining(['hero/frames.json', 'hero/upper.png']))
+    expect(filesOfRun('lietHoa')).toContain('heroes/toYen/frames.json')
   })
 
   test('start the first wave without the later zones', () => {
-    const { now, next } = groupsForWave(1)
+    const { now, next } = groupsForWave(1, 'huyenLoi')
     const files = [...now, ...next].flatMap(filesOf)
 
     expect(files.filter((file) => /coTran|tuyetSon|maDien/.test(file))).toEqual([])
@@ -60,12 +76,14 @@ describe('art groups', () => {
   })
 
   test('fetch ahead the different scenes of the next two waves', () => {
-    expect(groupsForWave(4).next).toEqual(['zone:trucLamDem'])
-    expect(groupsForWave(5).next).toEqual(['zone:trucLam'])
-    expect(groupsForWave(6).next).toEqual(['zone:coTran'])
-    expect(groupsForWave(7).next).toEqual(['zone:coTran'])
-    expect(groupsForWave(24).next).toEqual([])
-    expect(groupsForWave(30).next).toEqual([])
+    const next = (wave: number) => groupsForWave(wave, 'huyenLoi').next
+
+    expect(next(4)).toEqual(['zone:trucLamDem'])
+    expect(next(5)).toEqual(['zone:trucLam'])
+    expect(next(6)).toEqual(['zone:coTran'])
+    expect(next(7)).toEqual(['zone:coTran'])
+    expect(next(24)).toEqual([])
+    expect(next(30)).toEqual([])
   })
 
   test('list files that exist, each in one group only', () => {

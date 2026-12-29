@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { createHeroAnimator } from '../../src/battle/draw/heroAnimator.ts'
+import { frame } from '../../src/art/figures/motion.ts'
+import { createHeroAnimator as createStrideAnimator } from '../../src/battle/draw/heroAnimator.ts'
 import { createWorldSnapshot, type HeroSnapshot } from '../../src/contracts/snapshot.ts'
 
 const degrees = (angle: number) => (angle * Math.PI) / 180
@@ -7,6 +8,66 @@ const degrees = (angle: number) => (angle * Math.PI) / 180
 const hero = (changes: Partial<HeroSnapshot> = {}): HeroSnapshot => ({ ...createWorldSnapshot().hero, ...changes })
 const moving = (changes: Partial<HeroSnapshot> = {}) => hero({ x: 3, previousX: 0, ...changes })
 const cooldowns = (first: number) => Float32Array.of(first, 0, 0, 0, 0)
+const STRIDE_SU = 137
+const BASE_SPEED = 240
+
+const createHeroAnimator = () => {
+  const animator = createStrideAnimator()
+  return {
+    update: (shown: HeroSnapshot, nowMs: number, strideSu = STRIDE_SU) => animator.update(shown, nowMs, strideSu),
+  }
+}
+
+const runFor = (speed: number, updates: number, stepMs = 1000 / 60, strideSu = STRIDE_SU) => {
+  const animator = createHeroAnimator()
+  const distance = (speed * stepMs) / 1000
+  return Array.from({ length: updates + 1 }, (_, index) =>
+    animator.update(hero({ x: index * distance, previousX: (index - 1) * distance }), index * stepMs, strideSu))
+}
+
+const runFrame = (speed: number, updates: number, stepMs?: number) =>
+  runFor(speed, updates, stepMs).at(-1)!.seconds * 14
+
+describe('hero run phase', () => {
+  test('doubles when the hero runs twice as fast, inside the limits', () => {
+    expect(runFrame(360, 30)).toBeCloseTo(2 * runFrame(180, 30))
+    expect(runFrame(180, 30)).toBeGreaterThan(0)
+  })
+
+  test('keeps the frame rate between 0.6 and 1.6 times the run rate', () => {
+    expect(runFrame(2000, 60)).toBeCloseTo(1.6 * 14)
+    expect(runFrame(20, 60)).toBeCloseTo(0.6 * 14)
+  })
+
+  test.each([137, 211])('returns to the first frame after one stride of %i su at base speed', (strideSu) => {
+    const poses = runFor(BASE_SPEED, 8, (strideSu / 8 / BASE_SPEED) * 1000, strideSu)
+    const frames = poses.map(({ seconds }) => frame('run', seconds))
+
+    expect(frames).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 0])
+  })
+
+  test('stands the legs when the arena edge stops the hero', () => {
+    const animator = createHeroAnimator()
+    animator.update(moving(), 0)
+
+    expect(animator.update(hero({ x: 640, previousX: 640 }), 100)).toMatchObject({ motion: 'idle', step: null })
+  })
+
+  test('does not advance between ticks of the battle clock', () => {
+    const animator = createHeroAnimator()
+    animator.update(hero({ x: 4, previousX: 0 }), 0)
+    const ticked = animator.update(hero({ x: 8, previousX: 4 }), 1000 / 60).seconds
+
+    expect(animator.update(hero({ x: 8, previousX: 4 }), 1000 / 60).seconds).toBe(ticked)
+  })
+
+  test('counts the ground covered over several ticks between two frames', () => {
+    const animator = createHeroAnimator()
+    animator.update(hero({ x: 4, previousX: 0 }), 0)
+
+    expect(animator.update(hero({ x: 16, previousX: 12 }), 50).seconds * 14).toBeCloseTo((12 / STRIDE_SU) * 8)
+  })
+})
 
 describe('hero animator', () => {
   test('runs while moving and idles while standing', () => {

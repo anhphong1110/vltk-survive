@@ -1,5 +1,5 @@
 import { Scene } from 'phaser'
-import { loadArt, missingArt, prepareArt } from '../../art/load.ts'
+import { loadArt, missingArt, prepareGroup } from '../../art/load.ts'
 import type { ArtState } from '../../shell/battleRenderer.ts'
 import { LAYER_ORDER, type LayerName } from '../layers.ts'
 import { createArtLoader } from './artLoader.ts'
@@ -15,12 +15,19 @@ export type ScenePainters = Readonly<Record<LayerName, LayerPainter>>
 export class BattleScene extends Scene {
   painters: ScenePainters | null = null
   numbers: NumberLabels | null = null
-  artState: ArtState = 'loading'
-  readonly art = createArtLoader((files, done) => this.fetchArt(files, done))
+  private stage: ArtState = 'loading'
+  readonly art = createArtLoader(
+    (files, done) => this.fetchArt(files, done),
+    (group) => prepareGroup(this, group),
+  )
   private retried = false
 
   constructor() {
     super('battle')
+  }
+
+  get artState(): ArtState {
+    return this.stage === 'ready' ? this.art.sectState : this.stage
   }
 
   get zoneArtFailed(): boolean {
@@ -35,7 +42,7 @@ export class BattleScene extends Scene {
   create(): void {
     const missing = missingArt(this)
     if (missing.length === 0) this.setStage()
-    else if (this.retried) this.artState = 'failed'
+    else if (this.retried) this.stage = 'failed'
     else this.retry(missing)
   }
 
@@ -52,12 +59,11 @@ export class BattleScene extends Scene {
 
   private setStage(): void {
     bakeShapes(this)
-    prepareArt(this)
     this.painters = Object.fromEntries(
       LAYER_ORDER.map((name, depth) => [name, createPainter(this, depth, { glow: GLOW_LAYERS.has(name) })]),
     ) as Record<LayerName, LayerPainter>
     this.numbers = createNumberLabels(this, LAYER_ORDER.length)
-    this.artState = 'ready'
+    this.stage = 'ready'
     this.art.commonArrived()
   }
 }

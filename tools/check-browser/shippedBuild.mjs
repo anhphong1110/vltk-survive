@@ -11,7 +11,8 @@ const WEBGL_ERROR =
 const V1_SAVE = JSON.stringify({ version: 1, silver: 4321, note: 'Võ Nhân v1' })
 
 async function waitForArt(page, url) {
-  const expected = (await artFiles()).map((file) => new URL(`assets/art/${file}`, url).href)
+  const expected = [...await artFiles(), ...await artFiles('sect:huyenLoi')]
+    .map((file) => new URL(`assets/art/${file}`, url).href)
   const missing = () => expected.filter((address) => !page.responses.has(address))
   const deadline = Date.now() + ART_WAIT_MS
   while (missing().length > 0) {

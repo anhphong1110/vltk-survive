@@ -1,5 +1,6 @@
 import { ELEMENTS } from '../contracts/elements.ts'
 import type { HostileKindId } from '../contracts/enemies.ts'
+import type { SectId } from '../contracts/skills.ts'
 import { zoneOfWave } from '../contracts/waves.ts'
 import { ALL_BOSSES, ALL_ENEMIES } from '../data/roster.ts'
 import { WAVE_TABLES_01_30 } from '../data/waves/w11_30.ts'
@@ -7,9 +8,10 @@ import { foeSheetFiles, STAND_IN_FOE } from './foes/sheetFiles.ts'
 import { ICON_IDS, iconFile } from './iconIndex.ts'
 import { artFiles, foeArt } from './manifest.ts'
 import { ZONE_SCENERY } from './scenery/zones.ts'
+import { HERO_FILES } from './sheets.ts'
 
 export type ZoneSceneId = 'trucLam' | 'trucLamDem' | 'coTran' | 'tuyetSon' | 'maDien'
-export type ArtGroup = 'common' | `zone:${ZoneSceneId}`
+export type ArtGroup = 'common' | `zone:${ZoneSceneId}` | `sect:${SectId}`
 
 const RAINY_NIGHT_WAVE = 5
 
@@ -70,17 +72,25 @@ const commonFiles = () => [
   ...foeFilesIn('common'),
 ]
 
+export const sectOfGroup = (group: ArtGroup): SectId | null =>
+  group.startsWith('sect:') ? (group.slice('sect:'.length) as SectId) : null
+
 export function filesOf(group: ArtGroup): readonly string[] {
   if (group === 'common') return commonFiles()
+  const sect = sectOfGroup(group)
+  if (sect) return [HERO_FILES[sect].frames, ...HERO_FILES[sect].sheets]
   const scene = group.slice('zone:'.length) as ZoneSceneId
   return [...zoneFiles(scene), ...foeFilesIn(group)]
 }
 
-export function groupsForWave(wave: number): { readonly now: readonly ArtGroup[]; readonly next: readonly ArtGroup[] } {
+export function groupsForWave(
+  wave: number,
+  sect: SectId,
+): { readonly now: readonly ArtGroup[]; readonly next: readonly ArtGroup[] } {
   const scene = sceneOfWave(wave)
   const coming = [wave + 1, wave + 2].filter((ahead) => ahead <= WAVE_TABLES_01_30.length).map(sceneOfWave)
   return {
-    now: ['common', `zone:${scene}`],
+    now: ['common', `sect:${sect}`, `zone:${scene}`],
     next: [...new Set(coming)].filter((ahead) => ahead !== scene).map((ahead): ArtGroup => `zone:${ahead}`),
   }
 }

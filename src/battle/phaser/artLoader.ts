@@ -1,4 +1,5 @@
-import { filesOf, type ArtGroup } from '../../art/artGroups.ts'
+import { filesOf, sectOfGroup, type ArtGroup } from '../../art/artGroups.ts'
+import type { ArtState } from '../../shell/battleRenderer.ts'
 
 export interface ArtLoader {
   want(groups: readonly ArtGroup[]): void
@@ -8,7 +9,7 @@ export interface ArtLoader {
 
 export type RequestArt = (files: readonly string[], done: (missing: readonly string[]) => void) => void
 
-export function createArtLoader(request: RequestArt) {
+export function createArtLoader(request: RequestArt, onLoaded: (group: ArtGroup) => void = () => {}) {
   const loaded = new Set<ArtGroup>()
   const failed = new Set<ArtGroup>()
   let wanted: readonly ArtGroup[] = []
@@ -27,8 +28,10 @@ export function createArtLoader(request: RequestArt) {
 
   const settle = (group: ArtGroup, missing: readonly string[]) => {
     busy = false
-    if (missing.length === 0) loaded.add(group)
-    else if (wanted.includes(group)) failed.add(group)
+    if (missing.length === 0) {
+      loaded.add(group)
+      onLoaded(group)
+    } else if (wanted.includes(group)) failed.add(group)
     fetchNext()
   }
 
@@ -44,12 +47,17 @@ export function createArtLoader(request: RequestArt) {
     },
     has: (group: ArtGroup) => loaded.has(group),
     get currentFailed() {
-      const current = wanted.find((group) => group !== 'common')
-      return current !== undefined && failed.has(current)
+      const scenery = wanted.find((group) => group.startsWith('zone:'))
+      return scenery !== undefined && failed.has(scenery)
+    },
+    get sectState(): ArtState {
+      const hero = wanted.find((group) => sectOfGroup(group) !== null)
+      if (hero !== undefined && failed.has(hero)) return 'failed'
+      return hero !== undefined && loaded.has(hero) ? 'ready' : 'loading'
     },
     commonArrived() {
       loaded.add('common')
       fetchNext()
     },
-  } satisfies ArtLoader & { readonly currentFailed: boolean; commonArrived(): void }
+  } satisfies ArtLoader & { readonly currentFailed: boolean; readonly sectState: ArtState; commonArrived(): void }
 }

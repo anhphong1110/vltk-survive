@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import type { EffectPainter, SpriteOptions } from '../../src/art/effects/painter.ts'
 import { FEET, foeFrame, paintFoe } from '../../src/art/figures/foes.ts'
-import { paintHero, useHeroFrames } from '../../src/art/figures/hero.ts'
+import { paintHero } from '../../src/art/figures/hero.ts'
+import { heroArt, useHeroFrames } from '../../src/art/figures/heroArt.ts'
 
 function recordSprites() {
   const sprites: { x: number; y: number; options: SpriteOptions | undefined }[] = []
@@ -14,12 +15,12 @@ function recordSprites() {
 }
 
 test('the hero is placed by the feet, at full art size', () => {
-  useHeroFrames({ 'lower/2/idle/0': { sheet: 'hero/lower.png', x: 0, y: 0, w: 112, h: 72, hip: { x: 56, y: 16 } } })
+  useHeroFrames('huyenLoi', { 'lower/2/idle/0': { sheet: 'hero/lower.png', x: 0, y: 0, w: 112, h: 72, hip: { x: 56, y: 16 } } })
   const { painter, sprites } = recordSprites()
 
-  paintHero(painter, { aim: 2, step: null, motion: 'idle', seconds: 0, tier: 0 }, { x: 10, y: 100 })
+  paintHero(painter, heroArt('huyenLoi'), { aim: 2, step: null, motion: 'idle', seconds: 0, tier: 0 }, { x: 10, y: 100 })
 
-  expect(sprites).toEqual([{ x: 10, y: 52, options: { originY: 16 / 72, scale: 1 } }])
+  expect(sprites).toEqual([{ x: 10, y: 52, options: { originX: 0.5, originY: 16 / 72, scale: 1 } }])
 })
 
 test('a foe stands on the given point, as tall as asked', () => {

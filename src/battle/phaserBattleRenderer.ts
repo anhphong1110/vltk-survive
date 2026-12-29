@@ -1,4 +1,6 @@
 import { groupsForWave } from '../art/artGroups.ts'
+import { heroArt } from '../art/figures/heroArt.ts'
+import type { SectId } from '../contracts/skills.ts'
 import type { WorldSnapshot } from '../contracts/snapshot.ts'
 import type { BattleRenderer, HeroBuild, MotionSettings } from '../shell/battleRenderer.ts'
 import { PerfMonitor } from '../shell/perfMonitor.ts'
@@ -43,7 +45,9 @@ export function createPhaserBattleRenderer(
   const camera = new StageCamera()
   const host = createPhaserHost(canvas, camera)
   const perf = new PerfMonitor()
-  const heroAnimator = createHeroAnimator()
+  let preparedSect: SectId = 'huyenLoi'
+  let hero = heroArt(preparedSect)
+  let heroAnimator = createHeroAnimator()
   const heroFall = createHeroFall()
   const drawTelegraphs = createTelegraphPainter()
   const budget = createBattleFrameBudget()
@@ -66,6 +70,8 @@ export function createPhaserBattleRenderer(
   const enterBattle = (world: Readonly<WorldSnapshot>) => {
     if (world === battle) return
     battle = world
+    hero = heroArt(preparedSect)
+    heroAnimator = createHeroAnimator()
     lienKetPairs = new LienKetPairs()
     effects = createEffectPlayer()
     shake = createShake()
@@ -104,7 +110,8 @@ export function createPhaserBattleRenderer(
     drawFields(layers, world, drawn)
     drawPickups(layers, world.pickups, battleMs)
     const fall = heroFall(world.hero, nowMs, reducedMotion)
-    drawFigures(layers, world, heroAnimator.update(world.hero, battleMs), alpha, battleMs, host.art, fall)
+    const pose = heroAnimator.update(world.hero, battleMs, hero.strideSuPerCycle)
+    drawFigures(layers, world, { art: hero, pose }, alpha, battleMs, host.art, fall)
     drawProjectiles(layers, world, alpha, battleMs, drawn)
     effects.add(asEffects(bleedClips(world, memory.bleeding, calm)), nowMs)
     if (fall === 0) {
@@ -132,11 +139,15 @@ export function createPhaserBattleRenderer(
     get zoneArtFailed() {
       return host.zoneArtFailed
     },
-    prepareWave(wave) {
-      host.art.want(groupsForWave(wave).now)
+    prepareWave(wave, sect) {
+      preparedSect = sect
+      host.art.want(groupsForWave(wave, sect).now)
+    },
+    prepareSect(sect) {
+      host.art.wantAlso([`sect:${sect}`])
     },
     prepareAhead(wave) {
-      host.art.wantAlso(groupsForWave(wave).next)
+      host.art.wantAlso(groupsForWave(wave, preparedSect).next)
     },
     applyMotionSettings(settings) {
       numberSettings = settings

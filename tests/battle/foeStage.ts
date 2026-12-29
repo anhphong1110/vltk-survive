@@ -1,3 +1,4 @@
+import { heroArt } from '../../src/art/figures/heroArt.ts'
 import type { Pose } from '../../src/art/figures/hero.ts'
 import type { ArtGroup } from '../../src/art/artGroups.ts'
 import { drawFigures } from '../../src/battle/draw/figures.ts'
@@ -71,7 +72,7 @@ export type Sprite = Extract<Drawn, { kind: 'sprite' }>
 
 export function foeSprites(world: WorldSnapshot, art: { has(group: ArtGroup): boolean } = ALL_LOADED, nowMs = 0) {
   const recorded = recordLayers()
-  drawFigures(recorded.layers, world, IDLE, 1, nowMs, art)
+  drawFigures(recorded.layers, world, { art: heroArt('huyenLoi'), pose: IDLE }, 1, nowMs, art)
   return recorded.drawn('figures')
     .filter((item): item is Sprite => item.kind === 'sprite' && typeof item.frame === 'number')
 }
